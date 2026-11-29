@@ -290,34 +290,3 @@ export const usePreventBrowserZoom = (svgRef: RefObject<SVGSVGElement | null>) =
         };
     }, [svgRef]);
 };
-
-export const useScreenOrientation = () => {
-    const [orientation, setOrientation] = useState('landscape' as 'landscape' | 'portrait');
-
-    useEffect(() => {
-        if (!screen.orientation) {
-            logger.warn('screen.orientation API is not supported in this browser.');
-            return;
-        }
-
-        const getOrientation = () => {
-            if (screen.orientation.type.startsWith('portrait')) {
-                return 'portrait';
-            }
-            return 'landscape';
-        };
-
-        setOrientation(getOrientation());
-
-        const handleOrientationChange = () => {
-            setOrientation(getOrientation());
-        };
-        screen.orientation.addEventListener('change', handleOrientationChange);
-
-        return () => {
-            screen.orientation.removeEventListener('change', handleOrientationChange);
-        };
-    }, []);
-
-    return orientation;
-};
