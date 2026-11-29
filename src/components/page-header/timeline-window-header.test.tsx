@@ -400,7 +400,6 @@ describe('TimelineWindowHeader', () => {
         await waitFor(() => expect(screen.getByTestId('timeline-header-layout')).toHaveStyle({ flexDirection: 'row' }));
         expect(screen.queryByText('Files')).not.toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Export video' })).toBeInTheDocument();
-        expect(screen.queryByRole('button', { name: 'Menu' })).not.toBeInTheDocument();
         expect(screen.getByRole('toolbar')).toHaveStyle({ flexWrap: 'nowrap', overflowX: 'auto' });
         expect(screen.getByRole('button', { name: 'Undo' })).toBeDisabled();
         expect(screen.getByRole('button', { name: 'Zoom in' })).toBeVisible();

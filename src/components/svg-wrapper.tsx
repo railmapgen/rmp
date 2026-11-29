@@ -104,7 +104,7 @@ const SvgWrapper = () => {
                 <SvgCanvas ref={lineDrawingRef} />
             </utils.SvgAssetsContextProvider>
         ),
-        [lineDrawingRef]
+        []
     );
 
     /**

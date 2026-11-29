@@ -46,7 +46,6 @@ interface TouchOverlayProps {
     onLinePanStart?: (point: Point) => void;
     onLinePanMove?: (point: Point) => void;
     onLinePanEnd?: (point: Point) => void;
-    disabled?: boolean;
     editorDisabled?: boolean;
 }
 
@@ -99,7 +98,6 @@ export const TouchOverlay: React.FC<TouchOverlayProps> = ({
     onLinePanStart,
     onLinePanMove,
     onLinePanEnd,
-    disabled = false,
     editorDisabled = false,
 }) => {
     const dispatch = useRootDispatch();
@@ -277,7 +275,7 @@ export const TouchOverlay: React.FC<TouchOverlayProps> = ({
     const openLongPress = useEvent(() => {
         timer.current = undefined;
         const current = gesture.current;
-        if (!current || pointers.current.size !== 1 || disabled || editorDisabled) return;
+        if (!current || pointers.current.size !== 1 || editorDisabled) return;
         if (current.lineHoldPhase === 'pending-draw') {
             // A stationary press can still resume the source armed through the long-press picker.
             lineDrawingRef?.current?.cancel();
@@ -422,7 +420,7 @@ export const TouchOverlay: React.FC<TouchOverlayProps> = ({
     });
 
     const handleDown = useEvent((event: PointerEvent) => {
-        if (event.pointerType !== 'touch' || disabled) return;
+        if (event.pointerType !== 'touch') return;
         lastTouch.current = Date.now();
         const point = { x: event.clientX, y: event.clientY };
         canvasPoint(point);
@@ -644,7 +642,7 @@ export const TouchOverlay: React.FC<TouchOverlayProps> = ({
             return;
         }
         const current = gesture.current;
-        if (!current || current.pointerId !== event.pointerId || internalCancel.current) return;
+        if (!current || current.pointerId !== event.pointerId) return;
         if ((current.menuOpen || current.movingNode) && event.target !== svgRef.current) return;
         handleCancel(event);
     });
@@ -661,7 +659,7 @@ export const TouchOverlay: React.FC<TouchOverlayProps> = ({
 
     React.useEffect(() => {
         const svg = svgRef.current;
-        if (!svg || disabled) return;
+        if (!svg) return;
         svg.addEventListener('pointerdown', handleDown, true);
         svg.addEventListener('pointermove', handleMove, true);
         svg.addEventListener('pointerup', handleUp, true);
@@ -689,7 +687,6 @@ export const TouchOverlay: React.FC<TouchOverlayProps> = ({
         };
     }, [
         svgRef,
-        disabled,
         handleDown,
         handleMove,
         handleUp,
@@ -710,12 +707,12 @@ export const TouchOverlay: React.FC<TouchOverlayProps> = ({
         finishPinch();
         pointers.current.clear();
         reset();
-    }, [mode, disabled, reset, cancelEditor, finishPinch]);
+    }, [mode, reset, cancelEditor, finishPinch]);
 
     let lens: React.ReactNode = null;
     const svg = svgRef.current;
     const sceneId = sceneRef.current?.id;
-    if (lensPoint && svg && sceneId && !disabled && !editorDisabled && !radialTouchMenu.visible) {
+    if (lensPoint && svg && sceneId && !editorDisabled && !radialTouchMenu.visible) {
         const bounds = svg.getBoundingClientRect();
         const canvasWidth = bounds.width || width;
         const canvasHeight = bounds.height || height;

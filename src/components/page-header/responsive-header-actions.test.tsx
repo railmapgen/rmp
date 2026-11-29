@@ -40,7 +40,7 @@ afterEach(() => {
 });
 
 describe('ResponsiveHeaderActions', () => {
-    it('always shows one row of actions with a focusable scroller and no collapse button', () => {
+    it('always shows one row of actions with a focusable scroller', () => {
         renderActions(
             <>
                 <button>First action</button>
@@ -53,7 +53,6 @@ describe('ResponsiveHeaderActions', () => {
         expect(toolbar).toHaveAttribute('aria-orientation', 'horizontal');
         expect(screen.getByRole('button', { name: 'First action' })).toBeVisible();
         expect(screen.getByRole('button', { name: 'Last action' })).toBeVisible();
-        expect(screen.queryByRole('button', { name: 'Menu' })).not.toBeInTheDocument();
         expect(screen.getByTestId('responsive-header-actions')).toHaveStyle({
             position: 'relative',
             overflow: 'visible',

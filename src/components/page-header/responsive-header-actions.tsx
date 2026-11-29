@@ -30,7 +30,7 @@ export default function ResponsiveHeaderActions({ children }: { children: React.
     return (
         <Box
             data-testid="responsive-header-actions"
-            flex="1 0 128px"
+            flex="1 1 128px"
             minW="32px"
             position="relative"
             overflow="visible"

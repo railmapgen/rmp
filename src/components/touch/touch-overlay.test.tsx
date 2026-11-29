@@ -72,13 +72,7 @@ const setup = ({ selected = false, lineDrawing = false } = {}) => {
     const cancel = vi.fn();
     const ignoredMove = vi.fn();
     const ignoredUp = vi.fn();
-    const Harness = ({
-        disabled = false,
-        editorDisabled = false,
-    }: {
-        disabled?: boolean;
-        editorDisabled?: boolean;
-    }) => {
+    const Harness = ({ editorDisabled = false }: { editorDisabled?: boolean }) => {
         const svgRef = React.useRef<SVGSVGElement>(null);
         const sceneRef = React.useRef<SVGGElement>(null);
         const lineDrawingRef = React.useRef(drawing);
@@ -153,7 +147,6 @@ const setup = ({ selected = false, lineDrawing = false } = {}) => {
                             onLinePanStart={lineDrawing ? onLinePanStart : undefined}
                             onLinePanMove={lineDrawing ? onLinePanMove : undefined}
                             onLinePanEnd={lineDrawing ? onLinePanEnd : undefined}
-                            disabled={disabled}
                             editorDisabled={editorDisabled}
                         />
                     </g>
@@ -181,7 +174,6 @@ const setup = ({ selected = false, lineDrawing = false } = {}) => {
         onLinePanMove,
         onLinePanEnd,
         getViewport: () => viewport,
-        disable: () => result.rerender(<Harness disabled />),
         setEditorDisabled: (editorDisabled: boolean) => result.rerender(<Harness editorDisabled={editorDisabled} />),
         setViewport: (value: typeof viewport) => {
             viewport = value;
@@ -530,7 +522,7 @@ describe('TouchOverlay', () => {
             pointer(station, 'pointerup', 164, 223);
         });
 
-        it.each(['release', 'pointercancel', 'lostpointercapture', 'pinch', 'disable', 'unmount'])(
+        it.each(['release', 'pointercancel', 'lostpointercapture', 'pinch', 'unmount'])(
             'saves the immediate reposition once when %s ends a stationary hold',
             end => {
                 window.graph.mergeNodeAttributes('stn_A', { x: 110, y: 180 });
@@ -544,7 +536,7 @@ describe('TouchOverlay', () => {
                     pointer(harness.svg, 'pointerdown', 260, 300, 2);
                     pointer(harness.svg, 'pointerup', 260, 300, 2);
                     pointer(harness.svg, 'pointerup');
-                } else if (end === 'disable' || end === 'unmount') harness[end]();
+                } else if (end === 'unmount') harness.unmount();
                 else pointer(harness.svg, end);
                 expect(harness.store.getState().param.present.graph.nodes?.[0].attributes).toMatchObject({
                     x: 120,
@@ -799,13 +791,13 @@ describe('TouchOverlay', () => {
         pointer(svg, 'pointerup', 140, 240, 1);
     });
 
-    it.each(['disable', 'unmount'] as const)('commits the latest pinch preview when %s ends the controller', end => {
+    it('commits the latest pinch preview when unmount ends the controller', () => {
         const harness = setup();
         pointer(harness.svg, 'pointerdown', 140, 240, 1);
         pointer(harness.svg, 'pointerdown', 340, 240, 2);
         pointer(harness.svg, 'pointermove', 360, 240, 2);
         const latest = harness.getViewport();
-        harness[end]();
+        harness.unmount();
         expect(harness.onPinchEnd).toHaveBeenCalledExactlyOnceWith(latest);
     });
 
@@ -846,15 +838,13 @@ describe('TouchOverlay', () => {
         expect(store.getState().runtime.radialTouchMenu.visible).toBe(true);
     });
 
-    it('clears pending timers when disabled or unmounted', () => {
-        const { station, store, disable, lens, unmount } = setup();
+    it('clears pending timers when unmounted', () => {
+        const { station, store, lens, unmount } = setup();
         pointer(station, 'pointerdown');
-        disable();
+        unmount();
         advanceHold();
         expect(store.getState().runtime.radialTouchMenu.visible).toBe(false);
         expect(lens()).toBeNull();
-        unmount();
-        advanceHold();
         expect(chooseStation).not.toHaveBeenCalled();
     });
 
