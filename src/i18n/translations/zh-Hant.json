@@ -598,11 +598,15 @@
                 "taipeiMaokongGondola": {
                     "displayName": "台北貓空纜車車站"
                 },
+                "taipeiTaiwanRailway": {
+                    "displayName": "台鐵車站（台北）"
+                },
                 "taipeiCommon": {
                     "nameOffset": "站名位置",
                     "secondaryNameZh": "第二站名（中文）",
                     "secondaryNameEn": "第二站名（英文）",
                     "secondaryNameOnNewLine": "換行顯示第二名稱",
+                    "secondaryNameSameSize": "與主站名同大",
                     "filled": "實心編號牌",
                     "align": "編號牌排列",
                     "horizontal": "橫向",
@@ -824,7 +828,8 @@
                     "displayName": "台鐵路線（台北）"
                 },
                 "taipeiMaokongGondolaTransfer": {
-                    "displayName": "貓空纜車步行連接線"
+                    "displayName": "貓空纜車步行連接線",
+                    "showArrows": "顯示箭頭"
                 }
             },
             "edges": {},

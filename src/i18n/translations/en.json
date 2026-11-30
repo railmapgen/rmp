@@ -599,11 +599,15 @@
                 "taipeiMaokongGondola": {
                     "displayName": "Taipei Maokong Gondola station"
                 },
+                "taipeiTaiwanRailway": {
+                    "displayName": "Taiwan Railway station (Taipei)"
+                },
                 "taipeiCommon": {
                     "nameOffset": "Station name position",
                     "secondaryNameZh": "Secondary name (Chinese)",
                     "secondaryNameEn": "Secondary name (English)",
                     "secondaryNameOnNewLine": "Show secondary name on a new line",
+                    "secondaryNameSameSize": "Same size as main name",
                     "filled": "Filled number plate",
                     "align": "Number plate arrangement",
                     "horizontal": "Horizontal",
@@ -825,7 +829,8 @@
                     "displayName": "Taiwan Railway line (Taipei)"
                 },
                 "taipeiMaokongGondolaTransfer": {
-                    "displayName": "Maokong Gondola walking connection"
+                    "displayName": "Maokong Gondola walking connection",
+                    "showArrows": "Show arrows"
                 }
             },
             "edge": {},

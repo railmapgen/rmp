@@ -600,11 +600,15 @@
                 "taipeiMaokongGondola": {
                     "displayName": "타이베이 마오콩 곤돌라역"
                 },
+                "taipeiTaiwanRailway": {
+                    "displayName": "타이완 철도역 (타이베이)"
+                },
                 "taipeiCommon": {
                     "nameOffset": "역명 위치",
                     "secondaryNameZh": "보조 역명 (중국어)",
                     "secondaryNameEn": "보조 역명 (영어)",
                     "secondaryNameOnNewLine": "보조 역명을 새 줄에 표시",
+                    "secondaryNameSameSize": "주 역명과 같은 크기",
                     "filled": "채워진 역 번호판",
                     "align": "역 번호판 배치",
                     "horizontal": "가로",
@@ -826,7 +830,8 @@
                     "displayName": "타이완 철도 노선 (타이베이)"
                 },
                 "taipeiMaokongGondolaTransfer": {
-                    "displayName": "마오콩 곤돌라 도보 연결선"
+                    "displayName": "마오콩 곤돌라 도보 연결선",
+                    "showArrows": "화살표 표시"
                 }
             },
             "edges": {},

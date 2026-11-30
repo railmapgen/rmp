@@ -43,6 +43,7 @@ import taipeiMetroBasicStation from './taipei-metro-basic';
 import taipeiMetroIntStation from './taipei-metro-int';
 import taipeiLightRailStation from './taipei-light-rail';
 import taipeiMaokongGondolaStation from './taipei-maokong-gondola';
+import taipeiTaiwanRailwayStation from './taipei-taiwan-railway';
 
 const stations = {
     [StationType.ShmetroBasic]: shmetroBasicStation,
@@ -89,6 +90,7 @@ const stations = {
     [StationType.TaipeiMetroInt]: taipeiMetroIntStation,
     [StationType.TaipeiLightRail]: taipeiLightRailStation,
     [StationType.TaipeiMaokongGondola]: taipeiMaokongGondolaStation,
+    [StationType.TaipeiTaiwanRailway]: taipeiTaiwanRailwayStation,
 };
 
 export default stations;
