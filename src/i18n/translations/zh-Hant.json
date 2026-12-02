@@ -10,7 +10,7 @@
     "remove": "刪除",
     "close": "關閉",
     "noShowAgain": "不再顯示",
-    "rmtPromotion": "絕對不想錯過的多功能工具包！",
+    "rmtPromotion": "絕對不想錯過的全能工具組！",
     "panel": {
         "tools": {
             "showLess": "收合",
@@ -23,9 +23,9 @@
             },
             "select": "選擇",
             "learnHowToAdd": {
-                "station": "了解如何添加車站！",
-                "misc-node": "了解如何添加節點！",
-                "line-styles": "了解如何添加線段樣式！"
+                "station": "了解如何新增車站！",
+                "misc-node": "了解如何新增節點！",
+                "line-styles": "了解如何新增線段樣式！"
             }
         },
         "details": {
@@ -75,7 +75,7 @@
             },
             "specificAttrsTitle": "獨特屬性",
             "unknown": {
-                "error": "哎呀 :( 我們無法識別此{{category}}。也許它是在更新版本中創建的。",
+                "error": "哎呀 :( 我們無法識別此{{category}}。也許它是在更新版本中建立的。",
                 "node": "節點",
                 "linePath": "線段路徑",
                 "lineStyle": "線段樣式"
@@ -143,7 +143,7 @@
                 },
                 "jrEastLineBadge": {
                     "displayName": "JR東日本路綫標識",
-                    "crosshatchPatternFill": "用網狀圖案填充"
+                    "crosshatchPatternFill": "用網狀圖案填滿"
                 },
                 "qingdaoMetroNumLineBadge": {
                     "displayName": "青島地鐵數位路綫標識",
@@ -151,7 +151,7 @@
                     "showText": "顯示文字"
                 },
                 "guangdongIntercityRailwayLineBadge": {
-                    "displayName": "廣東城際鐵路綫標識"
+                    "displayName": "廣東城際鐵路路綫標識"
                 },
                 "londonArrow": {
                     "displayName": "倫敦箭頭",
@@ -276,7 +276,7 @@
                     "en": "英文",
                     "mtr_zh": "香港地鐵中文",
                     "mtr_en": "香港地鐵英文",
-                    "berlin": "柏林 S/U 地鐵",
+                    "berlin": "柏林 S/U Bahn",
                     "mrt": "新加坡地鐵",
                     "jreast_ja": "JR 東日本日文",
                     "jreast_en": "JR 東日本英文",
@@ -290,8 +290,8 @@
                     "outline": "描邊"
                 },
                 "fill": {
-                    "displayName": "填充區域",
-                    "opacity": "填充透明度",
+                    "displayName": "填滿區域",
+                    "opacity": "填滿透明度",
                     "patterns": "圖案",
                     "logo": "品牌標誌",
                     "trees": "樹木",
@@ -334,18 +334,18 @@
                     "translateNameFailed": "車站名稱翻譯失敗。"
                 },
                 "interchange": {
-                    "title": "轉車",
-                    "within": "同站轉車",
-                    "outStation": "出站轉車",
-                    "outSystem": "系統外轉車",
-                    "addGroup": "新增轉車組合",
-                    "noInterchanges": "無轉車",
+                    "title": "轉乘",
+                    "within": "同站轉乘",
+                    "outStation": "出站轉乘",
+                    "outSystem": "系統外轉乘",
+                    "addGroup": "新增轉乘組合",
+                    "noInterchanges": "無轉乘",
                     "nameZh": "中文路綫名稱",
                     "nameEn": "英文路綫名稱",
-                    "add": "新增轉車",
+                    "add": "新增轉乘",
                     "up": "上移轉乘站",
                     "down": "下移轉乘站",
-                    "remove": "刪除轉車"
+                    "remove": "刪除轉乘"
                 },
                 "shmetroBasic": {
                     "displayName": "上海地鐵基本車站"
@@ -354,9 +354,9 @@
                     "displayName": "上海地鐵基本車站（2020）"
                 },
                 "shmetroInt": {
-                    "displayName": "上海地鐵換乘車站",
+                    "displayName": "上海地鐵轉乘車站",
                     "height": "車站高度",
-                    "width": "車站寬度"
+                    "width": "車站闊度"
                 },
                 "shmetroOsysi": {
                     "displayName": "上海地鐵轉乘車站"
@@ -372,19 +372,19 @@
                     "tram": "有軌電車"
                 },
                 "gzmtrInt": {
-                    "displayName": "廣州地鐵換乘車站",
+                    "displayName": "廣州地鐵轉乘車站",
                     "open": "營運中",
                     "secondaryNameZh": "中文次要名稱",
                     "secondaryNameEn": "英文次要名稱",
                     "foshan": "佛山"
                 },
                 "gzmtrInt2024": {
-                    "displayName": "廣州地鐵換乘車站（2024）",
-                    "columns": "站點列數",
-                    "topHeavy": "優先將更多站點放在上方",
+                    "displayName": "廣州地鐵轉乘車站（2024）",
+                    "columns": "車站列數",
+                    "topHeavy": "優先將更多車站放在上方",
                     "anchorAt": "錨點位置",
                     "anchorAtNone": "中心",
-                    "osiPosition": "出站轉車",
+                    "osiPosition": "出站轉乘",
                     "osiPositionNone": "無",
                     "osiPositionLeft": "左側",
                     "osiPositionRight": "右側"
@@ -396,32 +396,33 @@
                     "scale": "站名橫向縮放"
                 },
                 "bjsubwayInt": {
-                    "displayName": "北京地鐵換乘車站",
-                    "outOfStation": "出站轉車",
+                    "displayName": "北京地鐵轉乘車站",
+                    "outOfStation": "出站轉乘",
                     "scale": "站名橫向縮放"
                 },
                 "mtr": {
-                    "displayName": "香港MTR車站"
+                    "displayName": "香港MTR車站",
+                    "rotate": "圖示旋轉角度"
                 },
                 "suzhouRTBasic": {
                     "displayName": "蘇州軌道交通基本車站",
                     "textVertical": "直排名稱"
                 },
                 "suzhouRTInt": {
-                    "displayName": "蘇州軌道交通換乘車站"
+                    "displayName": "蘇州軌道交通轉乘車站"
                 },
                 "kunmingRTBasic": {
                     "displayName": "昆明軌道交通基本車站"
                 },
                 "kunmingRTInt": {
-                    "displayName": "昆明軌道交通換乘車站"
+                    "displayName": "昆明軌道交通轉乘車站"
                 },
                 "MRTBasic": {
                     "displayName": "新加坡MRT基本車站",
                     "isTram": "是LRT車站"
                 },
                 "MRTInt": {
-                    "displayName": "新加坡MRT換乘車站"
+                    "displayName": "新加坡MRT轉乘車站"
                 },
                 "jrEastBasic": {
                     "displayName": "JR東日本基本車站",
@@ -429,7 +430,7 @@
                     "textOneLine": "名稱在一行中",
                     "textVertical": "直排名稱",
                     "important": "重要車站",
-                    "lines": "轉乘線偏移"
+                    "lines": "轉乘綫偏移"
                 },
                 "jrEastImportant": {
                     "displayName": "JR東日本重要車站",
@@ -445,8 +446,8 @@
                     "tram": "有軌電車"
                 },
                 "qingdaoMetro": {
-                    "displayName": "青島地鐵基本車站",
-                    "isInt": "是換乘站"
+                    "displayName": "青島地鐵車站",
+                    "isInt": "是轉乘站"
                 },
                 "tokyoMetroBasic": {
                     "displayName": "東京地鐵基本車站",
@@ -458,10 +459,10 @@
                     "mereOffset": {
                         "displayName": "名稱微小偏移",
                         "none": "無",
-                        "left1": "左 (较少)",
-                        "left2": "左 (较大)",
-                        "right1": "右 (较少)",
-                        "right2": "右 (较大)",
+                        "left1": "左（較少）",
+                        "left2": "左（較大）",
+                        "right1": "右（較少）",
+                        "right2": "右（較大）",
                         "up": "向上",
                         "down": "向下"
                     },
@@ -472,7 +473,7 @@
                         "high": "高"
                     },
                     "align": {
-                        "displayName": "圖標排列方向",
+                        "displayName": "圖示排列方向",
                         "horizontal": "橫向",
                         "vertical": "縱向"
                     }
@@ -492,10 +493,10 @@
                     "shareTracksIndex": "軌道共享指數"
                 },
                 "londonTubeInt": {
-                    "displayName": "倫敦地鐵換乘車站"
+                    "displayName": "倫敦地鐵轉乘車站"
                 },
                 "londonRiverServicesInt": {
-                    "displayName": "倫敦河流服務換乘站"
+                    "displayName": "倫敦河流服務轉乘站"
                 },
                 "guangdongIntercityRailway": {
                     "displayName": "廣東城際鐵路車站",
@@ -507,7 +508,7 @@
                     "isLoop": "環綫車站"
                 },
                 "chongqingRTInt": {
-                    "displayName": "重慶軌道交通換乘車站",
+                    "displayName": "重慶軌道交通轉乘車站",
                     "textDistance": {
                         "x": "橫向文字距離",
                         "y": "縱向文字距離",
@@ -520,9 +521,9 @@
                     "open": "營運中"
                 },
                 "chongqingRTInt2021": {
-                    "displayName": "重慶軌道交通換乘車站（2021）",
+                    "displayName": "重慶軌道交通轉乘車站（2021）",
                     "isRapid": "快速/直快車停靠站",
-                    "isWide": "宽形站",
+                    "isWide": "寬形站",
                     "wideDirection": {
                         "displayName": "方向",
                         "vertical": "縱向",
@@ -536,13 +537,13 @@
                         "displayName": "車站類型",
                         "normal": "普通車站",
                         "branchTerminal": "支綫終點站",
-                        "joint": "共線換乘站",
+                        "joint": "共綫轉乘站",
                         "tram": "有軌電車站"
                     },
                     "rotation": "旋轉角度"
                 },
                 "chengduRTInt": {
-                    "displayName": "成都軌道交通換乘車站"
+                    "displayName": "成都軌道交通轉乘車站"
                 },
                 "osakaMetro": {
                     "displayName": "大阪地鐵站",
@@ -564,13 +565,13 @@
                     "displayName": "武漢軌道交通基本車站"
                 },
                 "wuhanRTInt": {
-                    "displayName": "武漢軌道交通換乘車站"
+                    "displayName": "武漢軌道交通轉乘車站"
                 },
                 "csmetroBasic": {
                     "displayName": "長沙軌道交通基本車站"
                 },
                 "csmetroInt": {
-                    "displayName": "長沙軌道交通換乘車站",
+                    "displayName": "長沙軌道交通轉乘車站",
                     "flipColor": "翻轉顏色"
                 },
                 "hzmetroBasic": {
@@ -578,8 +579,8 @@
                     "scale": "站名橫向縮放"
                 },
                 "hzmetroInt": {
-                    "displayName": "杭州地鐵換乘車站",
-                    "mirror": "圖標鏡像",
+                    "displayName": "杭州地鐵轉乘車站",
+                    "mirror": "圖示鏡像",
                     "scale": "站名橫向縮放"
                 },
                 "taipeiMetroBasic": {
@@ -602,7 +603,7 @@
                     "nameOffset": "站名位置",
                     "secondaryNameZh": "中文次要名稱",
                     "secondaryNameEn": "英文次要名稱",
-                    "secondaryNameOnNewLine": "換行顯示第二名稱",
+                    "secondaryNameOnNewLine": "換行顯示次要名稱",
                     "filled": "實心編號牌",
                     "align": "編號牌排列",
                     "horizontal": "橫向",
@@ -610,7 +611,7 @@
                 }
             },
             "lines": {
-                "reconcileId": "合並線段唯一標識符",
+                "reconcileId": "合併線段唯一識別碼",
                 "common": {
                     "offsetFrom": "起始點偏移",
                     "offsetTo": "結束點偏移",
@@ -655,13 +656,13 @@
                 },
                 "freeform": {
                     "displayName": "自由繪製線段",
-                    "outlineSettingsUnavailable": "可變寬度與兩端端頭設定暫未開放。",
-                    "controlPointHint": "拖動藍色控制點可調整路綫走向；雙擊路綫可在對應位置新增控制點，右擊藍色控制點可將其刪除。",
-                    "widthStops": "寬度控制點",
+                    "outlineSettingsUnavailable": "可變闊度與兩端端頭設定暫未開放。",
+                    "controlPointHint": "拖曳藍色控制點可調整路綫走向；按兩下路綫可在對應位置新增控制點，右擊藍色控制點可將其刪除。",
+                    "widthStops": "闊度控制點",
                     "widthStopIndex": "#",
                     "widthStopPosition": "位置 (%)",
-                    "widthStopWidth": "寬度 (px)",
-                    "baseWidthHint": "5px 是線段基準寬度",
+                    "widthStopWidth": "闊度 (px)",
+                    "baseWidthHint": "5px 是線段基準闊度",
                     "smoothing": "平滑度",
                     "startCap": "起點形狀",
                     "endCap": "終點形狀",
@@ -669,20 +670,20 @@
                     "flat": "平頭",
                     "arrow": "箭頭",
                     "arrowLength": "箭頭長度",
-                    "arrowWidth": "箭頭寬度"
+                    "arrowWidth": "箭頭闊度"
                 },
                 "singleColor": {
                     "displayName": "純色樣式"
                 },
                 "shmetroVirtualInt": {
-                    "displayName": "上海地鐵出站換乘樣式"
+                    "displayName": "上海地鐵出站轉乘樣式"
                 },
                 "shanghaiSuburbanRailway": {
                     "displayName": "上海市域鐵路樣式",
                     "isEnd": "結束區間"
                 },
                 "gzmtrVirtualInt": {
-                    "displayName": "廣州地鐵出站換乘樣式"
+                    "displayName": "廣州地鐵出站轉乘樣式"
                 },
                 "gzmtrLoop": {
                     "displayName": "廣州地鐵環綫樣式"
@@ -707,7 +708,7 @@
                 },
                 "river": {
                     "displayName": "河流樣式",
-                    "width": "寬度"
+                    "width": "闊度"
                 },
                 "mtrRaceDays": {
                     "displayName": "香港MTR賽馬日樣式"
@@ -728,7 +729,7 @@
                     "displayName": "新加坡MRT聖淘沙捷運樣式"
                 },
                 "mrtTapeOut": {
-                    "displayName": "新加坡MRT出站換乘樣式"
+                    "displayName": "新加坡MRT出站轉乘樣式"
                 },
                 "jrEastSingleColor": {
                     "displayName": "JR東日本單色樣式",
@@ -751,10 +752,10 @@
                     "displayName": "新加坡LRT純色樣式"
                 },
                 "londonTubeInternalInt": {
-                    "displayName": "倫敦地鐵內部換乘樣式"
+                    "displayName": "倫敦地鐵內部轉乘樣式"
                 },
                 "londonTube10MinWalk": {
-                    "displayName": "倫敦地鐵10分鐘步行換乘樣式"
+                    "displayName": "倫敦地鐵10分鐘步行轉乘樣式"
                 },
                 "londonTubeTerminal": {
                     "displayName": "倫敦地鐵終點站樣式"
@@ -787,7 +788,7 @@
                     "displayName": "重慶軌道交通環綫樣式"
                 },
                 "chengduRTOutsideFareGates": {
-                    "displayName": "成都軌道交通出閘換乘樣式"
+                    "displayName": "成都軌道交通出閘轉乘樣式"
                 },
                 "shinkansen": {
                     "displayName": "新幹線樣式"
@@ -796,7 +797,7 @@
                     "displayName": "通用樣式",
                     "layers": "線層",
                     "layer": "第{{index}}層",
-                    "width": "寬度",
+                    "width": "闊度",
                     "opacity": "不透明度",
                     "linecap": "線端形狀",
                     "linecapButt": "平頭",
@@ -805,7 +806,7 @@
                     "dash": "虛線長度",
                     "gap": "間隔長度",
                     "layerLimitWarning": "訂閱「$t(RMP_CLOUD)」可解鎖額外線層。",
-                    "addLayer": "添加線層",
+                    "addLayer": "新增線層",
                     "copyLayer": "複製線層",
                     "moveLayerUp": "上移線層",
                     "moveLayerDown": "下移線層",
@@ -829,13 +830,13 @@
             },
             "edges": {},
             "image": {
-                "importTitle": "影像面板",
-                "exportTitle": "附加影像到項目",
-                "local": "本地影像",
-                "server": "伺服器影像",
-                "add": "上載影像",
-                "error": "上載此影像失敗！",
-                "loading": "正在載入影像..."
+                "importTitle": "圖片面板",
+                "exportTitle": "將圖片附加到項目",
+                "local": "本機圖片",
+                "server": "伺服器圖片",
+                "add": "上載圖片",
+                "error": "上載此圖片失敗！",
+                "loading": "正在載入圖片..."
             },
             "footer": {
                 "duplicate": "製作副本"
@@ -869,11 +870,11 @@
             "unavailableLines": "複雜的路綫",
             "unassignedIntervals": "待分配區間",
             "assignInterval": "分配",
-            "unassignedHelp": "選擇新路綫或已有路綫，點擊「分配」整合區間。站點與連線保留在畫布上。",
+            "unassignedHelp": "選擇新路綫或已有路綫，點擊「分配」整合區間。車站與連線保留在畫布上。",
             "adjustInterval": "調整區間",
             "intervalDiagram": "路綫區間及支綫結構",
             "editInterval": "修改路綫區間",
-            "intervalHelp": "拖動起終點圓環預覽選區，也可使用方向鍵調整。點擊「分離」或「延長」才會提交，取消不會改變路綫。",
+            "intervalHelp": "拖曳起終點圓環預覽選區，也可使用方向鍵調整。點擊「分離」或「延長」才會提交，取消不會改變路綫。",
             "rangeStart": "起點",
             "rangeEnd": "終點",
             "referenceStation": "參考站",
@@ -882,26 +883,26 @@
             "path": "路徑",
             "branchHelp": "圖中顯示完整支綫結構。選擇路徑起終點，可將對應支綫展開為水平路徑並調整圓環。分離時其餘連通區間自動成為新路綫；延長時保留原路綫中所選路徑以外的支綫。",
             "junction": "分叉",
-            "noPath": "未找到站點路徑，請選擇其他起終點。",
+            "noPath": "未找到車站路徑，請選擇其他起終點。",
             "otherArc": "選擇另一段弧",
             "selection": "所選區間",
             "splitPreview": "分離後的路綫",
-            "properInterval": "請選擇至少兩個站點，且不能包含整條路綫。",
+            "properInterval": "請選擇至少兩個車站，且不能包含整條路綫。",
             "extendHelp": "虛線表示同色且相連的待分配區間。將圓環拖至這些區間，點擊「延長」即可加入所選路徑。",
             "extendPreview": "延長後的路綫",
             "extendProperInterval": "請選擇更短的區間或納入待分配區間，並保留目前路綫的至少一個區間。",
             "extend": "延長",
             "split": "分離",
             "invalidDate": "請輸入有效日期，格式為 YYYY-MM-DD。",
-            "insufficientStations": "此路綫需要至少兩個站點才能匯出。",
+            "insufficientStations": "此路綫需要至少兩個車站才能匯出。",
             "unsupportedTopology": "地鐵路綫圖產生器無法從所選起始站表達此拓撲，請更換起始站或先分離路綫。",
             "exportHelp": "資訊自動同步自路綫資訊設定。點擊對應路綫即可下載地鐵路綫圖產生器設定檔。",
             "downloadLine": "下載路綫",
             "unnamed": "未命名路綫",
-            "unnamedStation": "未命名站點"
+            "unnamedStation": "未命名車站"
         },
         "popoverHeader": "你正在瀏覽<1>{{environment}}</1>環境！",
-        "popoverBody": "我們正在測試最新的地鐵路綫圖繪製器。如果妳有任何建議，歡迎在 https://github.com/railmapgen/rmp/issues 上提出。",
+        "popoverBody": "我們正在測試最新的地鐵路綫圖繪製器。如果你有任何建議，歡迎在 https://github.com/railmapgen/rmp/issues 上提出。",
         "search": "搜尋車站",
         "edit": "編輯",
         "undo": "復原",
@@ -940,7 +941,7 @@
             "exportVideo": "匯出影片",
             "insert": "插入",
             "insertKeyframe": "關鍵幀",
-            "insertExitAnimation": "插入目前所選項目的離開動畫",
+            "insertExitAnimation": "插入目前所選項目的退場動畫",
             "insertFramePauseBefore": "幀前停頓",
             "insertFramePauseAfter": "幀後停頓",
             "insertLabel": "標註",
@@ -970,7 +971,7 @@
             "selectLineColor": "選擇路綫顏色",
             "selectDestNode": "在畫布中選擇終點車站",
             "noPathFound": "所選顏色在這兩站之間沒有找到路徑。",
-            "pathAdded": "成功將 {{count}} 個元素添加進軌道。",
+            "pathAdded": "成功將 {{count}} 個元素新增至軌道。",
             "pathAlreadyAdded": "此路徑中的所有元素都已存在於軌道中。",
             "cursorBefore": "將新增內容插入第 {{position}} 項之前",
             "cursorEnd": "將新增內容插入軌道末尾",
@@ -1021,10 +1022,10 @@
                 "done": "完成",
                 "cameraZoom": "顯示倍率",
                 "cameraZoomFull": "全螢幕（Full）",
-                    "lineInformationHint": "修改畫面標註中使用的路綫名稱、顏色和日期。",
-                    "editPositionsHint": "在預覽區域新增、排列並設定畫面標註模組。",
-                    "chooseFixedResources": "選擇固定資源",
-                    "fixedResourcesHint": "讓選取的節點和路綫區段從首幀起持續顯示。"
+                "lineInformationHint": "修改畫面標註中使用的路綫名稱、顏色和日期。",
+                "editPositionsHint": "在預覽區域新增、排列並設定畫面標註模組。",
+                "chooseFixedResources": "選擇固定資源",
+                "fixedResourcesHint": "讓選取的節點和路綫區段從首幀起持續顯示。"
             },
             "lineLabels": {
                 "title": "路綫標籤資訊",
@@ -1056,7 +1057,7 @@
                 "hint": "點按節點或路綫區段可加入選取，再次點按可移除。",
                 "selectedCount": "已選取 {{count}} 個資源",
                 "doneNoticeTitle": "固定資源已更新",
-                "doneNotice": "固定資源會從首幀起持續顯示至影片結束，對應的出現和退出片段已從軌道移除。取消固定不會還原原有片段，可依正常流程重新新增至軌道。",
+                "doneNotice": "固定資源會從首幀起持續顯示至影片結束，對應的出現和退場片段已從軌道移除。取消固定不會還原原有片段，可依正常流程重新新增至軌道。",
                 "done": "完成",
                 "previewLabel": "固定資源預覽"
             },
@@ -1117,7 +1118,8 @@
                     "center": "置中對齊",
                     "right": "靠右對齊"
                 }
-            }
+            },
+            "labelCaption": "標註：{{caption}}"
         },
         "mapToggle": {
             "show": "顯示地理地圖",
@@ -1131,23 +1133,23 @@
             "unknownError": "解析上載檔案時發生未知錯誤！請重試。",
             "gallery": "從畫廊匯入",
             "tutorial": "開始教程",
-            "importOK": "項目 {{id}} 已匯入。",
-            "importOKContent": "對此更改不滿意？可通過 Ctrl + Z 或撤銷按鈕進行撤銷。",
+            "importOK": "作品 {{id}} 已匯入。",
+            "importOKContent": "對此更改不滿意？可透過 Ctrl + Z 或復原按鈕進行復原。",
             "importFail": "無法匯入{{id}}。",
             "importFailContent": "找不到檔案。",
             "confirmOverwrite": {
                 "title": "確認覆蓋",
-                "body": "此操作將覆蓋當前項目。所有未保存的更改將丟失。確定要繼續嗎？",
+                "body": "此操作將覆蓋目前項目。所有未儲存的更改將遺失。確定要繼續嗎？",
                 "overwrite": "覆蓋",
                 "newerVersion": "警告：此存檔來自更新的版本（{{saveVersion}}），高於當前版本（{{currentVersion}}）。載入它可能會導致錯誤或未定義的行為。"
             },
             "otherPlatform": {
                 "title": "從其他工具匯入",
-                "desc": "從其他支持的工具匯入您的車站和路綫。",
+                "desc": "從其他支援的工具匯入你的車站和路綫。",
                 "step1": "上載",
                 "step2": "匯入",
                 "mode": {
-                    "desc": "將您的車站格式化為該城市的樣式。",
+                    "desc": "將你的車站格式化為該城市的樣式。",
                     "beijing": "北京",
                     "changsha": "長沙",
                     "chengdu": "成都",
@@ -1159,10 +1161,10 @@
                 },
                 "detected": "檢測到 AARC 存檔。準備匯入 {{x}} 個圖形節點和 {{y}} 條連接線。",
                 "lineMetadata": "包含 {{x}} 條鐵路綫路/區段，其中 {{y}} 個區段帶有開通日期。",
-                "error": "您提交的存檔不受支持。",
+                "error": "你提交的存檔不受支援。",
                 "next": "下一步",
                 "previous": "上一步",
-                "confirm": "清除當前並覆蓋"
+                "confirm": "清除目前並覆蓋"
             }
         },
         "download": {
@@ -1176,7 +1178,7 @@
                     "rendering": "渲染設定",
                     "sharing": "分享與授權"
                 },
-                "fps": "每秒影格數 (FPS)",
+                "fps": "每秒幀數 (FPS)",
                 "speed": "繪製速度",
                 "speedHint": "影片時長將根據路綫長度和繪製速度自動計算。",
                 "resolution": "影片解析度",
@@ -1203,7 +1205,7 @@
                     "mp4": "MP4"
                 },
                 "mp4Transparency": "MP4 不支援透明背景，將使用目前介面背景色。",
-                "error": "影片匯出失敗，請重試或降低解析度、影格率。",
+                "error": "影片匯出失敗，請重試或降低解析度、幀率。",
                 "noNodes": "無法匯出影片：圖中沒有節點。",
                 "unavailableLines": "目前地圖或普通模式下有些線段組合無法顯示。請調整這些組合後再匯出影片。"
             },
@@ -1234,11 +1236,11 @@
             "transparent": "透明背景",
             "scale": "縮放比例",
             "disabledScaleOptions": "影像對於此瀏覽器來說太大。",
-            "disabledScaleOptionsSolution": "<link1>訂閱「$t(RMP_EXPORT)」</link1>並<link2>下載</link2>我們的桌面應用程式以呈現大型影像。",
+            "disabledScaleOptionsSolution": "<link1>訂閱「$t(RMP_EXPORT)」</link1>並<link2>下載</link2>我們的桌面應用程式以繪製大型圖片。",
             "imageTooBig": "圖像太大，您的瀏覽器無法生成！",
             "isSystemFontsOnly": "僅用系統字體（字體顯示可能不一致）。",
             "shareInfo1": "當我分享此圖片時我會附上",
-            "shareInfo2": "和它的鏈接。",
+            "shareInfo2": " 和它的連結。",
             "termsAndConditions": "條款及細則",
             "termsAndConditionsInfo": "我同意",
             "period": "。",
@@ -1248,9 +1250,9 @@
         "donation": {
             "title": "捐款",
             "openCollective": "Open Collective",
-            "viaUSD": "通過PayPal或Visa卡捐贈美元",
-            "afdian": "爱发电",
-            "viaCNY": "通過支付寶或微信捐贈人民幣"
+            "viaUSD": "透過 PayPal 或 Visa 卡捐贈美元。",
+            "afdian": "愛發電",
+            "viaCNY": "透過支付寶或微信捐贈人民幣。"
         },
         "settings": {
             "title": "設定",
@@ -1280,9 +1282,9 @@
                 "title": "偏好",
                 "mapEnabled": "顯示地理地圖圖層",
                 "keepLastPath": "在下一次操作中持續畫線段直到點擊背景",
-                "autoParallel": "自動將新段線設定為與現有線段平行",
+                "autoParallel": "自動將新線段設定為與現有線段平行",
                 "randomStationNames": {
-                    "title": "創建時的站名",
+                    "title": "建立時的站名",
                     "default": "預設",
                     "empty": "空值",
                     "shmetro": "上海",
@@ -1298,7 +1300,7 @@
                 "gridline": "顯示網格參考線",
                 "snapline": "磁性吸附到參考線",
                 "predictNextNode": "當選擇一個節點時預測下一個節點",
-                "autoChangeStationType": "自動切換基本車站與換乘車站",
+                "autoChangeStationType": "自動切換基本車站與轉乘車站",
                 "disableMapPerformanceOptimization": "停用地圖效能最佳化",
                 "mapPerformanceOptimizationProgress": "已最佳化：{{optimized}}/{{total}}",
                 "disableWarningChangeType": "更改車站或線段類型時禁用警告"
@@ -1311,11 +1313,11 @@
                 "s": "框選。",
                 "c": "啟用或停用磁性佈局。",
                 "arrows": "稍微移動畫布。",
-                "ijkl": "稍微移動所選站點。",
+                "ijkl": "稍微移動所選車站。",
                 "rotate": "順時針旋轉所選節點（按住 Alt 為 5° 步進）。",
                 "shift": "多選",
-                "alt": "拖動時按下以臨時停用自動吸附。",
-                "delete": "刪除所選站點。",
+                "alt": "拖曳時按下以臨時停用自動吸附。",
+                "delete": "刪除所選車站。",
                 "cut": "剪下",
                 "copy": "複製",
                 "paste": "貼上",
@@ -1325,7 +1327,7 @@
             "procedures": {
                 "title": "過程",
                 "translate": {
-                    "title": "轉化節點坐標",
+                    "title": "平移節點坐標",
                     "content": "將以下偏移加到所有節點的x和y上：",
                     "x": "橫坐標",
                     "y": "縱坐標"
@@ -1385,25 +1387,25 @@
                     "importTitle": "上載大師節點參數",
                     "importFrom": "使用匯入的樣式",
                     "importOther": "匯入新樣式",
-                    "importParam": "貼上配置信息"
+                    "importParam": "貼上設定資訊"
                 }
             },
             "telemetry": {
                 "title": "遙測",
-                "info": "為了協助改進地鐵路綫圖繪製器並激勵貢獻者提升項目，我們透過 Google Analytics 收集匿名使用數據。這些數據僅用於提升用戶體驗及優化工具功能，絕不會與第三方共享。",
+                "info": "為了協助改進地鐵路綫圖繪製器並激勵貢獻者提升項目，我們透過 Google Analytics 收集匿名使用資料。這些資料僅用於提升使用體驗及優化工具功能，絕不會與第三方共享。",
                 "essential": "基本",
                 "essentialTooltip": "在地鐵路綫圖工具組中更改此全域設定",
-                "essentialInfo": "地鐵路綫圖繪製器收集一些基本使用數據，以協助我們了解用戶如何及何時與工具互動。請放心，我們絕不收集任何可識別個人身份的資訊或您的項目數據。",
-                "essentialLink": "點擊此連結查看 Google Analytics 可能收集的詳細字段。",
+                "essentialInfo": "地鐵路綫圖繪製器收集一些基本使用資料，以協助我們了解使用者如何及何時與工具互動。請放心，我們絕不收集任何可識別個人身分的資訊或你的項目資料。",
+                "essentialLink": "點擊此連結檢視 Google Analytics 可能收集的詳細欄位。",
                 "additional": "附加",
-                "additionalInfo": "地鐵路綫圖繪製器還會收集與互動有關的數據，例如創建項目或新增站點等操作。這些額外數據同樣是匿名的，僅用於統計分析以協助我們改進工具。"
+                "additionalInfo": "地鐵路綫圖繪製器還會收集與互動有關的資料，例如建立項目或新增車站等操作。這些額外資料同樣是匿名的，僅用於統計分析以協助我們改進工具。"
             }
         },
         "about": {
             "title": "關於",
             "rmp": "地鐵路綫圖繪製器",
             "railmapgen": "地鐵路綫圖工具組項目",
-            "desc": "通過自由拖動來自不同城市的車站並以 90 或 135 度圓角線段將它們連接起來，設計您自己的鐵路地圖！",
+            "desc": "透過自由拖曳來自不同城市的車站並以 90 或 135 度圓角線段將它們連接起來，設計你自己的路綫圖！",
             "content1": "謹以此紀念我們曾擁有的自由與平等。",
             "content2": "06/01/2022於上海",
             "contributors": "貢獻者",
@@ -1414,7 +1416,7 @@
             "Minwtraft": "特別感謝他勤奮工作，確保廣州地鐵站與原始設計相符。",
             "contactUs": "聯絡我們",
             "github": "項目儲存庫",
-            "githubContent": "遇到問題？在這裡搜索或提出問題！",
+            "githubContent": "遇到問題？在這裏搜尋或提出議題！",
             "zulip": "Zulip 社群",
             "zulipContent": "加入我們的 Zulip 社群！"
         }
@@ -1454,7 +1456,7 @@
             "reset": "重設",
             "type": "類型",
             "enabled": "顯示",
-            "widthScale": "寬度倍率",
+            "widthScale": "闊度倍率",
             "roads": {
                 "title": "道路",
                 "casingColor": "描邊",
@@ -1516,5 +1518,20 @@
         "parallelLimit": "免費可使用 {{count}} 條平行線段，訂閱「$t(RMP_CLOUD)」後不限數量。",
         "redeem": "點擊前往兌換訂閱。",
         "redeemNamed": "兌換{{subscription}}"
-    }
+    },
+    "Failed to load fonts. Fonts in the exported PNG will be missing.": "字型載入失敗，匯出的 PNG 將缺少對應字型。",
+    "Help": "說明",
+    "Menu": "選單",
+    "Missing from current graph": "目前圖中缺失",
+    "New": "新功能",
+    "Unsupported configuration!": "不支援此設定！",
+    "Upload JSON file": "上載 JSON 檔案",
+    "Zoom": "顯示倍率",
+    "Zoom in": "放大",
+    "Zoom out": "縮小",
+    "colorA": "顏色 A",
+    "colorB": "顏色 B",
+    "open details panel": "開啟詳情面板",
+    "previous": "上一步",
+    "upload": "上載"
 }

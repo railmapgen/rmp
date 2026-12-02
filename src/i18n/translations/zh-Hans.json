@@ -380,8 +380,8 @@
                 },
                 "gzmtrInt2024": {
                     "displayName": "广州地铁换乘车站（2024）",
-                    "columns": "站点列数",
-                    "topHeavy": "优先将更多站点放在上方",
+                    "columns": "车站列数",
+                    "topHeavy": "优先将更多车站放在上方",
                     "anchorAt": "锚点位置",
                     "anchorAtNone": "中心",
                     "osiPosition": "出站换乘",
@@ -401,7 +401,8 @@
                     "scale": "站名横向缩放"
                 },
                 "mtr": {
-                    "displayName": "香港MTR车站"
+                    "displayName": "香港MTR车站",
+                    "rotate": "图标旋转角度"
                 },
                 "suzhouRTBasic": {
                     "displayName": "苏州轨道交通基本车站",
@@ -602,7 +603,7 @@
                     "nameOffset": "站名位置",
                     "secondaryNameZh": "中文次要名称",
                     "secondaryNameEn": "英文次要名称",
-                    "secondaryNameOnNewLine": "换行展示第二名称",
+                    "secondaryNameOnNewLine": "换行展示次要名称",
                     "filled": "实心编号牌",
                     "align": "编号牌排列",
                     "horizontal": "横向",
@@ -656,7 +657,7 @@
                 "freeform": {
                     "displayName": "自由绘制线段",
                     "outlineSettingsUnavailable": "可变宽度和两端端头设置暂未开放。",
-                    "controlPointHint": "拖动蓝色控制点可调整线路走向；双击线路可在对应位置添加控制点，右击蓝色控制点可将其删除。",
+                    "controlPointHint": "拖动蓝色控制点可调整线段走向；双击线段可在对应位置添加控制点，右击蓝色控制点可将其删除。",
                     "widthStops": "宽度控制点",
                     "widthStopIndex": "#",
                     "widthStopPosition": "位置 (%)",
@@ -829,13 +830,13 @@
             },
             "edges": {},
             "image": {
-                "importTitle": "图像面板",
-                "exportTitle": "将图像附加到项目",
-                "local": "本地图像",
-                "server": "服务器图像",
-                "add": "上传图像",
-                "error": "上传该图像失败！",
-                "loading": "正在加载图像..."
+                "importTitle": "图片面板",
+                "exportTitle": "将图片附加到项目",
+                "local": "本地图片",
+                "server": "服务器图片",
+                "add": "上传图片",
+                "error": "上传该图片失败！",
+                "loading": "正在加载图片..."
             },
             "footer": {
                 "duplicate": "创建副本"
@@ -869,7 +870,7 @@
             "unavailableLines": "复杂的线路",
             "unassignedIntervals": "待分配区间",
             "assignInterval": "分配",
-            "unassignedHelp": "选择新线路或已有线路，点击“分配”整合区间。站点和连线保留在画布上。",
+            "unassignedHelp": "选择新线路或已有线路，点击“分配”整合区间。车站和连线保留在画布上。",
             "adjustInterval": "调整区间",
             "intervalDiagram": "线路区间及支线结构",
             "editInterval": "修改线路区间",
@@ -882,23 +883,23 @@
             "path": "路径",
             "branchHelp": "图中显示完整支线结构。选择路径起终点，可将对应支线展开为水平路径并调整圆环。分离时其余连通区间自动成为新线路；延长时保留原线路中所选路径以外的支线。",
             "junction": "分叉",
-            "noPath": "未找到站点路径，请选择其他起终点。",
+            "noPath": "未找到车站路径，请选择其他起终点。",
             "otherArc": "选择另一段弧",
             "selection": "所选区间",
             "splitPreview": "分离后的线路",
-            "properInterval": "请选择至少两个站点，且不能包含整条线路。",
+            "properInterval": "请选择至少两个车站，且不能包含整条线路。",
             "extendHelp": "虚线表示同色且相连的待分配区间。将圆环拖至这些区间，点击“延长”即可加入所选路径。",
             "extendPreview": "延长后的线路",
             "extendProperInterval": "请选择更短的区间或纳入待分配区间，并保留当前线路的至少一个区间。",
             "extend": "延长",
             "split": "分离",
             "invalidDate": "请输入有效日期，格式为 YYYY-MM-DD。",
-            "insufficientStations": "此线路需要至少两个站点才能导出。",
+            "insufficientStations": "此线路需要至少两个车站才能导出。",
             "unsupportedTopology": "地铁线路图生成器无法从所选起始站表达此拓扑，请更换起始站或先分离线路。",
             "exportHelp": "信息自动同步自线路信息设置。点击对应线路即可下载地铁线路图生成器配置文件。",
             "downloadLine": "下载线路",
             "unnamed": "未命名线路",
-            "unnamedStation": "未命名站点"
+            "unnamedStation": "未命名车站"
         },
         "popoverHeader": "你正在浏览<1>{{environment}}</1>环境！",
         "popoverBody": "我们正在测试最新的地铁线路图绘制器。如果你有任何建议，欢迎在 https://github.com/railmapgen/rmp/issues 上提出。",
@@ -940,12 +941,12 @@
             "exportVideo": "导出视频",
             "insert": "插入",
             "insertKeyframe": "关键帧",
-            "insertExitAnimation": "插入当前所选项的退出动画",
+            "insertExitAnimation": "插入当前所选项的退场动画",
             "insertFramePauseBefore": "帧前停顿",
             "insertFramePauseAfter": "帧后停顿",
             "insertLabel": "标注",
             "editLabel": "编辑标注",
-            "labelText": "标注文本",
+            "labelText": "标注文字",
             "saveLabel": "保存",
             "insertAudio": "音频",
             "audioTrack": "音频轨道",
@@ -1021,10 +1022,10 @@
                 "done": "完成",
                 "cameraZoom": "显示倍率",
                 "cameraZoomFull": "全屏（Full）",
-                    "lineInformationHint": "修改画面标注中使用的线路名称、颜色和日期。",
-                    "editPositionsHint": "在预览区域添加、排列并设置画面标注模块。",
-                    "chooseFixedResources": "选择固定资源",
-                    "fixedResourcesHint": "让选中的节点和线路区段从首帧起持续显示。"
+                "lineInformationHint": "修改画面标注中使用的线路名称、颜色和日期。",
+                "editPositionsHint": "在预览区域添加、排列并设置画面标注模块。",
+                "chooseFixedResources": "选择固定资源",
+                "fixedResourcesHint": "让选中的节点和线路区段从首帧起持续显示。"
             },
             "lineLabels": {
                 "title": "线路标签信息",
@@ -1056,7 +1057,7 @@
                 "hint": "点按节点或线路区段可加入选择，再次点按可移除。",
                 "selectedCount": "已选择 {{count}} 个资源",
                 "doneNoticeTitle": "固定资源已更新",
-                "doneNotice": "固定资源会从首帧起持续显示至视频结束，对应的出现和退出片段已从轨道移除。取消固定不会恢复原有片段，可按正常流程重新添加到轨道。",
+                "doneNotice": "固定资源会从首帧起持续显示至视频结束，对应的出现和退场片段已从轨道移除。取消固定不会恢复原有片段，可按正常流程重新添加到轨道。",
                 "done": "完成",
                 "previewLabel": "固定资源预览"
             },
@@ -1117,7 +1118,8 @@
                     "center": "居中对齐",
                     "right": "右对齐"
                 }
-            }
+            },
+            "labelCaption": "标注：{{caption}}"
         },
         "mapToggle": {
             "show": "显示地理地图",
@@ -1311,11 +1313,11 @@
                 "s": "框选。",
                 "c": "启用或停用磁性布局。",
                 "arrows": "稍微移动画布。",
-                "ijkl": "稍微移动所选站点。",
+                "ijkl": "稍微移动所选车站。",
                 "rotate": "顺时针旋转所选节点（按住 Alt 为 5° 步进）。",
                 "shift": "多选",
                 "alt": "拖动时按下临时停用磁性布局。",
-                "delete": "删除所选站点。",
+                "delete": "删除所选车站。",
                 "cut": "剪切",
                 "copy": "复制",
                 "paste": "粘贴",
@@ -1325,7 +1327,7 @@
             "procedures": {
                 "title": "过程",
                 "translate": {
-                    "title": "转化节点坐标",
+                    "title": "平移节点坐标",
                     "content": "将以下偏移加到所有节点的x和y上：",
                     "x": "横坐标",
                     "y": "纵坐标"
@@ -1396,14 +1398,14 @@
                 "essentialInfo": "地铁线路图绘制器收集一些基本使用数据，以帮助我们了解用户如何以及何时与工具交互。请放心，我们从不收集任何可识别个人身份的信息或您的项目数据。",
                 "essentialLink": "点击此链接查看Google Analytics可能收集的详细字段。",
                 "additional": "附加",
-                "additionalInfo": "地铁线路图绘制器还会收集有关交互的数据，例如项目创建或站点添加等操作。这些额外数据同样是匿名的，仅用于统计分析以帮助我们改进工具。"
+                "additionalInfo": "地铁线路图绘制器还会收集有关交互的数据，例如项目创建或车站添加等操作。这些额外数据同样是匿名的，仅用于统计分析以帮助我们改进工具。"
             }
         },
         "about": {
             "title": "关于",
             "rmp": "地铁线路图绘制器",
             "railmapgen": "地铁线路图工具包项目",
-            "desc": "通过自由拖动来自不同城市的车站并以 90 或 135 度圆角线段将它们连接起来，设计您自己的铁路地图！",
+            "desc": "通过自由拖动来自不同城市的车站并以 90 或 135 度圆角线段将它们连接起来，设计您自己的线路图！",
             "content1": "谨以此纪念我们曾拥有的自由与平等。",
             "content2": "06/01/2022于上海",
             "contributors": "贡献者",
@@ -1516,5 +1518,20 @@
         "parallelLimit": "免费可使用 {{count}} 条平行线段，订阅「$t(RMP_CLOUD)」后不限数量。",
         "redeem": "点击前往兑换订阅。",
         "redeemNamed": "兑换{{subscription}}"
-    }
+    },
+    "Failed to load fonts. Fonts in the exported PNG will be missing.": "字体加载失败，导出的 PNG 将缺少对应字体。",
+    "Help": "帮助",
+    "Menu": "菜单",
+    "Missing from current graph": "当前图中缺失",
+    "New": "新功能",
+    "Unsupported configuration!": "不支持此配置！",
+    "Upload JSON file": "上传 JSON 文件",
+    "Zoom": "显示倍率",
+    "Zoom in": "放大",
+    "Zoom out": "缩小",
+    "colorA": "颜色 A",
+    "colorB": "颜色 B",
+    "open details panel": "打开详情面板",
+    "previous": "上一步",
+    "upload": "上传"
 }

@@ -108,10 +108,10 @@
                     "displayName": "Beijing Subway text line badge"
                 },
                 "berlinSBahnLineBadge": {
-                    "displayName": "Berlin S Bahn line badge"
+                    "displayName": "Berlin S-Bahn line badge"
                 },
                 "berlinUBahnLineBadge": {
-                    "displayName": "Berlin U Bahn line badge"
+                    "displayName": "Berlin U-Bahn line badge"
                 },
                 "suzhouRTNumLineBadge": {
                     "displayName": "Suzhou Rail Transit num line badge",
@@ -209,8 +209,8 @@
                     "railway": "Railway",
                     "railway_2024": "Railway 2024",
                     "hsr": "High-speed rail",
-                    "airport_hk": "Airport Hongkong",
-                    "disney_hk": "Disney Hongkong",
+                    "airport_hk": "Airport Hong Kong",
+                    "disney_hk": "Disney Hong Kong",
                     "ngong_ping_360": "Ngong Ping 360",
                     "tiananmen": "Tiananmen",
                     "airport_bj": "Airport Beijing",
@@ -274,9 +274,9 @@
                     "language": "Font family in which language",
                     "zh": "Chinese",
                     "en": "English",
-                    "mtr_zh": "Hongkong MTR Chinese",
-                    "mtr_en": "Hongkong MTR English",
-                    "berlin": "Berlin S/U Bahn",
+                    "mtr_zh": "Hong Kong MTR Chinese",
+                    "mtr_en": "Hong Kong MTR English",
+                    "berlin": "Berlin S/U-Bahn",
                     "mrt": "Singapore MRT",
                     "jreast_ja": "JR East Japanese",
                     "jreast_en": "JR East English",
@@ -401,7 +401,7 @@
                     "scale": "Names horizontal scale"
                 },
                 "mtr": {
-                    "displayName": "Hongkong MTR station",
+                    "displayName": "Hong Kong MTR station",
                     "rotate": "Icon rotation"
                 },
                 "suzhouRTBasic": {
@@ -436,7 +436,7 @@
                     "displayName": "JR East important station",
                     "textVertical": "Vertical names",
                     "mostImportant": "Most important station",
-                    "minLength": "Minimal length of the station"
+                    "minLength": "Minimum length of the station"
                 },
                 "foshanMetroBasic": {
                     "displayName": "Foshan Metro basic station",
@@ -457,7 +457,7 @@
                 "tokyoMetroInt": {
                     "displayName": "Tokyo Metro interchange station",
                     "mereOffset": {
-                        "displayName": "Names mere offset",
+                        "displayName": "Minor name offset",
                         "none": "None",
                         "left1": "Left (less)",
                         "left2": "Left (more)",
@@ -479,7 +479,7 @@
                     }
                 },
                 "londonTubeCommon": {
-                    "stepFreeAccess": "Step free access",
+                    "stepFreeAccess": "Step-free access",
                     "stepFreeAccessNone": "None",
                     "stepFreeAccessTrain": "From street to train",
                     "stepFreeAccessPlatform": "From street to platform"
@@ -711,16 +711,16 @@
                     "width": "Width"
                 },
                 "mtrRaceDays": {
-                    "displayName": "Hongkong MTR race days style"
+                    "displayName": "Hong Kong MTR race days style"
                 },
                 "mtrLightRail": {
-                    "displayName": "Hongkong MTR light rail style"
+                    "displayName": "Hong Kong MTR light rail style"
                 },
                 "mtrUnpaidArea": {
-                    "displayName": "Hongkong MTR unpaid area style"
+                    "displayName": "Hong Kong MTR unpaid area style"
                 },
                 "mtrPaidArea": {
-                    "displayName": "Hongkong MTR paid area style"
+                    "displayName": "Hong Kong MTR paid area style"
                 },
                 "mrtUnderConstruction": {
                     "displayName": "Singapore MRT under construction style"
@@ -755,7 +755,7 @@
                     "displayName": "London Underground internal interchange style"
                 },
                 "londonTube10MinWalk": {
-                    "displayName": "London Underground under a 10 minute walk interchange style"
+                    "displayName": "London Underground under a 10-minute walk interchange style"
                 },
                 "londonTubeTerminal": {
                     "displayName": "London Underground terminal style"
@@ -763,8 +763,8 @@
                 "londonRail": {
                     "displayName": "London rail style",
                     "limitedService": "Limited service/Peak hours only",
-                    "colorBackground": "Colour background",
-                    "colorForeground": "Colour foreground"
+                    "colorBackground": "Background colour",
+                    "colorForeground": "Foreground colour"
                 },
                 "londonSandwich": {
                     "displayName": "London sandwich style"
@@ -1022,10 +1022,10 @@
                 "done": "Done",
                 "cameraZoom": "Zoom",
                 "cameraZoomFull": "Full",
-                    "lineInformationHint": "Customize the line names, colours and dates shown in annotations.",
-                    "editPositionsHint": "Add, arrange and configure annotation modules in the preview.",
-                    "chooseFixedResources": "Choose fixed resources",
-                    "fixedResourcesHint": "Keep selected nodes and line sections visible from the first frame."
+                "lineInformationHint": "Customize the line names, colours and dates shown in annotations.",
+                "editPositionsHint": "Add, arrange and configure annotation modules in the preview.",
+                "chooseFixedResources": "Choose fixed resources",
+                "fixedResourcesHint": "Keep selected nodes and line sections visible from the first frame."
             },
             "lineLabels": {
                 "title": "Line label information",
@@ -1133,10 +1133,10 @@
             "unknownError": "Unknown error occurred while parsing the uploaded file! Please try again.",
             "gallery": "Import from gallery",
             "tutorial": "Start tutorial",
-            "importOK": "Template {{id}} imported.",
+            "importOK": "Work {{id}} imported.",
             "importOKContent": "Not satisfied with this change? Undo via Ctrl + Z or the undo button.",
-            "importFail": "Fail to import {{id}}.",
-            "importFailContent": "The file can not be found.",
+            "importFail": "Failed to import {{id}}.",
+            "importFailContent": "The file cannot be found.",
             "confirmOverwrite": {
                 "title": "Confirm overwrite",
                 "body": "This action will overwrite your current project. Any unsaved changes will be lost. Are you sure you want to continue?",
@@ -1251,7 +1251,7 @@
             "title": "Donation",
             "openCollective": "Open Collective",
             "viaUSD": "Donate in USD via PayPal or Visa card.",
-            "afdian": "爱发电",
+            "afdian": "Afdian",
             "viaCNY": "Donate in CNY via Alipay or WeChat Pay."
         },
         "settings": {
@@ -1372,7 +1372,7 @@
                 "updateColor": {
                     "title": "Update colour",
                     "content": "Update all colours with their latest value.",
-                    "success": "Successfully update all colours.",
+                    "success": "Successfully updated all colours.",
                     "error": "Error in updating all colours: {{e}}."
                 },
                 "masterManager": {
@@ -1398,7 +1398,7 @@
                 "essentialInfo": "Rail Map Painter collects essential usage data that helps us understand how and when users interact with the tool. Rest assured, no personally identifiable information or data from your projects is ever collected.",
                 "essentialLink": "Click this link to see detailed fields that Google Analytics may collect.",
                 "additional": "Additional",
-                "additionalInfo": "Rail Map Painter also gathers data on interactions, such as project creation or station addition, when you input. These additional data is also anonymous and are only used for statistical analysis to help us make the tool better."
+                "additionalInfo": "Rail Map Painter also gathers data on interactions, such as project creation or station addition, when you input. This additional data is also anonymous and is only used for statistical analysis to help us make the tool better."
             }
         },
         "about": {
