@@ -5,8 +5,8 @@
     "cancel": "Cancel",
     "apply": "Apply",
     "copy": "Copy",
-    "copyAttrs": "Copy Specific Attributes",
-    "pasteAttrs": "Paste Specific Attributes",
+    "copyAttrs": "Copy specific attributes",
+    "pasteAttrs": "Paste specific attributes",
     "remove": "Delete",
     "close": "Close",
     "noShowAgain": "Don't show again",
@@ -16,7 +16,7 @@
             "showLess": "Show less",
             "showOnlyFavorites": "Show only favorites",
             "section": {
-                "lineDrawing": "Line Drawing",
+                "lineDrawing": "Line drawing",
                 "lineStyles": "Line style",
                 "stations": "Station",
                 "miscellaneousNodes": "Miscellaneous node"
@@ -49,7 +49,7 @@
             "multipleSelection": {
                 "title": "Multiple selection",
                 "change": "Change selected attributes",
-                "selected": "Selected Objects:",
+                "selected": "Selected objects:",
                 "show": "Show",
                 "station": "Station",
                 "miscNode": "Miscellaneous node",
@@ -58,22 +58,22 @@
             },
             "changeStationTypeContent": "Changing station's type will remove all attributes from the station except its names.",
             "changeLineTypeContent": "Changing line's type will remove all attributes from the line.",
-            "changeType": "Change Type",
+            "changeType": "Change type",
             "nodePosition": {
-                "title": "Node Position",
+                "title": "Node position",
                 "pos": {
                     "x": "Coordinate X",
                     "y": "Coordinate Y"
                 }
             },
             "lineExtremities": {
-                "title": "Line Extremities",
+                "title": "Line extremities",
                 "source": "Start point",
                 "target": "End point",
-                "sourceName": "Source Name",
-                "targetName": "Target Name"
+                "sourceName": "Source name",
+                "targetName": "Target name"
             },
-            "specificAttrsTitle": "Specific Attributes",
+            "specificAttrsTitle": "Specific attributes",
             "unknown": {
                 "error": "Oops :( We can't recognize this {{category}}. Maybe it is created in a newer version.",
                 "node": "Node",
@@ -146,7 +146,7 @@
                     "crosshatchPatternFill": "Fill with crosshatch pattern"
                 },
                 "qingdaoMetroNumLineBadge": {
-                    "displayName": "Qingdao Metro Num line badge",
+                    "displayName": "Qingdao Metro num line badge",
                     "numEn": "Line number in English",
                     "showText": "Show text"
                 },
@@ -170,7 +170,7 @@
                     "noItems": "No badges"
                 },
                 "chengduRTLineBadge": {
-                    "displayName": "Chengdu Rail Transit Line Badge",
+                    "displayName": "Chengdu Rail Transit line badge",
                     "badgeType": {
                         "displayName": "Type",
                         "normal": "Standard",
@@ -214,13 +214,13 @@
                     "ngong_ping_360": "Ngong Ping 360",
                     "tiananmen": "Tiananmen",
                     "airport_bj": "Airport Beijing",
-                    "bus_terminal_suzhou": "Bus Terminal Suzhou",
+                    "bus_terminal_suzhou": "Bus terminal Suzhou",
                     "railway_suzhou": "Railway Suzhou",
-                    "bus_interchange": "Bus Interchange",
+                    "bus_interchange": "Bus interchange",
                     "airport_sg": "Changi Airport",
-                    "cruise_centre": "Cruise Centre",
+                    "cruise_centre": "Cruise centre",
                     "sentosa_express": "Sentosa Express",
-                    "cable_car": "Cable Car",
+                    "cable_car": "Cable car",
                     "merlion": "Merlion",
                     "marina_bay_sands": "Marina Bay Sands",
                     "gardens_by_the_bay": "Gardens by the Bay",
@@ -228,8 +228,8 @@
                     "esplanade": "Esplanade",
                     "airport_qingdao": "Airport Qingdao",
                     "railway_qingdao": "Railway Qingdao",
-                    "coach_station_qingdao": "Coach Station Qingdao",
-                    "cruise_terminal_qingdao": "Cruise Terminal Qingdao",
+                    "coach_station_qingdao": "Coach station Qingdao",
+                    "cruise_terminal_qingdao": "Cruise terminal Qingdao",
                     "tram_qingdao": "Tram Qingdao",
                     "airport_guangzhou": "Airport Guangzhou",
                     "railway_guangzhou": "Railway Guangzhou",
@@ -239,13 +239,13 @@
                     "coach_station_london": "Victoria Coach Station",
                     "airport_chongqing": "Airport Chongqing",
                     "railway_chongqing": "Railway Chongqing",
-                    "coach_station_chongqing": "Coach Station Chongqing",
-                    "bus_station_chongqing": "Bus Station Chongqing",
-                    "shipping_station_chongqing": "Shipping Station Chongqing",
+                    "coach_station_chongqing": "Coach station Chongqing",
+                    "bus_station_chongqing": "Bus station Chongqing",
+                    "shipping_station_chongqing": "Shipping station Chongqing",
                     "airport_chengdu": "Airport Chengdu",
                     "railway_chengdu": "Railway Chengdu",
                     "railway_taiwan": "Railway Taiwan",
-                    "hsr_taiwan": "High Speed Railway Taiwan",
+                    "hsr_taiwan": "High speed railway Taiwan",
                     "railway_shenzhen": "Railway Shenzhen",
                     "intercity_shenzhen": "Intercity Shenzhen",
                     "ferry_shenzhen": "Ferry Shenzhen",
@@ -254,7 +254,7 @@
                     "railway_wuhan": "Railway Wuhan",
                     "airport_wuhan": "Airport Wuhan",
                     "airport_taipei": "Airport (Taipei)",
-                    "hsr_taipei": "High Speed Rail (Taipei)",
+                    "hsr_taipei": "High speed rail (Taipei)",
                     "railway_taipei": "Taiwan Railway (Taipei)",
                     "taoyuan_airport_mrt": "Taoyuan Airport MRT (Taipei)",
                     "hot_spring_taipei": "Hot spring (Taipei)"
@@ -549,15 +549,15 @@
                     "displayName": "Osaka Metro station",
                     "stationType": "Station type",
                     "normalType": "Normal station",
-                    "throughType": "Through-train Station",
-                    "oldName": "Old Station Name",
-                    "nameVertical": "Name Vertical Display",
-                    "stationVertical": "Station Vertical Layout",
-                    "nameOverallPosition": "Name Overall Position",
-                    "nameOffsetPosition": "Name Offset Position",
-                    "nameMaxWidth": "Japanese Name Length",
-                    "oldNameMaxWidth": "Old Station Name Length",
-                    "translationMaxWidth": "English Name Length",
+                    "throughType": "Through-train station",
+                    "oldName": "Old station name",
+                    "nameVertical": "Name vertical display",
+                    "stationVertical": "Station vertical layout",
+                    "nameOverallPosition": "Name overall position",
+                    "nameOffsetPosition": "Name offset position",
+                    "nameMaxWidth": "Japanese name length",
+                    "oldNameMaxWidth": "Old station name length",
+                    "translationMaxWidth": "English name length",
                     "up": "Up",
                     "down": "Down"
                 },
@@ -613,14 +613,14 @@
             "lines": {
                 "reconcileId": "Reconcile ID",
                 "common": {
-                    "offsetFrom": "Offset From",
-                    "offsetTo": "Offset To",
-                    "startFrom": "Start From",
-                    "startAngle": "Start Angle",
-                    "endAngle": "End Angle",
+                    "offsetFrom": "Offset from",
+                    "offsetTo": "Offset to",
+                    "startFrom": "Start from",
+                    "startAngle": "Start angle",
+                    "endAngle": "End angle",
                     "from": "Start point",
                     "to": "End point",
-                    "roundCornerFactor": "Round Corner Factor",
+                    "roundCornerFactor": "Round corner factor",
                     "parallelDisabled": "Some attributes are disabled as this line is parallel.",
                     "changeInBaseLine": "Change them in the base line:",
                     "reconcileDisabled": "Offsets are disabled because this line is part of a reconcile chain. The chain renders as a single combined path.",
@@ -729,7 +729,7 @@
                     "displayName": "Singapore MRT Sentosa Express style"
                 },
                 "mrtTapeOut": {
-                    "displayName": "Singapore MRT Tap Out to Transfer style"
+                    "displayName": "Singapore MRT tap out to transfer style"
                 },
                 "jrEastSingleColor": {
                     "displayName": "JR East single colour style",
@@ -762,7 +762,7 @@
                 },
                 "londonRail": {
                     "displayName": "London rail style",
-                    "limitedService": "Limited service/Peak hours only",
+                    "limitedService": "Limited service/peak hours only",
                     "colorBackground": "Background colour",
                     "colorForeground": "Foreground colour"
                 },
@@ -1164,7 +1164,7 @@
                 "error": "The save file you submitted is not supported.",
                 "next": "Next",
                 "previous": "Previous",
-                "confirm": "Clear current and Overwrite"
+                "confirm": "Clear current and overwrite"
             }
         },
         "download": {
@@ -1206,7 +1206,7 @@
                 },
                 "mp4Transparency": "MP4 does not support transparent backgrounds. The current interface background will be used.",
                 "error": "Video export failed. Please try again, or lower the resolution or frame rate.",
-                "noNodes": "Cannot export video: No nodes in the graph.",
+                "noNodes": "Cannot export video: no nodes in the graph.",
                 "unavailableLines": "Some line combinations cannot be displayed in the current map or normal mode. Adjust these combinations before exporting."
             },
             "2rmg": {
@@ -1231,8 +1231,8 @@
             "png": "PNG",
             "svg": "SVG",
             "svgVersion": "Version",
-            "svg1.1": "1.1 (Compatible with Adobe Illustrator)",
-            "svg2": "2 (Compatible with modern browsers)",
+            "svg1.1": "1.1 (compatible with Adobe Illustrator)",
+            "svg2": "2 (compatible with modern browsers)",
             "transparent": "Transparency",
             "scale": "Scale",
             "disabledScaleOptions": "Image too large for this browser.",
@@ -1241,7 +1241,7 @@
             "isSystemFontsOnly": "Use system font only (font display may vary).",
             "shareInfo1": "I will attach ",
             "shareInfo2": " and its link when I share this image.",
-            "termsAndConditions": "Terms and Conditions",
+            "termsAndConditions": "Terms and conditions",
             "termsAndConditionsInfo": "I agree to ",
             "period": ".",
             "rmpInfoSpecificNodeExists": "Some nodes require this info to be displayed.",
@@ -1273,7 +1273,7 @@
                 "subscription": {
                     "content": "Subscription:",
                     "logged-out": "You are currently logged out.",
-                    "free": "Logged In! Subscribe to unlock more features!",
+                    "free": "Logged in! Subscribe to unlock more features!",
                     "subscriber": "Thanks for your subscription! Enjoy all features!",
                     "expired": "Login status expired. Please log out and log in again."
                 }
@@ -1292,9 +1292,9 @@
                 },
                 "stationNameTranslationMode": {
                     "title": "Station name translation",
-                    "pinyinSpaced": "Pinyin - Spaced Title Case",
-                    "pinyinCompact": "Pinyin - Compact Title Case",
-                    "pinyinUppercase": "Pinyin - Uppercase",
+                    "pinyinSpaced": "Pinyin - spaced title case",
+                    "pinyinCompact": "Pinyin - compact title case",
+                    "pinyinUppercase": "Pinyin - uppercase",
                     "semantic": "Semantic"
                 },
                 "gridline": "Show grid guide lines",
@@ -1410,7 +1410,7 @@
             "content2": "06/01/2022 in Shanghai",
             "contributors": "Contributors",
             "coreContributors": "Core contributors",
-            "styleContributors": "Style Contributors",
+            "styleContributors": "Style contributors",
             "203IhzElttil": "Special thanks for his diligent work in ensuring that the stations of Shanghai Metro match the original design.",
             "Swiftiecott": "Special thanks for his diligent work in ensuring that the stations of Beijing Subway match the original design.",
             "Minwtraft": "Special thanks for his diligent work in ensuring that the stations of Guangzhou Metro match the original design.",

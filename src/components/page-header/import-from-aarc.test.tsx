@@ -97,7 +97,7 @@ describe('ImportFromAarc', () => {
         );
 
         await uploadAndPreview();
-        const overwrite = await screen.findByRole('button', { name: 'Clear current and Overwrite' });
+        const overwrite = await screen.findByRole('button', { name: 'Clear current and overwrite' });
 
         expect(store.getState().runtime.selected).toEqual(new Set<Id>(['misc_node_stale']));
         expect(screen.getByText('Save file from AARC detected. Drawing nodes: 3; connections: 1.')).toBeInTheDocument();
@@ -127,7 +127,7 @@ describe('ImportFromAarc', () => {
         });
         await uploadAndPreview();
         expect(screen.getByText('Railway lines/sections: 0; sections with opening dates: 0.')).toBeInTheDocument();
-        fireEvent.click(screen.getByRole('button', { name: 'Clear current and Overwrite' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Clear current and overwrite' }));
 
         expect(window.graph.nodes()).toEqual(['misc_node_new_text']);
         expect(window.graph.getAttribute('lineDefinitions')).toBeUndefined();
@@ -158,7 +158,7 @@ describe('ImportFromAarc', () => {
         });
         await uploadAndPreview();
         expect(screen.getByText('The save file you submitted is not supported.')).toBeInTheDocument();
-        expect(screen.queryByRole('button', { name: 'Clear current and Overwrite' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Clear current and overwrite' })).not.toBeInTheDocument();
         expect(window.graph.export()).toEqual(existingGraph);
         expect(store.getState().param).toBe(existingParam);
         expect(onClose).not.toHaveBeenCalled();
@@ -177,7 +177,7 @@ describe('ImportFromAarc', () => {
             { store }
         );
         await uploadAndPreview();
-        fireEvent.click(screen.getByRole('button', { name: 'Clear current and Overwrite' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Clear current and overwrite' }));
 
         expect(window.graph.nodes()).toEqual([nodeId]);
         expect(window.graph.size).toBe(0);
