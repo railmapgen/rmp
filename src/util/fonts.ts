@@ -213,14 +213,12 @@ export const loadFont = (lang: TextLanguage): Promise<void> => {
     const existing = fontLoadTasks.get(name);
     if (existing) return existing;
 
-    const task: Promise<void> = Promise.resolve()
-        .then(async () => {
-            const loadedFont = await rmgRuntime.loadFont(name, config && { configs: [config] });
-            if (!loadedFont?.configs.length) throw new Error(`Unable to load font ${name}`);
-        })
-        .finally(() => {
-            if (fontLoadTasks.get(name) === task) fontLoadTasks.delete(name);
-        });
+    const task = (async () => {
+        const loadedFont = await rmgRuntime.loadFont(name, config && { configs: [config] });
+        if (!loadedFont?.configs.length) throw new Error(`Unable to load font ${name}`);
+    })().finally(() => {
+        fontLoadTasks.delete(name);
+    });
     fontLoadTasks.set(name, task);
     return task;
 };
@@ -253,8 +251,8 @@ export const waitForFonts = async (languages: TextLanguage[], signal?: AbortSign
 };
 
 export const makeBase64EncodedFontsStyle = async (languages: TextLanguage[]) => {
-    await Promise.allSettled([...new Set(languages)].map(loadFont));
     const s = document.createElement('style');
+    s.dataset.rmpFonts = '';
 
     const families = new Set(languages.filter(lang => lang in FONTS).map(lang => FONTS[lang]!.name));
     const cssPromises = await Promise.allSettled([...families].map(family => rmgRuntime.getFontCSS(family)));
@@ -264,4 +262,11 @@ export const makeBase64EncodedFontsStyle = async (languages: TextLanguage[]) => 
     s.textContent += cssTexts.join('\n');
 
     return s;
+};
+
+/** Refresh embedded font subsets after video text or station resources change. */
+export const updateEmbeddedFonts = async (svg: SVGSVGElement, languages: TextLanguage[]): Promise<void> => {
+    const style = await makeBase64EncodedFontsStyle(languages);
+    svg.querySelectorAll('style[data-rmp-fonts]').forEach(existing => existing.remove());
+    svg.prepend(style);
 };

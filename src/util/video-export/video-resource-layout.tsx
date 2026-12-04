@@ -239,6 +239,11 @@ export const createVideoResourceLayout = (options: LayoutOptions = {}) => {
                         )
                     );
                     registry.seal();
+                    if (!options.isSystemFontsOnly) {
+                        // Mounted text triggers on-demand subset downloads; wait before accepting fallback metrics.
+                        host.getBoundingClientRect();
+                        await waitForVideoExportOperation(Promise.resolve(document.fonts?.ready), signal);
+                    }
                     await waitForVideoExportOperation(registry.ready, signal);
                     throwIfVideoExportAborted(signal);
                     const content = shadow.querySelector<SVGGElement>('[data-layout-content]');

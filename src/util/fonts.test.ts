@@ -175,18 +175,30 @@ describe('font preparation', () => {
         for (const font of Object.values(loadedFonts)) expect(font.configs[0].font.load).not.toHaveBeenCalled();
     });
 
-    it('registers and embeds each family once without rewriting runtime CSS', async () => {
-        const registration = deferred<ReturnType<typeof makeFont>>();
-        runtime.loadFont.mockReturnValueOnce(registration.promise);
+    it('embeds each family once without calling loadFont or rewriting runtime CSS', async () => {
         const css =
             '@font-face { src: url("data:font/woff2;base64,Zm9udA=="); unicode-range: U+0-FF; font-weight: 400; }';
         runtime.getFontCSS.mockResolvedValue(css);
-        const preparation = fonts.makeBase64EncodedFontsStyle([TextLanguage.jreast_ja, TextLanguage.tokyo_ja]);
 
-        await vi.waitFor(() => expect(runtime.loadFont).toHaveBeenCalledOnce());
-        expect(runtime.getFontCSS).not.toHaveBeenCalled();
-        registration.resolve(makeFont());
-        expect((await preparation).textContent).toBe(css);
+        const style = await fonts.makeBase64EncodedFontsStyle([TextLanguage.jreast_ja, TextLanguage.tokyo_ja]);
+        expect(style.dataset.rmpFonts).toBe('');
+        expect(style.textContent).toBe(css);
+        expect(runtime.loadFont).not.toHaveBeenCalled();
         expect(runtime.getFontCSS.mock.calls).toEqual([['M PLUS 2']]);
+    });
+
+    it('refreshes embedded font styles while preserving unrelated styles', async () => {
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.innerHTML = '<style>.outline{fill:red}</style>';
+        runtime.getFontCSS
+            .mockResolvedValueOnce('@font-face { unicode-range: U+0-FF; }')
+            .mockResolvedValueOnce('@font-face { unicode-range: U+20000-207FF; }');
+
+        await fonts.updateEmbeddedFonts(svg, [TextLanguage.zh]);
+        await fonts.updateEmbeddedFonts(svg, [TextLanguage.zh]);
+        expect(svg.querySelectorAll('style[data-rmp-fonts]')).toHaveLength(1);
+        expect(svg.querySelector('style[data-rmp-fonts]')?.textContent).toContain('U+20000-207FF');
+        expect(svg.innerHTML).toContain('.outline{fill:red}');
+        expect(runtime.getFontCSS).toHaveBeenCalledTimes(2);
     });
 });

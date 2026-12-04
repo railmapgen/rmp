@@ -73,15 +73,18 @@ export function TimelineProjectProvider({
     }, []);
     React.useEffect(() => {
         let cancelled = false;
+        const refreshFonts = () => {
+            if (!cancelled) setFontRevision(current => current + 1);
+        };
+        document.fonts?.addEventListener?.('loadingdone', refreshFonts);
 
         void Promise.allSettled(languages.map(language => loadFont(language)))
             .then(() => document.fonts?.ready)
-            .then(() => {
-                if (!cancelled) setFontRevision(current => current + 1);
-            });
+            .then(refreshFonts);
 
         return () => {
             cancelled = true;
+            document.fonts?.removeEventListener?.('loadingdone', refreshFonts);
         };
     }, [languages]);
     const getAudio = React.useCallback(
