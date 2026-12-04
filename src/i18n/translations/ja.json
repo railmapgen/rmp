@@ -601,11 +601,15 @@
                 "taipeiMaokongGondola": {
                     "displayName": "台北猫空索道駅"
                 },
+                "taipeiTaiwanRailway": {
+                    "displayName": "台湾鉄道駅（台北）"
+                },
                 "taipeiCommon": {
                     "nameOffset": "駅名の位置",
                     "secondaryNameZh": "中国語副名称",
                     "secondaryNameEn": "英語副名称",
                     "secondaryNameOnNewLine": "副駅名を改行して表示",
+                    "secondaryNameSameSize": "主駅名と同じ寸法",
                     "filled": "塗りつぶしの駅番号標",
                     "align": "駅番号標の配置",
                     "horizontal": "横方向",
@@ -827,7 +831,8 @@
                     "displayName": "台湾鉄道路線（台北）"
                 },
                 "taipeiMaokongGondolaTransfer": {
-                    "displayName": "猫空索道徒歩連絡線"
+                    "displayName": "猫空索道徒歩連絡線",
+                    "showArrows": "矢印を表示"
                 }
             },
             "edges": {},

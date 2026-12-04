@@ -599,11 +599,15 @@
                 "taipeiMaokongGondola": {
                     "displayName": "台北猫空缆车车站"
                 },
+                "taipeiTaiwanRailway": {
+                    "displayName": "台铁车站（台北）"
+                },
                 "taipeiCommon": {
                     "nameOffset": "站名位置",
                     "secondaryNameZh": "中文次要名称",
                     "secondaryNameEn": "英文次要名称",
-                    "secondaryNameOnNewLine": "换行展示次要名称",
+                    "secondaryNameOnNewLine": "换行显示次要名称",
+                    "secondaryNameSameSize": "与主站名同大",
                     "filled": "实心编号牌",
                     "align": "编号牌排列",
                     "horizontal": "横向",
@@ -825,7 +829,8 @@
                     "displayName": "台铁线路（台北）"
                 },
                 "taipeiMaokongGondolaTransfer": {
-                    "displayName": "猫空缆车步行连接线"
+                    "displayName": "猫空缆车步行连接线",
+                    "showArrows": "显示箭头"
                 }
             },
             "edges": {},
