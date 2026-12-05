@@ -16,7 +16,6 @@ import type { LiveViewport } from '../../redux/viewport/viewport-slice';
 import { createEmptyTimelineDocument, TimelineDocument, TimelineEntry } from '../../constants/timeline';
 import { createTimelineOverlayModule } from '../../constants/timeline-overlays';
 import { makeRenderReadySVGElement } from '../download';
-import { updateEmbeddedFonts } from '../fonts';
 import { calculateCanvasSize } from '../helpers';
 import * as canvasHelpers from '../helpers';
 import * as videoExportCanvas from './video-export-canvas';
@@ -47,7 +46,6 @@ vi.mock('../fonts', async importOriginal => ({
     ...(await importOriginal<typeof import('../fonts')>()),
     waitForFonts: vi.fn(async () => undefined),
     loadFont: vi.fn(async () => undefined),
-    updateEmbeddedFonts: vi.fn(async () => undefined),
 }));
 vi.mock('./video-export-rasterizer', () => ({
     renderVideoSVGToCanvas: vi.fn(async (svg: SVGSVGElement) => {
@@ -79,7 +77,6 @@ const exportEnvironment = {
 
 beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(updateEmbeddedFonts).mockReset().mockResolvedValue(undefined);
     originalGetBBox = Object.getOwnPropertyDescriptor(SVGElement.prototype, 'getBBox');
     Object.defineProperty(SVGElement.prototype, 'getBBox', {
         configurable: true,
@@ -2098,52 +2095,3 @@ it.each([
         }
     }
 );
-
-it('refreshes embedded fonts only after resource layout changes instead of duplicating initial frame work', async () => {
-    const previousLanguage = i18n.language;
-    let renderer: Awaited<ReturnType<typeof createVideoPreviewRenderer>> | undefined;
-    try {
-        await i18n.changeLanguage('en');
-        const graph = new MultiDirectedGraph<NodeAttributes, EdgeAttributes, GraphAttributes>();
-        graph.addNode('misc_node_translated_text', {
-            type: MiscNodeType.I18nText,
-            x: 0,
-            y: 0,
-            visible: true,
-            zIndex: 0,
-            [MiscNodeType.I18nText]: {
-                ...structuredClone(miscNodes[MiscNodeType.I18nText].defaultAttrs),
-                contents: { en: 'English title', 'zh-Hans': '中文标题' },
-            },
-        } as NodeAttributes);
-        const timeline: TimelineDocument = {
-            ...createEmptyTimelineDocument(),
-            track: [
-                {
-                    id: 'translated',
-                    kind: 'node',
-                    refId: 'misc_node_translated_text',
-                    phase: 'enter',
-                    showAnimation: true,
-                },
-            ],
-        };
-        renderer = await createVideoPreviewRenderer(graph, timeline, [], {
-            ...defaultOptions,
-            isSystemFontsOnly: false,
-        });
-        await renderer.renderFrame(0.5);
-        expect(updateEmbeddedFonts).not.toHaveBeenCalled();
-
-        await i18n.changeLanguage('zh-Hans');
-        const translated = await renderer.renderFrame(0.75);
-        expect(translated.getElementById('misc_node_translated_text')?.textContent).toContain('中文标题');
-        expect(updateEmbeddedFonts).toHaveBeenCalledOnce();
-
-        await renderer.renderFrame(0.9);
-        expect(updateEmbeddedFonts).toHaveBeenCalledOnce();
-    } finally {
-        renderer?.dispose();
-        await i18n.changeLanguage(previousLanguage);
-    }
-});

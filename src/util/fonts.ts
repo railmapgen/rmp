@@ -202,25 +202,13 @@ const FONTS: Partial<Record<TextLanguage, { config: FontFaceConfig | undefined; 
     taipei: { config: undefined, name: 'Taipei Sans TC Beta' },
 };
 
-// Languages such as Japanese JR East and Tokyo Metro use the same font face.
-// Share only pending registration; later requests let runtime recover failed faces.
-const fontLoadTasks = new Map<string, Promise<void>>();
-export const loadFont = (lang: TextLanguage): Promise<void> => {
+export const loadFont = async (lang: TextLanguage): Promise<void> => {
     const fontObj = FONTS[lang];
-    if (!fontObj) return Promise.resolve();
+    if (!fontObj) return;
 
     const { config, name } = fontObj;
-    const existing = fontLoadTasks.get(name);
-    if (existing) return existing;
-
-    const task = (async () => {
-        const loadedFont = await rmgRuntime.loadFont(name, config && { configs: [config] });
-        if (!loadedFont?.configs.length) throw new Error(`Unable to load font ${name}`);
-    })().finally(() => {
-        fontLoadTasks.delete(name);
-    });
-    fontLoadTasks.set(name, task);
-    return task;
+    const loadedFont = await rmgRuntime.loadFont(name, config && { configs: [config] });
+    if (!loadedFont?.configs.length) throw new Error(`Unable to load font ${name}`);
 };
 
 /** Wait for font registration and browser layout without cancelling shared work. */
@@ -252,7 +240,6 @@ export const waitForFonts = async (languages: TextLanguage[], signal?: AbortSign
 
 export const makeBase64EncodedFontsStyle = async (languages: TextLanguage[]) => {
     const s = document.createElement('style');
-    s.dataset.rmpFonts = '';
 
     const families = new Set(languages.filter(lang => lang in FONTS).map(lang => FONTS[lang]!.name));
     const cssPromises = await Promise.allSettled([...families].map(family => rmgRuntime.getFontCSS(family)));
@@ -262,11 +249,4 @@ export const makeBase64EncodedFontsStyle = async (languages: TextLanguage[]) => 
     s.textContent += cssTexts.join('\n');
 
     return s;
-};
-
-/** Refresh embedded font subsets after video text or station resources change. */
-export const updateEmbeddedFonts = async (svg: SVGSVGElement, languages: TextLanguage[]): Promise<void> => {
-    const style = await makeBase64EncodedFontsStyle(languages);
-    svg.querySelectorAll('style[data-rmp-fonts]').forEach(existing => existing.remove());
-    svg.prepend(style);
 };

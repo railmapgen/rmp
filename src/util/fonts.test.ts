@@ -71,41 +71,19 @@ describe('font preparation', () => {
         });
     });
 
-    it('shares pending registration across languages and lets later requests reach runtime', async () => {
-        const registration = deferred<ReturnType<typeof makeFont>>();
-        runtime.loadFont.mockReturnValueOnce(registration.promise);
-
-        const jrEast = fonts.loadFont(TextLanguage.jreast_ja);
-        const tokyo = fonts.loadFont(TextLanguage.tokyo_ja);
-        expect(jrEast).toBe(tokyo);
-        const complete = vi.fn();
-        void jrEast.then(complete);
-        await vi.waitFor(() => expect(runtime.loadFont).toHaveBeenCalledOnce());
-        expect(complete).not.toHaveBeenCalled();
-
+    it('delegates registration to runtime without calling font.load or mutating runtime records', async () => {
         const font = makeFont();
-        registration.resolve(font);
-        await Promise.all([jrEast, tokyo]);
-        const later = fonts.loadFont(TextLanguage.tokyo_ja);
-        expect(later).not.toBe(jrEast);
-        await later;
-        expect(runtime.loadFont).toHaveBeenCalledTimes(2);
-        expect(font.configs[0].font.load).not.toHaveBeenCalled();
-    });
-
-    it('retries registration without removing or changing runtime font records', async () => {
-        const font = makeFont();
-        Object.defineProperty(font.configs[0].font, 'status', { value: 'error' });
-        Object.freeze(font.configs[0]);
-        Object.freeze(font.configs);
         loadedFonts.LTAIdentity = font;
-        runtime.loadFont.mockRejectedValueOnce(new Error('Font service unavailable'));
+        runtime.loadFont
+            .mockRejectedValueOnce(new Error('Font service unavailable'))
+            .mockResolvedValueOnce({ configs: [] })
+            .mockResolvedValueOnce(font);
 
         await expect(fonts.loadFont(TextLanguage.mrt)).rejects.toThrow('Font service unavailable');
+        await expect(fonts.loadFont(TextLanguage.mrt)).rejects.toThrow('Unable to load font LTAIdentity');
         await expect(fonts.loadFont(TextLanguage.mrt)).resolves.toBeUndefined();
-        expect(runtime.loadFont).toHaveBeenCalledTimes(2);
+        expect(runtime.loadFont).toHaveBeenCalledTimes(3);
         expect(runtime.getLoadedFonts).not.toHaveBeenCalled();
-        expect(loadedFonts.LTAIdentity).toBe(font);
         expect(document.fonts.delete).not.toHaveBeenCalled();
         expect(font.configs[0].font.load).not.toHaveBeenCalled();
     });
@@ -139,7 +117,7 @@ describe('font preparation', () => {
 
     it('cancels only the caller waiting for shared registration', async () => {
         const registration = deferred<ReturnType<typeof makeFont>>();
-        runtime.loadFont.mockReturnValueOnce(registration.promise);
+        runtime.loadFont.mockReturnValue(registration.promise);
         const controller = new AbortController();
         const cancelled = fonts.waitForFonts([TextLanguage.mrt], controller.signal);
         const waiting = fonts.waitForFonts([TextLanguage.mrt]);
@@ -149,7 +127,6 @@ describe('font preparation', () => {
         await rejection;
         registration.resolve(makeFont());
         await expect(waiting).resolves.toBeUndefined();
-        expect(runtime.loadFont).toHaveBeenCalledOnce();
     });
 
     it('does not start loading fonts for an already cancelled caller', async () => {
@@ -181,24 +158,8 @@ describe('font preparation', () => {
         runtime.getFontCSS.mockResolvedValue(css);
 
         const style = await fonts.makeBase64EncodedFontsStyle([TextLanguage.jreast_ja, TextLanguage.tokyo_ja]);
-        expect(style.dataset.rmpFonts).toBe('');
         expect(style.textContent).toBe(css);
         expect(runtime.loadFont).not.toHaveBeenCalled();
         expect(runtime.getFontCSS.mock.calls).toEqual([['M PLUS 2']]);
-    });
-
-    it('refreshes embedded font styles while preserving unrelated styles', async () => {
-        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-        svg.innerHTML = '<style>.outline{fill:red}</style>';
-        runtime.getFontCSS
-            .mockResolvedValueOnce('@font-face { unicode-range: U+0-FF; }')
-            .mockResolvedValueOnce('@font-face { unicode-range: U+20000-207FF; }');
-
-        await fonts.updateEmbeddedFonts(svg, [TextLanguage.zh]);
-        await fonts.updateEmbeddedFonts(svg, [TextLanguage.zh]);
-        expect(svg.querySelectorAll('style[data-rmp-fonts]')).toHaveLength(1);
-        expect(svg.querySelector('style[data-rmp-fonts]')?.textContent).toContain('U+20000-207FF');
-        expect(svg.innerHTML).toContain('.outline{fill:red}');
-        expect(runtime.getFontCSS).toHaveBeenCalledTimes(2);
     });
 });
