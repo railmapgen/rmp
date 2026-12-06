@@ -648,7 +648,11 @@
                     "normal": "Normal offset",
                     "sourceOffset": "Source offset",
                     "targetOffset": "Target offset",
-                    "linkedOffset": "Linked endpoint offset"
+                    "linkedOffset": "Linked endpoint offset",
+                    "sourceOffsetX": "Source X offset",
+                    "sourceOffsetY": "Source Y offset",
+                    "targetOffsetX": "Target X offset",
+                    "targetOffsetY": "Target Y offset"
                 },
                 "freeform": {
                     "displayName": "Freeform path",
@@ -990,6 +994,7 @@
                     "description": "Choose a starting station and a destination to add the complete path between them to the timeline in order.",
                     "step1": "Select the starting station in the editor canvas above.",
                     "step2": "In “Add a line by colour” on the right side of the track panel, click the colour of the line you want.",
+                    "step3": "Select the destination station in the canvas. The complete path is inserted at the current timeline position.",
                     "tip": "To choose where it is inserted, first click an insertion point between two items in the track.",
                     "imageAlt": "Three-step illustration: select a starting station, choose a line colour, then select the destination station to add the route to the timeline"
                 },
@@ -998,6 +1003,7 @@
                     "description": "When the order and timing look right, open the video export from the Files menu.",
                     "step1": "Click “Files” in the upper-left corner.",
                     "step2": "Choose “Export video”.",
+                    "step3": "Set the format, resolution, and frame rate, then start generating the video.",
                     "tip": "The video plays the track from left to right. Use the Play button for a quick preview before exporting.",
                     "imageAlt": "Illustration highlighting the Export video item inside the Files menu"
                 }
