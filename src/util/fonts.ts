@@ -22,6 +22,7 @@ export enum TextLanguage {
     taipei = 'taipei',
 }
 
+// Default shared Chinese and English web fonts registered across editor, timeline, and video export.
 export const DEFAULT_LANGUAGES: TextLanguage[] = [TextLanguage.zh, TextLanguage.en];
 
 export const Node2Font: {
@@ -202,6 +203,8 @@ const FONTS: Partial<Record<TextLanguage, { config: FontFaceConfig | undefined; 
     taipei: { config: undefined, name: 'Taipei Sans TC Beta' },
 };
 
+// Register font faces with rmg-runtime without eagerly calling font.load() so browsers
+// download Unicode-range shards on demand. Concurrent load deduplication lives in rmg-runtime.
 export const loadFont = async (lang: TextLanguage): Promise<void> => {
     const fontObj = FONTS[lang];
     if (!fontObj) return;
@@ -241,6 +244,7 @@ export const waitForFonts = async (languages: TextLanguage[], signal?: AbortSign
 export const makeBase64EncodedFontsStyle = async (languages: TextLanguage[]) => {
     const s = document.createElement('style');
 
+    // Deduplicate by resolved family name (e.g. jreast_ja and tokyo_ja share M PLUS 2).
     const families = new Set(languages.filter(lang => lang in FONTS).map(lang => FONTS[lang]!.name));
     const cssPromises = await Promise.allSettled([...families].map(family => rmgRuntime.getFontCSS(family)));
     const cssTexts = cssPromises

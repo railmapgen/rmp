@@ -28,6 +28,7 @@ export const useTimelineProjectContext = () => {
 export const useOptionalTimelineProjectContext = () => React.useContext(TimelineProjectContext);
 
 const getGraphLanguages = (graph: TimelineGraph) => {
+    // Always include default shared fonts alongside node-specific languages.
     const languages = new Set(DEFAULT_LANGUAGES);
 
     graph.forEachNode((_id, attributes) => {
@@ -76,6 +77,7 @@ export function TimelineProjectProvider({
         const refreshFonts = () => {
             if (!cancelled) setFontRevision(current => current + 1);
         };
+        // Lazy Unicode-range shards may finish downloading after mount; bump fontRevision so stations re-measure.
         document.fonts?.addEventListener?.('loadingdone', refreshFonts);
 
         void Promise.allSettled(languages.map(language => loadFont(language)))

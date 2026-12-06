@@ -63,6 +63,7 @@ export const renderStaticVideoElements = (graph: RenderGraph, elements: RenderEl
     renderToStaticMarkup(resourceTree(graph, elements, options));
 
 export const getVideoResourceLanguages = (elements: RenderElement[], initial: TextLanguage[] = []) => {
+    // Seed default shared fonts so station and text labels always have their web fonts registered.
     const languages = new Set([...DEFAULT_LANGUAGES, ...initial]);
     for (const element of elements) {
         const attrs = element.station ?? element.miscNode;
@@ -240,7 +241,8 @@ export const createVideoResourceLayout = (options: LayoutOptions = {}) => {
                     );
                     registry.seal();
                     if (!options.isSystemFontsOnly) {
-                        // Mounted text triggers on-demand subset downloads; wait before accepting fallback metrics.
+                        // Force layout so the browser triggers on-demand subset downloads for mounted text,
+                        // and wait until they settle before preview/export measures getBBox() or embeds CSS.
                         host.getBoundingClientRect();
                         await waitForVideoExportOperation(Promise.resolve(document.fonts?.ready), signal);
                     }

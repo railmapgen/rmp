@@ -12,6 +12,7 @@ interface FontsState {
 }
 
 const initialState: FontsState = {
+    // Register default Chinese/English shared fonts on startup before node-specific fonts are discovered.
     languages: [...DEFAULT_LANGUAGES],
 };
 
