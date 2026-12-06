@@ -340,8 +340,6 @@
                     "outSystem": "系統外轉乘",
                     "addGroup": "新增轉乘組合",
                     "noInterchanges": "無轉乘",
-                    "nameZh": "中文路綫名稱",
-                    "nameEn": "英文路綫名稱",
                     "add": "新增轉乘",
                     "up": "上移轉乘站",
                     "down": "下移轉乘站",
@@ -401,8 +399,7 @@
                     "scale": "站名橫向縮放"
                 },
                 "mtr": {
-                    "displayName": "香港MTR車站",
-                    "rotate": "圖示旋轉角度"
+                    "displayName": "香港MTR車站"
                 },
                 "suzhouRTBasic": {
                     "displayName": "蘇州軌道交通基本車站",
@@ -615,7 +612,6 @@
                 }
             },
             "lines": {
-                "reconcileId": "合併線段唯一識別碼",
                 "common": {
                     "offsetFrom": "起始點偏移",
                     "offsetTo": "結束點偏移",
@@ -652,11 +648,7 @@
                     "normal": "法向偏移",
                     "sourceOffset": "起點偏移",
                     "targetOffset": "終點偏移",
-                    "linkedOffset": "連動的端點偏移",
-                    "sourceOffsetX": "起點 X 偏移",
-                    "sourceOffsetY": "起點 Y 偏移",
-                    "targetOffsetX": "終點 X 偏移",
-                    "targetOffsetY": "終點 Y 偏移"
+                    "linkedOffset": "連動的端點偏移"
                 },
                 "freeform": {
                     "displayName": "自由繪製線段",
@@ -836,7 +828,6 @@
             "edges": {},
             "image": {
                 "importTitle": "圖片面板",
-                "exportTitle": "將圖片附加到項目",
                 "local": "本機圖片",
                 "server": "伺服器圖片",
                 "add": "上載圖片",
@@ -914,7 +905,6 @@
         "redo": "重做",
         "timelinePage": {
             "open": "開啟$t(Rail Map Chronicle)",
-            "backToEditor": "返回編輯器",
             "trackTitle": "時間線軌道",
             "resizeTrack": "調整時間線軌道高度",
             "cardScale": "卡片大小",
@@ -955,7 +945,6 @@
             "saveLabel": "儲存",
             "insertAudio": "音訊",
             "audioTrack": "音訊軌道",
-            "noAudio": "暫無音訊。使用「插入 > 音訊」新增。",
             "audioStart": "開始時間（秒）",
             "audioEnd": "結束時間（秒）",
             "audioMissing": "音訊資料遺失。請重新匯入檔案以恢復。",
@@ -973,7 +962,6 @@
             "editorPane": "編輯",
             "previewPane": "預覽",
             "keyframeHint": "拖曳車站以設定關鍵幀位置",
-            "selectLineColor": "選擇路綫顏色",
             "selectDestNode": "在畫布中選擇終點車站",
             "noPathFound": "所選顏色在這兩站之間沒有找到路徑。",
             "pathAdded": "成功將 {{count}} 個元素新增至軌道。",
@@ -1002,7 +990,6 @@
                     "description": "選擇起點站與終點站，兩站之間的完整路徑就會依序加入時間線。",
                     "step1": "在上方的編輯畫布中點擊起點站。",
                     "step2": "在軌道區右側的「按顏色加入一條路綫」中，點擊要使用的路綫顏色。",
-                    "step3": "回到畫布點擊終點站，整段路徑會插入目前的時間線位置。",
                     "tip": "想調整插入位置？先在軌道中點擊兩個片段之間的插入點。",
                     "imageAlt": "三步示意圖：選擇起點站、選擇路綫顏色，再選擇終點站，將整段路綫加入時間線"
                 },
@@ -1011,14 +998,12 @@
                     "description": "確認順序與節奏後，從「檔案」選單進入影片匯出。",
                     "step1": "點擊左上角的「檔案」。",
                     "step2": "選擇「匯出影片」。",
-                    "step3": "設定格式、解析度和幀率，然後開始產生影片。",
                     "tip": "影片會按照軌道從左到右的順序播放；匯出前可先用中間的播放按鈕預覽。",
                     "imageAlt": "在檔案選單中高亮匯出影片選項的示意圖"
                 }
             },
             "settings": {
                 "title": "編年器設定",
-                "description": "調整播放效果和畫面標註，預覽與匯出影片會同步更新。",
                 "playback": "播放效果",
                 "overlays": "畫面標註",
                 "lineInformation": "路綫資訊",
@@ -1034,13 +1019,11 @@
             },
             "lineLabels": {
                 "title": "路綫標籤資訊",
-                "description": "設定影片中顯示的路綫名稱、標誌色與通車日期。這些標註資訊僅儲存在目前的編年器項目中。",
                 "empty": "暫無路綫資訊。匯入包含路綫資訊的地鐵路綫圖繪製器存檔後，即可設定影片路綫標籤。",
                 "color": "標籤標誌色",
                 "invalidColor": "請輸入有效的十六進位顏色，例如 #1677ff。",
                 "reset": "還原匯入的路綫資訊",
-                "resetHint": "將此路綫的標籤還原為匯入時的地鐵路綫圖繪製器路綫資訊。",
-                "saved": "修改會儲存在目前的編年器項目中，並同時套用於預覽與匯出。"
+                "resetHint": "將此路綫的標籤還原為匯入時的地鐵路綫圖繪製器路綫資訊。"
             },
             "rmpImport": {
                 "title": "匯入地鐵路綫圖繪製器資料",
@@ -1069,7 +1052,6 @@
             "overlayEditor": {
                 "editPositions": "修改元素位置",
                 "title": "畫面標註配置",
-                "settingsHint": "在預覽區域新增、排列並獨立設定畫面標註。",
                 "hint": "點選預覽中的模組可修改設定。透過虛線加號新增模組，拖曳模組可調整順序或移到其他角落。",
                 "addToRegion": "新增至{{region}}",
                 "closeCatalog": "關閉模組清單",
@@ -1077,8 +1059,6 @@
                 "subscriberLocked": "此區域需要訂閱「$t(RMP_EXPORT)」才能編輯。已有模組可以移到免費區域。",
                 "subscriptionExport": "右上角區域需要訂閱「$t(RMP_EXPORT)」。請將其中的模組移到其他區域，或訂閱後匯出。",
                 "region": "位置",
-                "moveUp": "向上移動",
-                "moveDown": "向下移動",
                 "remove": "刪除模組",
                 "timedTextHint": "文字內容與出現時間由文字軌控制。",
                 "trackLocked": "調整畫面標註期間，軌道內容已鎖定。",
@@ -1185,7 +1165,6 @@
                 },
                 "fps": "每秒幀數 (FPS)",
                 "speed": "繪製速度",
-                "speedHint": "影片時長將根據路綫長度和繪製速度自動計算。",
                 "resolution": "影片解析度",
                 "resolutions": {
                     "720p": "720p（1280×720）",
@@ -1195,13 +1174,10 @@
                 },
                 "quality": "影片品質",
                 "autoChangeStationType": "自動切換基本車站與轉乘車站",
-                "autoChangeStationTypeHint": "開啟後，將根據影片中目前已顯示的路綫自動調整以下支援的轉乘車站：{{stations}}。",
-                "autoChangeStationTypeWarning": "如果影片中的車站名稱位置或轉乘資訊與目前地圖不一致，請關閉「自動切換基本車站與轉乘車站」，以完全按照地圖目前狀態渲染車站。",
                 "generating": "正在產生影片...",
                 "progress": "進度：{{progress}}%",
                 "description": "此功能會匯出一段動畫影片，展示節點和路綫逐步繪製的過程。",
                 "timelineGuide": "影片會按照時間線中設定的順序依次渲染車站和路綫；如果尚未設定時間線，則使用預設順序。",
-                "editTimeline": "修改時間線",
                 "shareInfo1": "當我分享此影片時我會附上",
                 "shareInfo2": "和它的連結。",
                 "format": "影片格式",
@@ -1211,7 +1187,6 @@
                 },
                 "mp4Transparency": "MP4 不支援透明背景，將使用目前介面背景色。",
                 "error": "影片匯出失敗，請重試或降低解析度、幀率。",
-                "noNodes": "無法匯出影片：圖中沒有節點。",
                 "unavailableLines": "目前地圖或普通模式下有些線段組合無法顯示。請調整這些組合後再匯出影片。"
             },
             "2rmg": {
@@ -1226,11 +1201,8 @@
                     "english": "英文路綫名稱",
                     "lineCode": "路綫代碼"
                 },
-                "info1": "這個功能可將地鐵路綫圖繪製器項目匯出為地鐵路綫圖產生器項目。",
-                "info2": "資訊自動同步自路綫資訊設定。點擊對應路綫即可下載地鐵路綫圖產生器設定檔。",
                 "noline": "未找到可用路綫。",
-                "download": "下載",
-                "downloadInfo": "請選擇一個起始車站，並點擊它。"
+                "download": "下載"
             },
             "format": "格式",
             "png": "PNG",
@@ -1350,14 +1322,12 @@
                 "changeStationType": {
                     "title": "批量修改車站種類",
                     "changeFrom": "將此類型的所有車站：",
-                    "changeTo": "轉換為這個類型的車站：",
-                    "info": "修改車站類型會移除所有獨特屬性除了名稱。保存再操作！"
+                    "changeTo": "轉換為這個類型的車站："
                 },
                 "changeLineStyleType": {
                     "title": "批量修改線段樣式",
                     "changeFrom": "將此樣式的所有線段：",
-                    "changeTo": "轉換為這個樣式的線段：",
-                    "info": "修改線段樣式會移除所有獨特屬性除了連通性。保存再操作！"
+                    "changeTo": "轉換為這個樣式的線段："
                 },
                 "changeLinePathType": {
                     "title": "批量修改線段類型",
@@ -1367,8 +1337,7 @@
                 "changeColor": {
                     "title": "批量修改顏色",
                     "changeFrom": "將此顏色的所有對象：",
-                    "changeTo": "轉換為這個顏色：",
-                    "any": "從任何顏色轉換"
+                    "changeTo": "轉換為這個顏色："
                 },
                 "removeLines": {
                     "title": "移除所有純色線段",

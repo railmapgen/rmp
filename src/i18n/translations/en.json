@@ -340,8 +340,6 @@
                     "outSystem": "Out-of-system interchange",
                     "addGroup": "Add interchange group",
                     "noInterchanges": "No interchanges",
-                    "nameZh": "Chinese line name",
-                    "nameEn": "English line name",
                     "add": "Add interchange",
                     "up": "Move up interchange",
                     "down": "Move down interchange",
@@ -401,8 +399,7 @@
                     "scale": "Names horizontal scale"
                 },
                 "mtr": {
-                    "displayName": "Hong Kong MTR station",
-                    "rotate": "Icon rotation"
+                    "displayName": "Hong Kong MTR station"
                 },
                 "suzhouRTBasic": {
                     "displayName": "Suzhou Rail Transit basic station",
@@ -615,7 +612,6 @@
                 }
             },
             "lines": {
-                "reconcileId": "Reconcile ID",
                 "common": {
                     "offsetFrom": "Offset from",
                     "offsetTo": "Offset to",
@@ -652,11 +648,7 @@
                     "normal": "Normal offset",
                     "sourceOffset": "Source offset",
                     "targetOffset": "Target offset",
-                    "linkedOffset": "Linked endpoint offset",
-                    "sourceOffsetX": "Source X offset",
-                    "sourceOffsetY": "Source Y offset",
-                    "targetOffsetX": "Target X offset",
-                    "targetOffsetY": "Target Y offset"
+                    "linkedOffset": "Linked endpoint offset"
                 },
                 "freeform": {
                     "displayName": "Freeform path",
@@ -836,7 +828,6 @@
             "edge": {},
             "image": {
                 "importTitle": "Image panel",
-                "exportTitle": "Attach images to the project",
                 "local": "Local images",
                 "server": "Server images",
                 "add": "Upload image",
@@ -914,7 +905,6 @@
         "redo": "Redo",
         "timelinePage": {
             "open": "Open $t(Rail Map Chronicle)",
-            "backToEditor": "Back to editor",
             "trackTitle": "Timeline track",
             "resizeTrack": "Resize timeline track",
             "cardScale": "Card size",
@@ -951,7 +941,6 @@
             "saveLabel": "Save",
             "insertAudio": "Audio",
             "audioTrack": "Audio track",
-            "noAudio": "No audio clips. Use Insert > Audio to add one.",
             "audioStart": "Start time (seconds)",
             "audioEnd": "End time (seconds)",
             "audioMissing": "Audio data is missing. Re-import this file to restore it.",
@@ -973,7 +962,6 @@
             "editorPane": "Editor",
             "previewPane": "Preview",
             "keyframeHint": "Drag the station to set its keyframe position",
-            "selectLineColor": "Select a line colour",
             "selectDestNode": "Select destination station on canvas",
             "noPathFound": "No path found between selected stations along this line.",
             "pathAdded": "Successfully added {{count}} elements to the track.",
@@ -1002,7 +990,6 @@
                     "description": "Choose a starting station and a destination to add the complete path between them to the timeline in order.",
                     "step1": "Select the starting station in the editor canvas above.",
                     "step2": "In “Add a line by colour” on the right side of the track panel, click the colour of the line you want.",
-                    "step3": "Select the destination station in the canvas. The complete path is inserted at the current timeline position.",
                     "tip": "To choose where it is inserted, first click an insertion point between two items in the track.",
                     "imageAlt": "Three-step illustration: select a starting station, choose a line colour, then select the destination station to add the route to the timeline"
                 },
@@ -1011,14 +998,12 @@
                     "description": "When the order and timing look right, open the video export from the Files menu.",
                     "step1": "Click “Files” in the upper-left corner.",
                     "step2": "Choose “Export video”.",
-                    "step3": "Set the format, resolution, and frame rate, then start generating the video.",
                     "tip": "The video plays the track from left to right. Use the Play button for a quick preview before exporting.",
                     "imageAlt": "Illustration highlighting the Export video item inside the Files menu"
                 }
             },
             "settings": {
                 "title": "Chronicle settings",
-                "description": "Adjust playback and labels. Changes appear in the preview and exported video.",
                 "playback": "Playback",
                 "overlays": "Video labels",
                 "lineInformation": "Line information",
@@ -1034,13 +1019,11 @@
             },
             "lineLabels": {
                 "title": "Line label information",
-                "description": "Customize the line names, colour, and opening date shown in the video. These labels are saved only in this Chronicle project.",
                 "empty": "No line information is available. Import a Rail Map Painter project with line definitions to customize its video labels.",
                 "color": "Label colour",
                 "invalidColor": "Enter a valid hexadecimal colour, such as #1677ff.",
                 "reset": "Use imported line information",
-                "resetHint": "Restore this line’s labels from the imported Rail Map Painter information.",
-                "saved": "Changes are saved in this Chronicle project and appear in preview and export."
+                "resetHint": "Restore this line’s labels from the imported Rail Map Painter information."
             },
             "rmpImport": {
                 "title": "Import Rail Map Painter data",
@@ -1069,7 +1052,6 @@
             "overlayEditor": {
                 "editPositions": "Edit element positions",
                 "title": "Annotation layout",
-                "settingsHint": "Add, arrange and configure annotations in the preview.",
                 "hint": "Choose a module in the preview to change its settings. Use the dashed + buttons to add modules, and drag modules to reorder or move between corners.",
                 "addToRegion": "Add to {{region}}",
                 "closeCatalog": "Close module catalog",
@@ -1077,8 +1059,6 @@
                 "subscriberLocked": "This corner requires a $t(RMP_EXPORT) subscription. Existing modules can be moved to a free corner.",
                 "subscriptionExport": "The top-right corner requires a $t(RMP_EXPORT) subscription. Move its modules to another corner or subscribe before exporting.",
                 "region": "Position",
-                "moveUp": "Move up",
-                "moveDown": "Move down",
                 "remove": "Remove module",
                 "timedTextHint": "Text and appearance times are controlled by the label track.",
                 "trackLocked": "Tracks are locked while editing annotation positions.",
@@ -1185,7 +1165,6 @@
                 },
                 "fps": "Frames per second (FPS)",
                 "speed": "Drawing speed",
-                "speedHint": "Video duration is calculated automatically from line length and drawing speed.",
                 "resolution": "Video resolution",
                 "resolutions": {
                     "720p": "720p (1280×720)",
@@ -1195,13 +1174,10 @@
                 },
                 "quality": "Video quality",
                 "autoChangeStationType": "Automatically switch basic and interchange stations",
-                "autoChangeStationTypeHint": "When enabled, the following supported interchange stations are updated automatically based on the lines currently visible in the video: {{stations}}.",
-                "autoChangeStationTypeWarning": "If station-name positioning or interchange information in the video differs from the current map, turn off “Automatically switch basic and interchange stations” to render stations exactly as they appear on the map.",
                 "generating": "Generating video...",
                 "progress": "Progress: {{progress}}%",
                 "description": "This feature exports an animated video showing nodes and lines being drawn progressively.",
                 "timelineGuide": "Stations and lines are rendered in the order set on the timeline. If the timeline has not been configured, the default order is used.",
-                "editTimeline": "Edit timeline",
                 "shareInfo1": "I will attach ",
                 "shareInfo2": " and its link when I share this video.",
                 "format": "Video format",
@@ -1211,7 +1187,6 @@
                 },
                 "mp4Transparency": "MP4 does not support transparent backgrounds. The current interface background will be used.",
                 "error": "Video export failed. Please try again, or lower the resolution or frame rate.",
-                "noNodes": "Cannot export video: no nodes in the graph.",
                 "unavailableLines": "Some line combinations cannot be displayed in the current map or normal mode. Adjust these combinations before exporting."
             },
             "2rmg": {
@@ -1226,11 +1201,8 @@
                     "english": "English line name",
                     "lineCode": "Line code"
                 },
-                "info1": "This function is designed to convert the Rail Map Painter project into Rail Map Generator projects.",
-                "info2": "Information is synced from Line information settings. Click a line to download its Rail Map Generator configuration.",
                 "noline": "No available lines found.",
-                "download": "Download",
-                "downloadInfo": "Please select one of the following stations as the starting station and click it to download."
+                "download": "Download"
             },
             "format": "Format",
             "png": "PNG",
@@ -1350,14 +1322,12 @@
                 "changeStationType": {
                     "title": "Change stations type in batch",
                     "changeFrom": "Change all stations from this type:",
-                    "changeTo": "To this type:",
-                    "info": "Changing stations' type will remove all specific attributes from stations except their position and names. SAVE BEFORE CHANGE!"
+                    "changeTo": "To this type:"
                 },
                 "changeLineStyleType": {
                     "title": "Change lines style in batch",
                     "changeFrom": "Change all lines from this style:",
-                    "changeTo": "To this style:",
-                    "info": "Changing lines' style will remove all specific attributes from lines except their connections. SAVE BEFORE CHANGE!"
+                    "changeTo": "To this style:"
                 },
                 "changeLinePathType": {
                     "title": "Change lines path in batch",
@@ -1367,8 +1337,7 @@
                 "changeColor": {
                     "title": "Change colour in batch",
                     "changeFrom": "Change all objects from this colour:",
-                    "changeTo": "To this colour:",
-                    "any": "From any colour"
+                    "changeTo": "To this colour:"
                 },
                 "removeLines": {
                     "title": "Remove lines with single colour",

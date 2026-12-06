@@ -340,8 +340,6 @@
                     "outSystem": "系统外换乘",
                     "addGroup": "添加换乘组合",
                     "noInterchanges": "无换乘",
-                    "nameZh": "中文线路名称",
-                    "nameEn": "英文线路名称",
                     "add": "添加换乘",
                     "up": "上移换乘站",
                     "down": "下移换乘站",
@@ -401,8 +399,7 @@
                     "scale": "站名横向缩放"
                 },
                 "mtr": {
-                    "displayName": "香港MTR车站",
-                    "rotate": "图标旋转角度"
+                    "displayName": "香港MTR车站"
                 },
                 "suzhouRTBasic": {
                     "displayName": "苏州轨道交通基本车站",
@@ -615,7 +612,6 @@
                 }
             },
             "lines": {
-                "reconcileId": "合并线段唯一标识符",
                 "common": {
                     "offsetFrom": "起始点偏移",
                     "offsetTo": "结束点偏移",
@@ -652,11 +648,7 @@
                     "normal": "法向偏移",
                     "sourceOffset": "起点偏移",
                     "targetOffset": "终点偏移",
-                    "linkedOffset": "联动的端点偏移",
-                    "sourceOffsetX": "起点 X 偏移",
-                    "sourceOffsetY": "起点 Y 偏移",
-                    "targetOffsetX": "终点 X 偏移",
-                    "targetOffsetY": "终点 Y 偏移"
+                    "linkedOffset": "联动的端点偏移"
                 },
                 "freeform": {
                     "displayName": "自由绘制线段",
@@ -836,7 +828,6 @@
             "edges": {},
             "image": {
                 "importTitle": "图片面板",
-                "exportTitle": "将图片附加到项目",
                 "local": "本地图片",
                 "server": "服务器图片",
                 "add": "上传图片",
@@ -914,7 +905,6 @@
         "redo": "重做",
         "timelinePage": {
             "open": "打开$t(Rail Map Chronicle)",
-            "backToEditor": "返回编辑器",
             "trackTitle": "时间线轨道",
             "resizeTrack": "调整时间线轨道高度",
             "cardScale": "卡片大小",
@@ -955,7 +945,6 @@
             "saveLabel": "保存",
             "insertAudio": "音频",
             "audioTrack": "音频轨道",
-            "noAudio": "暂无音频。使用“插入 > 音频”添加。",
             "audioStart": "开始时间（秒）",
             "audioEnd": "结束时间（秒）",
             "audioMissing": "音频数据丢失。请重新导入文件以恢复。",
@@ -973,7 +962,6 @@
             "editorPane": "编辑",
             "previewPane": "预览",
             "keyframeHint": "拖动车站以设置关键帧位置",
-            "selectLineColor": "选择线路颜色",
             "selectDestNode": "在画布中选择终点车站",
             "noPathFound": "所选颜色在这两站之间没有找到路径。",
             "pathAdded": "成功将 {{count}} 个元素添加进轨道。",
@@ -1002,7 +990,6 @@
                     "description": "选择起点站和终点站，两站之间的完整路径就会按顺序加入时间线。",
                     "step1": "在上方的编辑画布中点击起点站。",
                     "step2": "在轨道区右侧的“按颜色添加一条线路”中，点击要使用的线路颜色。",
-                    "step3": "回到画布点击终点站，整段路径会插入当前的时间线位置。",
                     "tip": "想调整插入位置？先在轨道中点击两个片段之间的插入点。",
                     "imageAlt": "三步示意图：选择起点站、选择线路颜色，再选择终点站，将整段线路加入时间线"
                 },
@@ -1011,14 +998,12 @@
                     "description": "确认顺序与节奏后，从“文件”菜单进入视频导出。",
                     "step1": "点击左上角的“文件”。",
                     "step2": "选择“导出视频”。",
-                    "step3": "设置格式、分辨率和帧率，然后开始生成视频。",
                     "tip": "视频会按照轨道从左到右的顺序播放；导出前可先用中间的播放按钮预览。",
                     "imageAlt": "在文件菜单中高亮导出视频选项的示意图"
                 }
             },
             "settings": {
                 "title": "编年器设置",
-                "description": "调整播放效果和画面标注，预览与导出视频会同步更新。",
                 "playback": "播放效果",
                 "overlays": "画面标注",
                 "lineInformation": "线路信息",
@@ -1034,13 +1019,11 @@
             },
             "lineLabels": {
                 "title": "线路标签信息",
-                "description": "设置视频中显示的线路名称、标志色与开通日期。这些标注信息仅保存在当前编年器项目中。",
                 "empty": "暂无线路信息。导入包含线路信息的地铁线路图绘制器存档后，即可设置视频线路标签。",
                 "color": "标签标志色",
                 "invalidColor": "请输入有效的十六进制颜色，例如 #1677ff。",
                 "reset": "恢复导入的线路信息",
-                "resetHint": "将此线路的标签恢复为导入时的地铁线路图绘制器线路信息。",
-                "saved": "修改会保存在当前编年器项目中，并同时应用于预览和导出。"
+                "resetHint": "将此线路的标签恢复为导入时的地铁线路图绘制器线路信息。"
             },
             "rmpImport": {
                 "title": "导入地铁线路图绘制器数据",
@@ -1069,7 +1052,6 @@
             "overlayEditor": {
                 "editPositions": "修改元素位置",
                 "title": "画面标注布局",
-                "settingsHint": "在预览区域添加、排列并独立设置画面标注。",
                 "hint": "点击预览中的模块可修改设置。通过虚线加号添加模块，拖动模块可调整顺序或移动到其他角落。",
                 "addToRegion": "添加到{{region}}",
                 "closeCatalog": "关闭模块列表",
@@ -1077,8 +1059,6 @@
                 "subscriberLocked": "此区域需要订阅「$t(RMP_EXPORT)」才能编辑。已有模块可以移到免费区域。",
                 "subscriptionExport": "右上角区域需要订阅「$t(RMP_EXPORT)」。请将其中的模块移到其他区域，或订阅后导出。",
                 "region": "位置",
-                "moveUp": "向上移动",
-                "moveDown": "向下移动",
                 "remove": "删除模块",
                 "timedTextHint": "文字内容与出现时间由文字轨道控制。",
                 "trackLocked": "调整画面标注期间，轨道内容已锁定。",
@@ -1185,7 +1165,6 @@
                 },
                 "fps": "每秒帧数 (FPS)",
                 "speed": "绘制速度",
-                "speedHint": "视频时长将根据线路长度和绘制速度自动计算。",
                 "resolution": "视频分辨率",
                 "resolutions": {
                     "720p": "720p（1280×720）",
@@ -1195,13 +1174,10 @@
                 },
                 "quality": "视频质量",
                 "autoChangeStationType": "自动切换基本车站与换乘车站",
-                "autoChangeStationTypeHint": "开启后，将根据视频中当前已显示的线路自动调整以下受支持的换乘站：{{stations}}。",
-                "autoChangeStationTypeWarning": "如果视频中的站名位置或换乘信息与当前地图不一致，请关闭“自动切换基本车站与换乘车站”，以完全按照地图当前状态渲染车站。",
                 "generating": "正在生成视频...",
                 "progress": "进度：{{progress}}%",
                 "description": "此功能会导出一个动画视频，展示节点和线路逐步绘制的过程。",
                 "timelineGuide": "视频会按照时间线中设置的顺序依次渲染车站和线路；如果尚未设置时间线，则使用默认顺序。",
-                "editTimeline": "修改时间线",
                 "shareInfo1": "当我分享此视频时我会附上",
                 "shareInfo2": "和它的链接。",
                 "format": "视频格式",
@@ -1211,7 +1187,6 @@
                 },
                 "mp4Transparency": "MP4 不支持透明背景，将使用当前界面背景色。",
                 "error": "视频导出失败，请重试或降低分辨率、帧率。",
-                "noNodes": "无法导出视频：图中没有节点。",
                 "unavailableLines": "当前地图或普通模式下有些线段组合无法显示。请调整这些组合后再导出视频。"
             },
             "2rmg": {
@@ -1226,11 +1201,8 @@
                     "english": "英文线路名称",
                     "lineCode": "线路代码"
                 },
-                "info1": "这个功能可将地铁线路图绘制器项目导出为地铁线路图生成器项目。",
-                "info2": "信息自动同步自线路信息设置。点击对应线路即可下载地铁线路图生成器配置文件。",
                 "noline": "未找到可用线路。",
-                "download": "下载",
-                "downloadInfo": "请选择一个起始车站，并点击它。"
+                "download": "下载"
             },
             "format": "格式",
             "png": "PNG",
@@ -1350,14 +1322,12 @@
                 "changeStationType": {
                     "title": "批量修改车站种类",
                     "changeFrom": "将此类型的所有车站：",
-                    "changeTo": "转换为这个类型的车站：",
-                    "info": "修改车站类型会移除所有独特属性除了名称。保存再操作！"
+                    "changeTo": "转换为这个类型的车站："
                 },
                 "changeLineStyleType": {
                     "title": "批量修改线段样式",
                     "changeFrom": "将此样式的所有线段：",
-                    "changeTo": "转换为这个样式的线段：",
-                    "info": "修改线段样式会移除所有独特属性除了连通性。保存再操作！"
+                    "changeTo": "转换为这个样式的线段："
                 },
                 "changeLinePathType": {
                     "title": "批量修改线段类型",
@@ -1367,8 +1337,7 @@
                 "changeColor": {
                     "title": "批量修改颜色",
                     "changeFrom": "将此颜色的所有对象：",
-                    "changeTo": "转换为这个颜色：",
-                    "any": "从任何颜色转换"
+                    "changeTo": "转换为这个颜色："
                 },
                 "removeLines": {
                     "title": "移除所有纯色线段",
