@@ -342,8 +342,6 @@
                     "outSystem": "系統外乗換",
                     "addGroup": "乗換群を追加",
                     "noInterchanges": "乗換なし",
-                    "nameZh": "中国語路線名",
-                    "nameEn": "英語路線名",
                     "add": "乗換を追加",
                     "up": "乗換駅を上に移動",
                     "down": "乗換駅を下に移動",
@@ -403,8 +401,7 @@
                     "scale": "駅名の横方向拡縮率"
                 },
                 "mtr": {
-                    "displayName": "香港MTR駅",
-                    "rotate": "図標回転角度"
+                    "displayName": "香港MTR駅"
                 },
                 "suzhouRTBasic": {
                     "displayName": "蘇州軌道交通基本駅",
@@ -617,7 +614,6 @@
                 }
             },
             "lines": {
-                "reconcileId": "統合識別子",
                 "common": {
                     "offsetFrom": "補正値（From）",
                     "offsetTo": "補正値（To）",
@@ -838,7 +834,6 @@
             "edges": {},
             "image": {
                 "importTitle": "画像欄",
-                "exportTitle": "計画に画像を添付",
                 "local": "端末内画像",
                 "server": "遠隔画像",
                 "add": "画像を送信",
@@ -916,7 +911,6 @@
         "redo": "やり直す",
         "timelinePage": {
             "open": "$t(Rail Map Chronicle)を開く",
-            "backToEditor": "編集画面に戻る",
             "trackTitle": "時間軸軌道",
             "resizeTrack": "時間軸軌道の高さを変更",
             "cardScale": "項目寸法",
@@ -957,7 +951,6 @@
             "saveLabel": "保存",
             "insertAudio": "音声",
             "audioTrack": "音声軌道",
-            "noAudio": "音声がありません。「挿入 > 音声」から追加してください。",
             "audioStart": "開始時間（秒）",
             "audioEnd": "終了時間（秒）",
             "audioMissing": "音声資料がありません。復元するには再度読み込んでください。",
@@ -975,7 +968,6 @@
             "editorPane": "編集",
             "previewPane": "事前確認",
             "keyframeHint": "駅を引き移動して基準駒の位置を設定",
-            "selectLineColor": "線の色を選択",
             "selectDestNode": "描画領域で終点駅を選択",
             "noPathFound": "選択した色の経路が見つかりません。",
             "pathAdded": "軌道に {{count}} 個の要素を追加しました。",
@@ -1020,7 +1012,6 @@
             },
             "settings": {
                 "title": "編年器設定",
-                "description": "再生と標記を調整します。変更は事前確認と書き出した動画に反映されます。",
                 "playback": "再生",
                 "overlays": "動画標記",
                 "lineInformation": "路線情報",
@@ -1036,13 +1027,11 @@
             },
             "lineLabels": {
                 "title": "路線標記情報",
-                "description": "動画に表示する路線名、色、開業日を設定します。標記はこの編年器計画にのみ保存されます。",
                 "empty": "路線情報がありません。路線情報を含む地下鉄路線図画家計画を読み込むと、動画の標記を設定できます。",
                 "color": "標記の色",
                 "invalidColor": "#1677ff のような有効な16進数の色を入力してください。",
                 "reset": "読み込んだ路線情報に戻す",
-                "resetHint": "この路線の標記を、読み込み時の地下鉄路線図画家路線情報に戻します。",
-                "saved": "変更はこの編年器計画に保存され、事前確認と書き出しに反映されます。"
+                "resetHint": "この路線の標記を、読み込み時の地下鉄路線図画家路線情報に戻します。"
             },
             "rmpImport": {
                 "title": "地下鉄路線図画家資料を読み込む",
@@ -1071,7 +1060,6 @@
             "overlayEditor": {
                 "editPositions": "要素の位置を編集",
                 "title": "注釈の配置",
-                "settingsHint": "事前確認画面で注釈を追加、配置し、個別に設定します。",
                 "hint": "事前確認画面の部品を選ぶと設定できます。破線の＋で追加し、引き移動で並べ替えや隅への移動ができます。",
                 "addToRegion": "{{region}}に追加",
                 "closeCatalog": "部品一覧を閉じる",
@@ -1079,8 +1067,6 @@
                 "subscriberLocked": "この領域の編集には「$t(RMP_EXPORT)」の定期契約が必要です。既存の部品は無料領域へ移動できます。",
                 "subscriptionExport": "右上の領域には「$t(RMP_EXPORT)」の定期契約が必要です。部品を他の領域へ移動するか、定期契約してから書き出してください。",
                 "region": "位置",
-                "moveUp": "上へ移動",
-                "moveDown": "下へ移動",
                 "remove": "部品を削除",
                 "timedTextHint": "文字と表示時間は文字軌道で設定します。",
                 "trackLocked": "注釈の配置編集中は軌道が固定されています。",
@@ -1187,7 +1173,6 @@
                 },
                 "fps": "毎秒駒数（FPS）",
                 "speed": "描画速度",
-                "speedHint": "動画の長さは路線の長さと描画速度に応じて自動的に計算されます。",
                 "resolution": "動画解像度",
                 "resolutions": {
                     "720p": "720p（1280×720）",
@@ -1197,13 +1182,10 @@
                 },
                 "quality": "動画品質",
                 "autoChangeStationType": "一般駅と乗換駅を自動的に切り替える",
-                "autoChangeStationTypeHint": "有効にすると、動画内で現在表示されている路線に基づいて、対応する以下の乗換駅が自動的に調整されます：{{stations}}。",
-                "autoChangeStationTypeWarning": "動画内の駅名位置や乗換情報が現在の地図と一致しない場合は、「一般駅と乗換駅を自動的に切り替える」を無効にすると、地図の現在の状態どおりに駅を描画できます。",
                 "generating": "動画を生成しています...",
                 "progress": "進捗: {{progress}}%",
                 "description": "この機能は、節点と線分が順番に描画される動画を書き出します。",
                 "timelineGuide": "駅と路線は時間軸に設定された順序で描画されます。時間軸が未設定の場合は、既定の順序が使用されます。",
-                "editTimeline": "時間軸を編集",
                 "shareInfo1": "この動画を共有する際には",
                 "shareInfo2": " とその接続先を添付します。",
                 "format": "動画形式",
@@ -1213,7 +1195,6 @@
                 },
                 "mp4Transparency": "MP4は透過背景に対応していないため、現在の画面背景色を使用します。",
                 "error": "動画の書出に失敗しました。再試行するか、解像度や毎秒駒数を下げてください。",
-                "noNodes": "動画を書き出せません：図に節点がありません。",
                 "unavailableLines": "現在の地図または通常方式では表示できない線分の組み合わせがあります。組み合わせを変更してから書き出してください。"
             },
             "2rmg": {
@@ -1228,11 +1209,8 @@
                     "english": "英語路線名",
                     "lineCode": "路線符号"
                 },
-                "info1": "この機能は、地下鉄路線図画家計画を地下鉄路線図生成器計画に変換するためのものです。",
-                "info2": "路線情報設定と自動同期されます。路線を押下して地下鉄路線図生成器設定文書を取得してください。",
                 "noline": "利用可能な路線が見つかりません。",
-                "download": "取得",
-                "downloadInfo": "出発駅を 1 つ選択して押下してください。"
+                "download": "取得"
             },
             "format": "形式",
             "png": "PNG",
@@ -1352,14 +1330,12 @@
                 "changeStationType": {
                     "title": "一括で駅の種類を変更",
                     "changeFrom": "すべての駅をこの種類から変更する：",
-                    "changeTo": "この種類に変更する：",
-                    "info": "駅の種類を変更すると、位置と名称以外の独自属性がすべて削除されます。変更する前に保存してください。"
+                    "changeTo": "この種類に変更する："
                 },
                 "changeLineStyleType": {
                     "title": "線分の様式を一括で変更",
                     "changeFrom": "この様式のすべての線分を変更：",
-                    "changeTo": "この様式に：",
-                    "info": "線分の様式を変更すると、接続を除くすべての独自属性が線分から削除されます。変更する前に保存してください。"
+                    "changeTo": "この様式に："
                 },
                 "changeLinePathType": {
                     "title": "線分経路を一括で変更する",
@@ -1369,8 +1345,7 @@
                 "changeColor": {
                     "title": "一括で色を変更する",
                     "changeFrom": "すべての対象をこの色から変更：",
-                    "changeTo": "この色に:",
-                    "any": "どの色からも"
+                    "changeTo": "この色に:"
                 },
                 "removeLines": {
                     "title": "単一色の線分を削除",
