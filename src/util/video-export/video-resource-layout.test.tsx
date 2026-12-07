@@ -387,4 +387,61 @@ describe('video resource layout preparation', () => {
         expect(document.body.children).toHaveLength(bodyChildren);
         await expect(layout.prepare(graph, getNodes(graph))).rejects.toThrow();
     });
+
+    it('stabilizes sub-millipixel float32 getBBox oscillation across layout passes', async () => {
+        const layout = createLayout();
+        const graph = makeGraph();
+        graph.addNode('misc_node_gd', {
+            visible: true,
+            zIndex: 0,
+            x: 200,
+            y: 0,
+            type: MiscNodeType.GuangdongIntercityRailwayLineBadge,
+            [MiscNodeType.GuangdongIntercityRailwayLineBadge]: {
+                ...structuredClone(miscNodes[MiscNodeType.GuangdongIntercityRailwayLineBadge].defaultAttrs),
+                names: ['长岛站', 'Cheung Dou Station'],
+            },
+        });
+        const widthA = 31.833335876464844;
+        const widthB = 31.83333396911621;
+        getBBox.mockImplementation(function (this: SVGElement) {
+            if (this.closest('#misc_node_gd')) {
+                const textX = Number(this.querySelector('text')?.getAttribute('x') ?? 0);
+                const width = Math.abs(textX - (widthA + 7) / 2) < 1e-6 ? widthB : widthA;
+                return { x: 0, y: 0, width, height: 15 } as DOMRect;
+            }
+            return measureText(this);
+        });
+
+        const markup = await layout.prepare(graph, getNodes(graph));
+        expect(dimensions(markup, 'misc_node_gd').width).toBeCloseTo(widthA + 7, 6);
+    });
+
+    it('still converges to genuine multi-pass layout changes larger than the stability threshold', async () => {
+        const layout = createLayout();
+        const graph = makeGraph();
+        graph.addNode('misc_node_gd', {
+            visible: true,
+            zIndex: 0,
+            x: 200,
+            y: 0,
+            type: MiscNodeType.GuangdongIntercityRailwayLineBadge,
+            [MiscNodeType.GuangdongIntercityRailwayLineBadge]: {
+                ...structuredClone(miscNodes[MiscNodeType.GuangdongIntercityRailwayLineBadge].defaultAttrs),
+                names: ['长岛站', 'Cheung Dou Station'],
+            },
+        });
+        let gdCalls = 0;
+        getBBox.mockImplementation(function (this: SVGElement) {
+            if (this.closest('#misc_node_gd')) {
+                gdCalls++;
+                const width = gdCalls === 1 ? 25 : 35;
+                return { x: 0, y: 0, width, height: 15 } as DOMRect;
+            }
+            return measureText(this);
+        });
+
+        const markup = await layout.prepare(graph, getNodes(graph));
+        expect(dimensions(markup, 'misc_node_gd').width).toBe(42);
+    });
 });
