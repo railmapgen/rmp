@@ -93,14 +93,14 @@ export const getLangStyle = (lang: TextLanguage) => {
 };
 const LANG_STYLE: Record<TextLanguage, FontStyle> = {
     zh: {
-        fontFamily: "'Noto Sans CJK SC', SimHei, 'STHeiti T0C', 'PingFang SC', sans-serif",
+        fontFamily: "'Noto Sans CJK SC', sans-serif",
         fontSynthesis: 'none',
     },
     en: {
-        fontFamily: 'Arimo, Arial, sans-serif',
+        fontFamily: 'Arimo, sans-serif',
     },
     berlin: {
-        fontFamily: 'Roboto, Arial, Helvetica, sans-serif',
+        fontFamily: 'Roboto, sans-serif',
     },
     /*
      * Special thanks to these blogs for recommending M+ as an alternative to 新ゴ.
@@ -130,11 +130,11 @@ const LANG_STYLE: Record<TextLanguage, FontStyle> = {
         fontFamily: 'LTAIdentity, sans-serif',
     },
     mtr_zh: {
-        fontFamily: 'GenYoMinTW-SB, HiraMinProN-W6, Vegur-Bold, Helvetica, serif',
+        fontFamily: 'GenYoMinTW-SB, Vegur-Bold, serif',
         fontSynthesis: 'none',
     },
     mtr_en: {
-        fontFamily: 'MyriadPro-Semibold, Vegur-Bold, Helvetica, sans-serif',
+        fontFamily: 'MyriadPro-Semibold, Vegur-Bold, sans-serif',
     },
     /*
      * Taipei Sans TC Beta
@@ -142,7 +142,7 @@ const LANG_STYLE: Record<TextLanguage, FontStyle> = {
      * https://sites.google.com/view/jtfoundry/zh-tw/downloads
      */
     taipei: {
-        fontFamily: "'Taipei Sans TC Beta', Arial, sans-serif",
+        fontFamily: "'Taipei Sans TC Beta', sans-serif",
         fontSynthesis: 'none',
     },
     tokyo_ja: {
@@ -151,7 +151,7 @@ const LANG_STYLE: Record<TextLanguage, FontStyle> = {
         fontSynthesis: 'none',
     },
     tokyo_en: {
-        fontFamily: 'MontaguSlab, Arial, sans-serif',
+        fontFamily: 'MontaguSlab, sans-serif',
     },
     /*
      * Railway comes from https://www.fontspace.com/railway-font-f20426

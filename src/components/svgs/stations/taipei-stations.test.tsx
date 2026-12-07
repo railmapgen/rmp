@@ -65,10 +65,10 @@ describe('Taipei station resources', () => {
         const texts = Array.from(container.querySelectorAll('text'));
         expect(texts.find(text => text.textContent === '淡水')).toHaveAttribute(
             'font-family',
-            "'Taipei Sans TC Beta', Arial, sans-serif"
+            "'Taipei Sans TC Beta', sans-serif"
         );
         const englishName = texts.find(text => text.textContent === 'Tamsui');
-        expect(englishName).toHaveAttribute('font-family', 'Arimo, Arial, sans-serif');
+        expect(englishName).toHaveAttribute('font-family', 'Arimo, sans-serif');
         expect(englishName).toHaveAttribute('font-size', '5.05');
         expect(englishName).toHaveAttribute('dy', '1.4');
         const Component = taipeiMetroBasicStation.component;
