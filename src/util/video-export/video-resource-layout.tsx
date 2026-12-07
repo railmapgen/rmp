@@ -26,6 +26,7 @@ interface LayoutOptions {
 
 const namespace = 'http://www.w3.org/2000/svg';
 const batchSize = 48;
+const bboxStabilityEpsilon = 1e-3;
 const noop = () => {};
 const outlineCSS = '.rmp-name-outline{paint-order:stroke;stroke:#fff;stroke-linejoin:round}';
 
@@ -219,6 +220,24 @@ export const createVideoResourceLayout = (options: LayoutOptions = {}) => {
                 onUncaughtError: error => registry.fail(error),
                 onCaughtError: error => registry.fail(error),
             });
+            const previousBounds = new WeakMap<SVGGraphicsElement, DOMRect>();
+            const stabilizeBBox = (element: SVGGraphicsElement, box: DOMRect): DOMRect => {
+                const previous = previousBounds.get(element);
+                const stabilized = {
+                    x: previous && Math.abs(box.x - previous.x) < bboxStabilityEpsilon ? previous.x : box.x,
+                    y: previous && Math.abs(box.y - previous.y) < bboxStabilityEpsilon ? previous.y : box.y,
+                    width:
+                        previous && Math.abs(box.width - previous.width) < bboxStabilityEpsilon
+                            ? previous.width
+                            : box.width,
+                    height:
+                        previous && Math.abs(box.height - previous.height) < bboxStabilityEpsilon
+                            ? previous.height
+                            : box.height,
+                } as DOMRect;
+                previousBounds.set(element, stabilized);
+                return stabilized;
+            };
             try {
                 let previous: string | undefined;
                 let settled = false;
@@ -227,7 +246,7 @@ export const createVideoResourceLayout = (options: LayoutOptions = {}) => {
                 for (let pass = 0; pass < 8; pass++) {
                     registry.dispose();
                     registry = createSvgLayoutRegistry(batchSignal, pass);
-                    registry.value.measureBBox = measureBBox;
+                    registry.value.measureBBox = element => stabilizeBBox(element, measureBBox(element));
                     flushSync(() =>
                         root.render(
                             <SvgLayoutProvider value={registry.value}>

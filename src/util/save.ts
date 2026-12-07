@@ -56,7 +56,7 @@ export interface RMPSave extends ProjectSnapshot {
     images?: { id: string; base64: string }[];
 }
 
-export const CURRENT_VERSION = 82;
+export const CURRENT_VERSION = 83;
 
 /**
  * Temporary load-time repair for legacy saves where node `x`/`y` may be serialized as `null`.
@@ -1104,6 +1104,10 @@ export const UPGRADE_COLLECTION: { [version: number]: (param: string) => string 
         });
         return JSON.stringify({ ...save, version: 81, graph: graph.export() });
     },
-    // Support Guangzhou different-name transfer edges.
-    81: param => JSON.stringify({ ...JSON.parse(param), version: 82 }),
+    81: param =>
+        // Add Taiwan Railway (Taipei) station and Taipei style improvements.
+        JSON.stringify({ ...JSON.parse(param), version: 82 }),
+    82: param =>
+        // Support Guangzhou different-name transfer edges.
+        JSON.stringify({ ...JSON.parse(param), version: 83 }),
 };

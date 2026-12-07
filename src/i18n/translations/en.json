@@ -1,25 +1,25 @@
 {
-    "color": "Color",
+    "color": "Colour",
     "warning": "Warning",
     "error": "Error",
     "cancel": "Cancel",
     "apply": "Apply",
     "copy": "Copy",
-    "copyAttrs": "Copy Specific Attributes",
-    "pasteAttrs": "Paste Specific Attributes",
-    "remove": "Remove",
+    "copyAttrs": "Copy specific attributes",
+    "pasteAttrs": "Paste specific attributes",
+    "remove": "Delete",
     "close": "Close",
-    "noShowAgain": "Don't show me again",
+    "noShowAgain": "Don't show again",
     "rmtPromotion": "The all-in-one toolkit you definitely do not want to miss!",
     "panel": {
         "tools": {
             "showLess": "Show less",
             "showOnlyFavorites": "Show only favorites",
             "section": {
-                "lineDrawing": "Line Drawing",
-                "lineStyles": "Line Styles",
-                "stations": "Stations",
-                "miscellaneousNodes": "Miscellaneous Nodes"
+                "lineDrawing": "Line drawing",
+                "lineStyles": "Line style",
+                "stations": "Station",
+                "miscellaneousNodes": "Miscellaneous node"
             },
             "select": "Select",
             "learnHowToAdd": {
@@ -34,9 +34,9 @@
                 "title": "Basic information",
                 "id": "ID",
                 "zIndex": "Depth",
-                "stationType": "Station Type",
-                "linePathType": "Line Path Type",
-                "lineStyleType": "Line Style Type",
+                "stationType": "Station type",
+                "linePathType": "Line path",
+                "lineStyleType": "Line style",
                 "type": "Type",
                 "visible": "Visible in export",
                 "parallel": "Parallel line",
@@ -47,43 +47,43 @@
                 "reconcileMembers": "Reconcile members"
             },
             "multipleSelection": {
-                "title": "Multiple Selection",
+                "title": "Multiple selection",
                 "change": "Change selected attributes",
-                "selected": "Selected Objects:",
+                "selected": "Selected objects:",
                 "show": "Show",
-                "station": "Stations",
-                "miscNode": "MiscNodes",
-                "edge": "Lines",
+                "station": "Station",
+                "miscNode": "Miscellaneous node",
+                "edge": "Line segment",
                 "showingFirst500": "Showing first 500 items."
             },
             "changeStationTypeContent": "Changing station's type will remove all attributes from the station except its names.",
             "changeLineTypeContent": "Changing line's type will remove all attributes from the line.",
-            "changeType": "Change Type",
+            "changeType": "Change type",
             "nodePosition": {
-                "title": "Node Position",
+                "title": "Node position",
                 "pos": {
                     "x": "Coordinate X",
                     "y": "Coordinate Y"
                 }
             },
             "lineExtremities": {
-                "title": "Line Extremities",
-                "source": "Source",
-                "target": "Target",
-                "sourceName": "Source Name",
-                "targetName": "Target Name"
+                "title": "Line extremities",
+                "source": "Start point",
+                "target": "End point",
+                "sourceName": "Source name",
+                "targetName": "Target name"
             },
-            "specificAttrsTitle": "Specific Attributes",
+            "specificAttrsTitle": "Specific attributes",
             "unknown": {
                 "error": "Oops :( We can't recognize this {{category}}. Maybe it is created in a newer version.",
-                "node": "node",
-                "linePath": "line path",
-                "lineStyle": "line style"
+                "node": "Node",
+                "linePath": "Line path",
+                "lineStyle": "Line style"
             },
             "nodes": {
                 "common": {
-                    "nameZh": "Line name in Chinese",
-                    "nameEn": "Line name in English",
+                    "nameZh": "Chinese line name",
+                    "nameEn": "English line name",
                     "nameJa": "Line name in Japanese",
                     "num": "Line number"
                 },
@@ -108,10 +108,10 @@
                     "displayName": "Beijing Subway text line badge"
                 },
                 "berlinSBahnLineBadge": {
-                    "displayName": "Berlin S Bahn line badge"
+                    "displayName": "Berlin S-Bahn line badge"
                 },
                 "berlinUBahnLineBadge": {
-                    "displayName": "Berlin U Bahn line badge"
+                    "displayName": "Berlin U-Bahn line badge"
                 },
                 "suzhouRTNumLineBadge": {
                     "displayName": "Suzhou Rail Transit num line badge",
@@ -146,7 +146,7 @@
                     "crosshatchPatternFill": "Fill with crosshatch pattern"
                 },
                 "qingdaoMetroNumLineBadge": {
-                    "displayName": "Qingdao Metro Num line badge",
+                    "displayName": "Qingdao Metro num line badge",
                     "numEn": "Line number in English",
                     "showText": "Show text"
                 },
@@ -170,10 +170,10 @@
                     "noItems": "No badges"
                 },
                 "chengduRTLineBadge": {
-                    "displayName": "Chengdu Rail Transit Line Badge",
+                    "displayName": "Chengdu Rail Transit line badge",
                     "badgeType": {
                         "displayName": "Type",
-                        "normal": "Normal",
+                        "normal": "Standard",
                         "suburban": "Suburban railway",
                         "tram": "Tram"
                     }
@@ -208,19 +208,19 @@
                     "disney": "Disney",
                     "railway": "Railway",
                     "railway_2024": "Railway 2024",
-                    "hsr": "High Speed Railway",
-                    "airport_hk": "Airport Hongkong",
-                    "disney_hk": "Disney Hongkong",
+                    "hsr": "High-speed rail",
+                    "airport_hk": "Airport Hong Kong",
+                    "disney_hk": "Disney Hong Kong",
                     "ngong_ping_360": "Ngong Ping 360",
                     "tiananmen": "Tiananmen",
                     "airport_bj": "Airport Beijing",
-                    "bus_terminal_suzhou": "Bus Terminal Suzhou",
+                    "bus_terminal_suzhou": "Bus terminal Suzhou",
                     "railway_suzhou": "Railway Suzhou",
-                    "bus_interchange": "Bus Interchange",
+                    "bus_interchange": "Bus interchange",
                     "airport_sg": "Changi Airport",
-                    "cruise_centre": "Cruise Centre",
+                    "cruise_centre": "Cruise centre",
                     "sentosa_express": "Sentosa Express",
-                    "cable_car": "Cable Car",
+                    "cable_car": "Cable car",
                     "merlion": "Merlion",
                     "marina_bay_sands": "Marina Bay Sands",
                     "gardens_by_the_bay": "Gardens by the Bay",
@@ -228,8 +228,8 @@
                     "esplanade": "Esplanade",
                     "airport_qingdao": "Airport Qingdao",
                     "railway_qingdao": "Railway Qingdao",
-                    "coach_station_qingdao": "Coach Station Qingdao",
-                    "cruise_terminal_qingdao": "Cruise Terminal Qingdao",
+                    "coach_station_qingdao": "Coach station Qingdao",
+                    "cruise_terminal_qingdao": "Cruise terminal Qingdao",
                     "tram_qingdao": "Tram Qingdao",
                     "airport_guangzhou": "Airport Guangzhou",
                     "railway_guangzhou": "Railway Guangzhou",
@@ -239,13 +239,13 @@
                     "coach_station_london": "Victoria Coach Station",
                     "airport_chongqing": "Airport Chongqing",
                     "railway_chongqing": "Railway Chongqing",
-                    "coach_station_chongqing": "Coach Station Chongqing",
-                    "bus_station_chongqing": "Bus Station Chongqing",
-                    "shipping_station_chongqing": "Shipping Station Chongqing",
+                    "coach_station_chongqing": "Coach station Chongqing",
+                    "bus_station_chongqing": "Bus station Chongqing",
+                    "shipping_station_chongqing": "Shipping station Chongqing",
                     "airport_chengdu": "Airport Chengdu",
                     "railway_chengdu": "Railway Chengdu",
                     "railway_taiwan": "Railway Taiwan",
-                    "hsr_taiwan": "High Speed Railway Taiwan",
+                    "hsr_taiwan": "High speed railway Taiwan",
                     "railway_shenzhen": "Railway Shenzhen",
                     "intercity_shenzhen": "Intercity Shenzhen",
                     "ferry_shenzhen": "Ferry Shenzhen",
@@ -254,7 +254,7 @@
                     "railway_wuhan": "Railway Wuhan",
                     "airport_wuhan": "Airport Wuhan",
                     "airport_taipei": "Airport (Taipei)",
-                    "hsr_taipei": "High Speed Rail (Taipei)",
+                    "hsr_taipei": "High speed rail (Taipei)",
                     "railway_taipei": "Taiwan Railway (Taipei)",
                     "taoyuan_airport_mrt": "Taoyuan Airport MRT (Taipei)",
                     "hot_spring_taipei": "Hot spring (Taipei)"
@@ -265,18 +265,18 @@
                     "fontSize": "Font size",
                     "lineHeight": "Line height",
                     "textAnchor": "Text anchor",
-                    "start": "Start",
+                    "start": "Text start",
                     "middle": "Middle",
-                    "end": "End",
+                    "end": "Text end",
                     "auto": "Auto",
                     "hanging": "Hanging",
                     "dominantBaseline": "Dominant baseline",
                     "language": "Font family in which language",
                     "zh": "Chinese",
                     "en": "English",
-                    "mtr_zh": "Hongkong MTR Chinese",
-                    "mtr_en": "Hongkong MTR English",
-                    "berlin": "Berlin S/U Bahn",
+                    "mtr_zh": "Hong Kong MTR Chinese",
+                    "mtr_en": "Hong Kong MTR English",
+                    "berlin": "Berlin S/U-Bahn",
                     "mrt": "Singapore MRT",
                     "jreast_ja": "JR East Japanese",
                     "jreast_en": "JR East English",
@@ -287,7 +287,7 @@
                     "rotate": "Rotation",
                     "italic": "Italic",
                     "bold": "Bold",
-                    "outline": "Outline"
+                    "outline": "Stroke"
                 },
                 "fill": {
                     "displayName": "Fill area",
@@ -334,18 +334,16 @@
                     "translateNameFailed": "Failed to translate station name."
                 },
                 "interchange": {
-                    "title": "Interchanges",
+                    "title": "Interchange",
                     "within": "Within-station interchange",
                     "outStation": "Out-of-station interchange",
                     "outSystem": "Out-of-system interchange",
                     "addGroup": "Add interchange group",
                     "noInterchanges": "No interchanges",
-                    "nameZh": "Chinese name",
-                    "nameEn": "English name",
                     "add": "Add interchange",
                     "up": "Move up interchange",
                     "down": "Move down interchange",
-                    "remove": "Remove interchange"
+                    "remove": "Delete interchange"
                 },
                 "shmetroBasic": {
                     "displayName": "Shanghai Metro basic station"
@@ -366,14 +364,14 @@
                 },
                 "gzmtrBasic": {
                     "displayName": "Guangzhou Metro basic station",
-                    "open": "Is opened",
+                    "open": "Operating",
                     "secondaryNameZh": "Secondary name in Chinese",
                     "secondaryNameEn": "Secondary name in English",
                     "tram": "Tram"
                 },
                 "gzmtrInt": {
                     "displayName": "Guangzhou Metro interchange station",
-                    "open": "Is opened",
+                    "open": "Operating",
                     "secondaryNameZh": "Secondary name in Chinese",
                     "secondaryNameEn": "Secondary name in English",
                     "foshan": "Foshan"
@@ -383,26 +381,25 @@
                     "columns": "Columns of stations",
                     "topHeavy": "Prefer more stations on the top row",
                     "anchorAt": "Anchor at",
-                    "anchorAtNone": "Center",
-                    "osiPosition": "Out-of-Station Interchange",
+                    "anchorAtNone": "Centre",
+                    "osiPosition": "Out-of-station interchange",
                     "osiPositionNone": "None",
                     "osiPositionLeft": "Left",
                     "osiPositionRight": "Right"
                 },
                 "bjsubwayBasic": {
                     "displayName": "Beijing Subway basic station",
-                    "open": "Is opened",
+                    "open": "Operating",
                     "construction": "Is under construction",
                     "scale": "Names horizontal scale"
                 },
                 "bjsubwayInt": {
                     "displayName": "Beijing Subway interchange station",
-                    "outOfStation": "Out of station interchange",
+                    "outOfStation": "Out-of-station interchange",
                     "scale": "Names horizontal scale"
                 },
                 "mtr": {
-                    "displayName": "Hongkong MTR station",
-                    "rotate": "Icon rotation"
+                    "displayName": "Hong Kong MTR station"
                 },
                 "suzhouRTBasic": {
                     "displayName": "Suzhou Rail Transit basic station",
@@ -436,11 +433,11 @@
                     "displayName": "JR East important station",
                     "textVertical": "Vertical names",
                     "mostImportant": "Most important station",
-                    "minLength": "Minimal length of the station"
+                    "minLength": "Minimum length of the station"
                 },
                 "foshanMetroBasic": {
                     "displayName": "Foshan Metro basic station",
-                    "open": "Is opened",
+                    "open": "Operating",
                     "secondaryNameZh": "Secondary name in Chinese",
                     "secondaryNameEn": "Secondary name in English",
                     "tram": "Tram"
@@ -457,7 +454,7 @@
                 "tokyoMetroInt": {
                     "displayName": "Tokyo Metro interchange station",
                     "mereOffset": {
-                        "displayName": "Names mere offset",
+                        "displayName": "Minor name offset",
                         "none": "None",
                         "left1": "Left (less)",
                         "left2": "Left (more)",
@@ -479,7 +476,7 @@
                     }
                 },
                 "londonTubeCommon": {
-                    "stepFreeAccess": "Step free access",
+                    "stepFreeAccess": "Step-free access",
                     "stepFreeAccessNone": "None",
                     "stepFreeAccessTrain": "From street to train",
                     "stepFreeAccessPlatform": "From street to platform"
@@ -488,7 +485,7 @@
                     "displayName": "London Underground basic station",
                     "terminal": "Terminal station",
                     "terminalNameRotate": "Terminal station name rotation",
-                    "shareTracks": "Track shares",
+                    "shareTracks": "Track sharing",
                     "noTrackShare": "No track shares",
                     "shareTracksIndex": "Index of the track shares"
                 },
@@ -518,7 +515,7 @@
                 },
                 "chongqingRTBasic2021": {
                     "displayName": "Chongqing Rail Transit basic station (2021)",
-                    "open": "Is opened"
+                    "open": "Operating"
                 },
                 "chongqingRTInt2021": {
                     "displayName": "Chongqing Rail Transit interchange station (2021)",
@@ -535,7 +532,7 @@
                     "isVertical": "Is vertical station",
                     "stationType": {
                         "displayName": "Station type",
-                        "normal": "Normal",
+                        "normal": "Normal station",
                         "branchTerminal": "Branch terminal",
                         "joint": "Joint transfer station",
                         "tram": "Tram station"
@@ -547,17 +544,17 @@
                 },
                 "osakaMetro": {
                     "displayName": "Osaka Metro station",
-                    "stationType": "Station Type",
-                    "normalType": "Normal Station",
-                    "throughType": "Through-train Station",
-                    "oldName": "Old Station Name",
-                    "nameVertical": "Name Vertical Display",
-                    "stationVertical": "Station Vertical Layout",
-                    "nameOverallPosition": "Name Overall Position",
-                    "nameOffsetPosition": "Name Offset Position",
-                    "nameMaxWidth": "Japanese Name Length",
-                    "oldNameMaxWidth": "Old Station Name Length",
-                    "translationMaxWidth": "English Name Length",
+                    "stationType": "Station type",
+                    "normalType": "Normal station",
+                    "throughType": "Through-train station",
+                    "oldName": "Old station name",
+                    "nameVertical": "Name vertical display",
+                    "stationVertical": "Station vertical layout",
+                    "nameOverallPosition": "Name overall position",
+                    "nameOffsetPosition": "Name offset position",
+                    "nameMaxWidth": "Japanese name length",
+                    "oldNameMaxWidth": "Old station name length",
+                    "translationMaxWidth": "English name length",
                     "up": "Up",
                     "down": "Down"
                 },
@@ -572,7 +569,7 @@
                 },
                 "csmetroInt": {
                     "displayName": "Changsha Metro interchange station",
-                    "flipColor": "Flip color"
+                    "flipColor": "Flip colour"
                 },
                 "hzmetroBasic": {
                     "displayName": "Hangzhou Metro basic station",
@@ -599,11 +596,15 @@
                 "taipeiMaokongGondola": {
                     "displayName": "Taipei Maokong Gondola station"
                 },
+                "taipeiTaiwanRailway": {
+                    "displayName": "Taiwan Railway station (Taipei)"
+                },
                 "taipeiCommon": {
                     "nameOffset": "Station name position",
-                    "secondaryNameZh": "Secondary name (Chinese)",
-                    "secondaryNameEn": "Secondary name (English)",
+                    "secondaryNameZh": "Secondary name in Chinese",
+                    "secondaryNameEn": "Secondary name in English",
                     "secondaryNameOnNewLine": "Show secondary name on a new line",
+                    "secondaryNameSameSize": "Same size as main name",
                     "filled": "Filled number plate",
                     "align": "Number plate arrangement",
                     "horizontal": "Horizontal",
@@ -611,16 +612,15 @@
                 }
             },
             "lines": {
-                "reconcileId": "Reconcile ID",
                 "common": {
-                    "offsetFrom": "Offset From",
-                    "offsetTo": "Offset To",
-                    "startFrom": "Start From",
-                    "startAngle": "Start Angle",
-                    "endAngle": "End Angle",
-                    "from": "From",
-                    "to": "To",
-                    "roundCornerFactor": "Round Corner Factor",
+                    "offsetFrom": "Offset from",
+                    "offsetTo": "Offset to",
+                    "startFrom": "Start from",
+                    "startAngle": "Start angle",
+                    "endAngle": "End angle",
+                    "from": "Start point",
+                    "to": "End point",
+                    "roundCornerFactor": "Round corner factor",
                     "parallelDisabled": "Some attributes are disabled as this line is parallel.",
                     "changeInBaseLine": "Change them in the base line:",
                     "reconcileDisabled": "Offsets are disabled because this line is part of a reconcile chain. The chain renders as a single combined path.",
@@ -666,14 +666,14 @@
                     "smoothing": "Smoothing",
                     "startCap": "Start cap",
                     "endCap": "End cap",
-                    "round": "Round",
-                    "flat": "Flat",
+                    "round": "Round cap",
+                    "flat": "Flat cap",
                     "arrow": "Arrow",
                     "arrowLength": "Arrow length",
                     "arrowWidth": "Arrow width"
                 },
                 "singleColor": {
-                    "displayName": "Single color style"
+                    "displayName": "Single colour style"
                 },
                 "shmetroVirtualInt": {
                     "displayName": "Shanghai Metro out-of-station interchange style"
@@ -692,7 +692,7 @@
                     "displayName": "China Railway style"
                 },
                 "bjsubwaySingleColor": {
-                    "displayName": "Beijing Subway single color style"
+                    "displayName": "Beijing Subway single colour style"
                 },
                 "bjsubwayTram": {
                     "displayName": "Beijing Subway tram style"
@@ -701,26 +701,26 @@
                     "displayName": "Beijing Subway dotted style"
                 },
                 "dualColor": {
-                    "displayName": "Dual color style",
-                    "swap": "Swap color",
-                    "colorA": "Color A",
-                    "colorB": "Color B"
+                    "displayName": "Dual colour style",
+                    "swap": "Swap colour",
+                    "colorA": "Colour A",
+                    "colorB": "Colour B"
                 },
                 "river": {
                     "displayName": "River style",
                     "width": "Width"
                 },
                 "mtrRaceDays": {
-                    "displayName": "Hongkong MTR race days style"
+                    "displayName": "Hong Kong MTR race days style"
                 },
                 "mtrLightRail": {
-                    "displayName": "Hongkong MTR light rail style"
+                    "displayName": "Hong Kong MTR light rail style"
                 },
                 "mtrUnpaidArea": {
-                    "displayName": "Hongkong MTR unpaid area style"
+                    "displayName": "Hong Kong MTR unpaid area style"
                 },
                 "mtrPaidArea": {
-                    "displayName": "Hongkong MTR paid area style"
+                    "displayName": "Hong Kong MTR paid area style"
                 },
                 "mrtUnderConstruction": {
                     "displayName": "Singapore MRT under construction style"
@@ -732,42 +732,42 @@
                     "displayName": "Guangzhou Metro different-name interchange"
                 },
                 "mrtTapeOut": {
-                    "displayName": "Singapore MRT Tap Out to Transfer style"
+                    "displayName": "Singapore MRT tap out to transfer style"
                 },
                 "jrEastSingleColor": {
-                    "displayName": "JR East single color style",
+                    "displayName": "JR East single colour style",
                     "decoration": {
                         "displayName": "Terminal display",
                         "none": "None",
                         "thinTail": "Other line section",
-                        "blackBlock": "Terminal"
+                        "blackBlock": "Terminal station"
                     },
                     "decorationAt": {
                         "displayName": "Display position",
-                        "from": "From",
-                        "to": "To"
+                        "from": "Start point",
+                        "to": "End point"
                     }
                 },
                 "jrEastSingleColorPattern": {
-                    "displayName": "JR East single color filled with crosshatch pattern style"
+                    "displayName": "JR East single colour filled with crosshatch pattern style"
                 },
                 "lrtSingleColor": {
-                    "displayName": "Singapore LRT single color style"
+                    "displayName": "Singapore LRT single colour style"
                 },
                 "londonTubeInternalInt": {
                     "displayName": "London Underground internal interchange style"
                 },
                 "londonTube10MinWalk": {
-                    "displayName": "London Underground under a 10 minute walk interchange style"
+                    "displayName": "London Underground under a 10-minute walk interchange style"
                 },
                 "londonTubeTerminal": {
                     "displayName": "London Underground terminal style"
                 },
                 "londonRail": {
                     "displayName": "London rail style",
-                    "limitedService": "Limited service/Peak hours only",
-                    "colorBackground": "Color background",
-                    "colorForeground": "Color foreground"
+                    "limitedService": "Limited service/peak hours only",
+                    "colorBackground": "Background colour",
+                    "colorForeground": "Foreground colour"
                 },
                 "londonSandwich": {
                     "displayName": "London sandwich style"
@@ -780,9 +780,9 @@
                 },
                 "guangdongIntercityRailway": {
                     "displayName": "Guangdong Intercity Railway style",
-                    "color": "Color",
+                    "color": "Colour",
                     "blue": "Blue",
-                    "gray": "Gray"
+                    "gray": "Grey"
                 },
                 "chongqingRTLineBadge": {
                     "displayName": "Chongqing Rail Transit line badge style"
@@ -803,9 +803,9 @@
                     "width": "Width",
                     "opacity": "Opacity",
                     "linecap": "Line cap",
-                    "linecapButt": "Butt",
-                    "linecapRound": "Round",
-                    "linecapSquare": "Square",
+                    "linecapButt": "Flat cap",
+                    "linecapRound": "Round cap",
+                    "linecapSquare": "Square cap",
                     "dash": "Dash",
                     "gap": "Gap",
                     "layerLimitWarning": "Subscribe to $t(RMP_CLOUD) to unlock additional layers.",
@@ -828,13 +828,13 @@
                     "displayName": "Taiwan Railway line (Taipei)"
                 },
                 "taipeiMaokongGondolaTransfer": {
-                    "displayName": "Maokong Gondola walking connection"
+                    "displayName": "Maokong Gondola walking connection",
+                    "showArrows": "Show arrows"
                 }
             },
             "edge": {},
             "image": {
                 "importTitle": "Image panel",
-                "exportTitle": "Attach images to the project",
                 "local": "Local images",
                 "server": "Server images",
                 "add": "Upload image",
@@ -878,8 +878,8 @@
             "intervalDiagram": "Line interval and branches",
             "editInterval": "Edit line interval",
             "intervalHelp": "Drag the endpoint rings to preview a selection, or use the arrow keys. Click Separate or Extend to apply it; Cancel keeps the line unchanged.",
-            "rangeStart": "Start",
-            "rangeEnd": "End",
+            "rangeStart": "Start point",
+            "rangeEnd": "End point",
             "referenceStation": "Reference station",
             "pathStart": "Path start",
             "pathEnd": "Path end",
@@ -898,21 +898,20 @@
             "split": "Separate",
             "invalidDate": "Enter a valid date in YYYY-MM-DD format.",
             "insufficientStations": "At least two stations are required to export this line.",
-            "unsupportedTopology": "RMG cannot represent this topology from the selected starting station. Choose another start or separate the line first.",
-            "exportHelp": "Information is synced from Line information settings. Click a line to download its RMG configuration.",
+            "unsupportedTopology": "Rail Map Generator cannot represent this topology from the selected starting station. Choose another start or separate the line first.",
+            "exportHelp": "Information is synced from Line information settings. Click a line to download its Rail Map Generator configuration.",
             "downloadLine": "Download line",
             "unnamed": "Unnamed line",
             "unnamedStation": "Unnamed station"
         },
         "popoverHeader": "You're on <1>{{environment}}</1> environment!",
-        "popoverBody": "We are currently testing the latest RMP. If you have any suggestions, feel free to raise at https://github.com/railmapgen/rmp/issues",
+        "popoverBody": "We are currently testing the latest Rail Map Painter. If you have any suggestions, feel free to raise at https://github.com/railmapgen/rmp/issues",
         "search": "Search stations",
         "edit": "Edit",
         "undo": "Undo",
         "redo": "Redo",
         "timelinePage": {
             "open": "Open $t(Rail Map Chronicle)",
-            "backToEditor": "Back to editor",
             "trackTitle": "Timeline track",
             "resizeTrack": "Resize timeline track",
             "cardScale": "Card size",
@@ -922,10 +921,10 @@
             "selectHint": "Select one node or edge above, then add it to the track.",
             "alreadyAdded": "Already added",
             "addSelected": "Add selected",
-            "addPathByColor": "Add a line by color",
-            "homeDescription": "Create a Chronicle project from the RMP project currently open in the painter, or import an existing Chronicle project file.",
+            "addPathByColor": "Add a line by colour",
+            "homeDescription": "Create a Chronicle project from the Rail Map Painter project currently open in the painter, or import an existing Chronicle project file.",
             "continueEditing": "Continue editing",
-            "startFromCurrentRmp": "Start from current RMP project",
+            "startFromCurrentRmp": "Start from current Rail Map Painter project",
             "importTimelineProject": "Import Chronicle project",
             "newProjectName": "Chronicle project",
             "recentProject": "Recent project",
@@ -935,7 +934,7 @@
             "deleteProjectConfirm": "Delete Chronicle project “{{name}}”?",
             "files": "Files",
             "backToMainMenu": "Back to main menu",
-            "importRmpData": "Import RMP data",
+            "importRmpData": "Import Rail Map Painter data",
             "importOpenPainterProject": "Project open in painter",
             "importLocalConfig": "Local configuration file",
             "renameProject": "Rename project",
@@ -943,13 +942,12 @@
             "downloadProject": "Download Chronicle project",
             "exportVideo": "Export video",
             "insert": "Insert",
-            "insertLabel": "Label",
+            "insertLabel": "Annotation",
             "editLabel": "Edit label",
             "labelText": "Label text",
             "saveLabel": "Save",
             "insertAudio": "Audio",
             "audioTrack": "Audio track",
-            "noAudio": "No audio clips. Use Insert > Audio to add one.",
             "audioStart": "Start time (seconds)",
             "audioEnd": "End time (seconds)",
             "audioMissing": "Audio data is missing. Re-import this file to restore it.",
@@ -963,7 +961,7 @@
             "seconds": "seconds",
             "keyframe": "Keyframe",
             "enterPhase": "Enter",
-            "exitPhase": "Exit",
+            "exitPhase": "Exit animation",
             "showAnimation": "Show animation",
             "toggleAnimation": "Show/hide animation",
             "deleteEntry": "Delete",
@@ -971,7 +969,6 @@
             "editorPane": "Editor",
             "previewPane": "Preview",
             "keyframeHint": "Drag the station to set its keyframe position",
-            "selectLineColor": "Select a line color",
             "selectDestNode": "Select destination station on canvas",
             "noPathFound": "No path found between selected stations along this line.",
             "pathAdded": "Successfully added {{count}} elements to the track.",
@@ -999,10 +996,10 @@
                     "title": "Insert a complete line section",
                     "description": "Choose a starting station and a destination to add the complete path between them to the timeline in order.",
                     "step1": "Select the starting station in the editor canvas above.",
-                    "step2": "In “Add a line by color” on the right side of the track panel, click the color of the line you want.",
+                    "step2": "In “Add a line by colour” on the right side of the track panel, click the colour of the line you want.",
                     "step3": "Select the destination station in the canvas. The complete path is inserted at the current timeline position.",
                     "tip": "To choose where it is inserted, first click an insertion point between two items in the track.",
-                    "imageAlt": "Three-step illustration: select a starting station, choose a line color, then select the destination station to add the route to the timeline"
+                    "imageAlt": "Three-step illustration: select a starting station, choose a line colour, then select the destination station to add the route to the timeline"
                 },
                 "exportVideo": {
                     "title": "Export your Chronicle video",
@@ -1016,7 +1013,6 @@
             },
             "settings": {
                 "title": "Chronicle settings",
-                "description": "Adjust playback and labels. Changes appear in the preview and exported video.",
                 "playback": "Playback",
                 "overlays": "Video labels",
                 "lineInformation": "Line information",
@@ -1025,23 +1021,21 @@
                 "done": "Done",
                 "cameraZoom": "Zoom",
                 "cameraZoomFull": "Full",
-                    "lineInformationHint": "Customize the line names, colors and dates shown in annotations.",
-                    "editPositionsHint": "Add, arrange and configure annotation modules in the preview.",
-                    "chooseFixedResources": "Choose fixed resources",
-                    "fixedResourcesHint": "Keep selected nodes and line sections visible from the first frame."
+                "lineInformationHint": "Customize the line names, colours and dates shown in annotations.",
+                "editPositionsHint": "Add, arrange and configure annotation modules in the preview.",
+                "chooseFixedResources": "Choose fixed resources",
+                "fixedResourcesHint": "Keep selected nodes and line sections visible from the first frame."
             },
             "lineLabels": {
                 "title": "Line label information",
-                "description": "Customize the line names, color, and opening date shown in the video. These labels are saved only in this Chronicle project.",
-                "empty": "No line information is available. Import an RMP project with line definitions to customize its video labels.",
-                "color": "Label color",
-                "invalidColor": "Enter a valid hexadecimal color, such as #1677ff.",
+                "empty": "No line information is available. Import a Rail Map Painter project with line definitions to customize its video labels.",
+                "color": "Label colour",
+                "invalidColor": "Enter a valid hexadecimal colour, such as #1677ff.",
                 "reset": "Use imported line information",
-                "resetHint": "Restore this line’s labels from the imported RMP information.",
-                "saved": "Changes are saved in this Chronicle project and appear in preview and export."
+                "resetHint": "Restore this line’s labels from the imported Rail Map Painter information."
             },
             "rmpImport": {
-                "title": "Import RMP data",
+                "title": "Import Rail Map Painter data",
                 "applyLineInfo": "Populate timeline from line information",
                 "description": "Draw lines by opening date, from each configured start station to its endpoints. Lines without a date follow last.",
                 "summary": "{{lines}} lines · {{nodes}} nodes · {{edges}} edges",
@@ -1067,7 +1061,6 @@
             "overlayEditor": {
                 "editPositions": "Edit element positions",
                 "title": "Annotation layout",
-                "settingsHint": "Add, arrange and configure annotations in the preview.",
                 "hint": "Choose a module in the preview to change its settings. Use the dashed + buttons to add modules, and drag modules to reorder or move between corners.",
                 "addToRegion": "Add to {{region}}",
                 "closeCatalog": "Close module catalog",
@@ -1075,8 +1068,6 @@
                 "subscriberLocked": "This corner requires a $t(RMP_EXPORT) subscription. Existing modules can be moved to a free corner.",
                 "subscriptionExport": "The top-right corner requires a $t(RMP_EXPORT) subscription. Move its modules to another corner or subscribe before exporting.",
                 "region": "Position",
-                "moveUp": "Move up",
-                "moveDown": "Move down",
                 "remove": "Remove module",
                 "timedTextHint": "Text and appearance times are controlled by the label track.",
                 "trackLocked": "Tracks are locked while editing annotation positions.",
@@ -1117,9 +1108,9 @@
                     "small": "Small",
                     "medium": "Medium",
                     "large": "Large",
-                    "left": "Left",
-                    "center": "Center",
-                    "right": "Right"
+                    "left": "Align left",
+                    "center": "Align centre",
+                    "right": "Align right"
                 }
             },
             "labelCaption": "Label: {{caption}}"
@@ -1131,15 +1122,15 @@
         "open": {
             "new": "New project",
             "config": "Import project",
-            "projectRMG": "Import from RMG project",
+            "projectRMG": "Import from Rail Map Generator project",
             "invalidType": "Invalid file type! Only file in JSON format is accepted.",
             "unknownError": "Unknown error occurred while parsing the uploaded file! Please try again.",
-            "gallery": "Import from Gallery",
+            "gallery": "Import from gallery",
             "tutorial": "Start tutorial",
-            "importOK": "Template {{id}} imported.",
+            "importOK": "Work {{id}} imported.",
             "importOKContent": "Not satisfied with this change? Undo via Ctrl + Z or the undo button.",
-            "importFail": "Fail to import {{id}}.",
-            "importFailContent": "The file can not be found.",
+            "importFail": "Failed to import {{id}}.",
+            "importFailContent": "The file cannot be found.",
             "confirmOverwrite": {
                 "title": "Confirm overwrite",
                 "body": "This action will overwrite your current project. Any unsaved changes will be lost. Are you sure you want to continue?",
@@ -1167,7 +1158,7 @@
                 "error": "The save file you submitted is not supported.",
                 "next": "Next",
                 "previous": "Previous",
-                "confirm": "Clear current and Overwrite"
+                "confirm": "Clear current and overwrite"
             }
         },
         "download": {
@@ -1175,7 +1166,7 @@
             "image": "Export image",
             "video": "Export video",
             "videoExport": {
-                "title": "Export Video",
+                "title": "Export video",
                 "groups": {
                     "output": "Output settings",
                     "rendering": "Rendering settings",
@@ -1183,7 +1174,6 @@
                 },
                 "fps": "Frames per second (FPS)",
                 "speed": "Drawing speed",
-                "speedHint": "Video duration is calculated automatically from line length and drawing speed.",
                 "resolution": "Video resolution",
                 "resolutions": {
                     "720p": "720p (1280×720)",
@@ -1193,13 +1183,10 @@
                 },
                 "quality": "Video quality",
                 "autoChangeStationType": "Automatically switch basic and interchange stations",
-                "autoChangeStationTypeHint": "When enabled, the following supported interchange stations are updated automatically based on the lines currently visible in the video: {{stations}}.",
-                "autoChangeStationTypeWarning": "If station-name positioning or interchange information in the video differs from the current map, turn off “Automatically switch basic and interchange stations” to render stations exactly as they appear on the map.",
                 "generating": "Generating video...",
                 "progress": "Progress: {{progress}}%",
                 "description": "This feature exports an animated video showing nodes and lines being drawn progressively.",
                 "timelineGuide": "Stations and lines are rendered in the order set on the timeline. If the timeline has not been configured, the default order is used.",
-                "editTimeline": "Edit timeline",
                 "shareInfo1": "I will attach ",
                 "shareInfo2": " and its link when I share this video.",
                 "format": "Video format",
@@ -1209,33 +1196,29 @@
                 },
                 "mp4Transparency": "MP4 does not support transparent backgrounds. The current interface background will be used.",
                 "error": "Video export failed. Please try again, or lower the resolution or frame rate.",
-                "noNodes": "Cannot export video: No nodes in the graph.",
                 "unavailableLines": "Some line combinations cannot be displayed in the current map or normal mode. Adjust these combinations before exporting."
             },
             "2rmg": {
-                "title": "Export to RMG project",
+                "title": "Export to Rail Map Generator project",
                 "type": {
-                    "line": "Line",
-                    "loop": "Loop",
+                    "line": "Straight line",
+                    "loop": "Loop line",
                     "branch": "Branch"
                 },
                 "placeholder": {
-                    "chinese": "Chinese name",
-                    "english": "English name",
+                    "chinese": "Chinese line name",
+                    "english": "English line name",
                     "lineCode": "Line code"
                 },
-                "info1": "This function is designed to convert the RMP project into RMG projects.",
-                "info2": "Information is synced from Line information settings. Click a line to download its RMG configuration.",
                 "noline": "No available lines found.",
-                "download": "Download",
-                "downloadInfo": "Please select one of the following stations as the starting station and click it to download."
+                "download": "Download"
             },
             "format": "Format",
             "png": "PNG",
             "svg": "SVG",
             "svgVersion": "Version",
-            "svg1.1": "1.1 (Compatible with Adobe Illustrator)",
-            "svg2": "2 (Compatible with modern browsers)",
+            "svg1.1": "1.1 (compatible with Adobe Illustrator)",
+            "svg2": "2 (compatible with modern browsers)",
             "transparent": "Transparency",
             "scale": "Scale",
             "disabledScaleOptions": "Image too large for this browser.",
@@ -1244,7 +1227,7 @@
             "isSystemFontsOnly": "Use system font only (font display may vary).",
             "shareInfo1": "I will attach ",
             "shareInfo2": " and its link when I share this image.",
-            "termsAndConditions": "Terms and Conditions",
+            "termsAndConditions": "Terms and conditions",
             "termsAndConditionsInfo": "I agree to ",
             "period": ".",
             "rmpInfoSpecificNodeExists": "Some nodes require this info to be displayed.",
@@ -1253,9 +1236,9 @@
         "donation": {
             "title": "Donation",
             "openCollective": "Open Collective",
-            "viaUSD": "Donate in USD via Paypal or Visa card.",
-            "afdian": "爱发电",
-            "viaCNY": "Donate in CNY via Alipay or Wechat Pay."
+            "viaUSD": "Donate in USD via PayPal or Visa card.",
+            "afdian": "Afdian",
+            "viaCNY": "Donate in CNY via Alipay or WeChat Pay."
         },
         "settings": {
             "title": "Settings",
@@ -1276,7 +1259,7 @@
                 "subscription": {
                     "content": "Subscription:",
                     "logged-out": "You are currently logged out.",
-                    "free": "Logged In! Subscribe to unlock more features!",
+                    "free": "Logged in! Subscribe to unlock more features!",
                     "subscriber": "Thanks for your subscription! Enjoy all features!",
                     "expired": "Login status expired. Please log out and log in again."
                 }
@@ -1295,9 +1278,9 @@
                 },
                 "stationNameTranslationMode": {
                     "title": "Station name translation",
-                    "pinyinSpaced": "Pinyin - Spaced Title Case",
-                    "pinyinCompact": "Pinyin - Compact Title Case",
-                    "pinyinUppercase": "Pinyin - Uppercase",
+                    "pinyinSpaced": "Pinyin - spaced title case",
+                    "pinyinCompact": "Pinyin - compact title case",
+                    "pinyinUppercase": "Pinyin - uppercase",
                     "semantic": "Semantic"
                 },
                 "gridline": "Show grid guide lines",
@@ -1318,14 +1301,14 @@
                 "arrows": "Move the canvas a little bit.",
                 "ijkl": "Move the selected station(s) a little bit.",
                 "rotate": "Rotate selected nodes clockwise. Hold Alt for 5° steps.",
-                "shift": "Multiple selection.",
+                "shift": "Multiple selection",
                 "alt": "Hold down while dragging to temporarily disable auto-snapping.",
                 "delete": "Delete the selected station(s).",
-                "cut": "Cut.",
-                "copy": "Copy.",
-                "paste": "Paste.",
-                "undo": "Undo.",
-                "redo": "Redo."
+                "cut": "Cut",
+                "copy": "Copy",
+                "paste": "Paste",
+                "undo": "Undo",
+                "redo": "Redo"
             },
             "procedures": {
                 "title": "Procedures",
@@ -1348,14 +1331,12 @@
                 "changeStationType": {
                     "title": "Change stations type in batch",
                     "changeFrom": "Change all stations from this type:",
-                    "changeTo": "To this type:",
-                    "info": "Changing stations' type will remove all specific attributes from stations except their position and names. SAVE BEFORE CHANGE!"
+                    "changeTo": "To this type:"
                 },
                 "changeLineStyleType": {
                     "title": "Change lines style in batch",
                     "changeFrom": "Change all lines from this style:",
-                    "changeTo": "To this style:",
-                    "info": "Changing lines' style will remove all specific attributes from lines except their connections. SAVE BEFORE CHANGE!"
+                    "changeTo": "To this style:"
                 },
                 "changeLinePathType": {
                     "title": "Change lines path in batch",
@@ -1363,28 +1344,27 @@
                     "changeTo": "To this path:"
                 },
                 "changeColor": {
-                    "title": "Change color in batch",
-                    "changeFrom": "Change all objects from this color:",
-                    "changeTo": "To this color:",
-                    "any": "From any color"
+                    "title": "Change colour in batch",
+                    "changeFrom": "Change all objects from this colour:",
+                    "changeTo": "To this colour:"
                 },
                 "removeLines": {
-                    "title": "Remove lines with single color",
-                    "content": "Remove lines that have this color: "
+                    "title": "Remove lines with single colour",
+                    "content": "Remove lines that have this colour: "
                 },
                 "updateColor": {
-                    "title": "Update color",
-                    "content": "Update all colors with their latest value.",
-                    "success": "Successfully update all colors.",
-                    "error": "Error in updating all colors: {{e}}."
+                    "title": "Update colour",
+                    "content": "Update all colours with their latest value.",
+                    "success": "Successfully updated all colours.",
+                    "error": "Error in updating all colours: {{e}}."
                 },
                 "masterManager": {
                     "title": "Manage all master nodes",
-                    "id": "Id",
+                    "id": "ID",
                     "label": "Label",
                     "type": "Type",
                     "types": {
-                        "MiscNode": "MiscNode",
+                        "MiscNode": "Miscellaneous node",
                         "Station": "Station"
                     },
                     "importTitle": "Upload master parameter",
@@ -1401,7 +1381,7 @@
                 "essentialInfo": "Rail Map Painter collects essential usage data that helps us understand how and when users interact with the tool. Rest assured, no personally identifiable information or data from your projects is ever collected.",
                 "essentialLink": "Click this link to see detailed fields that Google Analytics may collect.",
                 "additional": "Additional",
-                "additionalInfo": "Rail Map Painter also gathers data on interactions, such as project creation or station addition, when you input. These additional data is also anonymous and are only used for statistical analysis to help us make the tool better."
+                "additionalInfo": "Rail Map Painter also gathers data on interactions, such as project creation or station addition, when you input. This additional data is also anonymous and is only used for statistical analysis to help us make the tool better."
             }
         },
         "about": {
@@ -1412,12 +1392,12 @@
             "content1": "In memory of all the freedom and equality we once had.",
             "content2": "06/01/2022 in Shanghai",
             "contributors": "Contributors",
-            "coreContributors": "Core Contributors",
-            "styleContributors": "Style Contributors",
+            "coreContributors": "Core contributors",
+            "styleContributors": "Style contributors",
             "203IhzElttil": "Special thanks for his diligent work in ensuring that the stations of Shanghai Metro match the original design.",
             "Swiftiecott": "Special thanks for his diligent work in ensuring that the stations of Beijing Subway match the original design.",
             "Minwtraft": "Special thanks for his diligent work in ensuring that the stations of Guangzhou Metro match the original design.",
-            "contactUs": "Contact Us",
+            "contactUs": "Contact us",
             "github": "Project repository",
             "githubContent": "Face any problems? Search or raise an issue here!",
             "zulip": "Zulip community",
@@ -1462,24 +1442,24 @@
             "widthScale": "Width scale",
             "roads": {
                 "title": "Roads",
-                "casingColor": "Outline",
+                "casingColor": "Stroke",
                 "color": "Surface",
-                "path": "Path",
-                "local": "Local",
+                "path": "Walking path",
+                "local": "Local road",
                 "collector": "Collector",
                 "arterial": "Arterial"
             },
             "rails": {
                 "title": "Railways",
                 "metro": "Metro",
-                "national": "National railway"
+                "national": "National rail"
             },
             "labels": {
                 "title": "Labels",
                 "enabled": "Show all labels",
                 "sizeScale": "Size scale",
-                "color": "Text",
-                "strokeColor": "Outline",
+                "color": "Text colour",
+                "strokeColor": "Stroke",
                 "groups": {
                     "places": "Places",
                     "roads": "Roads",
@@ -1521,5 +1501,10 @@
         "parallelLimit": "Up to {{count}} parallel lines are free. Subscribe to $t(RMP_CLOUD) for unlimited parallel lines.",
         "redeem": "Click to redeem a subscription.",
         "redeemNamed": "Redeem {{subscription}}"
-    }
+    },
+    "colorA": "Colour A",
+    "colorB": "Colour B",
+    "New": "New feature",
+    "previous": "Previous",
+    "upload": "Upload"
 }
