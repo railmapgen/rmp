@@ -89,7 +89,10 @@ describe('ToolsPanel contextual line access', () => {
         expect(tool).toBeDisabled();
         expect(tool).not.toContainElement(badge);
         fireEvent.click(badge);
-        expect(postEvent).toHaveBeenCalledExactlyOnceWith('OPEN_SUBSCRIPTION_REDEMPTION', undefined);
+        expect(postEvent).toHaveBeenCalledExactlyOnceWith('OPEN_SUBSCRIPTION_REDEMPTION', {
+            subscription: 'RMP_CLOUD',
+            gate: 'line_path_policy',
+        });
         expect(testStore.getState().runtime.mode).toBe(mode);
         standalone.mockRestore();
         postEvent.mockRestore();

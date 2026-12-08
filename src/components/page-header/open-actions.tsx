@@ -24,6 +24,10 @@ export default function OpenActions() {
     const dispatch = useRootDispatch();
     const { t } = useTranslation();
     const mapStyle = useRootSelector(state => state.param.present.mapStyle);
+    const {
+        telemetry: { project: isAllowProjectTelemetry },
+    } = useRootSelector(state => state.app);
+    const isAllowAppTelemetry = rmgRuntime.isAllowAnalytics();
     const { isOpen: isConfirmOpen, onOpen: onConfirmOpen, onClose: onConfirmClose } = useDisclosure();
     const [paramToLoad, setParamToLoad] = React.useState<string | null>(null);
     const [versionToLoad, setVersionToLoad] = React.useState<number>(0);
@@ -48,6 +52,9 @@ export default function OpenActions() {
                 svgViewBoxMin: { x: 0, y: 0 },
             })
         );
+        if (isAllowAppTelemetry) {
+            rmgRuntime.event(Events.NEW_PROJECT, {});
+        }
     };
 
     const loadParam = async (paramStr: string) => {
@@ -78,11 +85,17 @@ export default function OpenActions() {
 
         // ensure all server images used in the graph are available in IndexedDB
         dispatch(pullServerImages());
+
+        return {
+            numberOfNodes: nextGraph.order,
+            numberOfEdges: nextGraph.size,
+            mapEnabled: save.mapEnabled,
+        };
     };
 
     const handleConfirmLoad = async () => {
         if (paramToLoad) {
-            await loadParam(paramToLoad);
+            const loaded = await loadParam(paramToLoad);
 
             const initialParam = await getInitialParam();
             if (paramToLoad.length === initialParam.length) {
@@ -92,7 +105,20 @@ export default function OpenActions() {
                 const newSvgViewBoxZoom = Math.max(0, Math.min(400, -0.132 * height + 117.772));
                 dispatch(setSvgViewBoxZoom(newSvgViewBoxZoom));
                 await dispatch(pullServerImages());
-                rmgRuntime.event(Events.LOAD_TUTORIAL, {});
+                if (isAllowAppTelemetry) {
+                    rmgRuntime.event(Events.LOAD_TUTORIAL, {});
+                }
+            } else if (isAllowAppTelemetry) {
+                rmgRuntime.event(
+                    Events.IMPORT_LOCAL_JSON,
+                    isAllowProjectTelemetry
+                        ? {
+                              numberOfNodes: loaded.numberOfNodes,
+                              numberOfEdges: loaded.numberOfEdges,
+                              mapEnabled: loaded.mapEnabled,
+                          }
+                        : {}
+                );
             }
         }
         onConfirmClose();

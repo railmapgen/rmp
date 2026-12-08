@@ -11,11 +11,11 @@ import {
     useToast,
 } from '@chakra-ui/react';
 import { updateTheme } from '@railmapgen/rmg-palette-resources';
-import { logger } from '@railmapgen/rmg-runtime';
+import rmgRuntime, { logger } from '@railmapgen/rmg-runtime';
 import { SerializedGraph } from 'graphology-types';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { EdgeAttributes, GraphAttributes, NodeAttributes, Theme } from '../../../constants/constants';
+import { EdgeAttributes, Events, GraphAttributes, NodeAttributes, Theme } from '../../../constants/constants';
 import { useRootDispatch } from '../../../redux';
 import { saveGraph } from '../../../redux/param/param-slice';
 import { refreshEdgesThunk, refreshNodesThunk } from '../../../redux/runtime/runtime-slice';
@@ -37,6 +37,9 @@ export const UpdateColorModal = (props: { isOpen: boolean; onClose: () => void }
             const updatedParam = await updateColors(param);
             graph.current.clear();
             graph.current.import(updatedParam);
+            if (rmgRuntime.isAllowAnalytics()) {
+                rmgRuntime.event(Events.USE_FEATURE, { feature: 'batch_procedure', action: 'update_color' });
+            }
             dispatch(saveGraph(updatedParam));
             await Promise.all([dispatch(refreshEdgesThunk()).unwrap(), dispatch(refreshNodesThunk()).unwrap()]);
             toast({

@@ -180,7 +180,7 @@ export default function InfoMultipleSection() {
                             >
                                 {t('panel.details.multipleSelection.change')}
                             </Button>
-                            <SubscriptionBadge subscription="RMP_CLOUD" />
+                            <SubscriptionBadge subscription="RMP_CLOUD" gate="batch_edit" />
                         </HStack>
                         <Divider />
                     </>

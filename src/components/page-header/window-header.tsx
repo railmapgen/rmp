@@ -6,8 +6,11 @@ import React from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { MdHelp, MdRedo, MdSettings, MdTranslate, MdUndo, MdRoute } from 'react-icons/md';
 import { Events } from '../../constants/constants';
+import { isTauri } from '../../constants/server';
 import { useRootDispatch, useRootSelector } from '../../redux';
+import { getSubscriptionTier } from '../../redux/account/account-slice';
 import { redoAction, undoAction } from '../../redux/project-history';
+import { isTouchClient } from '../../util/helpers';
 import { useScreenOrientation } from '../../util/hooks';
 import AboutModal from './about-modal';
 import DownloadActions from './download-actions';
@@ -21,7 +24,11 @@ import { LineInfoModal } from './line-info-modal';
 export default function WindowHeader() {
     const { t } = useTranslation();
     const dispatch = useRootDispatch();
-    const { past, future } = useRootSelector(state => state.param);
+    const { past, future, present } = useRootSelector(state => state.param);
+    const { state: accountState, activeSubscriptions } = useRootSelector(state => state.account);
+    const {
+        telemetry: { project: isAllowProjectTelemetry },
+    } = useRootSelector(state => state.app);
     const isAllowAppTelemetry = rmgRuntime.isAllowAnalytics();
 
     const [isSettingsModalOpen, setIsSettingsModalOpen] = React.useState(false);
@@ -36,7 +43,14 @@ export default function WindowHeader() {
     React.useEffect(() => {
         // environment !== RmgEnv.DEV -> wait after rmgRuntime.ready() in useReadyConfig
         if (isAllowAppTelemetry && environment !== RmgEnv.DEV)
-            rmgRuntime.event(Events.APP_LOAD, { isStandaloneWindow: rmgRuntime.isStandaloneWindow() });
+            rmgRuntime.event(Events.APP_LOAD, {
+                isStandaloneWindow: rmgRuntime.isStandaloneWindow(),
+                isTauri,
+                isTouch: isTouchClient(),
+                accountState,
+                subscriptionTier: getSubscriptionTier(activeSubscriptions),
+                ...(isAllowProjectTelemetry ? { mapEnabled: present.mapEnabled } : {}),
+            });
     }, [environment]);
 
     const handleChangeLanguage = (language: LanguageCode) => {
@@ -108,7 +122,12 @@ export default function WindowHeader() {
                         aria-label={t('header.lineInfo.title')}
                         title={t('header.lineInfo.title')}
                         icon={<MdRoute />}
-                        onClick={() => setIsLineInfoOpen(true)}
+                        onClick={() => {
+                            if (isAllowAppTelemetry) {
+                                rmgRuntime.event(Events.USE_FEATURE, { feature: 'line_info' });
+                            }
+                            setIsLineInfoOpen(true);
+                        }}
                     />
 
                     {rmgRuntime.isStandaloneWindow() && (

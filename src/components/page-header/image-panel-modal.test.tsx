@@ -31,7 +31,10 @@ describe('ImagePanelModal subscription label', () => {
         const badge = screen.getByRole('button', { name: /Redeem.*Stop and Proceed/ });
         expect(cloudTab).not.toContainElement(badge);
         fireEvent.click(badge);
-        expect(postEvent).toHaveBeenCalledExactlyOnceWith('OPEN_SUBSCRIPTION_REDEMPTION', undefined);
+        expect(postEvent).toHaveBeenCalledExactlyOnceWith('OPEN_SUBSCRIPTION_REDEMPTION', {
+            subscription: 'RMP_EXPORT',
+            gate: 'cloud_images',
+        });
         expect(cloudTab).toHaveAttribute('aria-selected', 'false');
     });
 });

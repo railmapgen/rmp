@@ -8,8 +8,10 @@ import {
     ModalHeader,
     ModalOverlay,
 } from '@chakra-ui/react';
+import rmgRuntime from '@railmapgen/rmg-runtime';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
+import { Events } from '../../../constants/constants';
 import { useRootDispatch } from '../../../redux';
 import { saveGraph } from '../../../redux/param/param-slice';
 import { refreshEdgesThunk } from '../../../redux/runtime/runtime-slice';
@@ -33,6 +35,9 @@ export const RemoveLinesWithSingleColorModal = (props: { isOpen: boolean; onClos
                     JSON.stringify((attr[attr.style] as AttributesWithColor).color) === JSON.stringify(theme)
             )
             .forEach(edge => graph.current.dropEdge(edge));
+        if (rmgRuntime.isAllowAnalytics()) {
+            rmgRuntime.event(Events.USE_FEATURE, { feature: 'batch_procedure', action: 'remove_lines' });
+        }
         dispatch(saveGraph(graph.current.export()));
         dispatch(refreshEdgesThunk());
         onClose();

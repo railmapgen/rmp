@@ -1,9 +1,10 @@
 import { Box, Button, Heading, HStack, VStack } from '@chakra-ui/react';
 import { RmgSidePanel, RmgSidePanelBody, RmgSidePanelFooter, RmgSidePanelHeader } from '@railmapgen/rmg-components';
+import rmgRuntime from '@railmapgen/rmg-runtime';
 import { nanoid } from 'nanoid';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Id, LineId, NodeId, StnId } from '../../../constants/constants';
+import { Events, Id, LineId, NodeId, StnId } from '../../../constants/constants';
 import { MAX_MASTER_NODE_FREE } from '../../../constants/master';
 import { MiscNodeType } from '../../../constants/nodes';
 import { useRootDispatch, useRootSelector } from '../../../redux';
@@ -171,6 +172,9 @@ const DetailsPanel = () => {
 
     const handleReconcile = () => {
         if (reconcileSelectedEdges(graph.current, selected)) {
+            if (rmgRuntime.isAllowAnalytics()) {
+                rmgRuntime.event(Events.USE_FEATURE, { feature: 'reconcile_lines' });
+            }
             hardRefresh();
         }
     };

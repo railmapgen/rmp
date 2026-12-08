@@ -10,6 +10,15 @@ export const defaultActiveSubscriptions: ActiveSubscriptions = {
     RMP_EXPORT: false,
 };
 
+export type SubscriptionTier = 'none' | 'cloud' | 'export' | 'ultimate';
+
+export const getSubscriptionTier = (activeSubscriptions: ActiveSubscriptions): SubscriptionTier => {
+    if (activeSubscriptions.RMP_CLOUD && activeSubscriptions.RMP_EXPORT) return 'ultimate';
+    if (activeSubscriptions.RMP_CLOUD) return 'cloud';
+    if (activeSubscriptions.RMP_EXPORT) return 'export';
+    return 'none';
+};
+
 /**
  * AccountState contains information of the current user.
  * Note login and management part should leave to rmg-home and only authenticate here.
@@ -17,6 +26,7 @@ export const defaultActiveSubscriptions: ActiveSubscriptions = {
 export interface AccountState {
     state: 'logged-out' | 'free' | 'subscriber' | 'expired';
     activeSubscriptions: ActiveSubscriptions;
+    analyticsId?: string;
     /**
      * Use this token to communicate with server.
      * Must be up to date as it is updated on storage event in onLocalStorageChangeRMT.
@@ -31,6 +41,7 @@ export interface AccountState {
 export const initialState: AccountState = {
     state: 'logged-out',
     activeSubscriptions: defaultActiveSubscriptions,
+    analyticsId: undefined,
     token: undefined,
 };
 
@@ -47,8 +58,11 @@ const accountSlice = createSlice({
         setToken: (state, action: PayloadAction<string | undefined>) => {
             state.token = action.payload;
         },
+        setAnalyticsId: (state, action: PayloadAction<string | undefined>) => {
+            state.analyticsId = action.payload;
+        },
     },
 });
 
-export const { setState, setActiveSubscriptions, setToken } = accountSlice.actions;
+export const { setState, setActiveSubscriptions, setToken, setAnalyticsId } = accountSlice.actions;
 export default accountSlice.reducer;
