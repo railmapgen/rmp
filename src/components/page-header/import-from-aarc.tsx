@@ -13,11 +13,11 @@ import {
     VStack,
 } from '@chakra-ui/react';
 import { RmgFields, RmgFieldsField } from '@railmapgen/rmg-components';
-import { logger } from '@railmapgen/rmg-runtime';
+import rmgRuntime, { logger } from '@railmapgen/rmg-runtime';
 import { MultiDirectedGraph } from 'graphology';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { EdgeAttributes, GraphAttributes, NodeAttributes, StnId } from '../../constants/constants';
+import { EdgeAttributes, Events, GraphAttributes, NodeAttributes, StnId } from '../../constants/constants';
 import { StationType } from '../../constants/stations';
 import { useRootDispatch, useRootSelector } from '../../redux';
 import { replaceProject } from '../../redux/project-history';
@@ -33,6 +33,9 @@ export default function ImportFromAarc({ isOpen, onClose }: ImportFromAarcProps)
     const dispatch = useRootDispatch();
     const { t } = useTranslation();
     const { mapEnabled, mapStyle } = useRootSelector(state => state.param.present);
+    const {
+        telemetry: { project: isAllowProjectTelemetry },
+    } = useRootSelector(state => state.app);
     const [text, setText] = React.useState('');
     const [step, setStep] = React.useState<1 | 2>(1);
     const [mode, setMode] = React.useState<StationTypeOption>(StationTypeOption.Suzhou);
@@ -97,6 +100,18 @@ export default function ImportFromAarc({ isOpen, onClose }: ImportFromAarcProps)
                 svgViewBoxMin: { x: 0, y: 0 },
             })
         );
+        if (rmgRuntime.isAllowAnalytics()) {
+            rmgRuntime.event(Events.IMPORT_AARC, {
+                stationTypeOption: mode,
+                ...(isAllowProjectTelemetry
+                    ? {
+                          numberOfNodes: candidate.order,
+                          numberOfEdges: candidate.size,
+                          hasOpeningDates: datedLineCount > 0,
+                      }
+                    : {}),
+            });
+        }
         graphNew.current = null;
         setText('');
         setStep(1);

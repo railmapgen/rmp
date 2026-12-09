@@ -156,6 +156,7 @@ const SettingsModal = (props: { isOpen: boolean; onClose: () => void }) => {
                                     </Badge>
                                     <SubscriptionBadge
                                         subscription="RMP_CLOUD"
+                                        gate="parallel_lines"
                                         description={t('subscription.parallelLimit', {
                                             count: MAX_PARALLEL_LINES_FREE,
                                         })}
@@ -173,7 +174,7 @@ const SettingsModal = (props: { isOpen: boolean; onClose: () => void }) => {
                                     <Badge ml="auto" colorScheme="green">
                                         {t('New')}
                                     </Badge>
-                                    <SubscriptionBadge subscription="RMP_CLOUD" ml="1" />
+                                    <SubscriptionBadge subscription="RMP_CLOUD" gate="random_station_names" ml="1" />
                                     <Select
                                         size="xs"
                                         width="auto"
@@ -205,7 +206,7 @@ const SettingsModal = (props: { isOpen: boolean; onClose: () => void }) => {
                                     <Text flex="1">
                                         {t('header.settings.preference.stationNameTranslationMode.title')}
                                     </Text>
-                                    <SubscriptionBadge subscription="RMP_CLOUD" ml="1" />
+                                    <SubscriptionBadge subscription="RMP_CLOUD" gate="semantic_translation" ml="1" />
                                     <Select
                                         size="xs"
                                         width="auto"
@@ -341,7 +342,7 @@ const SettingsModal = (props: { isOpen: boolean; onClose: () => void }) => {
                                     >
                                         {t('header.settings.procedures.changeType.title')}
                                     </Button>
-                                    <SubscriptionBadge subscription="RMP_CLOUD" mr="auto" />
+                                    <SubscriptionBadge subscription="RMP_CLOUD" gate="batch_edit" mr="auto" />
                                     <Box as={MdReadMore} mr="4" pointerEvents="none" aria-hidden />
                                 </HStack>
                                 <ChangeTypeModal

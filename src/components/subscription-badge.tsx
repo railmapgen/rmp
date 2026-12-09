@@ -1,16 +1,19 @@
 import { Badge, BadgeProps, Image, Tooltip, useColorModeValue } from '@chakra-ui/react';
 import { useTranslation } from 'react-i18next';
 import rmgRuntime from '@railmapgen/rmg-runtime';
+import { Events } from '../constants/constants';
 import { OPEN_SUBSCRIPTION_REDEMPTION } from '../constants/subscription';
 import { useRootSelector } from '../redux';
 import type { ActiveSubscriptions } from '../redux/account/account-slice';
+import type { PaywallGate } from '../util/analytics';
 
 type SubscriptionBadgeProps = BadgeProps & {
     subscription: keyof ActiveSubscriptions;
     description?: string;
+    gate?: PaywallGate;
 };
 
-export default function SubscriptionBadge({ subscription, description, ...props }: SubscriptionBadgeProps) {
+export default function SubscriptionBadge({ subscription, description, gate, ...props }: SubscriptionBadgeProps) {
     const { t } = useTranslation();
     const isSubscribed = useRootSelector(state => state.account.activeSubscriptions[subscription]);
     const colors = useColorModeValue(
@@ -57,8 +60,15 @@ export default function SubscriptionBadge({ subscription, description, ...props 
                 onClick={event => {
                     event.preventDefault();
                     event.stopPropagation();
+                    if (rmgRuntime.isAllowAnalytics()) {
+                        rmgRuntime.event(Events.PAYWALL_CLICK, {
+                            subscription,
+                            ...(gate ? { gate } : {}),
+                            isSubscribed,
+                        });
+                    }
                     if (!rmgRuntime.isStandaloneWindow()) {
-                        rmgRuntime.postEvent(OPEN_SUBSCRIPTION_REDEMPTION, undefined);
+                        rmgRuntime.postEvent(OPEN_SUBSCRIPTION_REDEMPTION, { subscription, gate });
                     }
                 }}
                 onKeyDown={event => {

@@ -9,8 +9,10 @@ import {
     ModalOverlay,
 } from '@chakra-ui/react';
 import { RmgFields, RmgFieldsField } from '@railmapgen/rmg-components';
+import rmgRuntime from '@railmapgen/rmg-runtime';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
+import { Events } from '../../../constants/constants';
 import { useRootDispatch } from '../../../redux';
 import { saveGraph } from '../../../redux/param/param-slice';
 import { refreshEdgesThunk, refreshNodesThunk } from '../../../redux/runtime/runtime-slice';
@@ -49,6 +51,9 @@ export const TranslateNodesModal = (props: { isOpen: boolean; onClose: () => voi
         });
         dispatch(saveGraph(graph.current.export()));
         dispatch(refreshNodesThunk());
+        if (rmgRuntime.isAllowAnalytics()) {
+            rmgRuntime.event(Events.USE_FEATURE, { feature: 'batch_procedure', action: 'translate_nodes' });
+        }
         dispatch(refreshEdgesThunk());
         onClose();
     };

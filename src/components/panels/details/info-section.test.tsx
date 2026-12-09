@@ -130,7 +130,10 @@ describe('InfoSection visibility', () => {
         expect(label).not.toContainElement(badge);
 
         fireEvent.click(badge);
-        expect(postEvent).toHaveBeenCalledExactlyOnceWith('OPEN_SUBSCRIPTION_REDEMPTION', undefined);
+        expect(postEvent).toHaveBeenCalledExactlyOnceWith('OPEN_SUBSCRIPTION_REDEMPTION', {
+            subscription: 'RMP_CLOUD',
+            gate: 'line_path_policy',
+        });
         expect(visibleSwitch).not.toBeChecked();
         expect(window.graph.getEdgeAttribute('line_policy_visibility', 'visible')).toBe(true);
 
