@@ -157,8 +157,6 @@ describe('MasterManager', () => {
         const { MasterManager } = await import('./master-manager');
         render(<MasterManager isOpen={true} onClose={vi.fn()} />, { store });
 
-        expect(screen.getByTestId('output-Count')).toHaveTextContent('2');
-
         const labelInput = screen.getByLabelText('Label');
         fireEvent.change(labelInput, { target: { value: 'Renamed Label' } });
 

@@ -1368,7 +1368,6 @@
                     "importFrom": "가져온 스타일 사용",
                     "importOther": "새 스타일 가져오기",
                     "importParam": "구성 정보 붙여넣기",
-                    "count": "수량",
                     "deleteConfirmTitle": "마스터 노드 삭제",
                     "deleteConfirmContent": "캔버스에서 \"{{label}}\"의 마스터 노드 {{count}}개를 모두 삭제하시겠습니까?"
                 }

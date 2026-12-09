@@ -216,12 +216,6 @@ export const MasterManager = (props: { isOpen: boolean; onClose: () => void }) =
                     />
                 ),
             },
-            {
-                label: t('header.settings.procedures.masterManager.count'),
-                type: 'output',
-                value: count.toString(),
-                minW: 60,
-            },
         ];
         return (
             <Flex width="100%" direction="row" alignItems="center" key={attrs.randomId ?? '__undefined__'}>
