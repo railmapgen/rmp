@@ -1,9 +1,14 @@
 import { SerializedGraph } from 'graphology-types';
 import { EdgeAttributes, GraphAttributes, Id, NodeAttributes } from '../constants/constants';
 import { LineDefinition } from '../constants/line-definitions';
-import { createEmptyTimelineDocument, TimelineDocument, TimelineElementEntry } from '../constants/timeline';
+import {
+    createEmptyTimelineDocument,
+    TIMELINE_CAMERA_SECONDS,
+    TimelineDocument,
+    TimelineEntry,
+} from '../constants/timeline';
 import { getLineRoutes, getLineTopology, isOpeningDateValid } from './line-definitions';
-import { createTimelineEntry } from './timeline';
+import { createCameraEntry, createPauseEntry, createTimelineEntry } from './timeline';
 
 type Graph = SerializedGraph<NodeAttributes, EdgeAttributes, GraphAttributes>;
 type Edge = Graph['edges'][number];
@@ -28,7 +33,7 @@ export const populateTimelineFromLineInformation = (
     graph: Graph,
     document: TimelineDocument = createEmptyTimelineDocument()
 ): TimelineDocument => {
-    const track: TimelineElementEntry[] = [];
+    const track: TimelineEntry[] = [];
     const added = new Set<string>(document.fixedResources ?? []);
     const nodes = new Map(graph.nodes.map(node => [node.key, node]));
     const edges = new Map(graph.edges.map((edge, index) => [edge.key!, { edge, index }]));
@@ -39,7 +44,9 @@ export const populateTimelineFromLineInformation = (
         track.push(createTimelineEntry(id as Id));
     };
 
+    const lineEndIndexes: number[] = [];
     for (const line of getTimelineImportLines(graph)) {
+        const lineStart = track.length;
         const lineEdges = line.edgeIds.map(id => edges.get(id)!.edge);
         const neighbours = new Map<string, Map<string, Edge[]>>();
         for (const edge of lineEdges) {
@@ -137,6 +144,7 @@ export const populateTimelineFromLineInformation = (
         };
         walk(start);
         for (const node of neighbours.keys()) walk(node);
+        if (track.length > lineStart) lineEndIndexes.push(track.length);
     }
 
     for (const edge of graph.edges) {
@@ -146,5 +154,24 @@ export const populateTimelineFromLineInformation = (
         add(edge.target);
     }
     graph.nodes.forEach(node => add(node.key));
-    return { ...document, track };
+
+    // After every line the viewport holds an overview for a few seconds, then a focus
+    // entry returns to the follow camera for the next line. The video ends on the
+    // overview, so the final line skips the focus entry when nothing follows it, and
+    // gains a trailing overview hold when unassigned elements do follow it.
+    const withCamera: TimelineEntry[] = [];
+    let cursor = 0;
+    lineEndIndexes.forEach((end, index) => {
+        withCamera.push(...track.slice(cursor, end));
+        cursor = end;
+        const isLastLine = index === lineEndIndexes.length - 1;
+        const hasTrailing = cursor < track.length;
+        withCamera.push(createCameraEntry('overview'), createPauseEntry('after', TIMELINE_CAMERA_SECONDS));
+        if (!isLastLine || hasTrailing) withCamera.push(createCameraEntry('focus'));
+    });
+    withCamera.push(...track.slice(cursor));
+    if (lineEndIndexes.length > 0 && lineEndIndexes[lineEndIndexes.length - 1] < track.length) {
+        withCamera.push(createCameraEntry('overview'), createPauseEntry('after', TIMELINE_CAMERA_SECONDS));
+    }
+    return { ...document, track: withCamera };
 };

@@ -1,10 +1,13 @@
-import { Box, Button, CloseButton, Flex, HStack, Portal, Text, Tooltip } from '@chakra-ui/react';
+import { Box, Button, CloseButton, Flex, Portal, Text, Tooltip } from '@chakra-ui/react';
 import { MultiDirectedGraph } from 'graphology';
 import React from 'react';
 import useEvent from 'react-use-event-hook';
 import { useTranslation } from 'react-i18next';
-import { EdgeAttributes, GraphAttributes, NodeAttributes, NodeId } from '../../constants/constants';
+import { MdCenterFocusStrong, MdZoomOutMap } from 'react-icons/md';
+import { EdgeAttributes, GraphAttributes, Id, NodeAttributes, NodeId } from '../../constants/constants';
 import {
+    getDisabledCameraEntryIds,
+    isCameraEntry,
     isElementEntry,
     isPauseEntry,
     TimelineDocument,
@@ -49,6 +52,9 @@ interface TimelineTrackProps {
     playbackTime?: number;
     onSeek?: (time: number) => void;
     readOnly?: boolean;
+    selectedAudioId?: string;
+    onSelectAudio?: (id: string | undefined) => void;
+    previewLocked?: boolean;
 }
 
 // Keep the insertion target compact so the remaining track gaps can start a range selection.
@@ -56,8 +62,9 @@ export { KEYFRAME_ROW_HEIGHT };
 const KEYFRAME_COLOR = '#805AD5';
 
 interface KeyframeLane {
-    stationId: NodeId;
-    nodeCenter?: number;
+    stationId: Id;
+    /** Horizontal centre of the element's entrance clip, used for the dashed connector. */
+    anchorCenter?: number;
     frames: { entry: TimelineKeyframeEntry; center: number }[];
 }
 
@@ -114,6 +121,9 @@ export default function TimelineTrack({
     playbackTime,
     onSeek,
     readOnly = false,
+    selectedAudioId,
+    onSelectAudio,
+    previewLocked = false,
 }: TimelineTrackProps) {
     const { t } = useTranslation();
     const onSelectEntry = useEvent(onSelectEntryProp);
@@ -169,9 +179,54 @@ export default function TimelineTrack({
         setContextMenu(null);
     }, [readOnly]);
 
+    // Horizontal virtualisation: only cards inside the viewport (plus a buffer) are mounted.
+    // Scroll and resize both funnel through a single requestAnimationFrame so layout is read once per frame.
+    const [viewport, setViewport] = React.useState(() => ({
+        scrollLeft: 0,
+        width: typeof window === 'undefined' ? 1280 : window.innerWidth,
+    }));
+    const viewportFrameRef = React.useRef<number>();
+    const syncViewport = React.useCallback(() => {
+        viewportFrameRef.current = undefined;
+        const element = trackRef.current;
+        if (!element) return;
+        const next = { scrollLeft: element.scrollLeft, width: element.clientWidth };
+        setViewport(current =>
+            current.scrollLeft === next.scrollLeft && current.width === next.width ? current : next
+        );
+    }, []);
+    const scheduleViewportSync = React.useCallback(() => {
+        if (viewportFrameRef.current !== undefined) return;
+        viewportFrameRef.current = requestAnimationFrame(syncViewport);
+    }, [syncViewport]);
+    React.useEffect(() => {
+        const element = trackRef.current;
+        if (!element) return;
+        scheduleViewportSync();
+        const observer = new ResizeObserver(scheduleViewportSync);
+        observer.observe(element);
+        return () => {
+            observer.disconnect();
+            if (viewportFrameRef.current !== undefined) cancelAnimationFrame(viewportFrameRef.current);
+            viewportFrameRef.current = undefined;
+        };
+    }, [scheduleViewportSync]);
+
     const { entries: entryLayout, totalWidth } = React.useMemo(
         () => getTimelineTrackLayout(document.track, cardWidth),
         [document.track, cardWidth]
+    );
+    // Camera entries that break the overview/focus alternation are shown greyed out.
+    const disabledCameraIds = React.useMemo(() => getDisabledCameraEntryIds(document.track), [document.track]);
+    // Render one viewport of cards on each side so fast scrolling does not reveal blank gaps.
+    const virtualRange = React.useMemo(() => {
+        const buffer = Math.max(600, viewport.width);
+        return { start: viewport.scrollLeft - buffer, end: viewport.scrollLeft + viewport.width + buffer };
+    }, [viewport]);
+    const visibleLayout = React.useMemo(
+        () =>
+            entryLayout.filter(({ start, width }) => start + width >= virtualRange.start && start <= virtualRange.end),
+        [entryLayout, virtualRange]
     );
     const duration = timing?.duration ?? 0;
     const timeScale = React.useMemo(
@@ -180,6 +235,7 @@ export default function TimelineTrack({
     );
     const playheadPosition = timeScale.timeToPosition(playbackTime ?? 0);
     const seekFromRuler = useEvent((event: React.PointerEvent<HTMLDivElement>) => {
+        if (previewLocked) return;
         const bounds = event.currentTarget.getBoundingClientRect();
         if (duration && bounds.width) {
             onSeek?.(timeScale.positionToTime(event.clientX - bounds.left));
@@ -196,6 +252,7 @@ export default function TimelineTrack({
         if (
             e.button !== 0 ||
             target.closest('[data-timeline-card="true"]') ||
+            target.closest('[data-timeline-keyframe="true"]') ||
             target.closest('[data-timeline-cursor="true"]') ||
             target.closest('[data-timeline-ruler]')
         )
@@ -283,15 +340,16 @@ export default function TimelineTrack({
         setContextMenu(null);
     };
 
-    // Keyframes are grouped by their referenced station so all of them share a single row.
+    // Keyframes are grouped by their referenced element so all of them share a single row.
+    // The dashed connector points at the element's entrance clip, whether it is a station or a line.
     const lanes = React.useMemo(() => {
-        const nodeCenters = new Map<NodeId, number>();
+        const elementCenters = new Map<Id, number>();
         entryLayout.forEach(({ entry, center }) => {
-            if (entry.kind === 'node' && entry.phase === 'enter') nodeCenters.set(entry.refId, center);
+            if (isElementEntry(entry) && entry.phase === 'enter') elementCenters.set(entry.refId, center);
         });
 
-        const laneMap = new Map<NodeId, KeyframeLane>();
-        const order: NodeId[] = [];
+        const laneMap = new Map<Id, KeyframeLane>();
+        const order: Id[] = [];
         entryLayout.forEach(({ entry, center }) => {
             if (entry.kind !== 'keyframe') return;
 
@@ -301,7 +359,7 @@ export default function TimelineTrack({
             } else {
                 laneMap.set(entry.refId, {
                     stationId: entry.refId,
-                    nodeCenter: nodeCenters.get(entry.refId),
+                    anchorCenter: elementCenters.get(entry.refId),
                     frames: [{ entry, center }],
                 });
                 order.push(entry.refId);
@@ -333,7 +391,7 @@ export default function TimelineTrack({
                 bg="chakra-body-bg"
                 borderBottomWidth="1px"
                 zIndex={4}
-                cursor={duration ? 'ew-resize' : 'default'}
+                cursor={duration && !previewLocked ? 'ew-resize' : 'default'}
                 onPointerDown={event => {
                     event.stopPropagation();
                     if (event.button !== 0 || !duration) return;
@@ -349,79 +407,127 @@ export default function TimelineTrack({
                         event.currentTarget.releasePointerCapture(event.pointerId);
                 }}
             >
-                {timeScale.ticks.map(({ position, time }, index) => (
-                    <Box
-                        key={index}
-                        data-timeline-tick={index}
-                        position="absolute"
-                        left={`${position}px`}
-                        top={0}
-                        bottom={0}
-                        borderLeftWidth="1px"
-                        borderColor="chakra-border-color"
-                        pointerEvents="none"
-                    >
-                        <Text
-                            fontSize="10px"
-                            color="gray.500"
-                            whiteSpace="nowrap"
-                            sx={{ fontVariantNumeric: 'tabular-nums' }}
-                            transform={
-                                index === timeScale.ticks.length - 1 && index > 0 ? 'translateX(-100%)' : undefined
-                            }
-                            ml={index === timeScale.ticks.length - 1 && index > 0 ? -1 : 1}
+                {timeScale.ticks
+                    .filter(({ position }) => position >= virtualRange.start - 40 && position <= virtualRange.end + 40)
+                    .map(({ position, time }, index) => (
+                        <Box
+                            key={index}
+                            data-timeline-tick={index}
+                            position="absolute"
+                            left={`${position}px`}
+                            top={0}
+                            bottom={0}
+                            borderLeftWidth="1px"
+                            borderColor="chakra-border-color"
+                            pointerEvents="none"
                         >
-                            {formatTimelineTime(time)}
-                        </Text>
-                    </Box>
-                ))}
+                            <Text
+                                fontSize="10px"
+                                color="gray.500"
+                                whiteSpace="nowrap"
+                                sx={{ fontVariantNumeric: 'tabular-nums' }}
+                                transform={
+                                    index === timeScale.ticks.length - 1 && index > 0 ? 'translateX(-100%)' : undefined
+                                }
+                                ml={index === timeScale.ticks.length - 1 && index > 0 ? -1 : 1}
+                            >
+                                {formatTimelineTime(time)}
+                            </Text>
+                        </Box>
+                    ))}
             </Box>
         ),
-        [duration, timeScale, seekFromRuler]
+        [duration, timeScale, seekFromRuler, previewLocked, virtualRange]
     );
-    const cards = React.useMemo(
-        () => (
+    // Virtualised card row: in-flow spacers preserve the scroll extent while only the
+    // visible window of cards is mounted and absolutely positioned inside the middle block.
+    const cards = React.useMemo(() => {
+        const first = visibleLayout[0];
+        const last = visibleLayout[visibleLayout.length - 1];
+        const middleStart = first ? Math.max(0, first.start - CURSOR_WIDTH) : 0;
+        const middleEnd = last ? Math.min(totalWidth, last.start + last.width + CURSOR_WIDTH) : totalWidth;
+        const middleWidth = Math.max(0, middleEnd - middleStart);
+        const firstVisibleIndex = first?.index ?? 0;
+        const lastVisibleIndex = last?.index ?? -1;
+        const cursors: React.ReactNode[] = [];
+        for (let index = firstVisibleIndex; index <= lastVisibleIndex + 1; index++) {
+            const x = index >= entryLayout.length ? totalWidth - CURSOR_WIDTH : entryLayout[index].start - CURSOR_WIDTH;
+            cursors.push(
+                <Box
+                    key={`cursor-${index}`}
+                    position="absolute"
+                    top={0}
+                    bottom={0}
+                    left={`${x - middleStart}px`}
+                    width={`${CURSOR_WIDTH}px`}
+                    display="flex"
+                >
+                    {renderInsertionCursor(index)}
+                </Box>
+            );
+        }
+        return (
             <>
-                {document.track.map((entry, index) => (
-                    <React.Fragment key={entry.id}>
-                        {renderInsertionCursor(index)}
-                        <TrackCard
-                            readOnly={readOnly}
-                            entry={entry}
-                            graph={graph}
-                            graphRefresh={graphRefresh}
-                            isSelected={selectedEntryIds.has(entry.id)}
-                            cardWidth={cardWidth}
-                            onSelectEntry={onSelectEntry}
-                            onContextMenu={handleContextMenu}
-                            onCardPointerDown={handleCardPointerDown}
-                            onPauseDurationChange={onPauseDurationChange}
-                            onRemoveEntry={onRemoveEntry}
-                            onToggleAnimation={onToggleAnimation}
-                        />
-                    </React.Fragment>
-                ))}
-                {renderInsertionCursor(document.track.length)}
+                <Box flexShrink={0} width={`${middleStart}px`} aria-hidden data-timeline-spacer="left" />
+                <Box flexShrink={0} position="relative" width={`${middleWidth}px`} data-timeline-virtualized="true">
+                    {cursors}
+                    {visibleLayout.map(({ entry, start, width }) => (
+                        <Box
+                            key={entry.id}
+                            position="absolute"
+                            top={0}
+                            bottom={0}
+                            left={`${start - middleStart}px`}
+                            width={`${width}px`}
+                            display="flex"
+                        >
+                            <TrackCard
+                                readOnly={readOnly}
+                                entry={entry}
+                                graph={graph}
+                                graphRefresh={graphRefresh}
+                                isSelected={selectedEntryIds.has(entry.id)}
+                                isDisabled={disabledCameraIds.has(entry.id)}
+                                cardWidth={cardWidth}
+                                onSelectEntry={onSelectEntry}
+                                onContextMenu={handleContextMenu}
+                                onCardPointerDown={handleCardPointerDown}
+                                onPauseDurationChange={onPauseDurationChange}
+                                onRemoveEntry={onRemoveEntry}
+                                onToggleAnimation={onToggleAnimation}
+                            />
+                        </Box>
+                    ))}
+                </Box>
+                <Box
+                    flexShrink={0}
+                    width={`${Math.max(0, totalWidth - middleEnd)}px`}
+                    aria-hidden
+                    data-timeline-spacer="right"
+                />
             </>
-        ),
-        [
-            document.track,
-            graph,
-            graphRefresh,
-            selectedEntryIds,
-            cursorStore,
-            cardWidth,
-            t,
-            onSelectEntry,
-            handleContextMenu,
-            handleCardPointerDown,
-            onPauseDurationChange,
-            onRemoveEntry,
-            onToggleAnimation,
-            onInsertionIndexChange,
-            readOnly,
-        ]
-    );
+        );
+    }, [
+        visibleLayout,
+        entryLayout,
+        totalWidth,
+        document.track.length,
+        graph,
+        graphRefresh,
+        selectedEntryIds,
+        disabledCameraIds,
+        cardWidth,
+        t,
+        onSelectEntry,
+        handleContextMenu,
+        handleCardPointerDown,
+        onPauseDurationChange,
+        onRemoveEntry,
+        onToggleAnimation,
+        onInsertionIndexChange,
+        cursorStore,
+        readOnly,
+    ]);
     const keyframeLanes = React.useMemo(
         () =>
             lanes.length > 0 && (
@@ -444,15 +550,15 @@ export default function TimelineTrack({
                         {lanes.map((lane, rowIndex) => {
                             const rowY = rowIndex * KEYFRAME_ROW_HEIGHT + KEYFRAME_ROW_HEIGHT / 2;
                             const xs = lane.frames.map(frame => frame.center);
-                            const allX = lane.nodeCenter !== undefined ? [...xs, lane.nodeCenter] : xs;
+                            const allX = lane.anchorCenter !== undefined ? [...xs, lane.anchorCenter] : xs;
                             const minX = Math.min(...allX);
                             const maxX = Math.max(...allX);
 
                             return (
                                 <React.Fragment key={lane.stationId}>
-                                    {lane.nodeCenter !== undefined && (
+                                    {lane.anchorCenter !== undefined && (
                                         <path
-                                            d={`M ${lane.nodeCenter} 0 L ${lane.nodeCenter} ${rowY}`}
+                                            d={`M ${lane.anchorCenter} 0 L ${lane.anchorCenter} ${rowY}`}
                                             stroke={KEYFRAME_COLOR}
                                             strokeWidth="1"
                                             strokeDasharray="3 3"
@@ -475,63 +581,92 @@ export default function TimelineTrack({
                     </svg>
 
                     {lanes.map((lane, rowIndex) =>
-                        lane.frames.map(({ entry, center }) => {
-                            const rowY = rowIndex * KEYFRAME_ROW_HEIGHT + KEYFRAME_ROW_HEIGHT / 2;
-                            const isSelected = selectedEntryIds.has(entry.id);
-                            const label = `${t('header.timelinePage.keyframe')} · ${getTimelineEntryTitle(
-                                graph,
-                                entry
-                            )}`;
+                        lane.frames
+                            .filter(
+                                ({ center }) => center >= virtualRange.start - 40 && center <= virtualRange.end + 40
+                            )
+                            .map(({ entry, center }) => {
+                                const rowY = rowIndex * KEYFRAME_ROW_HEIGHT + KEYFRAME_ROW_HEIGHT / 2;
+                                const isSelected = selectedEntryIds.has(entry.id);
+                                const label = `${t('header.timelinePage.keyframe')} · ${getTimelineEntryTitle(
+                                    graph,
+                                    entry
+                                )}`;
 
-                            return (
-                                <Box
-                                    key={entry.id}
-                                    role="group"
-                                    position="absolute"
-                                    left={`${center}px`}
-                                    top={`${rowY}px`}
-                                    transform="translate(-50%, -50%)"
-                                    zIndex={1}
-                                >
-                                    <Tooltip label={label} placement="bottom" openDelay={300}>
-                                        <Box
-                                            as="button"
-                                            type="button"
-                                            aria-label={label}
-                                            aria-pressed={isSelected}
-                                            width="12px"
-                                            height="12px"
-                                            transform="rotate(45deg)"
-                                            borderRadius="2px"
-                                            borderWidth="1px"
-                                            borderColor="purple.600"
-                                            bg={isSelected ? 'purple.500' : 'purple.200'}
-                                            cursor="pointer"
-                                            onClick={() => onSelectEntry(entry)}
-                                            _hover={{ bg: 'purple.400' }}
-                                        />
-                                    </Tooltip>
-                                    <CloseButton
-                                        isDisabled={readOnly}
-                                        size="xs"
+                                return (
+                                    <Box
+                                        key={entry.id}
+                                        role="group"
+                                        data-timeline-keyframe="true"
                                         position="absolute"
-                                        top="-18px"
-                                        left="50%"
-                                        transform="translateX(-50%)"
-                                        opacity={0}
-                                        _groupHover={{ opacity: 1 }}
-                                        onClick={e => {
-                                            e.stopPropagation();
-                                            onRemoveEntry(entry.id);
-                                        }}
-                                    />
-                                </Box>
-                            );
-                        })
+                                        left={`${center}px`}
+                                        top={`${rowY}px`}
+                                        transform="translate(-50%, -50%)"
+                                        zIndex={1}
+                                    >
+                                        <Tooltip label={label} placement="bottom" openDelay={300}>
+                                            <Box
+                                                as="button"
+                                                type="button"
+                                                aria-label={label}
+                                                aria-pressed={isSelected}
+                                                width="28px"
+                                                height="28px"
+                                                display="flex"
+                                                alignItems="center"
+                                                justifyContent="center"
+                                                bg="transparent"
+                                                border="none"
+                                                p={0}
+                                                cursor="pointer"
+                                                sx={{ touchAction: 'manipulation' }}
+                                                onClick={() => onSelectEntry(entry)}
+                                            >
+                                                <Box
+                                                    width="12px"
+                                                    height="12px"
+                                                    transform="rotate(45deg)"
+                                                    borderRadius="2px"
+                                                    borderWidth="1px"
+                                                    borderColor="purple.600"
+                                                    bg={isSelected ? 'purple.500' : 'purple.200'}
+                                                    transition="background 0.15s ease"
+                                                    _groupHover={{ bg: 'purple.400' }}
+                                                />
+                                            </Box>
+                                        </Tooltip>
+                                        <CloseButton
+                                            isDisabled={readOnly}
+                                            size="xs"
+                                            position="absolute"
+                                            top="-18px"
+                                            left="50%"
+                                            transform="translateX(-50%)"
+                                            opacity={0}
+                                            _groupHover={{ opacity: 1 }}
+                                            onClick={e => {
+                                                e.stopPropagation();
+                                                onRemoveEntry(entry.id);
+                                            }}
+                                        />
+                                    </Box>
+                                );
+                            })
                     )}
                 </Box>
             ),
-        [lanes, totalWidth, graph, graphRefresh, selectedEntryIds, t, onSelectEntry, onRemoveEntry, readOnly]
+        [
+            lanes,
+            totalWidth,
+            graph,
+            graphRefresh,
+            selectedEntryIds,
+            t,
+            onSelectEntry,
+            onRemoveEntry,
+            readOnly,
+            virtualRange,
+        ]
     );
     const audioTrack = React.useMemo(
         () => (
@@ -542,9 +677,11 @@ export default function TimelineTrack({
                 onChange={onDocumentChange}
                 timing={timing}
                 timeScale={timeScale}
+                selectedId={selectedAudioId}
+                onSelect={onSelectAudio}
             />
         ),
-        [document, totalWidth, onDocumentChange, timing, timeScale, readOnly]
+        [document, totalWidth, onDocumentChange, timing, timeScale, readOnly, selectedAudioId, onSelectAudio]
     );
     const labelTrack = React.useMemo(
         () => (
@@ -566,6 +703,7 @@ export default function TimelineTrack({
             height="100%"
             overflow="auto"
             pb={2}
+            onScroll={scheduleViewportSync}
             onPointerDown={handleSelectionStart}
             onPointerMove={handleSelectionMove}
             onPointerUp={handleSelectionEnd}
@@ -621,7 +759,7 @@ export default function TimelineTrack({
                         />
                     </>
                 )}
-                <HStack align="stretch" spacing={0} flex="1" minH="96px" position="relative">
+                <Flex align="stretch" flex="1" minH="96px" position="relative">
                     {selection && (
                         <Box
                             position="absolute"
@@ -638,7 +776,7 @@ export default function TimelineTrack({
                         />
                     )}
                     {cards}
-                </HStack>
+                </Flex>
 
                 {keyframeLanes}
                 {labelTrack}
@@ -719,6 +857,7 @@ interface TrackCardProps
     > {
     entry: TimelineEntry;
     isSelected: boolean;
+    isDisabled?: boolean;
     cardWidth?: number;
     onContextMenu: (event: React.MouseEvent, entry: TimelineEntry) => void;
     onCardPointerDown: (event: React.PointerEvent<HTMLElement>, entry: TimelineEntry) => void;
@@ -730,6 +869,7 @@ const TrackCard = React.memo(function TrackCard({
     entry,
     graph,
     isSelected,
+    isDisabled = false,
     cardWidth = TIMELINE_CLIP_WIDTH,
     onSelectEntry,
     onContextMenu,
@@ -761,6 +901,76 @@ const TrackCard = React.memo(function TrackCard({
             onRemove={() => onRemoveEntry(entry.id)}
             onPointerDown={handlePointerDown}
         />
+    ) : isCameraEntry(entry) ? (
+        <Box
+            data-timeline-card="true"
+            onPointerDown={handlePointerDown}
+            onClick={() => onSelectEntry(entry)}
+            onContextMenu={e => onContextMenu(e, entry)}
+            minW={`${cardWidth}px`}
+            maxW={`${cardWidth}px`}
+            w={`${cardWidth}px`}
+            flexShrink={0}
+            px={cardWidth < 80 ? 1.5 : cardWidth < 100 ? 2 : 3}
+            py={cardWidth < 80 ? 1 : cardWidth < 100 ? 1.5 : 2}
+            borderWidth="1px"
+            borderRadius="md"
+            borderColor={isSelected ? 'cyan.500' : 'chakra-border-color'}
+            bg={isSelected ? 'cyan.50' : 'chakra-body-bg'}
+            _dark={{ bg: isSelected ? 'cyan.900' : undefined }}
+            cursor="pointer"
+            position="relative"
+            overflow="hidden"
+            sx={{ touchAction: 'pan-y' }}
+            userSelect="none"
+            aria-disabled={isDisabled || undefined}
+            title={isDisabled ? t('header.timelinePage.cameraDisabled') : undefined}
+            opacity={isDisabled ? 0.45 : undefined}
+            filter={isDisabled ? 'grayscale(1)' : undefined}
+        >
+            <Box
+                position="absolute"
+                top="0"
+                left="0"
+                bottom="0"
+                width={cardWidth < 80 ? '3px' : '4px'}
+                bg={isDisabled ? 'gray.400' : 'cyan.500'}
+                borderLeftRadius="md"
+            />
+            <CloseButton
+                isDisabled={readOnly}
+                size="sm"
+                w={cardWidth < 90 ? '18px' : '24px'}
+                h={cardWidth < 90 ? '18px' : '24px'}
+                fontSize={cardWidth < 90 ? '9px' : '2xs'}
+                position="absolute"
+                top={cardWidth < 90 ? '2px' : '4px'}
+                right={cardWidth < 90 ? '2px' : '4px'}
+                onClick={e => {
+                    e.stopPropagation();
+                    onRemoveEntry(entry.id);
+                }}
+            />
+            <Flex align="center" gap={1} pl={cardWidth < 80 ? 0.5 : 1} minW={0} overflow="hidden">
+                {entry.mode === 'focus' ? <MdCenterFocusStrong size="14" /> : <MdZoomOutMap size="14" />}
+                <Text
+                    fontSize={cardWidth < 90 ? '11px' : cardWidth < 120 ? '12px' : '13px'}
+                    fontWeight="bold"
+                    lineHeight="1.25"
+                    noOfLines={2}
+                    pr={cardWidth < 90 ? 3 : 5}
+                    wordBreak="break-word"
+                    overflowWrap="anywhere"
+                    title={t(`header.timelinePage.${entry.mode === 'focus' ? 'insertFocus' : 'insertOverview'}`)}
+                >
+                    {t(`header.timelinePage.${entry.mode === 'focus' ? 'insertFocus' : 'insertOverview'}`)}
+                </Text>
+            </Flex>
+            <Text fontSize="11px" color="gray.500" pl={cardWidth < 80 ? 0.5 : 1} mt={1} noOfLines={1}>
+                {entry.duration}
+                {cardWidth < 70 ? 's' : ` ${t('header.timelinePage.seconds')}`}
+            </Text>
+        </Box>
     ) : (
         <TimelineClip
             readOnly={readOnly}

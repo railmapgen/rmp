@@ -39,6 +39,107 @@ const themeKey = (edge: Edge) => {
 };
 const station = (id: string) => id.startsWith('stn_');
 
+/** Graph-space station boundary: [minX, minY, maxX, maxY]. */
+export type StationBounds = [number, number, number, number];
+
+const stationBoundsCache = new Map<string, StationBounds>();
+
+/**
+ * The station's actual boundary: the bounding box of its rendered core symbol
+ * (`stn_core_${id}`), mapped into graph coordinates. The name label is excluded.
+ *
+ * Returns undefined when the element is not rendered or geometry APIs are
+ * unavailable (e.g. jsdom), in which case callers simply get no equivalence.
+ */
+const measureStationCoreBounds = (id: string, attrs: NodeAttributes): StationBounds | undefined => {
+    const cacheKey = `${id}@${attrs.x},${attrs.y}@${JSON.stringify(attrs[attrs.type] ?? {})}`;
+    const cached = stationBoundsCache.get(cacheKey);
+    if (cached) return cached;
+    try {
+        const core = document.getElementById(`stn_core_${id}`);
+        const outer = document.getElementById(id);
+        if (
+            !core ||
+            !outer ||
+            typeof core.getBBox !== 'function' ||
+            typeof core.getScreenCTM !== 'function' ||
+            typeof outer.getScreenCTM !== 'function'
+        )
+            return undefined;
+        const coreCtm = core.getScreenCTM();
+        const outerCtm = outer.getScreenCTM();
+        if (!coreCtm || !outerCtm) return undefined;
+        // The outer <g id> is translated to the node position, so mapping the core bbox
+        // into its space and adding the node coordinates yields graph-space bounds.
+        const matrix = outerCtm.inverse().multiply(coreCtm);
+        const svg = core.ownerSVGElement;
+        if (!svg || typeof svg.createSVGPoint !== 'function') return undefined;
+        const bb = core.getBBox();
+        const corners: StationBounds = [Infinity, Infinity, -Infinity, -Infinity];
+        for (const [x, y] of [
+            [bb.x, bb.y],
+            [bb.x + bb.width, bb.y],
+            [bb.x + bb.width, bb.y + bb.height],
+            [bb.x, bb.y + bb.height],
+        ]) {
+            const point = svg.createSVGPoint();
+            point.x = x;
+            point.y = y;
+            const mapped = point.matrixTransform(matrix);
+            corners[0] = Math.min(corners[0], mapped.x + attrs.x);
+            corners[1] = Math.min(corners[1], mapped.y + attrs.y);
+            corners[2] = Math.max(corners[2], mapped.x + attrs.x);
+            corners[3] = Math.max(corners[3], mapped.y + attrs.y);
+        }
+        if (stationBoundsCache.size > 4000) stationBoundsCache.clear();
+        stationBoundsCache.set(cacheKey, corners);
+        return corners;
+    } catch {
+        return undefined;
+    }
+};
+
+/**
+ * Maps virtual node ids to the station whose actual footprint contains them (nearest
+ * station wins when several footprints overlap). Connected edges are then treated as
+ * connecting that station.
+ */
+export const getStationRangeMapping = (
+    nodes: Iterable<readonly [string, NodeAttributes | undefined]>,
+    measureBounds: (id: string, attrs: NodeAttributes) => StationBounds | undefined = measureStationCoreBounds
+): Map<string, string> => {
+    const stations: { id: string; bounds: StationBounds }[] = [];
+    const virtuals: { id: string; x: number; y: number }[] = [];
+    for (const [id, attrs] of nodes) {
+        if (!attrs) continue;
+        const { x, y, type } = attrs;
+        if (typeof x !== 'number' || typeof y !== 'number') continue;
+        if (station(id)) {
+            const bounds = measureBounds(id, attrs);
+            if (bounds) stations.push({ id, bounds });
+        }
+        // MiscNodeType.Virtual; kept as a literal to spare the component registry import.
+        else if (type === 'virtual') virtuals.push({ id, x, y });
+    }
+    const mapping = new Map<string, string>();
+    for (const virtual of virtuals) {
+        let best: string | undefined;
+        let bestDistance = Infinity;
+        for (const candidate of stations) {
+            const [minX, minY, maxX, maxY] = candidate.bounds;
+            // Contained within the station's actual boundary (inclusive).
+            if (virtual.x < minX || virtual.x > maxX || virtual.y < minY || virtual.y > maxY) continue;
+            const distance = Math.hypot((minX + maxX) / 2 - virtual.x, (minY + maxY) / 2 - virtual.y);
+            if (distance < bestDistance) {
+                bestDistance = distance;
+                best = candidate.id;
+            }
+        }
+        if (best) mapping.set(virtual.id, best);
+    }
+    return mapping;
+};
+
 interface LineGraphIndex {
     edges: Map<string, Edge>;
     edgeOrder: Map<string, number>;
@@ -142,7 +243,13 @@ const topologyFromEdges = (edges: Edge[], nodes: Map<string, NodeAttributes | un
             bb = nodes.get(b);
         return (aa?.x ?? 0) - (bb?.x ?? 0) || (aa?.y ?? 0) - (bb?.y ?? 0) || a.localeCompare(b);
     };
-    const stationIds = [...adj.keys()].filter(station).sort(compare);
+    // Virtual nodes standing inside a station's footprint count as that station.
+    const stationRange = getStationRangeMapping(nodes);
+    const stationIds = [
+        ...new Set(
+            [...adj.keys()].map(id => (station(id) ? id : stationRange.get(id))).filter((id): id is string => !!id)
+        ),
+    ].sort(compare);
     const terminals = new Set<string>();
     const branchStations = new Set<string>();
     const virtualStations = new Map<string, Set<string>>();
@@ -160,6 +267,8 @@ const topologyFromEdges = (edges: Edge[], nodes: Map<string, NodeAttributes | un
             visited.add(node);
             if (station(node)) found.add(node);
             else {
+                const mapped = stationRange.get(node);
+                if (mapped) found.add(mapped);
                 virtualNodes.push(node);
                 for (const next of adj.get(node)?.keys() ?? []) pending.push(next);
             }
@@ -480,7 +589,22 @@ export interface LineRoute {
 /** Enumerates simple paths for an explicitly chosen pair, or both directions around a simple loop. */
 export const getLineRoutes = (graph: Graph, line: LineDefinition, from: string, to: string): LineRoute[] => {
     const owned = new Set(line.edgeIds);
-    const adj = adjacency(graph.edges.filter(edge => owned.has(edge.key!)));
+    // Virtual nodes standing inside a station's footprint are resolved to that station so
+    // routes may start, end and pass through them as if they were the station itself.
+    const stationRange = getStationRangeMapping(new Map(graph.nodes.map(node => [node.key, node.attributes])));
+    const resolve = (id: string) => (station(id) ? id : (stationRange.get(id) ?? id));
+    const rawAdj = adjacency(graph.edges.filter(edge => owned.has(edge.key!)));
+    const adj: Adjacency = new Map();
+    rawAdj.forEach((neighbours, a) => {
+        const merged = adj.get(resolve(a)) ?? new Map<string, string[]>();
+        neighbours.forEach((bundle, b) => {
+            const resolvedB = resolve(b);
+            const existing = merged.get(resolvedB);
+            if (existing) existing.push(...bundle);
+            else merged.set(resolvedB, [...bundle]);
+        });
+        adj.set(resolve(a), merged);
+    });
     const routes: LineRoute[] = [];
     if (!from || !to || !adj.has(from) || !adj.has(to)) return routes;
     const path = [from];
@@ -510,6 +634,8 @@ export const getLineRoutes = (graph: Graph, line: LineDefinition, from: string, 
         path.forEach((id, index) => {
             if (index > 0) bundles[index - 1].forEach(edgeId => segment.push(edgeId));
             if (station(id)) {
+                // A station may repeat right after its equivalent virtual node; keep one segment.
+                if (stationIds.length && stationIds[stationIds.length - 1] === id) return;
                 if (stationIds.length) segments.push(segment);
                 stationIds.push(id);
                 segment = [];

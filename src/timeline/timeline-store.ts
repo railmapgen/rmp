@@ -104,6 +104,8 @@ interface RuntimeState {
     fixedResourceEditing: boolean;
     cursor: number;
     selected: Set<Id>;
+    /** Selected timeline item id: a track entry, audio or label clip. */
+    selectedTimelineId?: string;
     viewport?: { x: number; y: number; zoom: number };
     videoOptions?: Pick<
         VideoExportOptions,
@@ -124,6 +126,7 @@ const runtimeSlice = createSlice({
             if (action.payload) {
                 state.fixedResourceEditing = false;
                 state.selected = new Set();
+                state.selectedTimelineId = undefined;
             }
         },
         setFixedResourceEditing: (state, action: PayloadAction<boolean>) => {
@@ -131,6 +134,7 @@ const runtimeSlice = createSlice({
             if (action.payload) {
                 state.annotationEditing = false;
                 state.selected = new Set();
+                state.selectedTimelineId = undefined;
             }
         },
         setCursor: (state, action: PayloadAction<number>) => {
@@ -138,6 +142,9 @@ const runtimeSlice = createSlice({
         },
         setSelected: (state, action: PayloadAction<Set<Id>>) => {
             state.selected = action.payload;
+        },
+        setSelectedTimelineId: (state, action: PayloadAction<string | undefined>) => {
+            state.selectedTimelineId = action.payload;
         },
         setViewport: (state, action: PayloadAction<{ x: number; y: number; zoom: number }>) => {
             state.viewport = action.payload;
@@ -150,6 +157,7 @@ const runtimeSlice = createSlice({
             state.fixedResourceEditing = false;
             state.cursor = 0;
             state.selected = new Set();
+            state.selectedTimelineId = undefined;
             state.viewport = undefined;
             state.videoOptions = undefined;
         },
@@ -230,6 +238,7 @@ export const {
     setFixedResourceEditing,
     setCursor,
     setSelected,
+    setSelectedTimelineId,
     setViewport,
     setVideoOptions,
     clearRuntime,

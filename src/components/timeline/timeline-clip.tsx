@@ -58,7 +58,6 @@ export default function TimelineClip({
             borderRadius="md"
             borderColor={isSelected ? borderColor : 'chakra-border-color'}
             bg={isSelected ? 'blackAlpha.50' : 'chakra-body-bg'}
-            boxShadow={isSelected ? 'md' : 'sm'}
             cursor="pointer"
             position="relative"
             _hover={{ borderColor: borderColor }}

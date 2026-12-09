@@ -1,5 +1,5 @@
 import { MultiDirectedGraph } from 'graphology';
-import { EdgeAttributes, GraphAttributes, NodeAttributes } from '../constants/constants';
+import { EdgeAttributes, GraphAttributes, Id, NodeAttributes } from '../constants/constants';
 import { Size } from './hooks';
 
 export const getMousePosition = (e: React.MouseEvent) => {
@@ -61,12 +61,14 @@ export const roundToRotateAngle = (value: number): number => {
 /**
  * Calculate the canvas size from DOMRect of each node.
  * @param graph The graph.
- * @param svgViewBoxMin The viewport relative to each DOMRect.
+ * @param padding Extra space around the visible elements.
+ * @param excludeIds Elements that should not contribute to the bounds.
  * @returns The canvas size.
  */
 export const calculateCanvasSize = (
     graph: MultiDirectedGraph<NodeAttributes, EdgeAttributes, GraphAttributes>,
-    padding = 50
+    padding = 50,
+    excludeIds?: ReadonlySet<Id>
 ) => {
     let [xMin, yMin, xMax, yMax] = [
         Number.POSITIVE_INFINITY,
@@ -75,7 +77,7 @@ export const calculateCanvasSize = (
         Number.NEGATIVE_INFINITY,
     ];
 
-    const elements = [...graph.nodes(), ...graph.edges()];
+    const elements = [...graph.nodes(), ...graph.edges()].filter(id => !excludeIds?.has(id as Id));
     if (!elements.length) {
         // export 100x100 on empty graph
         return { xMin: 0, yMin: 0, xMax: 100, yMax: 100 };

@@ -92,10 +92,14 @@ export default function VideoExportModal({ isOpen, onClose }: VideoExportModalPr
         savedVideoOptions?.resolution ?? '1080p'
     );
     const [videoProgress, setVideoProgress] = React.useState(0);
+    const [videoPhase, setVideoPhase] = React.useState<'preparing' | 'rendering'>('preparing');
     const [isVideoGenerating, setIsVideoGenerating] = React.useState(false);
     const [isAttachSelected, setIsAttachSelected] = React.useState(savedVideoOptions?.hideWatermark ?? false);
     const [isTermsAndConditionsSelected, setIsTermsAndConditionsSelected] = React.useState(false);
     const [isTermsAndConditionsModalOpen, setIsTermsAndConditionsModalOpen] = React.useState(false);
+    // Keep the indeterminate preparation view until real frame progress arrives, so the
+    // encoder warm-up never shows as a stalled 0%.
+    const isPreparing = videoPhase === 'preparing' || videoProgress < 1;
     const exportController = React.useRef<AbortController | null>(null);
     const {
         fps: effectiveFps,
@@ -147,6 +151,7 @@ export default function VideoExportModal({ isOpen, onClose }: VideoExportModalPr
         exportController.current = controller;
         setIsVideoGenerating(true);
         setVideoProgress(0);
+        setVideoPhase('preparing');
 
         if (isAllowAppTelemetry)
             rmgRuntime.event(Events.DOWNLOAD_IMAGES, { numberOfNodes: graph.order, numberOfEdges: graph.size });
@@ -186,7 +191,7 @@ export default function VideoExportModal({ isOpen, onClose }: VideoExportModalPr
                     getAudio,
                     getImage,
                 },
-                { destinationFactory, signal: controller.signal }
+                { destinationFactory, signal: controller.signal, onPhase: setVideoPhase }
             );
 
             if (result.kind !== 'saved-file') controller.signal.throwIfAborted();
@@ -206,6 +211,7 @@ export default function VideoExportModal({ isOpen, onClose }: VideoExportModalPr
             exportController.current = null;
             setIsVideoGenerating(false);
             setVideoProgress(0);
+            setVideoPhase('preparing');
         }
     };
 
@@ -439,12 +445,25 @@ export default function VideoExportModal({ isOpen, onClose }: VideoExportModalPr
                         <Alert status="info" mt="4">
                             <AlertIcon />
                             <Box flex="1">
-                                <AlertTitle>{t('header.download.videoExport.generating')}</AlertTitle>
+                                <AlertTitle>
+                                    {t(
+                                        videoPhase === 'preparing'
+                                            ? 'header.download.videoExport.preparing'
+                                            : 'header.download.videoExport.generating'
+                                    )}
+                                </AlertTitle>
                                 <AlertDescription sx={{ fontVariantNumeric: 'tabular-nums' }}>
-                                    {t('header.download.videoExport.progress', { progress: videoProgress.toFixed(1) })}
+                                    {videoPhase === 'preparing'
+                                        ? t('header.download.videoExport.preparingHint')
+                                        : videoProgress < 1
+                                          ? t('header.download.videoExport.generating')
+                                          : t('header.download.videoExport.progress', {
+                                                progress: videoProgress.toFixed(1),
+                                            })}
                                 </AlertDescription>
                                 <Progress
-                                    value={videoProgress}
+                                    value={isPreparing ? undefined : videoProgress}
+                                    isIndeterminate={isPreparing}
                                     min={0}
                                     max={100}
                                     size="sm"
