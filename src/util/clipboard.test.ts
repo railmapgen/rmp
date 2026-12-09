@@ -928,5 +928,152 @@ describe('Unit tests for specific attributes clipboard functions', () => {
             expect(importNodeSpecificAttrs(graph, [dstId], clipboard)).toBe(false);
             expect(graph.getNodeAttribute(dstId, MiscNodeType.Master)!.components[0].value).toBe(9);
         });
+
+        it('skips non-v4 master nodes and unconfigured master nodes', () => {
+            const v4Id = 'misc_node_v4' as NodeId;
+            const v3Id = 'misc_node_v3' as NodeId;
+            const unconfiguredId = 'misc_node_unconfigured' as NodeId;
+
+            graph.addNode(v4Id, {
+                x: 0,
+                y: 0,
+                type: MiscNodeType.Master,
+                visible: true,
+                zIndex: 0,
+                [MiscNodeType.Master]: {
+                    randomId: 'tpl_v4',
+                    version: 4,
+                    nodeType: 'MiscNode',
+                    transform: { translateX: 0, translateY: 0, scale: 1, rotate: 0 },
+                    svgs: [],
+                    components: [{ id: 'c1', label: 'text_var', type: 'text', defaultValue: 'init', value: 'v4_val' }],
+                },
+            } as NodeAttributes);
+            graph.addNode(v3Id, {
+                x: 10,
+                y: 0,
+                type: MiscNodeType.Master,
+                visible: true,
+                zIndex: 0,
+                [MiscNodeType.Master]: {
+                    randomId: 'tpl_v3',
+                    version: 3,
+                    nodeType: 'MiscNode',
+                    transform: { translateX: 0, translateY: 0, scale: 1, rotate: 0 },
+                    svgs: [],
+                    components: [{ id: 'c1', label: 'text_var', type: 'text', defaultValue: 'init', value: 'v3_val' }],
+                    color: { id: 'color', label: 'color', type: 'color', defaultValue: themeA, value: themeB },
+                },
+            } as NodeAttributes);
+            graph.addNode(unconfiguredId, {
+                x: 20,
+                y: 0,
+                type: MiscNodeType.Master,
+                visible: true,
+                zIndex: 0,
+                [MiscNodeType.Master]: {
+                    randomId: undefined,
+                    version: 4,
+                    nodeType: 'MiscNode',
+                    transform: { translateX: 0, translateY: 0, scale: 1, rotate: 0 },
+                    svgs: [],
+                    components: [{ id: 'c1', label: 'text_var', type: 'text', defaultValue: 'init', value: 'init' }],
+                },
+            } as NodeAttributes);
+
+            const v4Clipboard = JSON.parse(exportNodeSpecificAttrs(graph, v4Id)) as NodeSpecificAttrsClipboardData;
+            expect(importNodeSpecificAttrs(graph, [v3Id], v4Clipboard)).toBe(false);
+            expect(graph.getNodeAttribute(v3Id, MiscNodeType.Master)!.components[0].value).toBe('v3_val');
+            expect(importNodeSpecificAttrs(graph, [unconfiguredId], v4Clipboard)).toBe(false);
+
+            const v3Clipboard = JSON.parse(exportNodeSpecificAttrs(graph, v3Id)) as NodeSpecificAttrsClipboardData;
+            expect((v3Clipboard.specificAttrs as MasterSpecificAttrsClipboard).components).toEqual([]);
+            expect((v3Clipboard.specificAttrs as any).color).toBeUndefined();
+            expect(importNodeSpecificAttrs(graph, [v4Id], v3Clipboard)).toBe(false);
+            expect(graph.getNodeAttribute(v4Id, MiscNodeType.Master)!.components[0].value).toBe('v4_val');
+        });
+
+        it('handles malformed clipboard payloads safely without throwing', () => {
+            const dstId = 'misc_node_dst' as NodeId;
+            graph.addNode(dstId, {
+                x: 0,
+                y: 0,
+                type: MiscNodeType.Master,
+                visible: true,
+                zIndex: 0,
+                [MiscNodeType.Master]: {
+                    randomId: 'tpl_v4',
+                    version: 4,
+                    nodeType: 'MiscNode',
+                    transform: { translateX: 0, translateY: 0, scale: 1, rotate: 0 },
+                    svgs: [],
+                    components: [{ id: 'c1', label: 'text_var', type: 'text', defaultValue: 'old', value: 'old' }],
+                },
+            } as NodeAttributes);
+
+            const base = {
+                app: 'rmp' as const,
+                version: CLIPBOARD_VERSION,
+                saveVersion: CURRENT_VERSION,
+                type: MiscNodeType.Master,
+            };
+
+            expect(importNodeSpecificAttrs(graph, [dstId], { ...base, specificAttrs: null as any })).toBe(false);
+            expect(
+                importNodeSpecificAttrs(graph, [dstId], {
+                    ...base,
+                    specificAttrs: { version: 4, components: [null, 'bad', 123] } as any,
+                })
+            ).toBe(false);
+            expect(graph.getNodeAttribute(dstId, MiscNodeType.Master)!.components[0].value).toBe('old');
+        });
+
+        it('supports legacy defaultValue fallback and trimmed option matching', () => {
+            const dstId = 'misc_node_dst' as NodeId;
+            graph.addNode(dstId, {
+                x: 0,
+                y: 0,
+                type: MiscNodeType.Master,
+                visible: true,
+                zIndex: 0,
+                [MiscNodeType.Master]: {
+                    randomId: 'tpl_v4',
+                    version: 4,
+                    nodeType: 'MiscNode',
+                    transform: { translateX: 0, translateY: 0, scale: 1, rotate: 0 },
+                    svgs: [],
+                    components: [
+                        { id: 'c1', label: 'title', type: 'text', defaultValue: 'old', value: 'old' },
+                        {
+                            id: 'c2',
+                            label: 'shape',
+                            type: 'option',
+                            constraints: { options: [' circle ', ' square '] },
+                            defaultValue: 'circle',
+                            value: 'circle',
+                        },
+                    ],
+                },
+            } as NodeAttributes);
+
+            const legacyClipboard: NodeSpecificAttrsClipboardData = {
+                app: 'rmp',
+                version: CLIPBOARD_VERSION,
+                saveVersion: CURRENT_VERSION,
+                type: MiscNodeType.Master,
+                specificAttrs: {
+                    version: 4,
+                    components: [
+                        { id: 'c1', label: 'title', type: 'text', defaultValue: 'from_default' },
+                        { id: 'c2', label: 'shape', type: 'option', defaultValue: ' square ' },
+                    ],
+                } as any,
+            };
+
+            expect(importNodeSpecificAttrs(graph, [dstId], legacyClipboard)).toBe(true);
+            const updated = graph.getNodeAttribute(dstId, MiscNodeType.Master)!;
+            expect(updated.components[0].value).toBe('from_default');
+            expect(updated.components[1].value).toBe('square');
+        });
     });
 });

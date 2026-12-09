@@ -27,7 +27,6 @@ type EdgesWithAttrs = {
 export interface MasterSpecificAttrsComponentClipboard {
     id: string;
     label: string;
-    name?: string;
     type: MasterComponent['type'];
     value: unknown;
 }
@@ -35,7 +34,6 @@ export interface MasterSpecificAttrsComponentClipboard {
 export interface MasterSpecificAttrsClipboard {
     version?: number;
     components: MasterSpecificAttrsComponentClipboard[];
-    color?: { value: unknown };
 }
 
 /**
@@ -281,24 +279,15 @@ export const exportNodeSpecificAttrs = (
         const masterAttrs = nodeAttrs as MasterParam;
         const masterSpecificAttrs: MasterSpecificAttrsClipboard = {
             version: masterAttrs.version,
-            components: (masterAttrs.components ?? []).map(c => ({
-                id: c.id,
-                label: c.label,
-                ...(c.name !== undefined ? { name: c.name } : {}),
-                type: c.type,
-                value: structuredClone(c.value !== undefined ? c.value : c.defaultValue),
-            })),
-            ...(masterAttrs.version !== 4 && masterAttrs.color !== undefined
-                ? {
-                      color: {
-                          value: structuredClone(
-                              masterAttrs.color.value !== undefined
-                                  ? masterAttrs.color.value
-                                  : masterAttrs.color.defaultValue
-                          ),
-                      },
-                  }
-                : {}),
+            components:
+                masterAttrs.version === 4
+                    ? (masterAttrs.components ?? []).map(c => ({
+                          id: c.id,
+                          label: c.label,
+                          type: c.type,
+                          value: structuredClone(c.value !== undefined ? c.value : c.defaultValue),
+                      }))
+                    : [],
         };
         specificAttrs = masterSpecificAttrs;
     } else {
@@ -387,11 +376,20 @@ export const parseClipboardData = (
 
 const applyMasterSpecificAttrs = (
     targetAttrs: MasterParam,
-    sourceData: Partial<MasterSpecificAttrsClipboard & MasterParam>
+    sourceData: unknown
 ): MasterParam | null => {
-    if (!targetAttrs?.randomId) return null;
+    if (!targetAttrs?.randomId || targetAttrs.version !== 4) return null;
+    if (!sourceData || typeof sourceData !== 'object' || Array.isArray(sourceData)) return null;
 
-    const sourceComponents = Array.isArray(sourceData.components) ? sourceData.components : [];
+    const source = sourceData as Partial<MasterSpecificAttrsClipboard & MasterParam>;
+    if (source.version !== undefined && source.version !== 4) return null;
+
+    const sourceComponents = Array.isArray(source.components)
+        ? (source.components as unknown[]).filter(
+              (sc): sc is Partial<MasterSpecificAttrsComponentClipboard & MasterComponent> =>
+                  !!sc && typeof sc === 'object'
+          )
+        : [];
     let matchedCount = 0;
 
     const nextComponents = (targetAttrs.components ?? []).map(tc => {
@@ -400,7 +398,7 @@ const applyMasterSpecificAttrs = (
             (tc.label ? sourceComponents.find(sc => sc.label === tc.label && sc.type === tc.type) : undefined);
         if (!matched) return tc;
 
-        const rawVal = matched.value !== undefined ? matched.value : (matched as MasterComponent).defaultValue;
+        const rawVal = matched.value !== undefined ? matched.value : matched.defaultValue;
         if (rawVal === undefined) return tc;
 
         let nextVal: unknown;
@@ -409,12 +407,12 @@ const applyMasterSpecificAttrs = (
             if (normalized.error || !normalized.value) return tc;
             nextVal = structuredClone(normalized.value);
         } else if (tc.type === 'option') {
-            const strVal = String(rawVal);
-            if (
-                Array.isArray(tc.constraints?.options) &&
-                tc.constraints.options.length > 0 &&
-                !tc.constraints.options.includes(strVal)
-            ) {
+            const strVal = String(rawVal).trim();
+            const rawOptions = Array.isArray(tc.constraints?.options) ? tc.constraints.options : [];
+            const optionList = Array.from(
+                new Set(rawOptions.map(opt => String(opt).trim()).filter(opt => opt.length > 0))
+            );
+            if (optionList.length > 0 && !optionList.includes(strVal)) {
                 return tc;
             }
             nextVal = strVal;
@@ -426,22 +424,11 @@ const applyMasterSpecificAttrs = (
         return { ...tc, value: nextVal };
     });
 
-    let nextColor = targetAttrs.color;
-    if (targetAttrs.version !== 4 && targetAttrs.color !== undefined && sourceData.color !== undefined) {
-        const rawColorVal = sourceData.color.value ?? (sourceData.color as MasterComponent).defaultValue;
-        const normalized = normalizeTheme(rawColorVal);
-        if (!normalized.error && normalized.value) {
-            nextColor = { ...targetAttrs.color, value: structuredClone(normalized.value) };
-            matchedCount++;
-        }
-    }
-
     if (matchedCount === 0) return null;
 
     return {
         ...targetAttrs,
         components: nextComponents,
-        ...(nextColor !== undefined ? { color: nextColor } : {}),
     };
 };
 
@@ -457,6 +444,10 @@ export const importNodeSpecificAttrs = (
     selected: Iterable<Id>,
     data: NodeSpecificAttrsClipboardData
 ): boolean => {
+    if (!data.specificAttrs || typeof data.specificAttrs !== 'object' || Array.isArray(data.specificAttrs)) {
+        return false;
+    }
+
     let success = false;
     for (const id of selected) {
         if (!graph.hasNode(id)) {
@@ -469,10 +460,7 @@ export const importNodeSpecificAttrs = (
             if (targetNodeType === MiscNodeType.Master) {
                 const currentAttrs = graph.getNodeAttribute(nodeId, targetNodeType) as MasterParam | undefined;
                 if (!currentAttrs) continue;
-                const nextAttrs = applyMasterSpecificAttrs(
-                    currentAttrs,
-                    data.specificAttrs as Partial<MasterSpecificAttrsClipboard & MasterParam>
-                );
+                const nextAttrs = applyMasterSpecificAttrs(currentAttrs, data.specificAttrs);
                 if (!nextAttrs) continue;
                 graph.setNodeAttribute(nodeId, targetNodeType, nextAttrs);
             } else if (STATION_TYPE_VALUES.has(targetNodeType as StationType)) {
