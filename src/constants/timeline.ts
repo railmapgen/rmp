@@ -1,7 +1,7 @@
 import { Id, LineId, NodeId } from './constants';
 import { getTimelineOverlayModules, type TimelineOverlayModule } from './timeline-overlays';
 
-export const TIMELINE_DOCUMENT_VERSION = 5;
+export const TIMELINE_DOCUMENT_VERSION = 3;
 
 export type TimelinePhase = 'enter' | 'exit';
 

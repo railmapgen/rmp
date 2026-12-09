@@ -525,8 +525,6 @@ export const TIMELINE_DOCUMENT_UPGRADE_COLLECTION: Record<number, (doc: Timeline
             };
         },
         2: doc => ({ ...doc, version: 3 }),
-        3: doc => ({ ...doc, version: 4 }),
-        4: doc => ({ ...doc, version: 5 }),
     };
 
 export const upgradeTimelineDocument = (source: TimelineDocumentLike): TimelineDocumentLike => {
