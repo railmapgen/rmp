@@ -22,6 +22,9 @@ export enum TextLanguage {
     taipei = 'taipei',
 }
 
+// Default shared Chinese and English web fonts registered across editor, timeline, and video export.
+export const DEFAULT_LANGUAGES: TextLanguage[] = [TextLanguage.zh, TextLanguage.en];
+
 export const Node2Font: {
     [k in NodeType]?: TextLanguage[];
 } = {
@@ -91,14 +94,14 @@ export const getLangStyle = (lang: TextLanguage) => {
 };
 const LANG_STYLE: Record<TextLanguage, FontStyle> = {
     zh: {
-        fontFamily: "SimHei, 'STHeiti T0C', 'PingFang SC', sans-serif",
+        fontFamily: "'Noto Sans CJK SC', sans-serif",
         fontSynthesis: 'none',
     },
     en: {
-        fontFamily: 'Arial, sans-serif',
+        fontFamily: 'Arimo, sans-serif',
     },
     berlin: {
-        fontFamily: 'Roboto, Arial, Helvetica, sans-serif',
+        fontFamily: 'Roboto, sans-serif',
     },
     /*
      * Special thanks to these blogs for recommending M+ as an alternative to 新ゴ.
@@ -128,11 +131,11 @@ const LANG_STYLE: Record<TextLanguage, FontStyle> = {
         fontFamily: 'LTAIdentity, sans-serif',
     },
     mtr_zh: {
-        fontFamily: 'GenYoMinTW-SB, HiraMinProN-W6, Vegur-Bold, Helvetica, serif',
+        fontFamily: 'GenYoMinTW-SB, Vegur-Bold, serif',
         fontSynthesis: 'none',
     },
     mtr_en: {
-        fontFamily: 'MyriadPro-Semibold, Vegur-Bold, Helvetica, sans-serif',
+        fontFamily: 'MyriadPro-Semibold, Vegur-Bold, sans-serif',
     },
     /*
      * Taipei Sans TC Beta
@@ -140,7 +143,7 @@ const LANG_STYLE: Record<TextLanguage, FontStyle> = {
      * https://sites.google.com/view/jtfoundry/zh-tw/downloads
      */
     taipei: {
-        fontFamily: "'Taipei Sans TC Beta', Arial, sans-serif",
+        fontFamily: "'Taipei Sans TC Beta', sans-serif",
         fontSynthesis: 'none',
     },
     tokyo_ja: {
@@ -149,7 +152,7 @@ const LANG_STYLE: Record<TextLanguage, FontStyle> = {
         fontSynthesis: 'none',
     },
     tokyo_en: {
-        fontFamily: 'MontaguSlab, Arial, sans-serif',
+        fontFamily: 'MontaguSlab, sans-serif',
     },
     /*
      * Railway comes from https://www.fontspace.com/railway-font-f20426
@@ -186,12 +189,10 @@ const MontaguSlab: FontFaceConfig = {
     descriptors: { display: 'swap' },
 };
 const Railway: FontFaceConfig = { source: getBundledFontSource('Railway-PlyE.otf'), descriptors: { display: 'swap' } };
-const TaipeiSansTC: FontFaceConfig = {
-    source: getBundledFontSource('TaipeiSansTCBeta-Regular.ttf'),
-    descriptors: { display: 'swap' },
-};
 
 const FONTS: Partial<Record<TextLanguage, { config: FontFaceConfig | undefined; name: string }>> = {
+    zh: { config: undefined, name: 'Noto Sans CJK SC' },
+    en: { config: undefined, name: 'Arimo' },
     mtr_zh: { config: undefined, name: 'GenYoMinTW-SB' },
     mtr_en: { config: undefined, name: 'Vegur-Bold' },
     mrt: { config: LTAIdentity, name: 'LTAIdentity' },
@@ -200,49 +201,21 @@ const FONTS: Partial<Record<TextLanguage, { config: FontFaceConfig | undefined; 
     tokyo_en: { config: MontaguSlab, name: 'MontaguSlab' },
     berlin: { config: Roboto, name: 'Roboto' },
     tube: { config: Railway, name: 'Railway' },
-    taipei: { config: TaipeiSansTC, name: 'Taipei Sans TC Beta' },
+    taipei: { config: undefined, name: 'Taipei Sans TC Beta' },
 };
 
-// Languages such as Japanese JR East and Tokyo Metro use the same font face.
-// Keep the actual loading task so concurrent callers also wait for its completion.
-const fontLoadTasks = new Map<string, Promise<void>>();
-export const loadFont = (lang: TextLanguage): Promise<void> => {
+// Register font faces with rmg-runtime without eagerly calling font.load() so browsers
+// download Unicode-range shards on demand. Concurrent load deduplication lives in rmg-runtime.
+export const loadFont = async (lang: TextLanguage): Promise<void> => {
     const fontObj = FONTS[lang];
-    if (!fontObj) return Promise.resolve();
+    if (!fontObj) return;
 
     const { config, name } = fontObj;
-    const existing = fontLoadTasks.get(name);
-    if (existing) return existing;
-
-    const task: Promise<void> = Promise.resolve()
-        .then(async () => {
-            const loadedFont = await rmgRuntime.loadFont(name, config && { configs: [config] });
-            if (!loadedFont?.configs.length) throw new Error(`Unable to load font ${name}`);
-
-            // The runtime registers remote faces without starting their downloads.
-            // Explicitly load them before measuring an offscreen SVG that uses them.
-            try {
-                await Promise.all(loadedFont.configs.map(({ font }) => font.load()));
-            } catch (error) {
-                // A failed FontFace cannot be loaded again. Remove the runtime's
-                // failed entry as well so the next request creates fresh faces.
-                const loadedFonts = rmgRuntime.getLoadedFonts();
-                if (loadedFonts[name] === loadedFont) {
-                    delete loadedFonts[name];
-                    loadedFont.configs.forEach(({ font }) => document.fonts?.delete(font));
-                }
-                throw error;
-            }
-        })
-        .catch(error => {
-            if (fontLoadTasks.get(name) === task) fontLoadTasks.delete(name);
-            throw error;
-        });
-    fontLoadTasks.set(name, task);
-    return task;
+    const loadedFont = await rmgRuntime.loadFont(name, config && { configs: [config] });
+    if (!loadedFont?.configs.length) throw new Error(`Unable to load font ${name}`);
 };
 
-/** Wait for downloadable faces and browser font layout without cancelling shared loads. */
+/** Wait for font registration and browser layout without cancelling shared work. */
 export const waitForFonts = async (languages: TextLanguage[], signal?: AbortSignal): Promise<void> => {
     signal?.throwIfAborted();
     const preparation = Promise.all([...new Set(languages)].map(loadFont)).then(async () => {
@@ -272,9 +245,9 @@ export const waitForFonts = async (languages: TextLanguage[], signal?: AbortSign
 export const makeBase64EncodedFontsStyle = async (languages: TextLanguage[]) => {
     const s = document.createElement('style');
 
-    const cssPromises = await Promise.allSettled(
-        languages.filter(lang => lang in FONTS).map(lang => rmgRuntime.getFontCSS(FONTS[lang]!.name))
-    );
+    // Deduplicate by resolved family name (e.g. jreast_ja and tokyo_ja share M PLUS 2).
+    const families = new Set(languages.filter(lang => lang in FONTS).map(lang => FONTS[lang]!.name));
+    const cssPromises = await Promise.allSettled([...families].map(family => rmgRuntime.getFontCSS(family)));
     const cssTexts = cssPromises
         .filter((promise): promise is PromiseFulfilledResult<string> => promise.status === 'fulfilled')
         .map(promise => promise.value);

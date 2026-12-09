@@ -1,5 +1,5 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { TextLanguage } from '../../util/fonts';
+import { DEFAULT_LANGUAGES, TextLanguage } from '../../util/fonts';
 
 interface FontsState {
     /**
@@ -12,7 +12,8 @@ interface FontsState {
 }
 
 const initialState: FontsState = {
-    languages: [],
+    // Register default Chinese/English shared fonts on startup before node-specific fonts are discovered.
+    languages: [...DEFAULT_LANGUAGES],
 };
 
 const fontSlice = createSlice({

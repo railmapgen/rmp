@@ -10,7 +10,7 @@ import { RenderGraph, SvgRenderProvider } from '../../components/svg-render-cont
 import { Id } from '../../constants/constants';
 import { MiscNodeType } from '../../constants/nodes';
 import i18n from '../../i18n/config';
-import { Node2Font, TextLanguage, waitForFonts } from '../fonts';
+import { DEFAULT_LANGUAGES, Node2Font, TextLanguage, waitForFonts } from '../fonts';
 import { Element as RenderElement } from '../process-elements';
 import { throwIfVideoExportAborted, waitForVideoExportOperation } from './video-export-control';
 
@@ -64,7 +64,8 @@ export const renderStaticVideoElements = (graph: RenderGraph, elements: RenderEl
     renderToStaticMarkup(resourceTree(graph, elements, options));
 
 export const getVideoResourceLanguages = (elements: RenderElement[], initial: TextLanguage[] = []) => {
-    const languages = new Set(initial);
+    // Seed default shared fonts so station and text labels always have their web fonts registered.
+    const languages = new Set([...DEFAULT_LANGUAGES, ...initial]);
     for (const element of elements) {
         const attrs = element.station ?? element.miscNode;
         if (!attrs) continue;
@@ -258,6 +259,12 @@ export const createVideoResourceLayout = (options: LayoutOptions = {}) => {
                         )
                     );
                     registry.seal();
+                    if (!options.isSystemFontsOnly) {
+                        // Force layout so the browser triggers on-demand subset downloads for mounted text,
+                        // and wait until they settle before preview/export measures getBBox() or embeds CSS.
+                        host.getBoundingClientRect();
+                        await waitForVideoExportOperation(Promise.resolve(document.fonts?.ready), signal);
+                    }
                     await waitForVideoExportOperation(registry.ready, signal);
                     throwIfVideoExportAborted(signal);
                     const content = shadow.querySelector<SVGGElement>('[data-layout-content]');
