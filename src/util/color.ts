@@ -2,6 +2,9 @@ import { MonoColour } from '@railmapgen/rmg-palette-resources';
 import { MultiDirectedGraph } from 'graphology';
 import { AttributesWithColor, dynamicColorInjection } from '../components/panels/details/color-field';
 import { EdgeAttributes, GraphAttributes, LineId, NodeAttributes, NodeId, Theme } from '../constants/constants';
+import { MasterParam } from '../constants/master';
+import { MiscNodeType } from '../constants/nodes';
+import { normalizeTheme } from './master-attr-binding';
 
 /**
  * Check if a value is a Theme tuple: [CityCode, string, ColourHex, MonoColour].
@@ -42,6 +45,19 @@ export const findThemes = (
     nodes.forEach(id => {
         const thisType = graph.getNodeAttributes(id).type;
         const attrs = graph.getNodeAttribute(id, thisType);
+        if (thisType === MiscNodeType.Master) {
+            const masterAttrs = attrs as MasterParam | undefined;
+            if (masterAttrs?.version !== 4) return;
+            for (const component of masterAttrs.components ?? []) {
+                if (component.type !== 'color') continue;
+                const normalized = normalizeTheme(component.value ?? component.defaultValue);
+                if (!normalized.error && normalized.value && !colorSet.has(normalized.value.toString())) {
+                    colorList.push(structuredClone(normalized.value));
+                    colorSet.add(normalized.value.toString());
+                }
+            }
+            return;
+        }
         if ((attrs as AttributesWithColor)['color'] !== undefined) {
             const color = (attrs as AttributesWithColor)['color'];
             if (!colorSet.has(color.toString())) {

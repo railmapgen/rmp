@@ -1367,7 +1367,9 @@
                     "importTitle": "Upload master parameter",
                     "importFrom": "Use imported styles",
                     "importOther": "Import new style",
-                    "importParam": "Paste configuration"
+                    "importParam": "Paste configuration",
+                    "deleteConfirmTitle": "Delete master nodes",
+                    "deleteConfirmContent": "Remove all {{count}} master nodes of \"{{label}}\" from the canvas?"
                 }
             },
             "telemetry": {

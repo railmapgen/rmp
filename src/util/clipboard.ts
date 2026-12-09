@@ -14,6 +14,8 @@ import { ExternalLineStyleAttributes, LineStyleType } from '../constants/lines';
 import { MiscNodeAttributes, MiscNodeType } from '../constants/nodes';
 import { ExternalStationAttributes, STATION_TYPE_VALUES, StationType } from '../constants/stations';
 import { GenericLineStyleAttrs, MAX_GENERIC_LAYERS_FREE } from '../components/svgs/lines/styles/generic';
+import { MasterComponent, MasterParam } from '../constants/master';
+import { normalizeTheme } from './master-attr-binding';
 import { makeParallelIndex, ParallelLinePathAttributes, supportsParallelLinePath } from './parallel';
 import { CURRENT_VERSION } from './save';
 
@@ -22,13 +24,26 @@ type EdgesWithAttrs = {
     [key in LineId]: { attr: EdgeAttributes; source: NodeId; target: NodeId };
 };
 
+export interface MasterSpecificAttrsComponentClipboard {
+    id: string;
+    label: string;
+    type: MasterComponent['type'];
+    value: unknown;
+}
+
+export interface MasterSpecificAttrsClipboard {
+    version?: number;
+    components: MasterSpecificAttrsComponentClipboard[];
+}
+
 /**
  * Union type for all specific node attributes (stations and misc nodes).
  * For stations, the 'names' field is omitted.
  */
 export type NodeSpecificAttributes =
     | Omit<NonNullable<ExternalStationAttributes[StationType]>, 'names'>
-    | NonNullable<MiscNodeAttributes[MiscNodeType]>;
+    | NonNullable<MiscNodeAttributes[MiscNodeType]>
+    | MasterSpecificAttrsClipboard;
 
 /**
  * Union type for all specific line style attributes.
@@ -259,7 +274,22 @@ export const exportNodeSpecificAttrs = (
     let specificAttrs: NodeSpecificAttributes;
     if (STATION_TYPE_VALUES.has(nodeType as StationType)) {
         const { names, ...rest } = nodeAttrs as NonNullable<ExternalStationAttributes[StationType]>;
-        specificAttrs = rest as NodeSpecificAttributes;
+        specificAttrs = structuredClone(rest) as NodeSpecificAttributes;
+    } else if (nodeType === MiscNodeType.Master) {
+        const masterAttrs = nodeAttrs as MasterParam;
+        const masterSpecificAttrs: MasterSpecificAttrsClipboard = {
+            version: masterAttrs.version,
+            components:
+                masterAttrs.version === 4
+                    ? (masterAttrs.components ?? []).map(c => ({
+                          id: c.id,
+                          label: c.label,
+                          type: c.type,
+                          value: structuredClone(c.value !== undefined ? c.value : c.defaultValue),
+                      }))
+                    : [],
+        };
+        specificAttrs = masterSpecificAttrs;
     } else {
         specificAttrs = structuredClone(nodeAttrs) as NodeSpecificAttributes;
     }
@@ -344,6 +374,61 @@ export const parseClipboardData = (
     }
 };
 
+const applyMasterSpecificAttrs = (targetAttrs: MasterParam, sourceData: unknown): MasterParam | null => {
+    if (!targetAttrs?.randomId || targetAttrs.version !== 4) return null;
+    if (!sourceData || typeof sourceData !== 'object' || Array.isArray(sourceData)) return null;
+
+    const source = sourceData as Partial<MasterSpecificAttrsClipboard & MasterParam>;
+    if (source.version !== undefined && source.version !== 4) return null;
+
+    const sourceComponents = Array.isArray(source.components)
+        ? (source.components as unknown[]).filter(
+              (sc): sc is Partial<MasterSpecificAttrsComponentClipboard & MasterComponent> =>
+                  !!sc && typeof sc === 'object'
+          )
+        : [];
+    let matchedCount = 0;
+
+    const nextComponents = (targetAttrs.components ?? []).map(tc => {
+        const matched =
+            sourceComponents.find(sc => sc.id === tc.id && sc.type === tc.type) ??
+            (tc.label ? sourceComponents.find(sc => sc.label === tc.label && sc.type === tc.type) : undefined);
+        if (!matched) return tc;
+
+        const rawVal = matched.value !== undefined ? matched.value : matched.defaultValue;
+        if (rawVal === undefined) return tc;
+
+        let nextVal: unknown;
+        if (tc.type === 'color') {
+            const normalized = normalizeTheme(rawVal);
+            if (normalized.error || !normalized.value) return tc;
+            nextVal = structuredClone(normalized.value);
+        } else if (tc.type === 'option') {
+            const strVal = String(rawVal).trim();
+            const rawOptions = Array.isArray(tc.constraints?.options) ? tc.constraints.options : [];
+            const optionList = Array.from(
+                new Set(rawOptions.map(opt => String(opt).trim()).filter(opt => opt.length > 0))
+            );
+            if (optionList.length > 0 && !optionList.includes(strVal)) {
+                return tc;
+            }
+            nextVal = strVal;
+        } else {
+            nextVal = structuredClone(rawVal);
+        }
+
+        matchedCount++;
+        return { ...tc, value: nextVal };
+    });
+
+    if (matchedCount === 0) return null;
+
+    return {
+        ...targetAttrs,
+        components: nextComponents,
+    };
+};
+
 /**
  * Import specific attributes to nodes.
  * @param graph The graph.
@@ -356,6 +441,10 @@ export const importNodeSpecificAttrs = (
     selected: Iterable<Id>,
     data: NodeSpecificAttrsClipboardData
 ): boolean => {
+    if (!data.specificAttrs || typeof data.specificAttrs !== 'object' || Array.isArray(data.specificAttrs)) {
+        return false;
+    }
+
     let success = false;
     for (const id of selected) {
         if (!graph.hasNode(id)) {
@@ -365,20 +454,26 @@ export const importNodeSpecificAttrs = (
         const nodeId = id as NodeId;
         const targetNodeType = graph.getNodeAttribute(nodeId, 'type');
         if (targetNodeType === data.type) {
-            if (STATION_TYPE_VALUES.has(targetNodeType as StationType)) {
+            if (targetNodeType === MiscNodeType.Master) {
+                const currentAttrs = graph.getNodeAttribute(nodeId, targetNodeType) as MasterParam | undefined;
+                if (!currentAttrs) continue;
+                const nextAttrs = applyMasterSpecificAttrs(currentAttrs, data.specificAttrs);
+                if (!nextAttrs) continue;
+                graph.setNodeAttribute(nodeId, targetNodeType, nextAttrs);
+            } else if (STATION_TYPE_VALUES.has(targetNodeType as StationType)) {
                 const currentAttrs = graph.getNodeAttribute(nodeId, targetNodeType)! as NonNullable<
                     ExternalStationAttributes[StationType]
                 >;
                 graph.setNodeAttribute(nodeId, targetNodeType, {
                     ...currentAttrs,
-                    ...data.specificAttrs,
+                    ...(structuredClone(data.specificAttrs) as NonNullable<ExternalStationAttributes[StationType]>),
                     names: currentAttrs.names, // explicitly preserve names
                 });
             } else {
                 const currentAttrs = graph.getNodeAttribute(nodeId, targetNodeType)!;
                 graph.setNodeAttribute(nodeId, targetNodeType, {
                     ...currentAttrs,
-                    ...data.specificAttrs,
+                    ...structuredClone(data.specificAttrs),
                 });
             }
             success = true;

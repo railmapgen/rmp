@@ -1367,7 +1367,9 @@
                     "importTitle": "上載大師節點參數",
                     "importFrom": "使用匯入的樣式",
                     "importOther": "匯入新樣式",
-                    "importParam": "貼上設定資訊"
+                    "importParam": "貼上設定資訊",
+                    "deleteConfirmTitle": "刪除大師節點",
+                    "deleteConfirmContent": "確定從畫布中刪除「{{label}}」的全部 {{count}} 個大師節點嗎？"
                 }
             },
             "telemetry": {
