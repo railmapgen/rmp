@@ -374,10 +374,7 @@ export const parseClipboardData = (
     }
 };
 
-const applyMasterSpecificAttrs = (
-    targetAttrs: MasterParam,
-    sourceData: unknown
-): MasterParam | null => {
+const applyMasterSpecificAttrs = (targetAttrs: MasterParam, sourceData: unknown): MasterParam | null => {
     if (!targetAttrs?.randomId || targetAttrs.version !== 4) return null;
     if (!sourceData || typeof sourceData !== 'object' || Array.isArray(sourceData)) return null;
 
