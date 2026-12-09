@@ -68,7 +68,176 @@ const normalizeSvgAttrsForReact = (attrs: Record<string, any>) => {
     return reactAttrs;
 };
 
-const MasterNode = (props: NodeComponentProps<MasterAttributes>) => {
+const splitCssSelectors = (selectorText: string): string[] => {
+    const selectors: string[] = [];
+    let current = '';
+    let parenDepth = 0;
+    let bracketDepth = 0;
+    let quote: string | null = null;
+
+    for (let i = 0; i < selectorText.length; i++) {
+        const ch = selectorText[i];
+        if (quote) {
+            current += ch;
+            if (ch === '\\' && i + 1 < selectorText.length) {
+                current += selectorText[++i];
+            } else if (ch === quote) {
+                quote = null;
+            }
+            continue;
+        }
+        if (ch === '"' || ch === "'") {
+            quote = ch;
+            current += ch;
+        } else if (ch === '(') {
+            parenDepth++;
+            current += ch;
+        } else if (ch === ')') {
+            parenDepth = Math.max(0, parenDepth - 1);
+            current += ch;
+        } else if (ch === '[') {
+            bracketDepth++;
+            current += ch;
+        } else if (ch === ']') {
+            bracketDepth = Math.max(0, bracketDepth - 1);
+            current += ch;
+        } else if (ch === ',' && parenDepth === 0 && bracketDepth === 0) {
+            selectors.push(current);
+            current = '';
+        } else {
+            current += ch;
+        }
+    }
+    selectors.push(current);
+    return selectors;
+};
+
+const scopeSelectorList = (selectorText: string, id: string): string => {
+    const escapedId = id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const alreadyScopedRe = new RegExp(`^#${escapedId}(?:$|[\\s>+~.:\\[])`);
+    return splitCssSelectors(selectorText)
+        .map(raw => {
+            const trimmed = raw.trim();
+            if (!trimmed) return raw;
+            if (alreadyScopedRe.test(trimmed)) return trimmed;
+            return `#${id} ${trimmed}`;
+        })
+        .join(', ');
+};
+
+/**
+ * Fix #843: Add an ID filter to apply styles only under this node's ID.
+ * Properly scopes every rule block and comma-separated selector while
+ * recursing into conditional @-rules and leaving @keyframes/@font-face intact.
+ */
+export const scopeMasterCss = (cssString: string, id: string): string => {
+    let result = '';
+    let i = 0;
+    let segmentStart = 0;
+    let quote: string | null = null;
+
+    while (i < cssString.length) {
+        const ch = cssString[i];
+
+        if (quote) {
+            if (ch === '\\' && i + 1 < cssString.length) {
+                i += 2;
+                continue;
+            }
+            if (ch === quote) quote = null;
+            i++;
+            continue;
+        }
+
+        if (ch === '/' && cssString[i + 1] === '*') {
+            const endComment = cssString.indexOf('*/', i + 2);
+            i = endComment === -1 ? cssString.length : endComment + 2;
+            continue;
+        }
+
+        if (ch === '"' || ch === "'") {
+            quote = ch;
+            i++;
+            continue;
+        }
+
+        if (ch === ';' && segmentStart <= i) {
+            result += cssString.slice(segmentStart, i + 1);
+            i++;
+            segmentStart = i;
+            continue;
+        }
+
+        if (ch === '{') {
+            const rawHeader = cssString.slice(segmentStart, i);
+            const leadingWsMatch = rawHeader.match(/^\s*/);
+            const leadingWs = leadingWsMatch ? leadingWsMatch[0] : '';
+            const header = rawHeader.trim();
+
+            let depth = 1;
+            const bodyStart = i + 1;
+            let j = bodyStart;
+            let bodyQuote: string | null = null;
+
+            while (j < cssString.length && depth > 0) {
+                const bch = cssString[j];
+                if (bodyQuote) {
+                    if (bch === '\\' && j + 1 < cssString.length) {
+                        j += 2;
+                        continue;
+                    }
+                    if (bch === bodyQuote) bodyQuote = null;
+                    j++;
+                    continue;
+                }
+                if (bch === '/' && cssString[j + 1] === '*') {
+                    const endComment = cssString.indexOf('*/', j + 2);
+                    j = endComment === -1 ? cssString.length : endComment + 2;
+                    continue;
+                }
+                if (bch === '"' || bch === "'") {
+                    bodyQuote = bch;
+                } else if (bch === '{') {
+                    depth++;
+                } else if (bch === '}') {
+                    depth--;
+                    if (depth === 0) break;
+                }
+                j++;
+            }
+
+            if (depth !== 0) {
+                result += cssString.slice(segmentStart);
+                return result;
+            }
+
+            const body = cssString.slice(bodyStart, j);
+            if (header.startsWith('@')) {
+                const scopedBody = /^@(?:media|supports|layer|container|document)\b/i.test(header)
+                    ? scopeMasterCss(body, id)
+                    : body;
+                result += `${leadingWs}${header}{${scopedBody}}`;
+            } else {
+                const scopedHeader = scopeSelectorList(header, id);
+                result += `${leadingWs}${scopedHeader}{${body}}`;
+            }
+
+            i = j + 1;
+            segmentStart = i;
+            continue;
+        }
+
+        i++;
+    }
+
+    if (segmentStart < cssString.length) {
+        result += cssString.slice(segmentStart);
+    }
+
+    return result;
+};
+
+const MasterNode = React.memo((props: NodeComponentProps<MasterAttributes>) => {
     const { id, attrs, handlePointerDown, handlePointerMove, handlePointerUp } = props;
 
     const onPointerDown = React.useCallback(
@@ -122,18 +291,6 @@ const MasterNode = (props: NodeComponentProps<MasterAttributes>) => {
             ? { id: `stn_core_${id}`, onPointerDown, onPointerMove, onPointerUp, style: { cursor: 'move' } }
             : {};
 
-    /**
-     * Fix #843: We add an ID filter to apply style to class only under this ID.
-     *   In node A, <style> .cls1{ fill: white } </style>
-     *   In node B, <style> .cls1{ fill: black } </style>
-     *   There is a conflict of styles between A and B.
-     *   So we add selector #ID for them.
-     *   e.g.  .cls-1 { ... }  =>  #A .cls-1 { ... }
-     * */
-    const updateCSS = (cssString: string) => {
-        return cssString.replace(/(^|,)\s*([^{},]+)/g, `$1 #${id} $2`);
-    };
-
     const dfsCreateElement = (svgs: MasterSvgsElem[]): ReactNode => {
         return svgs.map(s => {
             const coreProps =
@@ -167,7 +324,7 @@ const MasterNode = (props: NodeComponentProps<MasterAttributes>) => {
                             : !('_rmp_children_text' in calcAttrs)
                               ? null
                               : s.type === 'style'
-                                ? updateCSS(String(calcAttrs._rmp_children_text))
+                                ? scopeMasterCss(String(calcAttrs._rmp_children_text), id)
                                 : String(calcAttrs._rmp_children_text)
                     )}
                 </g>
@@ -177,7 +334,21 @@ const MasterNode = (props: NodeComponentProps<MasterAttributes>) => {
 
     const masterTransform = attrs.transform ?? defaultMasterTransform;
 
-    const elements = React.useMemo(() => dfsCreateElement(attrs.svgs), [JSON.stringify(attrs)]);
+    const elements = React.useMemo(
+        () => dfsCreateElement(attrs.svgs),
+        [
+            id,
+            attrs.version,
+            attrs.nodeType,
+            attrs.core,
+            attrs.svgs,
+            attrs.components,
+            attrs.color,
+            onPointerDown,
+            onPointerMove,
+            onPointerUp,
+        ]
+    );
 
     return React.createElement(
         'g',
@@ -201,7 +372,7 @@ const MasterNode = (props: NodeComponentProps<MasterAttributes>) => {
             </g>
         )
     );
-};
+});
 
 export interface MasterAttributes extends MasterParam {}
 
@@ -238,25 +409,32 @@ const attrsComponent = (props: AttrsProps<MasterAttributes>) => {
         [attrs.components, attrs.svgs, attrs.version]
     );
 
-    const getComponentValue = (query: string) => {
-        const p = attrs.components.find(c => c.id === query);
-        return p ? (p.value ?? p.defaultValue) : undefined;
-    };
-
     const handleImportParam = (param: MasterParam) => {
-        param.components.forEach((c, i) => {
-            param.components[i].value = getComponentValue(c.id) ?? c.defaultValue;
+        const nextParam = structuredClone(param);
+        nextParam.components = nextParam.components.map(c => {
+            const existing = attrs.components.find(prev => prev.id === c.id && prev.type === c.type);
+            return {
+                ...c,
+                value: existing
+                    ? structuredClone(existing.value ?? existing.defaultValue)
+                    : structuredClone(c.defaultValue),
+            };
         });
-        if (param.color !== undefined)
-            param.color.value = attrs.color
-                ? (attrs.color.value ?? attrs.color.defaultValue)
-                : param.color.defaultValue;
-        handleAttrsUpdate(id, param);
+        if (nextParam.color !== undefined) {
+            nextParam.color = {
+                ...nextParam.color,
+                value: attrs.color
+                    ? structuredClone(attrs.color.value ?? attrs.color.defaultValue)
+                    : structuredClone(nextParam.color.defaultValue),
+            };
+        }
+        handleAttrsUpdate(id, nextParam);
     };
 
     const updateComponentValue = (index: number, value: unknown) => {
+        const nextValue = structuredClone(value);
         const components = attrs.components.map((component, componentIndex) =>
-            componentIndex === index ? { ...component, value } : component
+            componentIndex === index ? { ...component, value: nextValue } : component
         );
         handleAttrsUpdate(id, { ...attrs, components });
     };
@@ -299,6 +477,28 @@ const attrsComponent = (props: AttrsProps<MasterAttributes>) => {
                     <MasterComponentThemeButton component={c} onChange={theme => updateComponentValue(i, theme)} />
                 ),
             };
+        } else if (type === 'option') {
+            const rawOptions = Array.isArray(c.constraints?.options) ? c.constraints.options : [];
+            const optionList = Array.from(
+                new Set(rawOptions.map(opt => String(opt).trim()).filter(opt => opt.length > 0))
+            );
+            const fallbackOption = String(defaultValue ?? '').trim();
+            if (optionList.length === 0 && fallbackOption) {
+                optionList.push(fallbackOption);
+            }
+            const currentValue = String(value ?? defaultValue ?? optionList[0] ?? '');
+            if (currentValue && !optionList.includes(currentValue)) {
+                optionList.unshift(currentValue);
+            }
+            return {
+                label: t(label),
+                type: 'select',
+                value: currentValue,
+                options: Object.fromEntries(optionList.map(opt => [opt, opt])),
+                onChange: v => {
+                    updateComponentValue(i, String(v));
+                },
+            };
         } else {
             return {
                 type: 'input',
@@ -310,13 +510,15 @@ const attrsComponent = (props: AttrsProps<MasterAttributes>) => {
 
     const handleChangeColor = (theme: Theme) => {
         if (attrs.color) {
-            attrs.color.value = theme;
-            handleAttrsUpdate(id, { ...attrs, color: attrs.color });
+            handleAttrsUpdate(id, {
+                ...attrs,
+                color: { ...attrs.color, value: structuredClone(theme) },
+            });
         }
     };
 
     const { theme, requestThemeChange } = usePaletteTheme({
-        theme: attrs.color?.value,
+        theme: attrs.color?.value ?? attrs.color?.defaultValue,
         onThemeApplied: handleChangeColor,
     });
 
@@ -334,21 +536,22 @@ const attrsComponent = (props: AttrsProps<MasterAttributes>) => {
                 <RmgLabel width="100%" overflow="hidden" label={t('panel.details.nodes.master.type')}>
                     <Flex width="100%" overflow="hidden">
                         <RmgLineBadge
-                            name={attrs.label ?? t('panel.details.nodes.master.undefined')}
+                            name={attrs.randomId ?? 'UNDEFINED'}
                             fg={attrs.labelColorFg ?? MonoColour.white}
                             bg={attrs.labelColorBg ?? '#000000'}
+                            sx={{ display: 'inline-block', flexShrink: 0 }}
+                            mr={1}
+                        />
+                        <RmgLineBadge
+                            name={attrs.label ?? t('panel.details.nodes.master.undefined')}
+                            fg={MonoColour.white}
+                            bg={attrs.randomId ? '#19B3EA' : '#000000'}
+                            title={attrs.label ?? t('panel.details.nodes.master.undefined')}
                             sx={{
                                 display: 'inline-block',
                                 overflow: 'hidden',
                                 textOverflow: 'ellipsis',
                             }}
-                            mr={1}
-                        />
-                        <RmgLineBadge
-                            name={attrs.randomId ?? 'UNDEFINED'}
-                            fg={MonoColour.white}
-                            bg={attrs.randomId ? '#19B3EA' : '#000000'}
-                            sx={{ display: 'inline-block' }}
                             mr={1}
                         />
                     </Flex>

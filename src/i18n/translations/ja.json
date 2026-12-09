@@ -1369,7 +1369,10 @@
                     "importTitle": "大師引数を送信",
                     "importFrom": "読み込んだ様式を使用",
                     "importOther": "新しい様式を読み込み",
-                    "importParam": "設定情報を貼付"
+                    "importParam": "設定情報を貼付",
+                    "count": "数量",
+                    "deleteConfirmTitle": "大師節点を削除",
+                    "deleteConfirmContent": "「{{label}}」の全 {{count}} 個の大師節点をキャンバスから削除しますか？"
                 }
             },
             "telemetry": {

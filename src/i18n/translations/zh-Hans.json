@@ -1367,7 +1367,10 @@
                     "importTitle": "上传大师节点参数",
                     "importFrom": "使用导入的样式",
                     "importOther": "导入新样式",
-                    "importParam": "粘贴配置信息"
+                    "importParam": "粘贴配置信息",
+                    "count": "数量",
+                    "deleteConfirmTitle": "删除大师节点",
+                    "deleteConfirmContent": "确定从画布中删除“{{label}}”的全部 {{count}} 个大师节点吗？"
                 }
             },
             "telemetry": {

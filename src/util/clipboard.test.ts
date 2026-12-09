@@ -3,6 +3,7 @@ import { MultiDirectedGraph } from 'graphology';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { CityCode, EdgeAttributes, GraphAttributes, Id, LineId, NodeAttributes, NodeId } from '../constants/constants';
 import { LinePathType, LineStyleType } from '../constants/lines';
+import { MiscNodeType } from '../constants/nodes';
 import { StationType } from '../constants/stations';
 import {
     CLIPBOARD_VERSION,
@@ -14,6 +15,7 @@ import {
     importEdgeSpecificAttrs,
     importNodeSpecificAttrs,
     importSelectedNodesAndEdges,
+    MasterSpecificAttrsClipboard,
     NodeSpecificAttrsClipboardData,
     parseClipboardData,
 } from './clipboard';
@@ -755,6 +757,176 @@ describe('Unit tests for specific attributes clipboard functions', () => {
 
             expect(result.allSameType).toBe(false);
             expect(result.category).toBe(null);
+        });
+    });
+
+    describe('Master node specific attributes copy/paste (#1402)', () => {
+        const themeA = [CityCode.Shanghai, 'sh1', '#E4002B', MonoColour.white];
+        const themeB = [CityCode.Shanghai, 'sh2', '#97D700', MonoColour.black];
+
+        it('strips svgs, transform, randomId, and label on export', () => {
+            const nodeId = 'misc_node_master_src' as NodeId;
+            graph.addNode(nodeId, {
+                x: 0,
+                y: 0,
+                type: MiscNodeType.Master,
+                visible: true,
+                zIndex: 0,
+                [MiscNodeType.Master]: {
+                    randomId: 'tpl_src',
+                    label: 'Source Label',
+                    labelColorBg: '#123456',
+                    labelColorFg: MonoColour.white,
+                    version: 4,
+                    nodeType: 'MiscNode',
+                    transform: { translateX: 12, translateY: 34, scale: 1.5, rotate: 90 },
+                    svgs: [{ id: 's1', type: 'rect', attrBindings: {} }],
+                    components: [
+                        { id: 'c1', label: 'text_var', type: 'text', defaultValue: 'A', value: 'B' },
+                        { id: 'c2', label: 'color_var', type: 'color', defaultValue: themeA, value: themeB },
+                    ],
+                },
+            } as NodeAttributes);
+
+            const parsed = JSON.parse(exportNodeSpecificAttrs(graph, nodeId)) as NodeSpecificAttrsClipboardData;
+            const specific = parsed.specificAttrs as MasterSpecificAttrsClipboard;
+            expect((specific as any).svgs).toBeUndefined();
+            expect((specific as any).transform).toBeUndefined();
+            expect((specific as any).randomId).toBeUndefined();
+            expect((specific as any).label).toBeUndefined();
+            expect(specific.components).toEqual([
+                { id: 'c1', label: 'text_var', type: 'text', value: 'B' },
+                { id: 'c2', label: 'color_var', type: 'color', value: themeB },
+            ]);
+        });
+
+        it('matches compatible attributes by id or (label, type) while preserving target transform, svgs, and unmatched attrs', () => {
+            const srcId = 'misc_node_src' as NodeId;
+            const dstId1 = 'misc_node_dst1' as NodeId;
+            const dstId2 = 'misc_node_dst2' as NodeId;
+
+            graph.addNode(srcId, {
+                x: 0,
+                y: 0,
+                type: MiscNodeType.Master,
+                visible: true,
+                zIndex: 0,
+                [MiscNodeType.Master]: {
+                    randomId: 'tpl_a',
+                    label: 'Variant A',
+                    version: 4,
+                    nodeType: 'MiscNode',
+                    transform: { translateX: 10, translateY: 20, scale: 2, rotate: 45 },
+                    svgs: [{ id: 'src_svg', type: 'circle', attrBindings: {} }],
+                    components: [
+                        { id: 'id_shared', label: 'title', type: 'text', defaultValue: '0', value: 'NEW' },
+                        { id: 'id_color_a', label: 'line_color', type: 'color', defaultValue: themeA, value: themeB },
+                        {
+                            id: 'id_opt',
+                            label: 'shape',
+                            type: 'option',
+                            constraints: { options: ['a', 'b'] },
+                            defaultValue: 'a',
+                            value: 'b',
+                        },
+                    ],
+                },
+            } as NodeAttributes);
+
+            const makeTarget = (rotate: number) => ({
+                x: 100,
+                y: 100,
+                type: MiscNodeType.Master,
+                visible: true,
+                zIndex: 0,
+                [MiscNodeType.Master]: {
+                    randomId: 'tpl_b',
+                    label: 'Variant B',
+                    labelColorBg: '#654321' as const,
+                    labelColorFg: MonoColour.white,
+                    version: 4,
+                    nodeType: 'Station' as const,
+                    transform: { translateX: 0, translateY: 0, scale: 1, rotate },
+                    svgs: [{ id: 'dst_svg', type: 'rect', attrBindings: {} }],
+                    components: [
+                        { id: 'id_shared', label: 'other_label', type: 'text', defaultValue: 'old', value: 'old' },
+                        { id: 'id_color_b', label: 'line_color', type: 'color', defaultValue: themeA, value: themeA },
+                        {
+                            id: 'id_opt',
+                            label: 'shape',
+                            type: 'option',
+                            constraints: { options: ['a', 'c'] },
+                            defaultValue: 'a',
+                            value: 'a',
+                        },
+                        { id: 'only_target', label: 'keep_me', type: 'text', defaultValue: 'stay', value: 'stay' },
+                    ],
+                },
+            });
+
+            graph.addNode(dstId1, makeTarget(90) as NodeAttributes);
+            graph.addNode(dstId2, makeTarget(180) as NodeAttributes);
+
+            const clipboard = JSON.parse(exportNodeSpecificAttrs(graph, srcId)) as NodeSpecificAttrsClipboardData;
+            const ok = importNodeSpecificAttrs(graph, [dstId1, dstId2], clipboard);
+            expect(ok).toBe(true);
+
+            const dst1 = graph.getNodeAttribute(dstId1, MiscNodeType.Master)!;
+            const dst2 = graph.getNodeAttribute(dstId2, MiscNodeType.Master)!;
+            expect(dst1.randomId).toBe('tpl_b');
+            expect(dst1.label).toBe('Variant B');
+            expect(dst1.nodeType).toBe('Station');
+            expect(dst1.transform).toEqual({ translateX: 0, translateY: 0, scale: 1, rotate: 90 });
+            expect(dst1.svgs[0].id).toBe('dst_svg');
+            expect(dst1.components[0].value).toBe('NEW');
+            expect(dst1.components[1].value).toEqual(themeB);
+            // 'b' is invalid for target options ['a', 'c'], so target value 'a' is preserved
+            expect(dst1.components[2].value).toBe('a');
+            // Unmatched component is preserved
+            expect(dst1.components[3].value).toBe('stay');
+
+            // Multi-node paste does not share mutable references
+            expect(dst1.components[1].value).not.toBe(dst2.components[1].value);
+        });
+
+        it('returns false when no attributes match on target master node', () => {
+            const srcId = 'misc_node_src' as NodeId;
+            const dstId = 'misc_node_dst' as NodeId;
+
+            graph.addNode(srcId, {
+                x: 0,
+                y: 0,
+                type: MiscNodeType.Master,
+                visible: true,
+                zIndex: 0,
+                [MiscNodeType.Master]: {
+                    randomId: 'tpl_a',
+                    version: 4,
+                    nodeType: 'MiscNode',
+                    transform: { translateX: 0, translateY: 0, scale: 1, rotate: 0 },
+                    svgs: [],
+                    components: [{ id: 'a', label: 'a', type: 'text', defaultValue: '1', value: '2' }],
+                },
+            } as NodeAttributes);
+            graph.addNode(dstId, {
+                x: 10,
+                y: 10,
+                type: MiscNodeType.Master,
+                visible: true,
+                zIndex: 0,
+                [MiscNodeType.Master]: {
+                    randomId: 'tpl_b',
+                    version: 4,
+                    nodeType: 'MiscNode',
+                    transform: { translateX: 5, translateY: 5, scale: 1, rotate: 0 },
+                    svgs: [],
+                    components: [{ id: 'b', label: 'b', type: 'number', defaultValue: 0, value: 9 }],
+                },
+            } as NodeAttributes);
+
+            const clipboard = JSON.parse(exportNodeSpecificAttrs(graph, srcId)) as NodeSpecificAttrsClipboardData;
+            expect(importNodeSpecificAttrs(graph, [dstId], clipboard)).toBe(false);
+            expect(graph.getNodeAttribute(dstId, MiscNodeType.Master)!.components[0].value).toBe(9);
         });
     });
 });

@@ -1,3 +1,5 @@
+// eslint-disable-next-line import/no-unassigned-import
+import '@testing-library/jest-dom/vitest';
 import { MonoColour } from '@railmapgen/rmg-palette-resources';
 import { fireEvent, render } from '@testing-library/react';
 import React from 'react';
@@ -8,16 +10,64 @@ import { NodeComponentProps } from '../../../constants/nodes';
 import type { MasterAttributes } from './master';
 
 vi.mock('@chakra-ui/react', () => ({
-    Button: ({ children }: React.PropsWithChildren) => <button>{children}</button>,
+    Alert: ({ children }: React.PropsWithChildren) => <div>{children}</div>,
+    AlertDescription: ({ children }: React.PropsWithChildren) => <div>{children}</div>,
+    AlertIcon: () => <span />,
+    AlertTitle: ({ children }: React.PropsWithChildren) => <div>{children}</div>,
+    Button: ({ children, onClick }: React.PropsWithChildren<{ onClick?: () => void }>) => (
+        <button onClick={onClick}>{children}</button>
+    ),
     Flex: ({ children }: React.PropsWithChildren) => <div>{children}</div>,
-    IconButton: () => <button />,
+    IconButton: ({ onClick, 'aria-label': ariaLabel }: { onClick?: () => void; 'aria-label'?: string }) => (
+        <button aria-label={ariaLabel} onClick={onClick} />
+    ),
     Spacer: () => <span />,
 }));
 
 vi.mock('@railmapgen/rmg-components', () => ({
-    RmgFields: () => null,
+    RmgFields: ({ fields }: { fields: any[] }) => (
+        <div>
+            {fields.map((field, index) => {
+                if (field.type === 'select') {
+                    return (
+                        <label key={index}>
+                            <span>{field.label}</span>
+                            <select
+                                aria-label={field.label}
+                                value={field.value}
+                                onChange={e => field.onChange?.(e.target.value)}
+                            >
+                                {Object.entries(field.options ?? {}).map(([key, val]) => (
+                                    <option key={key} value={key}>
+                                        {String(val)}
+                                    </option>
+                                ))}
+                            </select>
+                        </label>
+                    );
+                }
+                if (field.type === 'input' || field.type === 'textarea') {
+                    return (
+                        <label key={index}>
+                            <span>{field.label}</span>
+                            <input
+                                aria-label={field.label}
+                                value={field.value ?? ''}
+                                onChange={e => field.onChange?.(e.target.value)}
+                            />
+                        </label>
+                    );
+                }
+                return <div key={index}>{field.component}</div>;
+            })}
+        </div>
+    ),
     RmgLabel: ({ children }: React.PropsWithChildren) => <label>{children}</label>,
-    RmgLineBadge: () => <span />,
+    RmgLineBadge: ({ name, bg, fg }: { name: string; bg?: string; fg?: string }) => (
+        <span data-testid="master-badge" data-name={name} data-bg={bg} data-fg={fg}>
+            {name}
+        </span>
+    ),
 }));
 
 vi.mock('react-i18next', async () => {
@@ -28,8 +78,13 @@ vi.mock('react-i18next', async () => {
     };
 });
 
+let lastMockMasterImportOnSubmit: ((param: MasterAttributes) => void) | undefined;
+
 vi.mock('../../page-header/master-import', () => ({
-    MasterImport: () => null,
+    MasterImport: ({ isOpen, onSubmit }: { isOpen: boolean; onSubmit: (param: MasterAttributes) => void }) => {
+        lastMockMasterImportOnSubmit = onSubmit;
+        return isOpen ? <div data-testid="mock-master-import" /> : null;
+    },
 }));
 
 vi.mock('../../page-header/master-manager', () => ({
@@ -48,6 +103,12 @@ const theme: Theme = [CityCode.Shanghai, 'sh1', '#E4002B', MonoColour.white];
 const secondTheme: Theme = [CityCode.Guangzhou, 'gz1', '#F3D03E', MonoColour.black];
 const updatedTheme: Theme = [CityCode.Beijing, 'bj1', '#C23A30', MonoColour.white];
 let MasterNodeComponent: React.FC<NodeComponentProps<MasterAttributes>>;
+let MasterAttrsComponent: React.FC<{
+    id: string;
+    attrs: MasterAttributes;
+    handleAttrsUpdate: (id: string, attrs: MasterAttributes) => void;
+}>;
+let scopeMasterCss: (cssString: string, id: string) => string;
 
 const baseProps = {
     id: 'misc_node_master' as MiscNodeId,
@@ -62,6 +123,8 @@ describe('MasterNode rendering', () => {
     beforeAll(async () => {
         const masterNode = await import('./master');
         MasterNodeComponent = masterNode.default.component;
+        MasterAttrsComponent = masterNode.default.attrsComponent as typeof MasterAttrsComponent;
+        scopeMasterCss = masterNode.scopeMasterCss;
     });
 
     it('renders legacy v2/v3 masters through attrs and top-level color', () => {
@@ -333,5 +396,142 @@ describe('MasterNode rendering', () => {
         expect(rect?.getAttribute('fill')).toBe(updatedTheme[2]);
         expect(rect?.getAttribute('stroke')).toBe(secondTheme[2]);
         expect(rect?.getAttribute('color')).toBe(secondTheme[3]);
+    });
+});
+
+describe('scopeMasterCss', () => {
+    it('scopes multi-rule and comma-separated selectors and preserves @keyframes', () => {
+        const css =
+            '.cls-1{fill:red;}.cls-2, .cls-3{fill:blue;}@media (min-width:10px){.cls-4{fill:green;}}@keyframes spin{from{opacity:0;}to{opacity:1;}}';
+        const scoped = scopeMasterCss(css, 'node_a');
+
+        expect(scoped).toContain('#node_a .cls-1{fill:red;}');
+        expect(scoped).toContain('#node_a .cls-2, #node_a .cls-3{fill:blue;}');
+        expect(scoped).toContain('@media (min-width:10px){#node_a .cls-4{fill:green;}}');
+        expect(scoped).toContain('@keyframes spin{from{opacity:0;}to{opacity:1;}}');
+        expect(scopeMasterCss('#node_a .cls-1{fill:red;}', 'node_a')).toBe('#node_a .cls-1{fill:red;}');
+    });
+});
+
+describe('MasterNode attrsComponent', () => {
+    it('renders randomId badge on the left with labelColorBg and label badge on the right with #19B3EA', () => {
+        const attrs: MasterAttributes = {
+            randomId: 'abc123',
+            label: 'Custom Label',
+            labelColorBg: '#123456',
+            labelColorFg: MonoColour.white,
+            version: 4,
+            transform: defaultMasterTransform,
+            nodeType: 'MiscNode',
+            svgs: [],
+            components: [],
+        };
+
+        const { getAllByTestId } = render(
+            <MasterAttrsComponent id="misc_node_1" attrs={attrs} handleAttrsUpdate={vi.fn()} />
+        );
+
+        const badges = getAllByTestId('master-badge');
+        expect(badges[0]).toHaveAttribute('data-name', 'abc123');
+        expect(badges[0]).toHaveAttribute('data-bg', '#123456');
+        expect(badges[1]).toHaveAttribute('data-name', 'Custom Label');
+        expect(badges[1]).toHaveAttribute('data-bg', '#19B3EA');
+    });
+
+    it('renders v4 option components as select inputs and updates immutably', () => {
+        const handleAttrsUpdate = vi.fn();
+        const attrs: MasterAttributes = {
+            randomId: 'opt123',
+            label: 'Option Node',
+            version: 4,
+            transform: defaultMasterTransform,
+            nodeType: 'MiscNode',
+            svgs: [],
+            components: [
+                {
+                    id: 'shape',
+                    label: 'shape',
+                    name: 'Shape',
+                    type: 'option',
+                    constraints: { options: ['circle', 'square'] },
+                    defaultValue: 'circle',
+                    value: 'circle',
+                },
+            ],
+        };
+
+        const { getByLabelText } = render(
+            <MasterAttrsComponent id="misc_node_opt" attrs={attrs} handleAttrsUpdate={handleAttrsUpdate} />
+        );
+
+        const select = getByLabelText('Shape') as HTMLSelectElement;
+        expect(select.value).toBe('circle');
+
+        fireEvent.change(select, { target: { value: 'square' } });
+        expect(handleAttrsUpdate).toHaveBeenCalledTimes(1);
+        const updated = handleAttrsUpdate.mock.calls[0][1] as MasterAttributes;
+        expect(updated.components[0].value).toBe('square');
+        expect(attrs.components[0].value).toBe('circle');
+    });
+
+    it('deep-clones imported params so two nodes using the same template do not share mutable state', () => {
+        const sharedTemplate: MasterAttributes = {
+            randomId: 'tpl_1',
+            label: 'Shared',
+            version: 4,
+            transform: { ...defaultMasterTransform },
+            nodeType: 'MiscNode',
+            svgs: [],
+            components: [{ id: 'txt', label: 'txt', type: 'text', defaultValue: 'init', value: 'init' }],
+        };
+
+        const updates: Record<string, MasterAttributes> = {};
+        const emptyAttrs: MasterAttributes = {
+            randomId: undefined,
+            label: undefined,
+            transform: defaultMasterTransform,
+            nodeType: 'MiscNode',
+            svgs: [],
+            components: [],
+        };
+
+        render(
+            <MasterAttrsComponent
+                id="misc_node_a"
+                attrs={emptyAttrs}
+                handleAttrsUpdate={(nodeId, next) => {
+                    updates[nodeId] = next;
+                }}
+            />
+        );
+        lastMockMasterImportOnSubmit?.(sharedTemplate);
+
+        render(
+            <MasterAttrsComponent
+                id="misc_node_b"
+                attrs={emptyAttrs}
+                handleAttrsUpdate={(nodeId, next) => {
+                    updates[nodeId] = next;
+                }}
+            />
+        );
+        lastMockMasterImportOnSubmit?.(sharedTemplate);
+
+        expect(updates.misc_node_a).not.toBe(updates.misc_node_b);
+        expect(updates.misc_node_a.components[0]).not.toBe(updates.misc_node_b.components[0]);
+
+        const afterEditUpdates: Record<string, MasterAttributes> = {};
+        const { getByLabelText } = render(
+            <MasterAttrsComponent
+                id="misc_node_a"
+                attrs={updates.misc_node_a}
+                handleAttrsUpdate={(nodeId, next) => {
+                    afterEditUpdates[nodeId] = next;
+                }}
+            />
+        );
+        fireEvent.change(getByLabelText('txt'), { target: { value: 'changed' } });
+        expect(afterEditUpdates.misc_node_a.components[0].value).toBe('changed');
+        expect(updates.misc_node_b.components[0].value).toBe('init');
     });
 });

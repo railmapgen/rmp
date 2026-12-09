@@ -59,7 +59,7 @@ export const getMasterNodeTypes = (graph: MultiDirectedGraph<NodeAttributes, Edg
             const attrs = graph.getNodeAttributes(node)[MiscNodeType.Master]!;
             if (!nodeSet.has(attrs.randomId)) {
                 nodeSet.add(attrs.randomId);
-                newList.push(attrs);
+                newList.push(structuredClone(attrs));
             }
         });
     return newList;
