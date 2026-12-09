@@ -39,6 +39,7 @@ export const Node2Font: {
     [StationType.TaipeiMetroInt]: [TextLanguage.taipei],
     [StationType.TaipeiLightRail]: [TextLanguage.taipei],
     [StationType.TaipeiMaokongGondola]: [TextLanguage.taipei],
+    [StationType.TaipeiTaiwanRailway]: [TextLanguage.taipei],
     [StationType.OsakaMetro]: [TextLanguage.tokyo_ja, TextLanguage.berlin],
     [StationType.LondonTubeBasic]: [TextLanguage.tube],
     [StationType.LondonTubeInt]: [TextLanguage.tube],

@@ -11,12 +11,14 @@ import taipeiLightRailStation from './taipei-light-rail';
 import taipeiMaokongGondolaStation from './taipei-maokong-gondola';
 import taipeiMetroBasicStation from './taipei-metro-basic';
 import taipeiMetroIntStation from './taipei-metro-int';
+import taipeiTaiwanRailwayStation from './taipei-taiwan-railway';
 
 const taipeiStationResources = [
     [StationType.TaipeiMetroBasic, taipeiMetroBasicStation],
     [StationType.TaipeiMetroInt, taipeiMetroIntStation],
     [StationType.TaipeiLightRail, taipeiLightRailStation],
     [StationType.TaipeiMaokongGondola, taipeiMaokongGondolaStation],
+    [StationType.TaipeiTaiwanRailway, taipeiTaiwanRailwayStation],
 ] as const;
 
 const getTranslate = (element: Element) =>
@@ -71,6 +73,7 @@ describe('Taipei station resources', () => {
         expect(englishName).toHaveAttribute('font-family', 'Arimo, sans-serif');
         expect(englishName).toHaveAttribute('font-size', '5.05');
         expect(englishName).toHaveAttribute('dy', '1.4');
+        expect(container.querySelector('#stn_name_stn_test')).not.toHaveClass('rmp-name-outline');
         const Component = taipeiMetroBasicStation.component;
         rerender(
             <svg>
@@ -163,9 +166,10 @@ describe('Taipei station resources', () => {
             const [chinese, english] = Array.from(secondary.querySelectorAll('text'));
             const divider = secondary.querySelector('line')!;
             const secondaryHeight = Number(divider.getAttribute('y2')) - Number(divider.getAttribute('y1'));
-            expect(secondaryHeight).toBe(Number(mainChinese.getAttribute('font-size')));
-            expect(chinese).toHaveAttribute('font-size', '4.7');
-            expect(english).toHaveAttribute('font-size', '2.67');
+            const isCompact = type === StationType.TaipeiLightRail || type === StationType.TaipeiTaiwanRailway;
+            expect(secondaryHeight).toBeCloseTo(Number(mainChinese.getAttribute('font-size')));
+            expect(Number(chinese.getAttribute('font-size'))).toBeCloseTo(isCompact ? 3.525 : 4.7);
+            expect(Number(english.getAttribute('font-size'))).toBeCloseTo(isCompact ? 2.0025 : 2.67);
             expect(Number(english.getAttribute('dy'))).toBeGreaterThan(Number(chinese.getAttribute('dy')));
             const [, textTop] = getTranslate(secondary.querySelector('g')!);
             expect(textTop).toBeGreaterThan(Number(divider.getAttribute('y1')));
@@ -314,8 +318,9 @@ describe('Taipei station resources', () => {
             const longInline = renderSavedStation(false, '榮民總醫院前站').querySelector(
                 '[data-taipei-secondary-name] line'
             )!;
+            const isCompact = type === StationType.TaipeiLightRail || type === StationType.TaipeiTaiwanRailway;
             expect(legacy.getAttribute('x1')).toBe(inline.getAttribute('x1'));
-            expect(Number(inline.getAttribute('x1'))).toBeGreaterThan(16);
+            expect(Number(inline.getAttribute('x1'))).toBeGreaterThan(isCompact ? 12 : 16);
             expect(Number(longInline.getAttribute('x1'))).toBeGreaterThan(Number(inline.getAttribute('x1')));
             const stacked = renderSavedStation(true).querySelector('[data-taipei-secondary-name]')!;
             const stackedDivider = stacked.querySelector('line')!;
@@ -414,9 +419,9 @@ describe('Taipei station resources', () => {
     });
 
     it.each([
-        ['left', 'top', -7.25, -14.6, 'end'],
-        ['middle', 'top', 0, -14.6, 'middle'],
-        ['right', 'top', 7.25, -14.6, 'start'],
+        ['left', 'top', -7.25, -13.8, 'end'],
+        ['middle', 'top', 0, -13.8, 'middle'],
+        ['right', 'top', 7.25, -13.8, 'start'],
         ['left', 'middle', -7.25, 0.5, 'end'],
         ['right', 'middle', 7.25, 0.5, 'start'],
         ['left', 'bottom', -7.25, 16.6, 'end'],
@@ -436,9 +441,9 @@ describe('Taipei station resources', () => {
     );
 
     it.each([
-        ['left', 'top', -7.25, -16, 'end'],
-        ['middle', 'top', 0, -16, 'middle'],
-        ['right', 'top', 7.25, -16, 'start'],
+        ['left', 'top', -7.25, -15.2, 'end'],
+        ['middle', 'top', 0, -15.2, 'middle'],
+        ['right', 'top', 7.25, -15.2, 'start'],
         ['left', 'middle', -13.75, 0.5, 'end'],
         ['right', 'middle', 13.75, 0.5, 'start'],
         ['left', 'bottom', -7.25, 18, 'end'],
@@ -455,7 +460,7 @@ describe('Taipei station resources', () => {
     });
 
     it.each([
-        ['top', -20.6],
+        ['top', -19],
         ['bottom', 24.6],
     ] as const)('accounts for both language row counts in %s names', (nameOffsetY, y) => {
         const { container } = renderStation(taipeiMetroBasicStation, StationType.TaipeiMetroBasic, {
@@ -523,8 +528,12 @@ describe('Taipei station resources', () => {
         expect(handlePointerDown).toHaveBeenCalledWith('stn_test', expect.anything());
     });
 
-    it('masks connecting lines through both gondola station windows with opaque white fills', () => {
+    it('masks connecting lines through both gondola station windows and adds a white outer outline', () => {
         const { container } = renderStation(taipeiMaokongGondolaStation, StationType.TaipeiMaokongGondola);
+        const outline = container.querySelector('[data-taipei-gondola-outline]')!;
+        expect(outline).not.toBeNull();
+        expect(outline).toHaveAttribute('fill', 'white');
+        expect(outline).toHaveAttribute('stroke', 'white');
         const windows = container.querySelectorAll('[data-taipei-gondola-window]');
         expect(windows).toHaveLength(2);
         windows.forEach(window => {
@@ -532,5 +541,85 @@ describe('Taipei station resources', () => {
             expect(window).not.toHaveAttribute('opacity');
             expect(window.parentElement).not.toHaveAttribute('opacity');
         });
+    });
+
+    it('uses compact 3/4 typography for light rail and Taiwan Railway stations and fits light rail codes inside the ring', () => {
+        const { container: lr } = renderStation(taipeiLightRailStation, StationType.TaipeiLightRail, {
+            names: ['崁頂', 'Kanding\nStation'],
+            codeLayout: 'inline',
+            lineCode: 'V',
+            stationCode: '11',
+        });
+        const lrTexts = Array.from(lr.querySelectorAll('#stn_name_stn_test text'));
+        expect(lrTexts.find(t => t.textContent === '崁頂')).toHaveAttribute('font-size', '6');
+        const lrEn1 = lrTexts.find(t => t.textContent === 'Kanding')!;
+        const lrEn2 = lrTexts.find(t => t.textContent === 'Station')!;
+        expect(Number(lrEn1.getAttribute('font-size'))).toBeCloseTo(3.7875);
+        expect(Number(lrEn2.getAttribute('dy')) - Number(lrEn1.getAttribute('dy'))).toBeCloseTo(3.9);
+        const lrCode = lr.querySelector('[data-taipei-light-rail-badge] text')!;
+        expect(Number(lrCode.getAttribute('font-size'))).toBeLessThanOrEqual(3.5);
+
+        const { container: tra } = renderStation(taipeiTaiwanRailwayStation, StationType.TaipeiTaiwanRailway);
+        const traBadge = tra.querySelector('[data-taipei-taiwan-railway-badge]')!;
+        expect(traBadge.querySelectorAll('text')).toHaveLength(0);
+        expect(traBadge.querySelector('[data-taipei-taiwan-railway-background]')).toHaveAttribute('fill', 'white');
+        expect(traBadge.querySelector('[data-taipei-taiwan-railway-outline]')).toHaveAttribute('opacity', '0.45');
+        const traZh = Array.from(tra.querySelectorAll('#stn_name_stn_test text')).find(t => t.textContent === '萬華')!;
+        expect(traZh).toHaveAttribute('font-size', '6');
+    });
+
+    it('positions small inline secondary names after the Chinese name and supports same-size secondary names', () => {
+        const Component = taipeiMetroBasicStation.component;
+        const renderStatic = (secondaryNameSameSize: boolean) => {
+            const markup = renderToStaticMarkup(
+                <svg>
+                    <Component
+                        id="stn_static"
+                        x={0}
+                        y={0}
+                        attrs={{
+                            [StationType.TaipeiMetroBasic]: {
+                                ...taipeiMetroBasicStation.defaultAttrs,
+                                names: ['淡水', 'Tamsui Tamsui Tamsui'],
+                                secondaryNames: ['華山', 'Huashan'],
+                                secondaryNameSameSize,
+                            },
+                        }}
+                        handlePointerDown={vi.fn()}
+                        handlePointerMove={vi.fn()}
+                        handlePointerUp={vi.fn()}
+                    />
+                </svg>
+            );
+            return new DOMParser().parseFromString(markup, 'image/svg+xml');
+        };
+
+        const smallDoc = renderStatic(false);
+        const sameDoc = renderStatic(true);
+        const smallDividerX = Number(smallDoc.querySelector('[data-taipei-secondary-name] line')!.getAttribute('x1'));
+        const sameDividerX = Number(sameDoc.querySelector('[data-taipei-secondary-name] line')!.getAttribute('x1'));
+        // Small secondary name follows the 2-char Chinese name rather than the much wider English name.
+        expect(smallDividerX).toBeLessThan(sameDividerX);
+
+        const sameSecondary = sameDoc.querySelector('[data-taipei-secondary-name]')!;
+        const [secZh, secEn] = Array.from(sameSecondary.querySelectorAll('text'));
+        expect(secZh.getAttribute('font-size')).toBe('8');
+        expect(secEn.getAttribute('font-size')).toBe('5.05');
+    });
+
+    it('updates the same-size secondary name switch in the details panel', () => {
+        const AttrsComponent = taipeiMetroBasicStation.attrsComponent;
+        const attrs = structuredClone(taipeiMetroBasicStation.defaultAttrs);
+        const handleAttrsUpdate = vi.fn();
+        const { getByLabelText } = render(
+            <AttrsComponent id="stn_test" attrs={attrs} handleAttrsUpdate={handleAttrsUpdate} />
+        );
+        const toggle = getByLabelText(i18n.t('panel.details.stations.taipeiCommon.secondaryNameSameSize'), {
+            selector: 'input',
+        });
+        expect(toggle).not.toBeChecked();
+        fireEvent.click(toggle);
+        expect(attrs.secondaryNameSameSize).toBe(true);
+        expect(handleAttrsUpdate).toHaveBeenCalledTimes(1);
     });
 });

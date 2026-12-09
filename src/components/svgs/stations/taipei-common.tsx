@@ -21,7 +21,11 @@ import { MultilineText } from '../common/multiline-text';
 
 export const TAIPEI_METRO_BADGE_WIDTH = 9.5;
 export const TAIPEI_METRO_BADGE_HEIGHT = 12.2;
+const TAIPEI_NAME_ZH_FONT_SIZE = 8;
 const TAIPEI_NAME_EN_FONT_SIZE = 5.05;
+const TAIPEI_NAME_EN_LINE_HEIGHT = 5.2;
+const TAIPEI_NAME_EN_BASE_OFFSET = 1.4;
+const TAIPEI_LIGHT_RAIL_FONT_SCALE = 0.75;
 const SECONDARY_ZH_FONT_SIZE = 4.7;
 const SECONDARY_EN_FONT_SIZE = 2.67;
 const SECONDARY_ZH_LINE_HEIGHT = 5;
@@ -31,6 +35,42 @@ const SECONDARY_EN_LINE_HEIGHT = 3.4;
 const SECONDARY_LANGUAGE_GAP = -0.024;
 const SECONDARY_TEXT_TOP_INSET = 0.787;
 export type TaipeiGlyphTheme = readonly [unknown, unknown, string, string];
+
+interface TaipeiNameTypography {
+    zhFontSize: number;
+    zhLineHeight: number;
+    enFontSize: number;
+    enLineHeight: number;
+    enBaseOffset: number;
+    secondaryTopInline: number;
+    secondaryZhFontSize: number;
+    secondaryEnFontSize: number;
+    secondaryZhLineHeight: number;
+    secondaryEnLineHeight: number;
+    secondaryLanguageGap: number;
+    secondaryTextTopInset: number;
+}
+
+const getTaipeiNameTypography = (type: StationType): TaipeiNameTypography => {
+    const scale =
+        type === StationType.TaipeiLightRail || type === StationType.TaipeiTaiwanRailway
+            ? TAIPEI_LIGHT_RAIL_FONT_SCALE
+            : 1;
+    return {
+        zhFontSize: TAIPEI_NAME_ZH_FONT_SIZE * scale,
+        zhLineHeight: TAIPEI_NAME_ZH_FONT_SIZE * scale,
+        enFontSize: TAIPEI_NAME_EN_FONT_SIZE * scale,
+        enLineHeight: TAIPEI_NAME_EN_LINE_HEIGHT * scale,
+        enBaseOffset: TAIPEI_NAME_EN_BASE_OFFSET * scale,
+        secondaryTopInline: -7 * scale,
+        secondaryZhFontSize: SECONDARY_ZH_FONT_SIZE * scale,
+        secondaryEnFontSize: SECONDARY_EN_FONT_SIZE * scale,
+        secondaryZhLineHeight: SECONDARY_ZH_LINE_HEIGHT * scale,
+        secondaryEnLineHeight: SECONDARY_EN_LINE_HEIGHT * scale,
+        secondaryLanguageGap: SECONDARY_LANGUAGE_GAP * scale,
+        secondaryTextTopInset: SECONDARY_TEXT_TOP_INSET * scale,
+    };
+};
 
 export interface TaipeiMetroBadgeProps {
     lineCode: string;
@@ -72,6 +112,7 @@ export interface TaipeiStationNameAttributes extends StationAttributes {
     names: [string, string];
     secondaryNames: [string, string];
     secondaryNameOnNewLine?: boolean;
+    secondaryNameSameSize?: boolean;
     nameOffsetX: NameOffsetX;
     nameOffsetY: NameOffsetY;
 }
@@ -118,35 +159,55 @@ export const TaipeiStationName = ({ id, type, attrs, width, height }: TaipeiStat
         names,
         secondaryNames,
         secondaryNameOnNewLine = false,
+        secondaryNameSameSize = false,
         nameOffsetX,
         nameOffsetY,
         preciseNameOffsets,
     } = attrs;
+    const typography = getTaipeiNameTypography(type);
     const hasSecondaryName = secondaryNames.some(Boolean);
     const secondaryZhLines = secondaryNames[0] ? secondaryNames[0].split('\n') : [];
     const secondaryEnLines = secondaryNames[1] ? secondaryNames[1].split('\n') : [];
+    const mainEnLineCount = (names[1] ?? '').split('\n').length;
+    const mainNameBottom = names[1]
+        ? typography.enBaseOffset + (mainEnLineCount - 1) * typography.enLineHeight + typography.enFontSize
+        : 0;
+
+    // Small secondary name metrics (compact two-row block aligned to one main Chinese row).
     const secondaryZhHeight = secondaryZhLines.length
-        ? SECONDARY_ZH_FONT_SIZE + (secondaryZhLines.length - 1) * SECONDARY_ZH_LINE_HEIGHT
+        ? typography.secondaryZhFontSize + (secondaryZhLines.length - 1) * typography.secondaryZhLineHeight
         : 0;
     const secondaryEnY =
-        secondaryZhHeight + (secondaryZhLines.length && secondaryEnLines.length ? SECONDARY_LANGUAGE_GAP : 0);
+        secondaryZhHeight + (secondaryZhLines.length && secondaryEnLines.length ? typography.secondaryLanguageGap : 0);
     const secondaryBaseHeight = secondaryEnLines.length
         ? secondaryZhLines.length
-            ? 8
-            : SECONDARY_EN_LINE_HEIGHT
+            ? typography.zhFontSize
+            : typography.secondaryEnLineHeight
         : secondaryZhLines.length
-          ? SECONDARY_ZH_FONT_SIZE
+          ? typography.secondaryZhFontSize
           : 0;
-    const secondaryHeight =
+    const smallSecondaryHeight =
         secondaryBaseHeight +
-        Math.max(0, secondaryZhLines.length - 1) * SECONDARY_ZH_LINE_HEIGHT +
-        Math.max(0, secondaryEnLines.length - 1) * SECONDARY_EN_LINE_HEIGHT;
-    const mainEnLineCount = (names[1] ?? '').split('\n').length;
-    const mainNameBottom = names[1] ? 1.4 + (mainEnLineCount - 1) * 6 + TAIPEI_NAME_EN_FONT_SIZE : 0;
-    const secondaryTop = secondaryNameOnNewLine ? mainNameBottom + 1.5 : -7;
+        Math.max(0, secondaryZhLines.length - 1) * typography.secondaryZhLineHeight +
+        Math.max(0, secondaryEnLines.length - 1) * typography.secondaryEnLineHeight;
+    const smallSecondaryTop = secondaryNameOnNewLine ? mainNameBottom + 1.5 : typography.secondaryTopInline;
+
+    // Same-size secondary name metrics (matches main zh/en font sizes and baselines).
+    const sameSizeTopOffset =
+        typography.secondaryTopInline - Math.max(0, secondaryZhLines.length - 1) * typography.zhLineHeight;
+    const sameSizeBottomOffset = secondaryEnLines.length
+        ? typography.enBaseOffset + (secondaryEnLines.length - 1) * typography.enLineHeight + typography.enFontSize
+        : typography.secondaryTopInline + typography.zhFontSize;
+    const sameSizeOriginY = secondaryNameOnNewLine ? mainNameBottom + 1.5 - sameSizeTopOffset : 0;
+
+    const dividerY1 = secondaryNameSameSize ? sameSizeOriginY + sameSizeTopOffset : smallSecondaryTop;
+    const dividerY2 = secondaryNameSameSize
+        ? sameSizeOriginY + sameSizeBottomOffset
+        : smallSecondaryTop + smallSecondaryHeight;
+
     const nameBottom = Math.max(
-        Math.max(1, mainEnLineCount) * 6,
-        hasSecondaryName ? secondaryTop + secondaryHeight : 0
+        Math.max(1, mainEnLineCount) * typography.enLineHeight,
+        hasSecondaryName ? dividerY2 : 0
     );
     // Reference corner labels start inside the interchange frame's horizontal bounds.
     const isInterchangeCorner =
@@ -160,7 +221,7 @@ export const TaipeiStationName = ({ id, type, attrs, width, height }: TaipeiStat
             nameOffsetY === 'top'
                 ? -height / 2 - 2.5 - nameBottom
                 : nameOffsetY === 'bottom'
-                  ? height / 2 + 2.5 + Math.max(1, names[0].split('\n').length) * 8
+                  ? height / 2 + 2.5 + Math.max(1, names[0].split('\n').length) * typography.zhLineHeight
                   : isMetroSideName
                     ? 0.5
                     : -0.5,
@@ -169,37 +230,72 @@ export const TaipeiStationName = ({ id, type, attrs, width, height }: TaipeiStat
     const { canDrag, dragHandlers, previewPreciseNameOffsets } = useDraggableStationName(id, type, fallbackLayout);
     const layout = previewPreciseNameOffsets ?? preciseNameOffsets ?? fallbackLayout;
     const mainNameRef = React.useRef<SVGGElement>(null);
+    const mainZhRef = React.useRef<SVGGElement>(null);
     const secondaryNameRef = React.useRef<SVGGElement>(null);
-    const namesKey = JSON.stringify(names);
-    const secondaryNamesKey = JSON.stringify(secondaryNames);
-    const initialWidth = React.useMemo(() => measureTaipeiNameWidth(names), [names[0], names[1]]);
+    const namesKey = JSON.stringify([names, typography.zhFontSize, typography.enFontSize]);
+    const mainZhKey = JSON.stringify([names[0], typography.zhFontSize]);
+    const secondaryNamesKey = JSON.stringify([
+        secondaryNames,
+        secondaryNameSameSize,
+        typography.zhFontSize,
+        typography.enFontSize,
+    ]);
+    const initialWidth = React.useMemo(
+        () => measureTaipeiNameWidth(names, [typography.zhFontSize, typography.enFontSize]),
+        [names[0], names[1], typography.zhFontSize, typography.enFontSize]
+    );
+    const initialZhWidth = React.useMemo(
+        () => measureTaipeiNameWidth([names[0], ''], [typography.zhFontSize, typography.enFontSize]),
+        [names[0], typography.zhFontSize, typography.enFontSize]
+    );
     const initialSecondaryWidth = React.useMemo(
-        () => measureTaipeiNameWidth(secondaryNames, [SECONDARY_ZH_FONT_SIZE, SECONDARY_EN_FONT_SIZE]),
-        [secondaryNames[0], secondaryNames[1]]
+        () =>
+            measureTaipeiNameWidth(
+                secondaryNames,
+                secondaryNameSameSize
+                    ? [typography.zhFontSize, typography.enFontSize]
+                    : [typography.secondaryZhFontSize, typography.secondaryEnFontSize]
+            ),
+        [
+            secondaryNames[0],
+            secondaryNames[1],
+            secondaryNameSameSize,
+            typography.zhFontSize,
+            typography.enFontSize,
+            typography.secondaryZhFontSize,
+            typography.secondaryEnFontSize,
+        ]
     );
     const [measuredName, setMeasuredName] = React.useState<{ key: string; width: number }>();
+    const [measuredMainZh, setMeasuredMainZh] = React.useState<{ key: string; width: number }>();
     const [measuredSecondaryName, setMeasuredSecondaryName] = React.useState<{ key: string; width: number }>();
     const mainNameWidth = measuredName?.key === namesKey ? measuredName.width : initialWidth;
+    const mainZhWidth = measuredMainZh?.key === mainZhKey ? measuredMainZh.width : initialZhWidth;
     const secondaryNameWidth =
         measuredSecondaryName?.key === secondaryNamesKey ? measuredSecondaryName.width : initialSecondaryWidth;
     useSvgLayoutEffect(
         ({ measureBBox }) => {
-            const width = mainNameRef.current?.getBBox ? measureBBox(mainNameRef.current).width : undefined;
-            if (width !== undefined) setMeasuredName({ key: namesKey, width });
+            const fullWidth = mainNameRef.current?.getBBox ? measureBBox(mainNameRef.current).width : undefined;
+            if (fullWidth !== undefined) setMeasuredName({ key: namesKey, width: fullWidth });
+            const zhWidth = mainZhRef.current?.getBBox ? measureBBox(mainZhRef.current).width : undefined;
+            if (zhWidth !== undefined) setMeasuredMainZh({ key: mainZhKey, width: zhWidth });
             const secondaryWidth = secondaryNameRef.current?.getBBox
                 ? measureBBox(secondaryNameRef.current).width
                 : undefined;
             if (secondaryWidth !== undefined)
                 setMeasuredSecondaryName({ key: secondaryNamesKey, width: secondaryWidth });
         },
-        [namesKey, secondaryNamesKey]
+        [namesKey, mainZhKey, secondaryNamesKey]
     );
     const direction = layout.anchor === 'end' ? -1 : 1;
+    // Small inline secondary names sit directly after the Chinese main name (above longer English rows).
+    // Same-size inline secondary names occupy both rows, so they sit after the full main name width.
+    const inlineReferenceWidth = secondaryNameSameSize || !names[0] ? mainNameWidth : mainZhWidth;
     const dividerX = secondaryNameOnNewLine
         ? layout.anchor === 'middle'
             ? -secondaryNameWidth / 2 - 2
             : 0
-        : (mainNameWidth * (layout.anchor === 'middle' ? 0.5 : 1) + 2) * direction;
+        : (inlineReferenceWidth * (layout.anchor === 'middle' ? 0.5 : 1) + 2) * direction;
     const secondaryTextX = secondaryNameOnNewLine && layout.anchor === 'middle' ? 0 : dividerX + direction * 2;
     const secondaryAnchor = secondaryNameOnNewLine ? layout.anchor : direction < 0 ? 'end' : 'start';
 
@@ -208,27 +304,27 @@ export const TaipeiStationName = ({ id, type, attrs, width, height }: TaipeiStat
             id={`stn_name_${id}`}
             transform={`translate(${layout.x}, ${layout.y})`}
             textAnchor={layout.anchor}
-            className="rmp-name-outline"
-            strokeWidth={0.65}
             style={{ cursor: canDrag ? 'grab' : undefined }}
             {...dragHandlers}
         >
             <g ref={mainNameRef}>
-                <MultilineText
-                    text={names[0].split('\n')}
-                    fontSize={8}
-                    lineHeight={8}
-                    grow="up"
-                    baseOffset={0}
-                    {...getLangStyle(TextLanguage.taipei)}
-                    fill="black"
-                />
+                <g ref={mainZhRef}>
+                    <MultilineText
+                        text={names[0].split('\n')}
+                        fontSize={typography.zhFontSize}
+                        lineHeight={typography.zhLineHeight}
+                        grow="up"
+                        baseOffset={0}
+                        {...getLangStyle(TextLanguage.taipei)}
+                        fill="black"
+                    />
+                </g>
                 <MultilineText
                     text={(names[1] ?? '').split('\n')}
-                    fontSize={TAIPEI_NAME_EN_FONT_SIZE}
-                    lineHeight={6}
+                    fontSize={typography.enFontSize}
+                    lineHeight={typography.enLineHeight}
                     grow="down"
-                    baseOffset={1.4}
+                    baseOffset={typography.enBaseOffset}
                     {...getLangStyle(TextLanguage.en)}
                     fill="black"
                 />
@@ -238,38 +334,65 @@ export const TaipeiStationName = ({ id, type, attrs, width, height }: TaipeiStat
                     <line
                         x1={dividerX}
                         x2={dividerX}
-                        y1={secondaryTop}
-                        y2={secondaryTop + secondaryHeight}
+                        y1={dividerY1}
+                        y2={dividerY2}
                         stroke="#808080"
                         strokeWidth={0.5}
                     />
-                    <g
-                        ref={secondaryNameRef}
-                        transform={`translate(${secondaryTextX}, ${secondaryTop + SECONDARY_TEXT_TOP_INSET})`}
-                    >
-                        {secondaryZhLines.length > 0 && (
-                            <MultilineText
-                                text={secondaryZhLines}
-                                fontSize={SECONDARY_ZH_FONT_SIZE}
-                                lineHeight={SECONDARY_ZH_LINE_HEIGHT}
-                                grow="down"
-                                baseOffset={0}
-                                {...getLangStyle(TextLanguage.taipei)}
-                                fill="#808080"
-                            />
-                        )}
-                        {secondaryEnLines.length > 0 && (
-                            <MultilineText
-                                text={secondaryEnLines}
-                                fontSize={SECONDARY_EN_FONT_SIZE}
-                                lineHeight={SECONDARY_EN_LINE_HEIGHT}
-                                grow="down"
-                                baseOffset={secondaryEnY}
-                                {...getLangStyle(TextLanguage.en)}
-                                fill="#808080"
-                            />
-                        )}
-                    </g>
+                    {secondaryNameSameSize ? (
+                        <g ref={secondaryNameRef} transform={`translate(${secondaryTextX}, ${sameSizeOriginY})`}>
+                            {secondaryZhLines.length > 0 && (
+                                <MultilineText
+                                    text={secondaryZhLines}
+                                    fontSize={typography.zhFontSize}
+                                    lineHeight={typography.zhLineHeight}
+                                    grow="up"
+                                    baseOffset={0}
+                                    {...getLangStyle(TextLanguage.taipei)}
+                                    fill="#808080"
+                                />
+                            )}
+                            {secondaryEnLines.length > 0 && (
+                                <MultilineText
+                                    text={secondaryEnLines}
+                                    fontSize={typography.enFontSize}
+                                    lineHeight={typography.enLineHeight}
+                                    grow="down"
+                                    baseOffset={typography.enBaseOffset}
+                                    {...getLangStyle(TextLanguage.en)}
+                                    fill="#808080"
+                                />
+                            )}
+                        </g>
+                    ) : (
+                        <g
+                            ref={secondaryNameRef}
+                            transform={`translate(${secondaryTextX}, ${smallSecondaryTop + typography.secondaryTextTopInset})`}
+                        >
+                            {secondaryZhLines.length > 0 && (
+                                <MultilineText
+                                    text={secondaryZhLines}
+                                    fontSize={typography.secondaryZhFontSize}
+                                    lineHeight={typography.secondaryZhLineHeight}
+                                    grow="down"
+                                    baseOffset={0}
+                                    {...getLangStyle(TextLanguage.taipei)}
+                                    fill="#808080"
+                                />
+                            )}
+                            {secondaryEnLines.length > 0 && (
+                                <MultilineText
+                                    text={secondaryEnLines}
+                                    fontSize={typography.secondaryEnFontSize}
+                                    lineHeight={typography.secondaryEnLineHeight}
+                                    grow="down"
+                                    baseOffset={secondaryEnY}
+                                    {...getLangStyle(TextLanguage.en)}
+                                    fill="#808080"
+                                />
+                            )}
+                        </g>
+                    )}
                 </g>
             )}
         </g>
@@ -373,6 +496,17 @@ export const getTaipeiStationNameFields = <T extends TaipeiStationNameAttributes
             isChecked: attrs.secondaryNameOnNewLine ?? false,
             onChange: value => {
                 attrs.secondaryNameOnNewLine = value;
+                handleAttrsUpdate(id, attrs);
+            },
+            oneLine: true,
+            minW: 'full',
+        },
+        {
+            type: 'switch',
+            label: t('panel.details.stations.taipeiCommon.secondaryNameSameSize'),
+            isChecked: attrs.secondaryNameSameSize ?? false,
+            onChange: value => {
+                attrs.secondaryNameSameSize = value;
                 handleAttrsUpdate(id, attrs);
             },
             oneLine: true,

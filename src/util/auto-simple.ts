@@ -3,18 +3,32 @@ import { type BezierPathAttributes, isStraightBezierPathAttributes } from '../co
 import { getBezierEffectiveEndpoints } from '../components/svgs/lines/paths/bezier-geometry';
 import { makePoint } from '../constants/path';
 
+const LEGACY_OFFSET_AXES: ReadonlyArray<readonly [number, number]> = [
+    [0, 1],
+    [Math.SQRT1_2, Math.SQRT1_2],
+    [1, 0],
+    [Math.SQRT1_2, -Math.SQRT1_2],
+];
+
+const getCoordinateTolerance = (x1: number, y1: number, x2: number, y2: number) =>
+    Number.EPSILON * 8 * Math.max(1, Math.abs(x1), Math.abs(y1), Math.abs(x2), Math.abs(y2));
+
 /**
  * Use simple render geometry when an authored path is exactly equivalent to a
  * straight segment.
  *
  * Bezier uses this only for a zero-normal control between its endpoints.
- * Offset-based path types retain their historical auto-simple rules:
+ * Offset-based path types use a two-phase matching strategy:
  *   1. offsetFrom and offsetTo are defined and are numbers AND
  *   2. Either offsetFrom and offsetTo are equal and the combination of
  *        slope (k) and type is one of the following cases:
  *     2.1 k = 0 or ∞ and type is Diagonal or Perpendicular OR
  *     2.2 k = 1 or -1 and type is Diagonal or RotatePerpendicular
- *   3. Or offsetFrom and offsetTo
+ *   3. Or offsetFrom !== offsetTo:
+ *     3.1 Phase 1: when both offsets are non-zero on Diagonal or Perpendicular,
+ *         prioritize perpendicular horizontal/vertical alignment (ordered by startFrom)
+ *         while skipping pure translations and zero-length collapses.
+ *     3.2 Phase 2: fall back to legacy 4-axis unit-vector matching for compatibility.
  */
 export const checkSimplePathAvailability = (
     type: LinePathType,
@@ -52,26 +66,59 @@ export const checkSimplePathAvailability = (
         return;
     }
 
-    // Additional complex cases where several lines merge from different origins to one target.
-    // Find all possible origins and targets with offset and see if it forms a valid simple path condition.
-    // To find, simply generate all 8 possible radian and radius(offset) combination for both origin and target.
-    // Note this may find the first valid case which might not be the one desired in some corner case.
-    // E.g. dot1(0,0) dot2(10,10) with offsetFrom=10 and offsetTo=0 result in multiple valid origin and
-    //      target combination for simple path such as dot1'(10,0) dot2(10,10) or dot1'(0,10) dot2(10,10).
-    // This should be considered a feature instead of a bug and suggest user to slightly move the dot.
     const [offset1, offset2] = [attrs['offsetFrom'], attrs['offsetTo']];
-    for (let rad1 = 0; rad1 < Math.PI; rad1 += Math.PI / 8) {
-        // here is some optimization that only make the target dot in the same or the opposite direction of the origin dot
-        for (let rad2 = rad1, i = 0; i < 2; i++, rad2 += Math.PI) {
-            const [dx1, dy1, dx2, dy2] = [
-                Math.sin(rad1) * offset1,
-                Math.cos(rad1) * offset1,
-                Math.sin(rad2) * offset2,
-                Math.cos(rad2) * offset2,
-            ];
-            if (checkKAndType(type, x1 + dx1, y1 + dy1, x2 + dx2, y2 + dy2)) {
-                // console.log(id, (rad1 * 180) / Math.PI, (rad2 * 180) / Math.PI, x1 + dx1, y1 + dy1, x2 + dx2, y2 + dy2);
-                return { x1: x1 + dx1, y1: y1 + dy1, x2: x2 + dx2, y2: y2 + dy2, offset: 0 };
+
+    // Phase 1: When both endpoints have non-zero unequal offsets on Diagonal or Perpendicular,
+    // prioritize aligning them perpendicularly into a horizontal or vertical straight line
+    // (skipping pure translations and zero-length collapses) before falling back to legacy matching.
+    if ((type === LinePathType.Diagonal || type === LinePathType.Perpendicular) && offset1 !== 0 && offset2 !== 0) {
+        const startFrom = 'startFrom' in attrs && attrs.startFrom === 'to' ? 'to' : 'from';
+        const hvAxes: ReadonlyArray<readonly [number, number]> =
+            startFrom === 'to'
+                ? [
+                      [1, 0],
+                      [0, 1],
+                  ]
+                : [
+                      [0, 1],
+                      [1, 0],
+                  ];
+        for (const [ux, uy] of hvAxes) {
+            for (const sign of [1, -1] as const) {
+                const dx1 = ux * offset1;
+                const dy1 = uy * offset1;
+                const dx2 = ux * offset2 * sign;
+                const dy2 = uy * offset2 * sign;
+                if (dx1 === dx2 && dy1 === dy2) continue;
+
+                const nx1 = x1 + dx1;
+                const ny1 = y1 + dy1;
+                const nx2 = x2 + dx2;
+                const ny2 = y2 + dy2;
+                const tolerance = getCoordinateTolerance(nx1, ny1, nx2, ny2);
+                if (!Number.isFinite(tolerance)) continue;
+
+                const dx = Math.abs(nx2 - nx1);
+                const dy = Math.abs(ny2 - ny1);
+                const isAlignedPerpendicular =
+                    ux === 1 ? dx <= tolerance && dy > tolerance : dy <= tolerance && dx > tolerance;
+                if (isAlignedPerpendicular) {
+                    return { x1: nx1, y1: ny1, x2: nx2, y2: ny2, offset: 0 };
+                }
+            }
+        }
+    }
+
+    // Phase 2: Fall back to legacy 4-axis unit-vector matching to preserve compatibility
+    // with existing maps while avoiding PI/8 trigonometric residue.
+    for (const [ux, uy] of LEGACY_OFFSET_AXES) {
+        for (const sign of [1, -1] as const) {
+            const nx1 = x1 + ux * offset1;
+            const ny1 = y1 + uy * offset1;
+            const nx2 = x2 + ux * offset2 * sign;
+            const ny2 = y2 + uy * offset2 * sign;
+            if (checkKAndType(type, nx1, ny1, nx2, ny2)) {
+                return { x1: nx1, y1: ny1, x2: nx2, y2: ny2, offset: 0 };
             }
         }
     }
@@ -88,10 +135,11 @@ export const reconcileSimplePathWithParallel = (
     offset: number,
     parallelIndex: number
 ) => {
-    if (x1 === x2) {
+    const tolerance = getCoordinateTolerance(x1, y1, x2, y2);
+    if (Number.isFinite(tolerance) && Math.abs(x2 - x1) <= tolerance) {
         return { x1: x1 + 5 * parallelIndex, y1, x2: x2 + 5 * parallelIndex, y2, offset };
     }
-    if (y1 === y2) {
+    if (Number.isFinite(tolerance) && Math.abs(y2 - y1) <= tolerance) {
         return { x1, y1: y1 + 5 * parallelIndex, x2, y2: y2 + 5 * parallelIndex, offset };
     }
     return {
@@ -115,16 +163,17 @@ export const reconcileSimplePathWithParallel = (
  *         *
  */
 const checkKAndType = (type: LinePathType, x1: number, y1: number, x2: number, y2: number) => {
-    if ((x1 === x2 || y1 === y2) && [LinePathType.Diagonal, LinePathType.Perpendicular].includes(type)) return true;
     const dx = Math.abs(x2 - x1);
     const dy = Math.abs(y2 - y1);
     // Decimal coordinates can round differently when subtracted. Compare the
-    // deltas at coordinate precision instead of requiring an exactly unit slope.
-    const tolerance = Number.EPSILON * 8 * Math.max(1, Math.abs(x1), Math.abs(y1), Math.abs(x2), Math.abs(y2));
+    // deltas at coordinate precision instead of requiring exact equality.
+    const tolerance = getCoordinateTolerance(x1, y1, x2, y2);
+    if (!Number.isFinite(tolerance)) return false;
+    if ((dx <= tolerance || dy <= tolerance) && [LinePathType.Diagonal, LinePathType.Perpendicular].includes(type))
+        return true;
     if (
-        dx > 0 &&
-        dy > 0 &&
-        Number.isFinite(tolerance) &&
+        dx > tolerance &&
+        dy > tolerance &&
         Math.abs(dx - dy) <= tolerance &&
         [LinePathType.Diagonal, LinePathType.RotatePerpendicular].includes(type)
     )

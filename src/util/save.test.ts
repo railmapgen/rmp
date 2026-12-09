@@ -1190,7 +1190,8 @@ describe('Unit tests for param upgrade function', () => {
         });
     });
 
-    it('converts legacy Taipei tram badges from version 80 to light rail badges in version 81', async () => {
+    it('80 -> 81', () => {
+        // Convert legacy Taipei tram badges to light rail badges and preserve existing metro dimensions.
         const graph = new MultiDirectedGraph();
         const common = { visible: false, zIndex: 3, x: 120, y: 80 };
         const color = ['taipei', 'custom', '#123456', '#fff'];
@@ -1222,9 +1223,14 @@ describe('Unit tests for param upgrade function', () => {
             images: [{ id: 'image', base64: 'data:image/png;base64,example' }],
         };
 
-        const upgradedString = await upgrade(JSON.stringify(oldSave));
-        const upgraded = JSON.parse(upgradedString);
-        expect(upgraded).toEqual({
+        const newParam = UPGRADE_COLLECTION[80](JSON.stringify(oldSave));
+        const upgradedGraph = new MultiDirectedGraph() as MultiDirectedGraph<
+            NodeAttributes,
+            EdgeAttributes,
+            GraphAttributes
+        >;
+        expect(() => upgradedGraph.import(JSON.parse(newParam).graph)).not.toThrow();
+        expect(JSON.parse(newParam)).toEqual({
             ...oldSave,
             version: 81,
             graph: {
@@ -1241,6 +1247,17 @@ describe('Unit tests for param upgrade function', () => {
                 ],
             },
         });
-        expect(await upgrade(upgradedString)).toBe(upgradedString);
+    });
+
+    it('81 -> 82', () => {
+        // Add Taiwan Railway (Taipei) station and Taipei style improvements.
+        const oldParam =
+            '{"graph":{"options":{"type":"directed","multi":true,"allowSelfLoops":true},"attributes":{},"nodes":[],"edges":[]},"svgViewBoxZoom":100,"svgViewBoxMin":{"x":0,"y":0},"version":81}';
+        const newParam = UPGRADE_COLLECTION[81](oldParam);
+        const graph = new MultiDirectedGraph() as MultiDirectedGraph<NodeAttributes, EdgeAttributes, GraphAttributes>;
+        expect(() => graph.import(JSON.parse(newParam))).not.toThrow();
+        const expectParam =
+            '{"graph":{"options":{"type":"directed","multi":true,"allowSelfLoops":true},"attributes":{},"nodes":[],"edges":[]},"svgViewBoxZoom":100,"svgViewBoxMin":{"x":0,"y":0},"version":82}';
+        expect(newParam).toEqual(expectParam);
     });
 });

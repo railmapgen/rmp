@@ -29,7 +29,7 @@ const TaipeiMaokongGondolaStation = (props: StationComponentProps) => {
     const attrs = { ...defaultAttrs, ...props.attrs[StationType.TaipeiMaokongGondola] };
     return (
         <g>
-            <TaipeiGondolaSymbol color={attrs.color[2]} windowColor="white" />
+            <TaipeiGondolaSymbol color={attrs.color[2]} windowColor="white" outlineColor="white" />
             <TaipeiStationHitTarget {...props} width={10} height={11.1} />
             <TaipeiStationName
                 id={props.id}
