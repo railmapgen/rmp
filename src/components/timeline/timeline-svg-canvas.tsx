@@ -32,6 +32,7 @@ interface CanvasDragState {
     start: DOMPoint;
     dx: number;
     dy: number;
+    base: { x: number; y: number };
     group: SVGGElement;
     transform: string;
     moved: boolean;
@@ -54,15 +55,25 @@ export default function TimelineSvgCanvas({
     isSubscriber,
 }: TimelineSvgCanvasProps) {
     const { fontRevision } = useSvgRenderContext();
+    // While dragging, the node follows the pointer through this live position so connected lines
+    // are regenerated every move, exactly like dragging a node in the main editor.
+    const [livePosition, setLivePosition] = React.useState<{ id: Id; x: number; y: number }>();
+    React.useEffect(() => {
+        // Safety net for drags cancelled without a pointerup (alt-tab, device switch).
+        const clear = () => setLivePosition(undefined);
+        window.addEventListener('pointercancel', clear);
+        return () => window.removeEventListener('pointercancel', clear);
+    }, []);
     // Render from a cloned graph with the keyframed node moved to its captured position, so
     // connected lines are regenerated through the overridden position like a real node move.
     const viewGraph = React.useMemo(() => {
-        if (!positionOverride || !graph.hasNode(positionOverride.id)) return graph;
+        const override = livePosition ?? positionOverride;
+        if (!override || !graph.hasNode(override.id)) return graph;
         const view = MultiDirectedGraph.from(structuredClone(graph.export())) as TimelineGraph;
-        view.setNodeAttribute(positionOverride.id, 'x', positionOverride.x);
-        view.setNodeAttribute(positionOverride.id, 'y', positionOverride.y);
+        view.setNodeAttribute(override.id, 'x', override.x);
+        view.setNodeAttribute(override.id, 'y', override.y);
         return view;
-    }, [graph, positionOverride]);
+    }, [graph, positionOverride, livePosition]);
     const elements = React.useMemo(
         () =>
             [...getLines(viewGraph), ...getNodes(viewGraph)].filter(
@@ -91,6 +102,10 @@ export default function TimelineSvgCanvas({
         }
         e.preventDefault();
         e.currentTarget.setPointerCapture(e.pointerId);
+        const base =
+            positionOverride?.id === node
+                ? { x: positionOverride.x, y: positionOverride.y }
+                : { x: graph.getNodeAttribute(node, 'x'), y: graph.getNodeAttribute(node, 'y') };
         dragRef.current = {
             id: node,
             pointerId: e.pointerId,
@@ -99,6 +114,7 @@ export default function TimelineSvgCanvas({
             start: new DOMPoint(e.clientX, e.clientY).matrixTransform(matrix),
             dx: 0,
             dy: 0,
+            base,
             group,
             transform: group.getAttribute('transform') ?? '',
             moved: false,
@@ -118,6 +134,7 @@ export default function TimelineSvgCanvas({
         drag.dx = point.x - drag.start.x;
         drag.dy = point.y - drag.start.y;
         drag.group.setAttribute('transform', `translate(${drag.dx},${drag.dy}) ${drag.transform}`);
+        setLivePosition({ id: drag.id, x: drag.base.x + drag.dx, y: drag.base.y + drag.dy });
     });
 
     const handlePointerUp = useEvent((node: NodeId, e: React.PointerEvent<SVGElement>) => {
@@ -129,6 +146,8 @@ export default function TimelineSvgCanvas({
         drag.group.setAttribute('transform', drag.transform);
         if (drag.moved) onDragEnd?.(drag.id, drag.dx, drag.dy);
         else onSelect(drag.id);
+        // Drop the live position: the commit above re-renders from the committed state.
+        setLivePosition(undefined);
     });
 
     const handleEdgePointerDown = useEvent((edge: LineId, e: React.PointerEvent<SVGElement>) => {
