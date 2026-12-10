@@ -204,6 +204,30 @@ const FONTS: Partial<Record<TextLanguage, { config: FontFaceConfig | undefined; 
     taipei: { config: undefined, name: 'Taipei Sans TC Beta' },
 };
 
+/**
+ * Fonts whose face config lives in the bundled config.json (workspace fonts like Noto Sans CJK SC).
+ */
+interface RemoteFontDefinition {
+    displayName?: string;
+    url?: string;
+    configs: (
+        | { source: string; descriptors?: FontFaceDescriptors }
+        | { source: string; descriptors?: FontFaceDescriptors }[]
+    )[];
+}
+
+// rmg-runtime fetches missing definitions from /fonts/config.json at the DOMAIN ROOT, which only
+// exists in the shared railmapgen workspace. Standalone deployments live under BASE_URL, so load
+// the bundled public/fonts/config.json ourselves and hand definitions to rmg-runtime explicitly.
+let fontsConfigPromise: Promise<Record<string, RemoteFontDefinition>> | undefined;
+const getFontsConfig = () => {
+    fontsConfigPromise ??= fetch(`${import.meta.env.BASE_URL}fonts/config.json`).then(async res => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return (await res.json()) as Record<string, RemoteFontDefinition>;
+    });
+    return fontsConfigPromise;
+};
+
 // Register font faces with rmg-runtime without eagerly calling font.load() so browsers
 // download Unicode-range shards on demand. Concurrent load deduplication lives in rmg-runtime.
 export const loadFont = async (lang: TextLanguage): Promise<void> => {
@@ -211,7 +235,9 @@ export const loadFont = async (lang: TextLanguage): Promise<void> => {
     if (!fontObj) return;
 
     const { config, name } = fontObj;
-    const loadedFont = await rmgRuntime.loadFont(name, config && { configs: [config] });
+    const definition = config ? { configs: [config] } : (await getFontsConfig())[name];
+    if (!definition) throw new Error(`Unable to load font ${name}: missing entry in fonts/config.json`);
+    const loadedFont = await rmgRuntime.loadFont(name, definition);
     if (!loadedFont?.configs.length) throw new Error(`Unable to load font ${name}`);
 };
 

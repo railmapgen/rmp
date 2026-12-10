@@ -1,0 +1,674 @@
+{
+    "GenYoMinTW-SB": {
+        "displayName": "源樣明體",
+        "url": "https://github.com/ButTaiwan/genyo-font",
+        "configs": [
+            {
+                "source": "local(GenYoMinTW-SB)"
+            },
+            [
+                {
+                    "source": "url('https://railmapgen.gitlab.io/fonts/GenYoMin-TW-SB.4E.woff2')",
+                    "descriptors": {
+                        "unicodeRange": "U+4E00-4FFF"
+                    }
+                },
+                {
+                    "source": "url('https://railmapgen.gitlab.io/fonts/GenYoMin-TW-SB.50.woff2')",
+                    "descriptors": {
+                        "unicodeRange": "U+5000-57FF"
+                    }
+                },
+                {
+                    "source": "url('https://railmapgen.gitlab.io/fonts/GenYoMin-TW-SB.58.woff2')",
+                    "descriptors": {
+                        "unicodeRange": "U+5800-5FFF"
+                    }
+                },
+                {
+                    "source": "url('https://railmapgen.gitlab.io/fonts/GenYoMin-TW-SB.60.woff2')",
+                    "descriptors": {
+                        "unicodeRange": "U+6000-67FF"
+                    }
+                },
+                {
+                    "source": "url('https://railmapgen.gitlab.io/fonts/GenYoMin-TW-SB.68.woff2')",
+                    "descriptors": {
+                        "unicodeRange": "U+6800-6FFF"
+                    }
+                },
+                {
+                    "source": "url('https://railmapgen.gitlab.io/fonts/GenYoMin-TW-SB.70.woff2')",
+                    "descriptors": {
+                        "unicodeRange": "U+7000-77FF"
+                    }
+                },
+                {
+                    "source": "url('https://railmapgen.gitlab.io/fonts/GenYoMin-TW-SB.78.woff2')",
+                    "descriptors": {
+                        "unicodeRange": "U+7800-7FFF"
+                    }
+                },
+                {
+                    "source": "url('https://railmapgen.gitlab.io/fonts/GenYoMin-TW-SB.80.woff2')",
+                    "descriptors": {
+                        "unicodeRange": "U+8000-87FF"
+                    }
+                },
+                {
+                    "source": "url('https://railmapgen.gitlab.io/fonts/GenYoMin-TW-SB.88.woff2')",
+                    "descriptors": {
+                        "unicodeRange": "U+8800-8FFF"
+                    }
+                },
+                {
+                    "source": "url('https://railmapgen.gitlab.io/fonts/GenYoMin-TW-SB.90.woff2')",
+                    "descriptors": {
+                        "unicodeRange": "U+9000-97FF"
+                    }
+                },
+                {
+                    "source": "url('https://railmapgen.gitlab.io/fonts/GenYoMin-TW-SB.98.woff2')",
+                    "descriptors": {
+                        "unicodeRange": "U+9800-9FFF"
+                    }
+                }
+            ]
+        ]
+    },
+    "MyriadPro-Semibold": {
+        "displayName": "Myriad Pro SemiBold",
+        "url": "https://fonts.adobe.com/fonts/myriad",
+        "configs": [
+            {
+                "source": "local(MyriadPro-Semibold)"
+            }
+        ]
+    },
+    "Vegur-Bold": {
+        "displayName": "Vegur Bold",
+        "url": "https://tipotype.com/underground/vegur/",
+        "configs": [
+            {
+                "source": "local(Vegur-Bold)"
+            },
+            {
+                "source": "url('https://railmapgen.gitlab.io/fonts/Vegur-Bold.woff2')",
+                "descriptors": {
+                    "display": "swap"
+                }
+            }
+        ]
+    },
+    "Vegur-Regular": {
+        "displayName": "Vegur Regular",
+        "url": "https://tipotype.com/underground/vegur/",
+        "configs": [
+            {
+                "source": "local(Vegur-Regular)"
+            },
+            {
+                "source": "url('https://railmapgen.gitlab.io/fonts/Vegur-Regular.woff2')",
+                "descriptors": {
+                    "display": "swap"
+                }
+            }
+        ]
+    },
+    "Noto Sans CJK SC": {
+        "displayName": "Noto Sans CJK SC",
+        "url": "https://github.com/notofonts/noto-cjk",
+        "configs": [
+            [
+                {
+                    "source": "url('https://railmapgen.gitlab.io/fonts/NotoSansCJKsc-Regular.core.woff2')",
+                    "descriptors": {
+                        "display": "swap",
+                        "weight": "400",
+                        "style": "normal",
+                        "unicodeRange": "U+0020-007E,U+00A0-0103,U+0110-0113,U+011A-011B,U+0128-012B,U+0143-0144,U+0147-0148,U+014C-014F,U+0152-0153,U+0168-016D,U+0192,U+01A0-01A1,U+01AF-01B0,U+01CD-01DC,U+01F8-01F9,U+0251,U+0261,U+02BB,U+02C7,U+02C9-02CB,U+02D9,U+02EA-02EB,U+0300-0301,U+0304,U+0307,U+030C,U+0391-03A1,U+03A3-03A9,U+03B1-03C9,U+0401,U+0410-044F,U+0451,U+1E3E-1E3F,U+1EA0-1EF9,U+2002-2003,U+2010-2016,U+2018-201A,U+201C-201E,U+2020-2022,U+2025-2027,U+2030,U+2032-2033,U+2035,U+2039-203C,U+2042,U+2047-2049,U+2051,U+2074,U+20A9,U+20AB-20AC,U+20DD-20DE,U+2100,U+2103,U+2105,U+2109-210A,U+210F,U+2113,U+2116,U+2121-2122,U+2126-2127,U+212B,U+212E,U+2135,U+213B,U+2160-216B,U+2170-217B,U+2190-2199,U+21B8-21B9,U+21C4-21C6,U+21CB-21CC,U+21D0,U+21D2,U+21D4,U+21E6-21E9,U+21F5,U+2200,U+2202-2203,U+2205-220B,U+220F,U+2211-2213,U+2215,U+221A,U+221D-2220,U+2223,U+2225-222E,U+2234-2237,U+223D,U+2243,U+2245,U+2248,U+224C,U+2260-2262,U+2264-2267,U+226A-226B,U+226E-226F,U+2272-2273,U+2276-2277,U+2282-2287,U+228A-228B,U+2295-2299,U+22A0,U+22A5,U+22BF,U+22DA-22DB,U+22EF,U+2305-2307,U+2312,U+2318,U+2329-232A,U+23B0-23B1,U+23BE-23CC,U+23CE,U+23DA-23DB,U+2423,U+2460-25AB,U+25B1-25B3,U+25B6-25B7,U+25BC-25BD,U+25C0-25C1,U+25C6-25C7,U+25C9-25CC,U+25CE-25D3,U+25E2-25E6,U+25EF,U+2600-2603,U+2605-2606,U+2609,U+260E-260F,U+2616-2617,U+261C-261F,U+262F,U+2640-2642,U+2660-266F,U+2672-267D,U+26A0,U+26BD-26BE,U+2702,U+2713,U+271A,U+273D,U+273F-2740,U+2756,U+2776-2793,U+27A1,U+2934-2935,U+29BF,U+29FA-29FB,U+2B05-2B07,U+2B1A,U+2B95,U+2E3A-2E3B,U+2FF0-2FFB,U+3000-3004,U+3006,U+3008-3020,U+302A-302D,U+3030-3037,U+303C-303F,U+3041-3096,U+3099-30FF,U+3105-312F,U+3190-31BB,U+31C0-31E3,U+31F0-31FF,U+3220-325F,U+327F-332B,U+332D-33FF,U+FB00-FB04,U+FE10-FE19,U+FE30-FE52,U+FE54-FE66,U+FE68-FE6B,U+FF01-FF9F,U+FFE0-FFE6,U+FFE8-FFEE,U+1F100-1F10C,U+1F110-1F16C,U+1F170-1F1AC,U+1F200-1F202,U+1F210-1F23B,U+1F240-1F248,U+1F250-1F251"
+                    }
+                },
+                {
+                    "source": "url('https://railmapgen.gitlab.io/fonts/NotoSansCJKsc-Regular.2800.woff2')",
+                    "descriptors": {
+                        "display": "swap",
+                        "weight": "400",
+                        "style": "normal",
+                        "unicodeRange": "U+2E80-2E99,U+2E9B-2EF3,U+2F00-2FD5"
+                    }
+                },
+                {
+                    "source": "url('https://railmapgen.gitlab.io/fonts/NotoSansCJKsc-Regular.3000.woff2')",
+                    "descriptors": {
+                        "display": "swap",
+                        "weight": "400",
+                        "style": "normal",
+                        "unicodeRange": "U+3005,U+3007,U+3021-3029,U+3038-303B,U+3400-37FF"
+                    }
+                },
+                {
+                    "source": "url('https://railmapgen.gitlab.io/fonts/NotoSansCJKsc-Regular.3800.woff2')",
+                    "descriptors": {
+                        "display": "swap",
+                        "weight": "400",
+                        "style": "normal",
+                        "unicodeRange": "U+3800-3FFF"
+                    }
+                },
+                {
+                    "source": "url('https://railmapgen.gitlab.io/fonts/NotoSansCJKsc-Regular.4000.woff2')",
+                    "descriptors": {
+                        "display": "swap",
+                        "weight": "400",
+                        "style": "normal",
+                        "unicodeRange": "U+4000-47FF"
+                    }
+                },
+                {
+                    "source": "url('https://railmapgen.gitlab.io/fonts/NotoSansCJKsc-Regular.4800.woff2')",
+                    "descriptors": {
+                        "display": "swap",
+                        "weight": "400",
+                        "style": "normal",
+                        "unicodeRange": "U+4800-4DB5"
+                    }
+                },
+                {
+                    "source": "url('https://railmapgen.gitlab.io/fonts/NotoSansCJKsc-Regular.4E.woff2')",
+                    "descriptors": {
+                        "display": "swap",
+                        "weight": "400",
+                        "style": "normal",
+                        "unicodeRange": "U+4E00-4FFF"
+                    }
+                },
+                {
+                    "source": "url('https://railmapgen.gitlab.io/fonts/NotoSansCJKsc-Regular.50.woff2')",
+                    "descriptors": {
+                        "display": "swap",
+                        "weight": "400",
+                        "style": "normal",
+                        "unicodeRange": "U+5000-57FF"
+                    }
+                },
+                {
+                    "source": "url('https://railmapgen.gitlab.io/fonts/NotoSansCJKsc-Regular.58.woff2')",
+                    "descriptors": {
+                        "display": "swap",
+                        "weight": "400",
+                        "style": "normal",
+                        "unicodeRange": "U+5800-5FFF"
+                    }
+                },
+                {
+                    "source": "url('https://railmapgen.gitlab.io/fonts/NotoSansCJKsc-Regular.60.woff2')",
+                    "descriptors": {
+                        "display": "swap",
+                        "weight": "400",
+                        "style": "normal",
+                        "unicodeRange": "U+6000-67FF"
+                    }
+                },
+                {
+                    "source": "url('https://railmapgen.gitlab.io/fonts/NotoSansCJKsc-Regular.68.woff2')",
+                    "descriptors": {
+                        "display": "swap",
+                        "weight": "400",
+                        "style": "normal",
+                        "unicodeRange": "U+6800-6FFF"
+                    }
+                },
+                {
+                    "source": "url('https://railmapgen.gitlab.io/fonts/NotoSansCJKsc-Regular.70.woff2')",
+                    "descriptors": {
+                        "display": "swap",
+                        "weight": "400",
+                        "style": "normal",
+                        "unicodeRange": "U+7000-77FF"
+                    }
+                },
+                {
+                    "source": "url('https://railmapgen.gitlab.io/fonts/NotoSansCJKsc-Regular.78.woff2')",
+                    "descriptors": {
+                        "display": "swap",
+                        "weight": "400",
+                        "style": "normal",
+                        "unicodeRange": "U+7800-7FFF"
+                    }
+                },
+                {
+                    "source": "url('https://railmapgen.gitlab.io/fonts/NotoSansCJKsc-Regular.80.woff2')",
+                    "descriptors": {
+                        "display": "swap",
+                        "weight": "400",
+                        "style": "normal",
+                        "unicodeRange": "U+8000-87FF"
+                    }
+                },
+                {
+                    "source": "url('https://railmapgen.gitlab.io/fonts/NotoSansCJKsc-Regular.88.woff2')",
+                    "descriptors": {
+                        "display": "swap",
+                        "weight": "400",
+                        "style": "normal",
+                        "unicodeRange": "U+8800-8FFF"
+                    }
+                },
+                {
+                    "source": "url('https://railmapgen.gitlab.io/fonts/NotoSansCJKsc-Regular.90.woff2')",
+                    "descriptors": {
+                        "display": "swap",
+                        "weight": "400",
+                        "style": "normal",
+                        "unicodeRange": "U+9000-97FF"
+                    }
+                },
+                {
+                    "source": "url('https://railmapgen.gitlab.io/fonts/NotoSansCJKsc-Regular.98.woff2')",
+                    "descriptors": {
+                        "display": "swap",
+                        "weight": "400",
+                        "style": "normal",
+                        "unicodeRange": "U+9800-9FEF"
+                    }
+                },
+                {
+                    "source": "url('https://railmapgen.gitlab.io/fonts/NotoSansCJKsc-Regular.F800.woff2')",
+                    "descriptors": {
+                        "display": "swap",
+                        "weight": "400",
+                        "style": "normal",
+                        "unicodeRange": "U+F900-FA6D"
+                    }
+                },
+                {
+                    "source": "url('https://railmapgen.gitlab.io/fonts/NotoSansCJKsc-Regular.ext.woff2')",
+                    "descriptors": {
+                        "display": "swap",
+                        "weight": "400",
+                        "style": "normal",
+                        "unicodeRange": "U+2000B-3106C"
+                    }
+                },
+                {
+                    "source": "url('https://railmapgen.gitlab.io/fonts/NotoSansCJKsc-Regular.hangul.woff2')",
+                    "descriptors": {
+                        "display": "swap",
+                        "weight": "400",
+                        "style": "normal",
+                        "unicodeRange": "U+1100-11FF,U+302E-302F,U+3131-318E,U+3200-321E,U+3260-327E,U+A960-A97C,U+AC00-D7A3,U+D7B0-D7C6,U+D7CB-D7FB,U+FFA0-FFBE,U+FFC2-FFC7,U+FFCA-FFCF,U+FFD2-FFD7,U+FFDA-FFDC"
+                    }
+                },
+                {
+                    "source": "url('https://railmapgen.gitlab.io/fonts/NotoSansCJKsc-Bold.core.woff2')",
+                    "descriptors": {
+                        "display": "swap",
+                        "weight": "700",
+                        "style": "normal",
+                        "unicodeRange": "U+0020-007E,U+00A0-0103,U+0110-0113,U+011A-011B,U+0128-012B,U+0143-0144,U+0147-0148,U+014C-014F,U+0152-0153,U+0168-016D,U+0192,U+01A0-01A1,U+01AF-01B0,U+01CD-01DC,U+01F8-01F9,U+0251,U+0261,U+02BB,U+02C7,U+02C9-02CB,U+02D9,U+02EA-02EB,U+0300-0301,U+0304,U+0307,U+030C,U+0391-03A1,U+03A3-03A9,U+03B1-03C9,U+0401,U+0410-044F,U+0451,U+1E3E-1E3F,U+1EA0-1EF9,U+2002-2003,U+2010-2016,U+2018-201A,U+201C-201E,U+2020-2022,U+2025-2027,U+2030,U+2032-2033,U+2035,U+2039-203C,U+2042,U+2047-2049,U+2051,U+2074,U+20A9,U+20AB-20AC,U+20DD-20DE,U+2100,U+2103,U+2105,U+2109-210A,U+210F,U+2113,U+2116,U+2121-2122,U+2126-2127,U+212B,U+212E,U+2135,U+213B,U+2160-216B,U+2170-217B,U+2190-2199,U+21B8-21B9,U+21C4-21C6,U+21CB-21CC,U+21D0,U+21D2,U+21D4,U+21E6-21E9,U+21F5,U+2200,U+2202-2203,U+2205-220B,U+220F,U+2211-2213,U+2215,U+221A,U+221D-2220,U+2223,U+2225-222E,U+2234-2237,U+223D,U+2243,U+2245,U+2248,U+224C,U+2260-2262,U+2264-2267,U+226A-226B,U+226E-226F,U+2272-2273,U+2276-2277,U+2282-2287,U+228A-228B,U+2295-2299,U+22A0,U+22A5,U+22BF,U+22DA-22DB,U+22EF,U+2305-2307,U+2312,U+2318,U+2329-232A,U+23B0-23B1,U+23BE-23CC,U+23CE,U+23DA-23DB,U+2423,U+2460-25AB,U+25B1-25B3,U+25B6-25B7,U+25BC-25BD,U+25C0-25C1,U+25C6-25C7,U+25C9-25CC,U+25CE-25D3,U+25E2-25E6,U+25EF,U+2600-2603,U+2605-2606,U+2609,U+260E-260F,U+2616-2617,U+261C-261F,U+262F,U+2640-2642,U+2660-266F,U+2672-267D,U+26A0,U+26BD-26BE,U+2702,U+2713,U+271A,U+273D,U+273F-2740,U+2756,U+2776-2793,U+27A1,U+2934-2935,U+29BF,U+29FA-29FB,U+2B05-2B07,U+2B1A,U+2B95,U+2E3A-2E3B,U+2FF0-2FFB,U+3000-3004,U+3006,U+3008-3020,U+302A-302D,U+3030-3037,U+303C-303F,U+3041-3096,U+3099-30FF,U+3105-312F,U+3190-31BB,U+31C0-31E3,U+31F0-31FF,U+3220-325F,U+327F-332B,U+332D-33FF,U+FB00-FB04,U+FE10-FE19,U+FE30-FE52,U+FE54-FE66,U+FE68-FE6B,U+FF01-FF9F,U+FFE0-FFE6,U+FFE8-FFEE,U+1F100-1F10C,U+1F110-1F16C,U+1F170-1F1AC,U+1F200-1F202,U+1F210-1F23B,U+1F240-1F248,U+1F250-1F251"
+                    }
+                },
+                {
+                    "source": "url('https://railmapgen.gitlab.io/fonts/NotoSansCJKsc-Bold.2800.woff2')",
+                    "descriptors": {
+                        "display": "swap",
+                        "weight": "700",
+                        "style": "normal",
+                        "unicodeRange": "U+2E80-2E99,U+2E9B-2EF3,U+2F00-2FD5"
+                    }
+                },
+                {
+                    "source": "url('https://railmapgen.gitlab.io/fonts/NotoSansCJKsc-Bold.3000.woff2')",
+                    "descriptors": {
+                        "display": "swap",
+                        "weight": "700",
+                        "style": "normal",
+                        "unicodeRange": "U+3005,U+3007,U+3021-3029,U+3038-303B,U+3400-37FF"
+                    }
+                },
+                {
+                    "source": "url('https://railmapgen.gitlab.io/fonts/NotoSansCJKsc-Bold.3800.woff2')",
+                    "descriptors": {
+                        "display": "swap",
+                        "weight": "700",
+                        "style": "normal",
+                        "unicodeRange": "U+3800-3FFF"
+                    }
+                },
+                {
+                    "source": "url('https://railmapgen.gitlab.io/fonts/NotoSansCJKsc-Bold.4000.woff2')",
+                    "descriptors": {
+                        "display": "swap",
+                        "weight": "700",
+                        "style": "normal",
+                        "unicodeRange": "U+4000-47FF"
+                    }
+                },
+                {
+                    "source": "url('https://railmapgen.gitlab.io/fonts/NotoSansCJKsc-Bold.4800.woff2')",
+                    "descriptors": {
+                        "display": "swap",
+                        "weight": "700",
+                        "style": "normal",
+                        "unicodeRange": "U+4800-4DB5"
+                    }
+                },
+                {
+                    "source": "url('https://railmapgen.gitlab.io/fonts/NotoSansCJKsc-Bold.4E.woff2')",
+                    "descriptors": {
+                        "display": "swap",
+                        "weight": "700",
+                        "style": "normal",
+                        "unicodeRange": "U+4E00-4FFF"
+                    }
+                },
+                {
+                    "source": "url('https://railmapgen.gitlab.io/fonts/NotoSansCJKsc-Bold.50.woff2')",
+                    "descriptors": {
+                        "display": "swap",
+                        "weight": "700",
+                        "style": "normal",
+                        "unicodeRange": "U+5000-57FF"
+                    }
+                },
+                {
+                    "source": "url('https://railmapgen.gitlab.io/fonts/NotoSansCJKsc-Bold.58.woff2')",
+                    "descriptors": {
+                        "display": "swap",
+                        "weight": "700",
+                        "style": "normal",
+                        "unicodeRange": "U+5800-5FFF"
+                    }
+                },
+                {
+                    "source": "url('https://railmapgen.gitlab.io/fonts/NotoSansCJKsc-Bold.60.woff2')",
+                    "descriptors": {
+                        "display": "swap",
+                        "weight": "700",
+                        "style": "normal",
+                        "unicodeRange": "U+6000-67FF"
+                    }
+                },
+                {
+                    "source": "url('https://railmapgen.gitlab.io/fonts/NotoSansCJKsc-Bold.68.woff2')",
+                    "descriptors": {
+                        "display": "swap",
+                        "weight": "700",
+                        "style": "normal",
+                        "unicodeRange": "U+6800-6FFF"
+                    }
+                },
+                {
+                    "source": "url('https://railmapgen.gitlab.io/fonts/NotoSansCJKsc-Bold.70.woff2')",
+                    "descriptors": {
+                        "display": "swap",
+                        "weight": "700",
+                        "style": "normal",
+                        "unicodeRange": "U+7000-77FF"
+                    }
+                },
+                {
+                    "source": "url('https://railmapgen.gitlab.io/fonts/NotoSansCJKsc-Bold.78.woff2')",
+                    "descriptors": {
+                        "display": "swap",
+                        "weight": "700",
+                        "style": "normal",
+                        "unicodeRange": "U+7800-7FFF"
+                    }
+                },
+                {
+                    "source": "url('https://railmapgen.gitlab.io/fonts/NotoSansCJKsc-Bold.80.woff2')",
+                    "descriptors": {
+                        "display": "swap",
+                        "weight": "700",
+                        "style": "normal",
+                        "unicodeRange": "U+8000-87FF"
+                    }
+                },
+                {
+                    "source": "url('https://railmapgen.gitlab.io/fonts/NotoSansCJKsc-Bold.88.woff2')",
+                    "descriptors": {
+                        "display": "swap",
+                        "weight": "700",
+                        "style": "normal",
+                        "unicodeRange": "U+8800-8FFF"
+                    }
+                },
+                {
+                    "source": "url('https://railmapgen.gitlab.io/fonts/NotoSansCJKsc-Bold.90.woff2')",
+                    "descriptors": {
+                        "display": "swap",
+                        "weight": "700",
+                        "style": "normal",
+                        "unicodeRange": "U+9000-97FF"
+                    }
+                },
+                {
+                    "source": "url('https://railmapgen.gitlab.io/fonts/NotoSansCJKsc-Bold.98.woff2')",
+                    "descriptors": {
+                        "display": "swap",
+                        "weight": "700",
+                        "style": "normal",
+                        "unicodeRange": "U+9800-9FEF"
+                    }
+                },
+                {
+                    "source": "url('https://railmapgen.gitlab.io/fonts/NotoSansCJKsc-Bold.F800.woff2')",
+                    "descriptors": {
+                        "display": "swap",
+                        "weight": "700",
+                        "style": "normal",
+                        "unicodeRange": "U+F900-FA6D"
+                    }
+                },
+                {
+                    "source": "url('https://railmapgen.gitlab.io/fonts/NotoSansCJKsc-Bold.ext.woff2')",
+                    "descriptors": {
+                        "display": "swap",
+                        "weight": "700",
+                        "style": "normal",
+                        "unicodeRange": "U+2000B-3106C"
+                    }
+                },
+                {
+                    "source": "url('https://railmapgen.gitlab.io/fonts/NotoSansCJKsc-Bold.hangul.woff2')",
+                    "descriptors": {
+                        "display": "swap",
+                        "weight": "700",
+                        "style": "normal",
+                        "unicodeRange": "U+1100-11FF,U+302E-302F,U+3131-318E,U+3200-321E,U+3260-327E,U+A960-A97C,U+AC00-D7A3,U+D7B0-D7C6,U+D7CB-D7FB,U+FFA0-FFBE,U+FFC2-FFC7,U+FFCA-FFCF,U+FFD2-FFD7,U+FFDA-FFDC"
+                    }
+                }
+            ]
+        ]
+    },
+    "Arimo": {
+        "displayName": "Arimo",
+        "url": "https://github.com/googlefonts/arimo",
+        "configs": [
+            [
+                {
+                    "source": "url('https://railmapgen.gitlab.io/fonts/Arimo-Regular.woff2')",
+                    "descriptors": {
+                        "display": "swap",
+                        "weight": "400",
+                        "style": "normal"
+                    }
+                },
+                {
+                    "source": "url('https://railmapgen.gitlab.io/fonts/Arimo-Bold.woff2')",
+                    "descriptors": {
+                        "display": "swap",
+                        "weight": "700",
+                        "style": "normal"
+                    }
+                },
+                {
+                    "source": "url('https://railmapgen.gitlab.io/fonts/Arimo-Italic.woff2')",
+                    "descriptors": {
+                        "display": "swap",
+                        "weight": "400",
+                        "style": "italic"
+                    }
+                },
+                {
+                    "source": "url('https://railmapgen.gitlab.io/fonts/Arimo-BoldItalic.woff2')",
+                    "descriptors": {
+                        "display": "swap",
+                        "weight": "700",
+                        "style": "italic"
+                    }
+                }
+            ]
+        ]
+    },
+    "Taipei Sans TC Beta": {
+        "displayName": "台北黑體 Regular",
+        "url": "https://sites.google.com/view/jtfoundry/zh-tw/downloads",
+        "configs": [
+            [
+                {
+                    "source": "url('https://railmapgen.gitlab.io/fonts/TaipeiSansTCBeta-Regular.core.woff2')",
+                    "descriptors": {
+                        "display": "swap",
+                        "unicodeRange": "U+0020-007E,U+00A0-0103,U+0110-0113,U+011A-011B,U+0128-012B,U+0143-0144,U+0147-0148,U+014C-014F,U+0152-0153,U+0168-016D,U+0192,U+01A0-01A1,U+01AF-01B0,U+01CD-01DC,U+01F8-01F9,U+0251,U+0261,U+02C7,U+02C9-02CB,U+02D9,U+0391-03A1,U+03A3-03A9,U+03B1-03C1,U+03C3-03C9,U+0401,U+0410-044F,U+0451,U+1E3E-1E3F,U+1EA0-1EF9,U+2002-2003,U+2010-2016,U+2018-201A,U+201C-201E,U+2020-2022,U+2025-2027,U+2030,U+2032-2033,U+2035,U+2039-203C,U+2042,U+2047-2049,U+2051,U+20A9,U+20AB-20AC,U+20DD-20DE,U+2100,U+2103,U+2105,U+2109-210A,U+210F,U+2113,U+2116,U+2121-2122,U+2126-2127,U+212B,U+212E,U+2135,U+213B,U+2160-216B,U+2170-217B,U+2190-2199,U+21B8-21B9,U+21C4-21C6,U+21CB-21CC,U+21D0,U+21D2,U+21D4,U+21E6-21E9,U+21F5,U+2200,U+2202-2203,U+2205-220B,U+220F,U+2211-2213,U+2215,U+221A,U+221D-2220,U+2223,U+2225-222E,U+2234-2237,U+223D,U+2243,U+2245,U+2248,U+224C,U+2252,U+2260-2262,U+2264-2267,U+226A-226B,U+226E-226F,U+2272-2273,U+2276-2277,U+2282-2287,U+228A-228B,U+2295-2299,U+22A0,U+22A5,U+22BF,U+22DA-22DB,U+22EF,U+2305-2307,U+2312,U+2318,U+2329-232A,U+23B0-23B1,U+23BE-23CC,U+23CE,U+23DA-23DB,U+2423,U+2460-25AB,U+25B1-25B3,U+25B6-25B7,U+25BC-25BD,U+25C0-25C1,U+25C6-25CC,U+25CE-25D3,U+25E2-25E6,U+25EF,U+2600-2603,U+2605-2606,U+2609,U+260E-260F,U+2616-2617,U+261C-261F,U+262F,U+2640-2642,U+2660-266F,U+2672-267D,U+26A0,U+26BD-26BE,U+2702,U+2713,U+271A,U+273D,U+273F-2740,U+2756,U+2776-277F,U+27A1,U+2934-2935,U+29BF,U+29FA-29FB,U+2B05-2B07,U+2B1A,U+2E3A-2E3B,U+2FF0-2FFB,U+3000-3004,U+3006,U+3008-3020,U+302A-302D,U+3030-3037,U+303C-303F,U+3041-3096,U+3099-30FF,U+3105-312D,U+3190-31BA,U+31C0-31E3,U+31F0-31FF,U+3220-325F,U+327F-32FE,U+3300-332B,U+332D-33FF,U+FB00-FB04,U+FE10-FE19,U+FE30-FE52,U+FE54-FE66,U+FE68-FE6B,U+FF01-FF9F,U+FFE0-FFE6,U+FFE8-FFEE,U+1F100-1F10A,U+1F110-1F12E,U+1F130-1F16B,U+1F170-1F19A,U+1F200-1F202,U+1F210-1F23A,U+1F240-1F248,U+1F250-1F251"
+                    }
+                },
+                {
+                    "source": "url('https://railmapgen.gitlab.io/fonts/TaipeiSansTCBeta-Regular.2800.woff2')",
+                    "descriptors": {
+                        "display": "swap",
+                        "unicodeRange": "U+2E80-2E99,U+2E9B-2ED7,U+2ED9-2EF3"
+                    }
+                },
+                {
+                    "source": "url('https://railmapgen.gitlab.io/fonts/TaipeiSansTCBeta-Regular.3000.woff2')",
+                    "descriptors": {
+                        "display": "swap",
+                        "unicodeRange": "U+3005,U+3007,U+3021-3029,U+3038-303B,U+3400-37FF"
+                    }
+                },
+                {
+                    "source": "url('https://railmapgen.gitlab.io/fonts/TaipeiSansTCBeta-Regular.3800.woff2')",
+                    "descriptors": {
+                        "display": "swap",
+                        "unicodeRange": "U+3800-3FFF"
+                    }
+                },
+                {
+                    "source": "url('https://railmapgen.gitlab.io/fonts/TaipeiSansTCBeta-Regular.4000.woff2')",
+                    "descriptors": {
+                        "display": "swap",
+                        "unicodeRange": "U+4000-47FF"
+                    }
+                },
+                {
+                    "source": "url('https://railmapgen.gitlab.io/fonts/TaipeiSansTCBeta-Regular.4800.woff2')",
+                    "descriptors": {
+                        "display": "swap",
+                        "unicodeRange": "U+4800-4DB5"
+                    }
+                },
+                {
+                    "source": "url('https://railmapgen.gitlab.io/fonts/TaipeiSansTCBeta-Regular.4E.woff2')",
+                    "descriptors": {
+                        "display": "swap",
+                        "unicodeRange": "U+4E00-4FFF"
+                    }
+                },
+                {
+                    "source": "url('https://railmapgen.gitlab.io/fonts/TaipeiSansTCBeta-Regular.50.woff2')",
+                    "descriptors": {
+                        "display": "swap",
+                        "unicodeRange": "U+5000-57FF"
+                    }
+                },
+                {
+                    "source": "url('https://railmapgen.gitlab.io/fonts/TaipeiSansTCBeta-Regular.58.woff2')",
+                    "descriptors": {
+                        "display": "swap",
+                        "unicodeRange": "U+5800-5FFF"
+                    }
+                },
+                {
+                    "source": "url('https://railmapgen.gitlab.io/fonts/TaipeiSansTCBeta-Regular.60.woff2')",
+                    "descriptors": {
+                        "display": "swap",
+                        "unicodeRange": "U+6000-67FF"
+                    }
+                },
+                {
+                    "source": "url('https://railmapgen.gitlab.io/fonts/TaipeiSansTCBeta-Regular.68.woff2')",
+                    "descriptors": {
+                        "display": "swap",
+                        "unicodeRange": "U+6800-6FFF"
+                    }
+                },
+                {
+                    "source": "url('https://railmapgen.gitlab.io/fonts/TaipeiSansTCBeta-Regular.70.woff2')",
+                    "descriptors": {
+                        "display": "swap",
+                        "unicodeRange": "U+7000-77FF"
+                    }
+                },
+                {
+                    "source": "url('https://railmapgen.gitlab.io/fonts/TaipeiSansTCBeta-Regular.78.woff2')",
+                    "descriptors": {
+                        "display": "swap",
+                        "unicodeRange": "U+7800-7FFF"
+                    }
+                },
+                {
+                    "source": "url('https://railmapgen.gitlab.io/fonts/TaipeiSansTCBeta-Regular.80.woff2')",
+                    "descriptors": {
+                        "display": "swap",
+                        "unicodeRange": "U+8000-87FF"
+                    }
+                },
+                {
+                    "source": "url('https://railmapgen.gitlab.io/fonts/TaipeiSansTCBeta-Regular.88.woff2')",
+                    "descriptors": {
+                        "display": "swap",
+                        "unicodeRange": "U+8800-8FFF"
+                    }
+                },
+                {
+                    "source": "url('https://railmapgen.gitlab.io/fonts/TaipeiSansTCBeta-Regular.90.woff2')",
+                    "descriptors": {
+                        "display": "swap",
+                        "unicodeRange": "U+9000-97FF"
+                    }
+                },
+                {
+                    "source": "url('https://railmapgen.gitlab.io/fonts/TaipeiSansTCBeta-Regular.98.woff2')",
+                    "descriptors": {
+                        "display": "swap",
+                        "unicodeRange": "U+9800-9FD0"
+                    }
+                },
+                {
+                    "source": "url('https://railmapgen.gitlab.io/fonts/TaipeiSansTCBeta-Regular.F800.woff2')",
+                    "descriptors": {
+                        "display": "swap",
+                        "unicodeRange": "U+F900-F91A,U+F91C-F927,U+F92A-F92B,U+F92D-F9A1,U+F9A3-FA11,U+FA13-FA16,U+FA18-FA1B,U+FA1E-FA21,U+FA23-FA25,U+FA27-FA29,U+FA2D-FA30,U+FA32-FA3A,U+FA3C-FA3E,U+FA40-FA42,U+FA44-FA45,U+FA47,U+FA49-FA59,U+FA5C-FA5E,U+FA60-FA64,U+FA66-FA6D"
+                    }
+                },
+                {
+                    "source": "url('https://railmapgen.gitlab.io/fonts/TaipeiSansTCBeta-Regular.ext.woff2')",
+                    "descriptors": {
+                        "display": "swap",
+                        "unicodeRange": "U+2000B-2F9F4"
+                    }
+                },
+                {
+                    "source": "url('https://railmapgen.gitlab.io/fonts/TaipeiSansTCBeta-Regular.hangul.woff2')",
+                    "descriptors": {
+                        "display": "swap",
+                        "unicodeRange": "U+302E-302F,U+3200-321E,U+3260-327E,U+FFA0"
+                    }
+                }
+            ]
+        ]
+    }
+}
