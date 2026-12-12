@@ -730,7 +730,7 @@
                 },
                 "gzmtrDifferentNameTransfer": {
                     "displayName": "Guangzhou Metro different-name interchange",
-                    "officialLayoutHint": "To replicate the official flush vertical interchange look, set the horizontal spacing between the two stations to 21.6 and set the line's offset from / offset to to ±10.8."
+                    "officialLayoutHint": "To replicate the official Taojin–Jianshe 6th Road look, set the horizontal spacing between the two stations to 21.6 and set the line's offset from / offset to to ±10.8."
                 },
                 "mrtTapeOut": {
                     "displayName": "Singapore MRT tap out to transfer style"
