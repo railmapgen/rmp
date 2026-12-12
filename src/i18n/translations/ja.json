@@ -730,6 +730,10 @@
                 "mrtSentosaExpress": {
                     "displayName": "シンガポール MRT セントーサ・エクスプレス様式"
                 },
+                "gzmtrDifferentNameTransfer": {
+                    "displayName": "広州地下鉄の異名駅乗換",
+                    "officialLayoutHint": "公式の淘金－建設六馬路の表現を再現するには、2駅間の水平距離を 21.6 にし、線分の補正値（From / To）を ±10.8 に設定してください。"
+                },
                 "mrtTapeOut": {
                     "displayName": "シンガポールMRT改札外乗換様式"
                 },
