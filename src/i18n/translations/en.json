@@ -729,7 +729,8 @@
                     "displayName": "Singapore MRT Sentosa Express style"
                 },
                 "gzmtrDifferentNameTransfer": {
-                    "displayName": "Guangzhou Metro different-name interchange"
+                    "displayName": "Guangzhou Metro different-name interchange",
+                    "officialLayoutHint": "To replicate the official flush vertical interchange look, set the horizontal spacing between the two stations to 21.6 and set the line's offset from / offset to to ±10.8."
                 },
                 "mrtTapeOut": {
                     "displayName": "Singapore MRT tap out to transfer style"

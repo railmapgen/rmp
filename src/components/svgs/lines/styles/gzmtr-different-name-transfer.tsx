@@ -1,5 +1,7 @@
+import { Alert, AlertDescription, AlertIcon } from '@chakra-ui/react';
 import { Coordinates, ICON_FULL_HEIGHT, ICON_FULL_WIDTH } from '@railmapgen/svg-assets/gzmtr';
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { LineId, NodeAttributes } from '../../../../constants/constants';
 import {
     LinePathType,
@@ -207,13 +209,25 @@ function TransferMouths({ id, path, newLine }: Props) {
     );
 }
 
+function TransferAttrs() {
+    const { t } = useTranslation();
+    return (
+        <Alert status="info" fontSize="xs" borderRadius="md" py={1.5} px={2} mt={1}>
+            <AlertIcon boxSize={4} />
+            <AlertDescription whiteSpace="normal" lineHeight="short">
+                {t('panel.details.lines.gzmtrDifferentNameTransfer.officialLayoutHint')}
+            </AlertDescription>
+        </Alert>
+    );
+}
+
 const gzmtrDifferentNameTransfer: LineStyle<LineStyleAttributes> = {
     component: TransferBand,
     postComponent: TransferMouths,
     // The style refreshes the ribbon and both contours together during node drags.
     pathGenerator: () => ({}),
     defaultAttrs: {},
-    attrsComponent: () => null,
+    attrsComponent: TransferAttrs,
     metadata: {
         displayName: 'panel.details.lines.gzmtrDifferentNameTransfer.displayName',
         supportLinePathType: [

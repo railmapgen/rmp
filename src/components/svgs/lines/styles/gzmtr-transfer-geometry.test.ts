@@ -1,7 +1,7 @@
 import { Bezier } from 'bezier-js';
 import { describe, expect, it } from 'vitest';
 import { makeCubicPath, makeLinearPath, makePoint, PathPoint } from '../../../../constants/path';
-import { SMOOTHNESS, transferJunction, transferRibbon } from './gzmtr-transfer-geometry';
+import { BAND_WIDTH, CHANNEL_WIDTH, SMOOTHNESS, transferJunction, transferRibbon } from './gzmtr-transfer-geometry';
 
 // Probe the exported quadratic contours independently of the distance field.
 function fillsPoint(d: string, point: PathPoint) {
@@ -28,16 +28,18 @@ describe('Guangzhou different-name transfer', () => {
     it('rounds both outer shoulders, opens the original grey rim, and leaves the badge face intact', () => {
         const path = makeLinearPath(origin, makePoint(0, -40));
         const { outer, inner } = transferJunction(path, [badge], origin);
+        const halfBand = BAND_WIDTH / 2;
+        const blend = (5 * SMOOTHNESS) / 32;
         for (const side of [-1, 1]) {
-            // Outside both the normal ribbon (half width 2.55) and the capsule (half height 7.73).
-            expect(fillsPoint(outer, makePoint(side * 2.71, -7.91))).toBe(true);
-            expect(fillsPoint(outer, makePoint(side * 4, -9.27))).toBe(false);
+            // Outside both the normal ribbon and the capsule (half height 7.73).
+            expect(fillsPoint(outer, makePoint(side * (halfBand + 0.05), -7.728 - 0.05))).toBe(true);
+            expect(fillsPoint(outer, makePoint(side * (halfBand + blend + 1), -7.728 - blend - 1))).toBe(false);
         }
         expect(fillsPoint(inner, makePoint(0.13, -7.14))).toBe(true);
         expect(fillsPoint(inner, makePoint(2.15, -7.14))).toBe(false);
         expect(fillsPoint(inner, makePoint(0.13, -4.14))).toBe(false);
         // Where the local patch ends over the middle of the band, white overlaps grey.
-        const overlap = makePoint(0.13, -11.85);
+        const overlap = makePoint(0.13, -7.728 - SMOOTHNESS - 1.125);
         expect(fillsPoint(outer, overlap)).toBe(false);
         expect(fillsPoint(inner, overlap)).toBe(true);
     });
@@ -47,9 +49,14 @@ describe('Guangzhou different-name transfer', () => {
         const tangent = makePoint(Math.cos(radians), -Math.sin(radians));
         const normal = makePoint(-tangent.y, tangent.x);
         // On the flat capsule side both distance fields equal 5k/32 at the middle of the blend.
-        const blend = (5 * SMOOTHNESS) / 32;
+        const cos = -normal.y;
+        const t = cos > 0.5 ? (1 - cos) / 0.5 : 1;
+        const blend = (5 * SMOOTHNESS * t * t * (3 - 2 * t)) / 32;
         const shoulder = makePoint(0, -7.728 - blend);
-        const centre = makePoint(shoulder.x - normal.x * (2.548 + blend), shoulder.y - normal.y * (2.548 + blend));
+        const centre = makePoint(
+            shoulder.x - normal.x * (BAND_WIDTH / 2 + blend),
+            shoulder.y - normal.y * (BAND_WIDTH / 2 + blend)
+        );
         const along = (d: number) => makePoint(centre.x + d * tangent.x, centre.y + d * tangent.y);
         const { outer, inner } = transferJunction(makeLinearPath(along(-10), along(40)), [badge], origin);
         const length = Math.hypot(normal.x, normal.y - 1);
@@ -57,7 +64,7 @@ describe('Guangzhou different-name transfer', () => {
             makePoint(shoulder.x - (d * normal.x) / length, shoulder.y - (d * (normal.y - 1)) / length);
         expect(fillsPoint(outer, inset(-0.05))).toBe(false);
         expect(fillsPoint(outer, inset(0.05))).toBe(true);
-        const rim = (5.096 - 1.8928) / 2;
+        const rim = (BAND_WIDTH - CHANNEL_WIDTH) / 2;
         expect(fillsPoint(inner, inset(rim - 0.05))).toBe(false);
         expect(fillsPoint(inner, inset(rim + 0.05))).toBe(true);
     });

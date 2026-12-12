@@ -10,10 +10,13 @@ import { isOpenPath } from '../../../../util/path';
 // Map units. Match the grey and white layers of the Guangzhou 2024 icon.
 export const GZMTR_2024_SCALE = 0.56;
 const ICON_STROKE = 2 * ICON_FULL_HEIGHT - ICON_FULL_WIDTH;
-export const BAND_WIDTH = ICON_STROKE * 7 * GZMTR_2024_SCALE;
-export const CHANNEL_WIDTH = ICON_STROKE * 2.6 * GZMTR_2024_SCALE;
-const TRANSFER_RIM_WIDTH = (BAND_WIDTH - CHANNEL_WIDTH) / 2;
-export const SMOOTHNESS = 3;
+const STATION_OUTER_PAD = (ICON_STROKE * 7 * GZMTR_2024_SCALE) / 2;
+const STATION_INNER_PAD = (ICON_STROKE * 2.6 * GZMTR_2024_SCALE) / 2;
+const TRANSFER_RIM_WIDTH = STATION_OUTER_PAD - STATION_INNER_PAD;
+const CHANNEL_WIDTH_SCALE = 0.55;
+export const CHANNEL_WIDTH = STATION_INNER_PAD * 2 * CHANNEL_WIDTH_SCALE;
+export const BAND_WIDTH = CHANNEL_WIDTH + 2 * TRANSFER_RIM_WIDTH;
+export const SMOOTHNESS = 4.5;
 const GRID = 0.25;
 const HALF_HEIGHT = ((ICON_FULL_HEIGHT - ICON_STROKE) * GZMTR_2024_SCALE) / 2;
 
@@ -104,11 +107,12 @@ function foshanRing(badge: PathPoint, padding: number): Ring {
     ].map(([x, y]) => makePoint(badge.x + x, badge.y + y));
 }
 
-function smoothMin(a: number, b: number) {
-    const u = Math.abs(a - b) / SMOOTHNESS;
+function smoothMin(a: number, b: number, smoothness: number) {
+    if (smoothness <= 1e-6) return Math.min(a, b);
+    const u = Math.abs(a - b) / smoothness;
     if (u >= 1) return Math.min(a, b);
     const u2 = u * u;
-    return (a + b - (SMOOTHNESS * (5 + 15 * u2 - 5 * u2 * u2 + u2 * u2 * u2)) / 16) / 2;
+    return (a + b - (smoothness * (5 + 15 * u2 - 5 * u2 * u2 + u2 * u2 * u2)) / 16) / 2;
 }
 
 function contourRings(values: number[], width: number, height: number, left: number, top: number) {
@@ -140,23 +144,22 @@ export function transferJunction(path: Path, badges: readonly TransferBadge[], s
     const band = transferRibbon(path);
     const empty = { outer: '', inner: '', clip: band?.frame ?? '' };
     if (!band || !badges.length) return empty;
-    const outerPad = BAND_WIDTH / 2,
-        innerPad = CHANNEL_WIDTH / 2;
+    const bandOuterPad = BAND_WIDTH / 2;
     // Leave a rim-width halo around both paint limits. The artificial edges where
     // marching squares closes the sampled region must stay outside the inset.
     const margin = SMOOTHNESS + 2 * TRANSFER_RIM_WIDTH + 6 * GRID;
-    const reach = 2 * HALF_HEIGHT + outerPad + margin;
+    const reach = 2 * HALF_HEIGHT + STATION_OUTER_PAD + margin;
     // Only badges close enough to the ribbon can contribute a junction.
     const nearby = badges.filter(
         badge =>
-            distancesOnRow(band.points, station.y + badge.y, reach * 1.5 + outerPad, false)(station.x + badge.x) <
-            reach * 1.5 + outerPad
+            distancesOnRow(band.points, station.y + badge.y, reach * 1.5 + bandOuterPad, false)(station.x + badge.x) <
+            reach * 1.5 + bandOuterPad
     );
     if (!nearby.length) return empty;
     const shapes = nearby.map(badge => ({
         badge,
-        outer: badge.foshan ? foshanRing(badge, outerPad) : undefined,
-        inner: badge.foshan ? foshanRing(badge, innerPad) : undefined,
+        outer: badge.foshan ? foshanRing(badge, STATION_OUTER_PAD) : undefined,
+        inner: badge.foshan ? foshanRing(badge, STATION_INNER_PAD) : undefined,
     }));
     const { bounds } = band;
     const layoutMinY = Math.min(...badges.map(b => b.y));
@@ -170,13 +173,13 @@ export function transferJunction(path: Path, badges: readonly TransferBadge[], s
     if (left >= right || top >= bottom) return empty;
     const width = Math.ceil((right - left) / GRID) + 1,
         height = Math.ceil((bottom - top) / GRID) + 1;
-    const unionValues: number[] = [];
-    const outerValues: number[] = [];
+    const stationOuters: number[] = [];
+    const bandOuters: number[] = [];
     const innerLimits: number[] = [];
     const clipValues: number[] = [];
     for (let j = 0; j < height; j++) {
         const y = top + j * GRID;
-        const centreline = distancesOnRow(band.points, station.y + y, reach + outerPad, false);
+        const centreline = distancesOnRow(band.points, station.y + y, reach + bandOuterPad, false);
         const rowShapes = shapes
             .filter(({ badge }) => Math.abs(badge.y - y) <= reach)
             .map(({ badge, outer, inner }) => ({
@@ -196,8 +199,8 @@ export function transferJunction(path: Path, badges: readonly TransferBadge[], s
                     const pill =
                         Math.hypot(Math.max(0, Math.abs(point.x - badge.x) - HALF_HEIGHT), point.y - badge.y) -
                         HALF_HEIGHT;
-                    outer = Math.min(outer, pill - outerPad);
-                    inner = Math.min(inner, pill - innerPad);
+                    outer = Math.min(outer, pill - STATION_OUTER_PAD);
+                    inner = Math.min(inner, pill - STATION_INNER_PAD);
                 }
             }
             // InterchangeStation2024 also fills the centre between the first and last row.
@@ -215,11 +218,9 @@ export function transferJunction(path: Path, badges: readonly TransferBadge[], s
             }
             // Clip the band and its hit target where the line’s post component paints the mouth.
             clipValues.push(SMOOTHNESS - outer);
-            const bandOuter = centreline(station.x + point.x) - outerPad;
-            const union = smoothMin(outer, bandOuter);
-            unionValues.push(-union);
-            // Overlap the underlying shell/body slightly to avoid antialiasing cracks.
-            outerValues.push(-Math.max(union, -outer - GRID, outer - SMOOTHNESS - 3 * GRID, bandOuter - SMOOTHNESS));
+            const bandOuter = centreline(station.x + point.x) - bandOuterPad;
+            stationOuters.push(outer);
+            bandOuters.push(bandOuter);
             innerLimits.push(
                 Math.max(
                     -inner - GRID,
@@ -228,6 +229,46 @@ export function transferJunction(path: Path, badges: readonly TransferBadge[], s
                     bandOuter - SMOOTHNESS - TRANSFER_RIM_WIDTH
                 )
             );
+        }
+    }
+    const unionValues: number[] = [];
+    const outerValues: number[] = [];
+    for (let j = 0; j < height; j++) {
+        const j0 = Math.max(0, j - 1),
+            j1 = Math.min(height - 1, j + 1);
+        const spanY = j1 - j0 || 1;
+        for (let i = 0; i < width; i++) {
+            const index = j * width + i;
+            const outer = stationOuters[index];
+            const bandOuter = bandOuters[index];
+            let union: number;
+            if (Math.abs(outer - bandOuter) < SMOOTHNESS) {
+                const i0 = Math.max(0, i - 1),
+                    i1 = Math.min(width - 1, i + 1);
+                const spanX = i1 - i0 || 1;
+                const dxA = (stationOuters[j * width + i1] - stationOuters[j * width + i0]) / spanX;
+                const dyA = (stationOuters[j1 * width + i] - stationOuters[j0 * width + i]) / spanY;
+                const dxB = (bandOuters[j * width + i1] - bandOuters[j * width + i0]) / spanX;
+                const dyB = (bandOuters[j1 * width + i] - bandOuters[j0 * width + i]) / spanY;
+                const lenA = Math.hypot(dxA, dyA);
+                const lenB = Math.hypot(dxB, dyB);
+                let k = SMOOTHNESS;
+                if (lenA > 1e-6 && lenB > 1e-6) {
+                    const cos = (dxA * dxB + dyA * dyB) / (lenA * lenB);
+                    // Attenuate blending smoothly to 0 as the two boundaries become tangent (cos -> 1),
+                    // while keeping full SMOOTHNESS for turns >= 60° (cos <= 0.5).
+                    if (cos > 0.5) {
+                        const t = Math.max(0, Math.min(1, (1 - cos) / 0.5));
+                        k = SMOOTHNESS * t * t * (3 - 2 * t);
+                    }
+                }
+                union = smoothMin(outer, bandOuter, k);
+            } else {
+                union = Math.min(outer, bandOuter);
+            }
+            unionValues.push(-union);
+            // Overlap the underlying shell/body slightly to avoid antialiasing cracks.
+            outerValues.push(-Math.max(union, -outer - GRID, outer - SMOOTHNESS - 3 * GRID, bandOuter - SMOOTHNESS));
         }
     }
     // smoothMin's zero contour rounds the shoulder, but its magnitude is no

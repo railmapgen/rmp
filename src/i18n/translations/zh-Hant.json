@@ -729,7 +729,8 @@
                     "displayName": "新加坡MRT聖淘沙捷運樣式"
                 },
                 "gzmtrDifferentNameTransfer": {
-                    "displayName": "廣州地鐵異名轉乘"
+                    "displayName": "廣州地鐵異名轉乘",
+                    "officialLayoutHint": "如需復刻官方外緣切齊的豎直轉乘效果，請將兩站水平間距設為 21.6，並將線段的起始點偏移和結束點偏移設為 ±10.8。"
                 },
                 "mrtTapeOut": {
                     "displayName": "新加坡MRT出站轉乘樣式"
