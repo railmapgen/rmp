@@ -14,13 +14,18 @@ import {
 import {
     createEmptyTimelineDocument,
     getTimelineSettings,
+    isCameraEntry,
     isElementEntry,
     isNodeTimelineEntry,
     isPauseEntry,
     TimelineDocument,
     TimelineAudioEntry,
+    TimelineCameraEntry,
+    TimelineCameraMode,
     TimelineLabelEntry,
+    TIMELINE_CAMERA_SECONDS,
     TIMELINE_LABEL_DEFAULT_SECONDS,
+    TimelineAppearanceSnapshot,
     TimelineElementEntry,
     TimelineEntry,
     TimelineKeyframeEntry,
@@ -36,7 +41,8 @@ import {
     TimelineOverlayModule,
     TimelineOverlayRegion,
 } from '../constants/timeline-overlays';
-import { getThemeKey } from './line-definitions';
+import { getStationRangeMapping, getThemeKey } from './line-definitions';
+import { normalizeAppearanceSnapshot, snapshotFromGraph } from './timeline-appearance';
 
 type TimelineGraph = MultiDirectedGraph<NodeAttributes, EdgeAttributes, GraphAttributes>;
 
@@ -140,12 +146,19 @@ export const insertTimelineExitEntry = (
 
 export const createKeyframeEntry = (
     graph: TimelineGraph,
-    refId: NodeId,
+    refId: Id,
     position?: { x: number; y: number }
 ): TimelineKeyframeEntry => {
-    const x = position?.x ?? (graph.hasNode(refId) ? graph.getNodeAttribute(refId, 'x') : 0);
-    const y = position?.y ?? (graph.hasNode(refId) ? graph.getNodeAttribute(refId, 'y') : 0);
-    return { id: `timeline_${nanoid(10)}`, kind: 'keyframe', refId, x, y };
+    const center = position ?? getTimelineElementCenter(graph, refId) ?? { x: 0, y: 0 };
+    return {
+        id: `timeline_${nanoid(10)}`,
+        kind: 'keyframe',
+        refId,
+        x: center.x,
+        y: center.y,
+        // Capture the element's current look so this keyframe is a complete appearance anchor.
+        appearance: snapshotFromGraph(graph, refId),
+    };
 };
 
 export const createPauseEntry = (position: TimelinePausePosition, duration = 1): TimelinePauseEntry => ({
@@ -166,6 +179,24 @@ export const insertTimelinePause = (
     return { document: { ...doc, track }, cursor: insertionIndex + 1 };
 };
 
+export const createCameraEntry = (mode: TimelineCameraMode): TimelineCameraEntry => ({
+    id: `timeline_${nanoid(10)}`,
+    kind: 'camera',
+    mode,
+    duration: TIMELINE_CAMERA_SECONDS,
+});
+
+export const insertTimelineCamera = (
+    doc: TimelineDocument,
+    mode: TimelineCameraMode,
+    index: number
+): { document: TimelineDocument; cursor: number } => {
+    const insertionIndex = Math.max(0, Math.min(index, doc.track.length));
+    const track = [...doc.track];
+    track.splice(insertionIndex, 0, createCameraEntry(mode));
+    return { document: { ...doc, track }, cursor: insertionIndex + 1 };
+};
+
 export const updateKeyframePosition = (
     doc: TimelineDocument,
     entryId: string,
@@ -176,6 +207,38 @@ export const updateKeyframePosition = (
     track: doc.track.map(entry => (entry.id === entryId && entry.kind === 'keyframe' ? { ...entry, x, y } : entry)),
 });
 
+export const updateKeyframeAppearance = (
+    doc: TimelineDocument,
+    entryId: string,
+    appearance: TimelineAppearanceSnapshot
+): TimelineDocument => ({
+    ...doc,
+    track: doc.track.map(entry =>
+        entry.id === entryId && entry.kind === 'keyframe' ? { ...entry, appearance } : entry
+    ),
+});
+
+/** Enter blocks anchor the element's look at the moment it appears. */
+export const updateElementEntryAppearance = (
+    doc: TimelineDocument,
+    entryId: string,
+    appearance: TimelineAppearanceSnapshot
+): TimelineDocument => ({
+    ...doc,
+    track: doc.track.map(entry => (entry.id === entryId && isElementEntry(entry) ? { ...entry, appearance } : entry)),
+});
+
+/** Node enter blocks carry the position where the element first appears. */
+export const updateElementEntryPosition = (
+    doc: TimelineDocument,
+    entryId: string,
+    x: number,
+    y: number
+): TimelineDocument => ({
+    ...doc,
+    track: doc.track.map(entry => (entry.id === entryId && entry.kind === 'node' ? { ...entry, x, y } : entry)),
+});
+
 /**
  * Insert a keyframe for `refId` at the given cursor index.
  * A station must enter the frame before it can be keyframed, so the enter entry
@@ -184,7 +247,7 @@ export const updateKeyframePosition = (
 export const insertKeyframeEntry = (
     doc: TimelineDocument,
     graph: TimelineGraph,
-    refId: NodeId,
+    refId: Id,
     index: number
 ): { document: TimelineDocument; cursor: number } => {
     const insertionIndex = Math.max(0, Math.min(index, doc.track.length));
@@ -204,6 +267,11 @@ export const insertKeyframeEntry = (
         entry => isElementEntry(entry) && entry.refId === refId && entry.phase === 'exit'
     );
     if (exitIndex !== -1) cursor = Math.min(cursor, exitIndex);
+    // Two keyframes for the same element that sit next to each other resolve to the same
+    // timestamp, so the later one silently overwrites the earlier. Append in that case so
+    // the new keyframe still gets a distinct point in the timeline.
+    const isSameElementKeyframe = (entry?: TimelineEntry) => entry?.kind === 'keyframe' && entry.refId === refId;
+    if (isSameElementKeyframe(track[cursor - 1]) || isSameElementKeyframe(track[cursor])) cursor = track.length;
     track.splice(cursor, 0, createKeyframeEntry(graph, refId));
 
     return { document: { ...doc, track }, cursor };
@@ -279,11 +347,11 @@ const isElementPlacementValid = (
     entry: TimelineEntry,
     fixedResources: readonly Id[] = []
 ): boolean => {
-    if (isPauseEntry(entry)) return true;
+    if (isPauseEntry(entry) || isCameraEntry(entry)) return true;
 
     let visible = fixedResources.includes(entry.refId);
     for (const candidate of track) {
-        if (isPauseEntry(candidate)) continue;
+        if (isPauseEntry(candidate) || isCameraEntry(candidate)) continue;
         if (candidate.refId !== entry.refId) continue;
         if (isElementEntry(candidate) && candidate.phase === 'enter') visible = true;
         else {
@@ -341,8 +409,10 @@ interface RawTimelineEntry {
     showAnimation?: unknown;
     x?: unknown;
     y?: unknown;
+    appearance?: unknown;
     position?: unknown;
     duration?: unknown;
+    mode?: unknown;
 }
 
 const normalizeTimelineEntry = (entry?: RawTimelineEntry): TimelineEntry | undefined => {
@@ -359,20 +429,51 @@ const normalizeTimelineEntry = (entry?: RawTimelineEntry): TimelineEntry | undef
         };
     }
 
+    if (entry.kind === 'camera') {
+        const mode: TimelineCameraMode | undefined =
+            entry.mode === 'overview' ? 'overview' : entry.mode === 'focus' ? 'focus' : undefined;
+        if (!mode || typeof entry.duration !== 'number' || !Number.isFinite(entry.duration) || entry.duration <= 0)
+            return undefined;
+        return { id: entry.id, kind: 'camera', mode, duration: entry.duration };
+    }
+
     if (typeof entry.refId !== 'string') return undefined;
 
     if (entry.kind === 'keyframe') {
         if (typeof entry.x !== 'number' || !Number.isFinite(entry.x)) return undefined;
         if (typeof entry.y !== 'number' || !Number.isFinite(entry.y)) return undefined;
-        return { id: entry.id, kind: 'keyframe', refId: entry.refId as NodeId, x: entry.x, y: entry.y };
+        const appearance = normalizeAppearanceSnapshot(entry.appearance);
+        return {
+            id: entry.id,
+            kind: 'keyframe',
+            refId: entry.refId as Id,
+            x: entry.x,
+            y: entry.y,
+            ...(appearance ? { appearance } : {}),
+        };
     }
 
     if (entry.kind === 'node' || entry.kind === 'edge') {
         const phase = entry.phase === 'exit' ? ('exit' as const) : ('enter' as const);
         const showAnimation = entry.showAnimation !== false;
-        return entry.kind === 'node'
-            ? { id: entry.id, kind: 'node', refId: entry.refId as NodeId, phase, showAnimation }
-            : { id: entry.id, kind: 'edge', refId: entry.refId as LineId, phase, showAnimation };
+        const appearance = normalizeAppearanceSnapshot(entry.appearance);
+        const base = {
+            id: entry.id,
+            phase,
+            showAnimation,
+            ...(appearance ? { appearance } : {}),
+        };
+        if (entry.kind === 'node') {
+            const x = typeof entry.x === 'number' && Number.isFinite(entry.x) ? entry.x : undefined;
+            const y = typeof entry.y === 'number' && Number.isFinite(entry.y) ? entry.y : undefined;
+            return {
+                ...base,
+                kind: 'node',
+                refId: entry.refId as NodeId,
+                ...(x !== undefined && y !== undefined ? { x, y } : {}),
+            };
+        }
+        return { ...base, kind: 'edge', refId: entry.refId as LineId };
     }
 
     return undefined;
@@ -423,6 +524,7 @@ export const TIMELINE_DOCUMENT_UPGRADE_COLLECTION: Record<number, (doc: Timeline
                 overlayModules: [...modules, ...getTimelineOverlayModules(doc)],
             };
         },
+        2: doc => ({ ...doc, version: 3 }),
     };
 
 export const upgradeTimelineDocument = (source: TimelineDocumentLike): TimelineDocumentLike => {
@@ -491,6 +593,15 @@ export const normalizeTimelineDocument = (source?: TimelineDocumentLike | null):
                 } else if (normalizedEntry.startTime !== undefined) {
                     normalizedEntry.endTime = Math.max(normalizedEntry.startTime, entry.endTime);
                 }
+                if (
+                    typeof entry.sourceStart === 'number' &&
+                    Number.isFinite(entry.sourceStart) &&
+                    entry.sourceStart >= 0
+                ) {
+                    normalizedEntry.sourceStart = entry.sourceStart;
+                } else {
+                    delete normalizedEntry.sourceStart;
+                }
                 return normalizedEntry;
             });
     }
@@ -554,7 +665,10 @@ export const getTimelineCoverage = (graph: TimelineGraph, doc: TimelineDocument)
 export const getTimelineEntryTitle = (graph: TimelineGraph, entry: TimelineEntry): string => {
     if (entry.kind === 'pause') return entry.position === 'before' ? 'Frame pause before' : 'Frame pause after';
     if (entry.kind === 'keyframe') {
-        return graph.hasNode(entry.refId) ? getNodePrimaryName(graph, entry.refId) : entry.refId;
+        if (graph.hasNode(entry.refId)) return getNodePrimaryName(graph, entry.refId);
+        if (!graph.hasEdge(entry.refId)) return entry.refId;
+        const [source, target] = graph.extremities(entry.refId) as [NodeId, NodeId];
+        return `${getNodePrimaryName(graph, source)} -> ${getNodePrimaryName(graph, target)}`;
     }
 
     if (entry.kind === 'node') {
@@ -570,6 +684,11 @@ export const getTimelineEntryTitle = (graph: TimelineGraph, entry: TimelineEntry
 export const getTimelineEntrySubtitle = (graph: TimelineGraph, entry: TimelineEntry): string => {
     if (entry.kind === 'pause') return `${entry.duration}s`;
     if (entry.kind === 'keyframe') {
+        if (!isNodeTimelineEntry(entry.refId)) {
+            if (!graph.hasEdge(entry.refId)) return 'Missing edge';
+            const attrs = graph.getEdgeAttributes(entry.refId);
+            return `${attrs.style} / ${attrs.type}`;
+        }
         return `${Math.round(entry.x * 100) / 100}, ${Math.round(entry.y * 100) / 100}`;
     }
 
@@ -756,6 +875,8 @@ export const getTimelinePreviewState = (
 
     doc.track.forEach((entry, index) => {
         if (entry.kind === 'keyframe') {
+            // Only node keyframes carry a position; edge keyframes are appearance-only.
+            if (!isNodeTimelineEntry(entry.refId)) return;
             const frames = keyframesByRef.get(entry.refId) ?? [];
             frames.push({ ...entry, index });
             keyframesByRef.set(entry.refId, frames);
@@ -784,13 +905,35 @@ export const findShortestPathByLine = (
     endNode: NodeId,
     themeStr: string
 ): Id[] | null => {
-    const queue: { current: NodeId; path: Id[] }[] = [{ current: startNode, path: [startNode] }];
-    const visited = new Set<NodeId>([startNode]);
+    // Virtual nodes inside a station's footprint count as that station (nearest wins), so the
+    // search may enter or leave a line through them and reports the station instead.
+    const stationRange = getStationRangeMapping(
+        new Map(graph.nodes().map(id => [id, graph.getNodeAttributes(id)] as const))
+    );
+    const resolve = (id: string) => stationRange.get(id) ?? id;
+
+    const queue: { current: NodeId; path: Id[] }[] = [];
+    const visited = new Set<NodeId>();
+    // Seed every node equivalent to the start station; the selected node itself goes first.
+    graph.forEachNode((id, attrs) => {
+        const nodeId = id as NodeId;
+        if (resolve(nodeId) !== resolve(startNode)) return;
+        visited.add(nodeId);
+        if (nodeId === startNode) queue.unshift({ current: nodeId, path: [nodeId] });
+        else queue.push({ current: nodeId, path: [nodeId] });
+    });
 
     while (queue.length > 0) {
         const { current, path } = queue.shift()!;
-        if (current === endNode) {
-            return path;
+        if (resolve(current) === resolve(endNode)) {
+            // Report equivalent virtual nodes as the stations they stand for.
+            const resolved: Id[] = [];
+            for (const id of path) {
+                const next = isNodeTimelineEntry(id) ? (stationRange.get(id) ?? id) : id;
+                if (isNodeTimelineEntry(next) && resolved[resolved.length - 1] === next) continue;
+                resolved.push(next);
+            }
+            return resolved;
         }
 
         graph.forEachEdge(current, (edge, attr, source, target) => {
@@ -811,20 +954,75 @@ export const findShortestPathByLine = (
     return null;
 };
 
-export const insertTimelineEntries = (doc: TimelineDocument, refIds: Id[], index: number): TimelineDocument => {
-    const existingRefs = new Set<Id>([
-        ...(doc.fixedResources ?? []),
-        ...doc.track.filter(isElementEntry).map(entry => entry.refId),
-    ]);
+/**
+ * Elements whose exit/enter insertion at `index` would contradict the existing
+ * animation order. An exit before its entrance (or an entrance after an existing
+ * exit) would never play, so the caller refuses the insertion instead of moving it.
+ */
+export const getTimelineInsertionConflicts = (
+    doc: TimelineDocument,
+    refIds: Id[],
+    index: number,
+    phase: TimelinePhase
+): Id[] => {
+    const insertionIndex = Math.max(0, Math.min(index, doc.track.length));
+    const fixed = new Set(doc.fixedResources ?? []);
+    const conflicts = new Set<Id>();
+    refIds.forEach(refId => {
+        if (fixed.has(refId)) return;
+        const enterIndex = doc.track.findIndex(
+            entry => isElementEntry(entry) && entry.refId === refId && entry.phase === 'enter'
+        );
+        const exitIndex = doc.track.findIndex(
+            entry => isElementEntry(entry) && entry.refId === refId && entry.phase === 'exit'
+        );
+        if (phase === 'exit') {
+            // Only elements that already enter (and do not exit yet) receive an exit.
+            if (enterIndex < 0 || exitIndex >= 0) return;
+            if (enterIndex >= insertionIndex) conflicts.add(refId);
+        } else {
+            if (enterIndex >= 0) return;
+            // A leftover exit would stay in front of the new entrance and never play.
+            if (exitIndex >= 0 && exitIndex < insertionIndex) conflicts.add(refId);
+        }
+    });
+    return [...conflicts];
+};
+
+export const insertTimelineEntries = (
+    doc: TimelineDocument,
+    refIds: Id[],
+    index: number,
+    phase: TimelinePhase = 'enter'
+): TimelineDocument => {
+    const fixed = new Set(doc.fixedResources ?? []);
+    const existingRefs = new Set<Id>(doc.fixedResources ?? []);
+    doc.track.forEach(entry => {
+        if (!isElementEntry(entry)) return;
+        // Per-phase dedupe: an enter insertion skips elements that already enter,
+        // while an exit insertion skips elements that already exit (the enter may stay).
+        if (entry.phase === phase) existingRefs.add(entry.refId);
+    });
     const entries = refIds
         .filter(refId => {
+            if (phase === 'exit') {
+                // Exiting requires a prior enter, mirroring insertTimelineExitEntry.
+                const hasEnter = doc.track.some(
+                    candidate => isElementEntry(candidate) && candidate.refId === refId && candidate.phase === 'enter'
+                );
+                if (!hasEnter || fixed.has(refId)) return false;
+            }
             if (existingRefs.has(refId)) return false;
             existingRefs.add(refId);
             return true;
         })
-        .map(refId => createTimelineEntry(refId));
+        .map(refId => createTimelineEntry(refId, phase));
 
     if (entries.length === 0) return doc;
+
+    // A segment exits in the reverse of the order it entered: the destination
+    // disappears first, then each line retracts back towards the origin.
+    if (phase === 'exit') entries.reverse();
 
     const insertionIndex = Math.max(0, Math.min(index, doc.track.length));
     const track = [...doc.track];

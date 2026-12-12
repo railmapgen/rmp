@@ -35,7 +35,7 @@ import LineExtremitiesSection from './line-extremities-section';
 import NodePositionSection from './node-position-section';
 import { LineSpecificAttributes, NodeSpecificAttributes } from './specific-attrs';
 
-const DetailsPanel = () => {
+const DetailsPanel = ({ side = 'right' }: { side?: 'left' | 'right' }) => {
     const { t } = useTranslation();
     const dispatch = useRootDispatch();
     const graph = React.useRef(window.graph);
@@ -176,7 +176,13 @@ const DetailsPanel = () => {
     };
 
     return (
-        <RmgSidePanel isOpen={isDetailsOpen === 'show'} width={300} header="Dummy header" alwaysOverlay>
+        <RmgSidePanel
+            isOpen={isDetailsOpen === 'show'}
+            width={300}
+            header="Dummy header"
+            alwaysOverlay
+            sx={side === 'left' ? { right: 'unset', left: 0, zIndex: 20 } : undefined}
+        >
             <RmgSidePanelHeader onClose={handleClose}>{t('panel.details.header')}</RmgSidePanelHeader>
             <RmgSidePanelBody>
                 <InfoSection />

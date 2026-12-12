@@ -498,7 +498,10 @@
                 "guangdongIntercityRailway": {
                     "displayName": "广东城际铁路车站",
                     "secondaryNameZh": "中文次要名称",
-                    "secondaryNameEn": "英文次要名称"
+                    "secondaryNameEn": "英文次要名称",
+                    "color": "颜色",
+                    "blue": "蓝色",
+                    "gray": "灰色"
                 },
                 "chongqingRTBasic": {
                     "displayName": "重庆轨道交通基本车站",
@@ -851,7 +854,9 @@
         "lineInfo": {
             "calculating": "正在计算线路信息…",
             "title": "线路信息设置",
-            "help": "修改会自动保存。点击“调整区间”可分离或延长线路，点击 × 可将线路移至待分配区间。",
+            "restoreDefault": "恢复默认",
+            "restoreDefaultConfirm": "将丢弃所有手动编辑的线路信息（名称、日期、区间分配等），并按线路颜色重新计算。确定继续吗？",
+            "help": "点击“修改”编辑线路信息并保存，在修改弹窗内点击“调整区间”可分离或延长线路。点击 × 可将线路移至待分配区间。",
             "lineNumber": "线路编号",
             "openingDate": "开通日期",
             "operator": "运营方",
@@ -899,7 +904,10 @@
             "exportHelp": "信息自动同步自线路信息设置。点击对应线路即可下载地铁线路图生成器配置文件。",
             "downloadLine": "下载线路",
             "unnamed": "未命名线路",
-            "unnamedStation": "未命名车站"
+            "unnamedStation": "未命名车站",
+            "edit": "修改",
+            "editTitle": "修改线路信息",
+            "save": "保存"
         },
         "popoverHeader": "你正在浏览<1>{{environment}}</1>环境！",
         "popoverBody": "我们正在测试最新的地铁线路图绘制器。如果你有任何建议，欢迎在 https://github.com/railmapgen/rmp/issues 上提出。",
@@ -943,6 +951,11 @@
             "insertExitAnimation": "插入当前所选项的退场动画",
             "insertFramePauseBefore": "帧前停顿",
             "insertFramePauseAfter": "帧后停顿",
+            "moveSelectedToCursor": "将选中动画块移到此处",
+            "moveConflict": "无法移动到此位置：会破坏进入/退出与关键帧的先后顺序。",
+            "insertFocus": "聚焦",
+            "insertOverview": "全览",
+            "cameraDisabled": "已停用：不符合全览/聚焦顺序，不占时长",
             "insertLabel": "标注",
             "editLabel": "编辑标注",
             "labelText": "标注文字",
@@ -960,16 +973,22 @@
             "enterPhase": "进入",
             "exitPhase": "退场",
             "showAnimation": "显示动画",
+            "reverseLine": "反转线段",
+            "deleteSelected": "删除所选时间线项目",
             "toggleAnimation": "显示/隐藏动画",
             "deleteEntry": "删除",
             "invertSelection": "反转多选区域顺序",
             "editorPane": "编辑",
             "previewPane": "预览",
-            "keyframeHint": "拖动车站以设置关键帧位置",
+            "keyframeHint": "选中关键帧后拖动节点可设置该帧位置；点击左侧编辑区中同一元素可编辑该帧外观",
             "selectDestNode": "在画布中选择终点车站",
+            "pathChoosePhase": "已找到线路，请选择添加进入动画还是退出动画",
+            "pathPhaseEnter": "进入动画",
+            "pathPhaseExit": "退出动画",
             "noPathFound": "所选颜色在这两站之间没有找到路径。",
             "pathAdded": "成功将 {{count}} 个元素添加进轨道。",
             "pathAlreadyAdded": "此路径中的所有元素都已存在于轨道中。",
+            "pathInsertConflict": "插入位置与动画顺序冲突：进入动画必须早于退出动画。请移动游标后重试。",
             "cursorBefore": "将新增内容插入第 {{position}} 项之前",
             "cursorEnd": "将新增内容插入轨道末尾",
             "empty": "轨道还是空的。先在上方选择元素，再开始构建时间线。",
@@ -1110,7 +1129,15 @@
                     "right": "右对齐"
                 }
             },
-            "labelCaption": "标注：{{caption}}"
+            "labelCaption": "标注：{{caption}}",
+            "audioSourceStart": "素材起点（秒）",
+            "audioSourceStartHint": "从音频素材的该位置开始播放和导出",
+            "keyframeHintEdge": "选中关键帧后，点击左侧编辑区中的同一线段可编辑该帧外观",
+            "playbackLockedByKeyframe": "编辑关键帧时已锁定播放时间",
+            "appearanceEditor": {
+                "structuralChangeIgnored": "外观关键帧仅支持属性修改，已忽略结构变更"
+            },
+            "addAllMissingToFixedResources": "将所有遗漏项加入固定元素"
         },
         "mapToggle": {
             "show": "显示地理地图",
@@ -1181,6 +1208,8 @@
                 "quality": "视频质量",
                 "autoChangeStationType": "自动切换基本车站与换乘车站",
                 "generating": "正在生成视频...",
+                "preparing": "正在准备导出资源...",
+                "preparingHint": "正在渲染画面与字体，请稍候...",
                 "progress": "进度：{{progress}}%",
                 "description": "此功能会导出一个动画视频，展示节点和线路逐步绘制的过程。",
                 "timelineGuide": "视频会按照时间线中设置的顺序依次渲染车站和线路；如果尚未设置时间线，则使用默认顺序。",

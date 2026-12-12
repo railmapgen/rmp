@@ -500,7 +500,10 @@
                 "guangdongIntercityRailway": {
                     "displayName": "広東都市間鉄道駅",
                     "secondaryNameZh": "中国語副名称",
-                    "secondaryNameEn": "英語副名称"
+                    "secondaryNameEn": "英語副名称",
+                    "color": "色",
+                    "blue": "青色",
+                    "gray": "灰色"
                 },
                 "chongqingRTBasic": {
                     "displayName": "重慶軌道交通基本駅",
@@ -853,7 +856,9 @@
         "lineInfo": {
             "calculating": "路線情報を計算しています…",
             "title": "路線情報設定",
-            "help": "変更は自動保存されます。「区間を調整」で路線を分離・延長でき、× で未割り当ての区間へ移せます。",
+            "restoreDefault": "デフォルトに戻す",
+            "restoreDefaultConfirm": "手動で編集した路線情報（名称・日付・区間の割り当てなど）をすべて破棄し、路線の色から再計算します。続行しますか？",
+            "help": "「編集」で路線情報を変更して保存できます。編集ダイアログ内の「区間を調整」で路線を分離・延長でき、× で未割り当ての区間へ移せます。",
             "lineNumber": "路線番号",
             "openingDate": "開業日",
             "operator": "運営会社",
@@ -901,7 +906,10 @@
             "exportHelp": "路線情報設定と自動同期されます。路線を押下して地下鉄路線図生成器設定文書を取得します。",
             "downloadLine": "路線を取得",
             "unnamed": "名称のない路線",
-            "unnamedStation": "名称のない駅"
+            "unnamedStation": "名称のない駅",
+            "edit": "編集",
+            "editTitle": "路線情報を編集",
+            "save": "保存"
         },
         "popoverHeader": "<1>{{environment}}</1> 環境です！",
         "popoverBody": "現在、最新の地下鉄路線図画家を試用中です。ご意見がありましたら、https://github.com/railmapgen/rmp/issues で提案してください。",
@@ -945,6 +953,11 @@
             "insertExitAnimation": "選択項目の退場動画を挿入",
             "insertFramePauseBefore": "駒前停止",
             "insertFramePauseAfter": "駒後停止",
+            "moveSelectedToCursor": "選択したアニメーションブロックをここへ移動",
+            "moveConflict": "ここへ移動できません。進入/退出とキーフレームの順序が崩れます。",
+            "insertFocus": "フォーカス",
+            "insertOverview": "全体表示",
+            "cameraDisabled": "無効：全体表示/フォーカスの順序に合わないため時間を取りません",
             "insertLabel": "注記",
             "editLabel": "注記を編集",
             "labelText": "標記文字",
@@ -962,16 +975,22 @@
             "enterPhase": "登場",
             "exitPhase": "退場",
             "showAnimation": "動画演出を表示",
+            "reverseLine": "線路を反転",
+            "deleteSelected": "選択したタイムライン項目を削除",
             "toggleAnimation": "動画演出の表示/非表示",
             "deleteEntry": "削除",
             "invertSelection": "選択範囲の順序を反転",
             "editorPane": "編集",
             "previewPane": "事前確認",
-            "keyframeHint": "駅を引き移動して基準駒の位置を設定",
+            "keyframeHint": "キーフレームを選択してノードをドラッグすると位置を設定できます。左側の編集エリアで同じ要素をクリックすると、そのフレームの外観を編集できます",
             "selectDestNode": "描画領域で終点駅を選択",
+            "pathChoosePhase": "経路が見つかりました。進入アニメーションか退出アニメーションを選択してください",
+            "pathPhaseEnter": "登場アニメーション",
+            "pathPhaseExit": "退場アニメーション",
             "noPathFound": "選択した色の経路が見つかりません。",
             "pathAdded": "軌道に {{count}} 個の要素を追加しました。",
             "pathAlreadyAdded": "この経路のすべての要素はすでに追加されています。",
+            "pathInsertConflict": "挿入位置がアニメーションの順序と競合しています（進入は退出より前である必要があります）。カーソルを移動して再試行してください。",
             "cursorBefore": "新しい内容を {{position}} 番目の項目の前に挿入",
             "cursorEnd": "新しい内容を軌道の末尾に挿入",
             "empty": "軌道は空です。上で要素を選択して時間軸を作成してください。",
@@ -1112,7 +1131,15 @@
                     "right": "右揃え"
                 }
             },
-            "labelCaption": "注記：{{caption}}"
+            "labelCaption": "注記：{{caption}}",
+            "audioSourceStart": "素材の開始位置（秒）",
+            "audioSourceStartHint": "音声素材のこの位置から再生・書き出しします",
+            "keyframeHintEdge": "キーフレームを選択し、左側の編集エリアで同じ線分をクリックすると、そのフレームの外観を編集できます",
+            "playbackLockedByKeyframe": "キーフレーム編集中は再生時間が固定されます",
+            "appearanceEditor": {
+                "structuralChangeIgnored": "外観キーフレームは属性の変更のみ対応しています。構造の変更は無視されました"
+            },
+            "addAllMissingToFixedResources": "未追加の項目をすべて固定リソースに追加"
         },
         "mapToggle": {
             "show": "地理地図を表示",
@@ -1183,6 +1210,8 @@
                 "quality": "動画品質",
                 "autoChangeStationType": "一般駅と乗換駅を自動的に切り替える",
                 "generating": "動画を生成しています...",
+                "preparing": "書き出しの準備中...",
+                "preparingHint": "素材とフォントを描画しています。しばらくお待ちください...",
                 "progress": "進捗: {{progress}}%",
                 "description": "この機能は、節点と線分が順番に描画される動画を書き出します。",
                 "timelineGuide": "駅と路線は時間軸に設定された順序で描画されます。時間軸が未設定の場合は、既定の順序が使用されます。",

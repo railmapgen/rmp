@@ -34,7 +34,7 @@ import {
     MdZoomOut,
 } from 'react-icons/md';
 import { Id, NodeId } from '../../constants/constants';
-import { isElementEntry, isPauseEntry, TimelineDocument, TimelineEntry } from '../../constants/timeline';
+import { isElementEntry, isPauseEntry, TimelineDocument, TimelineEntry, TimelinePhase } from '../../constants/timeline';
 import type { TimelineGraph } from '../../timeline/timeline-project-context';
 import { useSvgRenderContext } from '../svg-render-context';
 import {
@@ -42,6 +42,7 @@ import {
     getAdjacentLineColors,
     getTimelineEntrySubtitle,
     getTimelineEntryTitle,
+    getTimelineInsertionConflicts,
     insertTimelineEntries,
     insertTimelineEntry,
     moveTimelineEntries,
@@ -67,7 +68,9 @@ interface TimelineTrackPanelProps {
     isCoverageComplete: boolean;
     isMissingHighlightShown: boolean;
     onToggleMissingHighlight: () => void;
+    onAddAllMissingToFixedResources: () => void;
     onSelectEntry: (entry: TimelineEntry) => void;
+    onSelectAudioEntry?: (id?: string) => void;
     onCursorChange: (index: number) => void;
     onDocumentChange: (document: TimelineDocument) => void;
     graph?: TimelineGraph;
@@ -82,6 +85,7 @@ interface TimelineTrackPanelProps {
     readOnly?: boolean;
     onEditOverlayModules?: () => void;
     onEditFixedResources?: () => void;
+    previewLocked?: boolean;
 }
 
 export default function TimelineTrackPanel({
@@ -94,7 +98,9 @@ export default function TimelineTrackPanel({
     isCoverageComplete,
     isMissingHighlightShown,
     onToggleMissingHighlight: onToggleMissingHighlightProp,
+    onAddAllMissingToFixedResources,
     onSelectEntry: onSelectEntryProp,
+    onSelectAudioEntry: onSelectAudioEntryProp,
     onCursorChange: onCursorChangeProp,
     onDocumentChange: onDocumentChangeProp,
     graph: graphProp,
@@ -109,9 +115,11 @@ export default function TimelineTrackPanel({
     readOnly = false,
     onEditOverlayModules,
     onEditFixedResources,
+    previewLocked = false,
 }: TimelineTrackPanelProps) {
     const onToggleMissingHighlight = useEvent(onToggleMissingHighlightProp);
     const onSelectEntry = useEvent(onSelectEntryProp);
+    const onSelectAudioEntry = useEvent((id?: string) => onSelectAudioEntryProp?.(id));
     const onCursorChange = useEvent(onCursorChangeProp);
     const onDocumentChange = useEvent((next: TimelineDocument) => {
         if (!readOnly) onDocumentChangeProp(next);
@@ -136,21 +144,23 @@ export default function TimelineTrackPanel({
     const dragEntryIdsRef = React.useRef<string[]>([]);
     const dragDocumentRef = React.useRef(document);
 
-    const [pathMode, setPathMode] = React.useState<{
-        startNode: NodeId;
-        themeStr: string;
-    } | null>(null);
+    const [pathMode, setPathMode] = React.useState<{ startNode: NodeId; themeStr: string } | null>(null);
+    const [pendingPath, setPendingPath] = React.useState<{ path: Id[]; themeStr: string } | null>(null);
     const [isSettingsOpen, setIsSettingsOpen] = React.useState(false);
     const [isLineInformationOpen, setIsLineInformationOpen] = React.useState(false);
     const [selectedEntryIds, setSelectedEntryIds] = React.useState<Set<string>>(() =>
         selectedEntryId ? new Set([selectedEntryId]) : new Set()
     );
+    const [selectedAudioId, setSelectedAudioId] = React.useState<string>();
 
     React.useEffect(() => {
         setDraftDocument(document);
         dragDocumentRef.current = document;
         setSelectedEntryIds(
             current => new Set([...current].filter(id => document.track.some(entry => entry.id === id)))
+        );
+        setSelectedAudioId(current =>
+            current && document.audioTrack?.some(entry => entry.id === current) ? current : undefined
         );
     }, [document]);
 
@@ -161,6 +171,7 @@ export default function TimelineTrackPanel({
     React.useEffect(() => {
         if (!readOnly) return;
         setPathMode(null);
+        setPendingPath(null);
         setIsSettingsOpen(false);
         setIsLineInformationOpen(false);
         setSelectedEntryIds(new Set());
@@ -185,26 +196,7 @@ export default function TimelineTrackPanel({
             const destNode = selectedId as NodeId;
             const path = findShortestPathByLine(graph, pathMode.startNode, destNode, pathMode.themeStr);
             if (path) {
-                const nextDocument = insertTimelineEntries(draftDocument, path, insertionIndex);
-                const addedCount = nextDocument.track.length - draftDocument.track.length;
-                if (addedCount > 0) {
-                    onCursorChange(Math.min(insertionIndex, draftDocument.track.length) + addedCount);
-                    toast({
-                        title: t('header.timelinePage.pathAdded', { count: addedCount }),
-                        status: 'success',
-                        duration: 3000,
-                        isClosable: true,
-                    });
-                } else {
-                    toast({
-                        title: t('header.timelinePage.pathAlreadyAdded'),
-                        status: 'info',
-                        duration: 3000,
-                        isClosable: true,
-                    });
-                }
-                setDraftDocument(nextDocument);
-                onDocumentChange(nextDocument);
+                setPendingPath({ path, themeStr: pathMode.themeStr });
             } else {
                 toast({
                     title: t('header.timelinePage.noPathFound'),
@@ -215,18 +207,43 @@ export default function TimelineTrackPanel({
             }
             setPathMode(null);
         }
-    }, [
-        readOnly,
-        selectedId,
-        pathMode,
-        draftDocument,
-        graph,
-        insertionIndex,
-        onCursorChange,
-        onDocumentChange,
-        t,
-        toast,
-    ]);
+    }, [readOnly, selectedId, pathMode, graph, t, toast]);
+
+    const handleInsertPendingPath = useEvent((phase: TimelinePhase) => {
+        if (readOnly || !pendingPath) return;
+        const conflicts = getTimelineInsertionConflicts(draftDocument, pendingPath.path, insertionIndex, phase);
+        if (conflicts.length > 0) {
+            // Respect the chosen cursor: refuse instead of silently moving the clips.
+            toast({
+                title: t('header.timelinePage.pathInsertConflict'),
+                status: 'warning',
+                duration: 5000,
+                isClosable: true,
+            });
+            return;
+        }
+        const nextDocument = insertTimelineEntries(draftDocument, pendingPath.path, insertionIndex, phase);
+        const addedCount = nextDocument.track.length - draftDocument.track.length;
+        if (addedCount > 0) {
+            onCursorChange(Math.min(insertionIndex, draftDocument.track.length) + addedCount);
+            toast({
+                title: t('header.timelinePage.pathAdded', { count: addedCount }),
+                status: 'success',
+                duration: 3000,
+                isClosable: true,
+            });
+        } else {
+            toast({
+                title: t('header.timelinePage.pathAlreadyAdded'),
+                status: 'info',
+                duration: 3000,
+                isClosable: true,
+            });
+        }
+        setDraftDocument(nextDocument);
+        onDocumentChange(nextDocument);
+        setPendingPath(null);
+    });
 
     const selectedEntry = React.useMemo((): TimelineEntry | undefined => {
         if (!selectedId) return undefined;
@@ -380,9 +397,9 @@ export default function TimelineTrackPanel({
         }
     });
 
-    const toolbar = React.useMemo(
-        () =>
-            pathMode ? (
+    const toolbar = React.useMemo(() => {
+        if (pendingPath) {
+            return (
                 <Box
                     p={3}
                     bg="blue.50"
@@ -392,240 +409,286 @@ export default function TimelineTrackPanel({
                     _dark={{ bg: 'blue.900', borderColor: 'blue.700' }}
                 >
                     <Flex justify="space-between" align="center" gap={3}>
-                        <Flex align="center" gap={3} flex={1} wrap="wrap">
-                            <Text fontWeight="bold" color="blue.800" _dark={{ color: 'blue.100' }}>
-                                {t('header.timelinePage.selectDestNode')}
-                            </Text>
-                        </Flex>
+                        <Text fontWeight="bold" color="blue.800" _dark={{ color: 'blue.100' }}>
+                            {t('header.timelinePage.pathChoosePhase')}
+                        </Text>
+                        <HStack spacing={1} flexShrink={0}>
+                            {(['enter', 'exit'] as TimelinePhase[]).map(phase => (
+                                <Button
+                                    key={phase}
+                                    size="sm"
+                                    colorScheme="blue"
+                                    onClick={() => handleInsertPendingPath(phase)}
+                                >
+                                    {t(
+                                        phase === 'enter'
+                                            ? 'header.timelinePage.pathPhaseEnter'
+                                            : 'header.timelinePage.pathPhaseExit'
+                                    )}
+                                </Button>
+                            ))}
+                            <Button size="sm" variant="ghost" onClick={() => setPendingPath(null)}>
+                                {t('cancel')}
+                            </Button>
+                        </HStack>
+                    </Flex>
+                </Box>
+            );
+        }
+        if (pathMode) {
+            return (
+                <Box
+                    p={3}
+                    bg="blue.50"
+                    borderWidth="1px"
+                    borderColor="blue.200"
+                    borderRadius="md"
+                    _dark={{ bg: 'blue.900', borderColor: 'blue.700' }}
+                >
+                    <Flex justify="space-between" align="center" gap={3}>
+                        <Text fontWeight="bold" color="blue.800" _dark={{ color: 'blue.100' }}>
+                            {t('header.timelinePage.selectDestNode')}
+                        </Text>
                         <Button size="sm" variant="ghost" onClick={() => setPathMode(null)}>
                             {t('cancel')}
                         </Button>
                     </Flex>
                 </Box>
-            ) : (
-                <Flex justify="space-between" align="center" wrap="wrap" gap={3} position="relative" flexShrink={0}>
-                    <VStack
-                        align="start"
-                        spacing={1}
-                        flex={1}
-                        minW={0}
-                        sx={{ [NARROW_SCREEN_QUERY]: { flexBasis: '100%' } }}
-                    >
-                        <HStack spacing={2}>
-                            <Text fontSize="sm" fontWeight="bold">
-                                {t('header.timelinePage.trackTitle')}
-                            </Text>
-                            <Badge>{draftDocument.track.length}</Badge>
-                            <Text fontSize="xs" color="blue.600" noOfLines={1}>
-                                {insertionLabel}
-                            </Text>
-                        </HStack>
-                        {hasSelectedEntry ? (
-                            <Text fontSize="xs" color="gray.500" noOfLines={1} w="full">
-                                {getTimelineEntryTitle(graph, selectedEntry)}
-                                {' · '}
-                                {getTimelineEntrySubtitle(graph, selectedEntry)}
-                            </Text>
-                        ) : (
-                            <Text fontSize="xs" color="gray.500" noOfLines={1} w="full">
-                                {t('header.timelinePage.selectHint')}
-                            </Text>
-                        )}
-                        {isCoverageComplete ? (
-                            <Text fontSize="xs" color="green.600" noOfLines={1} w="full">
-                                {t('header.timelinePage.coverageComplete')}
-                            </Text>
-                        ) : (
-                            <HStack spacing={2} wrap="wrap" w="full">
-                                <Text fontSize="xs" color="orange.600" noOfLines={1}>
-                                    {t('header.timelinePage.missingCoverage', {
-                                        nodeCount: missingNodeCount,
-                                        edgeCount: missingEdgeCount,
-                                    })}
-                                </Text>
-                                <Button
-                                    size="xs"
-                                    variant="link"
-                                    colorScheme="orange"
-                                    onClick={onToggleMissingHighlight}
-                                >
-                                    {isMissingHighlightShown
-                                        ? t('header.timelinePage.clearMissingHighlight')
-                                        : t('header.timelinePage.highlightMissing')}
-                                </Button>
-                            </HStack>
-                        )}
-                    </VStack>
-                    <HStack
-                        spacing={1}
-                        position="absolute"
-                        left="50%"
-                        transform="translateX(-50%)"
-                        sx={{
-                            [NARROW_SCREEN_QUERY]: {
-                                position: 'static',
-                                transform: 'none',
-                                flex: 1,
-                                justifyContent: 'center',
-                            },
-                        }}
-                        aria-label={t('header.timelinePage.playbackControls')}
-                    >
-                        <IconButton
-                            size="md"
-                            variant="ghost"
-                            aria-label={t('header.timelinePage.previousFrame')}
-                            icon={<MdSkipPrevious size="1.5em" />}
-                            isDisabled={insertionIndex <= 0}
-                            onClick={() => onCursorChange(insertionIndex - 1)}
-                        />
-                        <IconButton
-                            size="md"
-                            variant="solid"
-                            colorScheme="purple"
-                            aria-label={
-                                isPlaying ? t('header.timelinePage.pausePreview') : t('header.timelinePage.playPreview')
-                            }
-                            icon={isPlaying ? <MdPause size="1.5em" /> : <MdPlayArrow size="1.5em" />}
-                            isDisabled={!timing?.duration}
-                            onClick={onTogglePlayback}
-                        />
-                        <IconButton
-                            size="md"
-                            variant="ghost"
-                            aria-label={t('header.timelinePage.settings.title')}
-                            icon={<MdSettings size="1.3em" />}
-                            isDisabled={readOnly}
-                            onClick={() => setIsSettingsOpen(true)}
-                        />
-                        <IconButton
-                            size="md"
-                            variant="ghost"
-                            aria-label={t('header.timelinePage.nextFrame')}
-                            icon={<MdSkipNext size="1.5em" />}
-                            isDisabled={insertionIndex >= draftDocument.track.length}
-                            onClick={() => onCursorChange(insertionIndex + 1)}
-                        />
+            );
+        }
+        return (
+            <Flex justify="space-between" align="center" wrap="wrap" gap={3} position="relative" flexShrink={0}>
+                <VStack
+                    align="start"
+                    spacing={1}
+                    flex={1}
+                    minW={0}
+                    sx={{ [NARROW_SCREEN_QUERY]: { flexBasis: '100%' } }}
+                >
+                    <HStack spacing={2}>
+                        <Text fontSize="sm" fontWeight="bold">
+                            {t('header.timelinePage.trackTitle')}
+                        </Text>
+                        <Badge>{draftDocument.track.length}</Badge>
+                        <Text fontSize="xs" color="blue.600" noOfLines={1}>
+                            {insertionLabel}
+                        </Text>
                     </HStack>
-
-                    <HStack flexShrink={0} spacing={3} wrap="wrap" justify="flex-end">
-                        {!readOnly && selectedEntry?.kind === 'node' && adjacentLineColors.length > 0 && (
-                            <HStack
-                                spacing={2}
-                                wrap="wrap"
-                                align="center"
-                                px={3}
-                                py={2}
-                                bg="blue.50"
-                                borderWidth="1px"
-                                borderColor="blue.200"
-                                borderRadius="md"
-                                _dark={{ bg: 'blue.900', borderColor: 'blue.700' }}
-                            >
-                                <Badge
-                                    colorScheme="blue"
-                                    variant="solid"
-                                    borderRadius="md"
-                                    px={2}
-                                    py={1}
-                                    display="inline-flex"
-                                    alignItems="center"
-                                    gap={1}
-                                    textTransform="none"
-                                >
-                                    <MdAltRoute />
-                                    {t('header.timelinePage.addPathByColor')}
-                                </Badge>
-                                {adjacentLineColors.map(info => {
-                                    const isMultiColor = info.color.length > 1;
-                                    const bg = isMultiColor
-                                        ? `linear-gradient(135deg, ${info.color
-                                              .map(
-                                                  (c, i, arr) =>
-                                                      `${c} ${(i * 100) / arr.length}%, ${c} ${((i + 1) * 100) / arr.length}%`
-                                              )
-                                              .join(', ')})`
-                                        : info.color[0];
-                                    const textColor = isMultiColor
-                                        ? 'white'
-                                        : info.color[0] === '#ffffff'
-                                          ? 'black'
-                                          : 'white';
-                                    const borderWidth = !isMultiColor && info.color[0] === '#ffffff' ? '1px' : '0';
-
-                                    return (
-                                        <Button
-                                            key={info.themeStr}
-                                            size="sm"
-                                            bg={bg}
-                                            color={textColor}
-                                            borderWidth={borderWidth}
-                                            borderColor="gray.300"
-                                            _dark={{ borderColor: 'gray.600' }}
-                                            _hover={{ bg, filter: 'brightness(0.9)' }}
-                                            onClick={() =>
-                                                setPathMode({
-                                                    startNode: selectedEntry.refId as NodeId,
-                                                    themeStr: info.themeStr,
-                                                })
-                                            }
-                                        >
-                                            {info.label || '\u00A0\u00A0\u00A0\u00A0'}
-                                        </Button>
-                                    );
+                    {hasSelectedEntry ? (
+                        <Text fontSize="xs" color="gray.500" noOfLines={1} w="full">
+                            {getTimelineEntryTitle(graph, selectedEntry)}
+                            {' · '}
+                            {getTimelineEntrySubtitle(graph, selectedEntry)}
+                        </Text>
+                    ) : (
+                        <Text fontSize="xs" color="gray.500" noOfLines={1} w="full">
+                            {t('header.timelinePage.selectHint')}
+                        </Text>
+                    )}
+                    {isCoverageComplete ? (
+                        <Text fontSize="xs" color="green.600" noOfLines={1} w="full">
+                            {t('header.timelinePage.coverageComplete')}
+                        </Text>
+                    ) : (
+                        <HStack spacing={2} wrap="wrap" w="full">
+                            <Text fontSize="xs" color="orange.600" noOfLines={1}>
+                                {t('header.timelinePage.missingCoverage', {
+                                    nodeCount: missingNodeCount,
+                                    edgeCount: missingEdgeCount,
                                 })}
-                            </HStack>
-                        )}
-                        <Tooltip
-                            label={
+                            </Text>
+                            <Button size="xs" variant="link" colorScheme="orange" onClick={onToggleMissingHighlight}>
+                                {isMissingHighlightShown
+                                    ? t('header.timelinePage.clearMissingHighlight')
+                                    : t('header.timelinePage.highlightMissing')}
+                            </Button>
+                            <Button
+                                size="xs"
+                                variant="link"
+                                colorScheme="orange"
+                                isDisabled={readOnly}
+                                onClick={onAddAllMissingToFixedResources}
+                            >
+                                {t('header.timelinePage.addAllMissingToFixedResources')}
+                            </Button>
+                        </HStack>
+                    )}
+                </VStack>
+                <HStack
+                    spacing={1}
+                    position="absolute"
+                    left="50%"
+                    transform="translateX(-50%)"
+                    sx={{
+                        [NARROW_SCREEN_QUERY]: {
+                            position: 'static',
+                            transform: 'none',
+                            flex: 1,
+                            justifyContent: 'center',
+                        },
+                    }}
+                    aria-label={t('header.timelinePage.playbackControls')}
+                >
+                    <IconButton
+                        size="md"
+                        variant="ghost"
+                        aria-label={t('header.timelinePage.previousFrame')}
+                        icon={<MdSkipPrevious size="1.5em" />}
+                        isDisabled={insertionIndex <= 0}
+                        onClick={() => onCursorChange(insertionIndex - 1)}
+                    />
+                    <IconButton
+                        size="md"
+                        variant="solid"
+                        colorScheme="purple"
+                        aria-label={
+                            previewLocked
+                                ? t('header.timelinePage.playbackLockedByKeyframe')
+                                : isPlaying
+                                  ? t('header.timelinePage.pausePreview')
+                                  : t('header.timelinePage.playPreview')
+                        }
+                        icon={isPlaying ? <MdPause size="1.5em" /> : <MdPlayArrow size="1.5em" />}
+                        isDisabled={previewLocked || !timing?.duration}
+                        onClick={onTogglePlayback}
+                    />
+                    <IconButton
+                        size="md"
+                        variant="ghost"
+                        aria-label={t('header.timelinePage.settings.title')}
+                        icon={<MdSettings size="1.3em" />}
+                        isDisabled={readOnly}
+                        onClick={() => setIsSettingsOpen(true)}
+                    />
+                    <IconButton
+                        size="md"
+                        variant="ghost"
+                        aria-label={t('header.timelinePage.nextFrame')}
+                        icon={<MdSkipNext size="1.5em" />}
+                        isDisabled={insertionIndex >= draftDocument.track.length}
+                        onClick={() => onCursorChange(insertionIndex + 1)}
+                    />
+                </HStack>
+
+                <HStack flexShrink={0} spacing={3} wrap="wrap" justify="flex-end">
+                    {!readOnly && selectedEntry?.kind === 'node' && adjacentLineColors.length > 0 && (
+                        <HStack
+                            spacing={2}
+                            wrap="wrap"
+                            align="center"
+                            px={3}
+                            py={2}
+                            bg="blue.50"
+                            borderWidth="1px"
+                            borderColor="blue.200"
+                            borderRadius="md"
+                            _dark={{ bg: 'blue.900', borderColor: 'blue.700' }}
+                        >
+                            <Badge
+                                colorScheme="blue"
+                                variant="solid"
+                                borderRadius="md"
+                                px={2}
+                                py={1}
+                                display="inline-flex"
+                                alignItems="center"
+                                gap={1}
+                                textTransform="none"
+                            >
+                                <MdAltRoute />
+                                {t('header.timelinePage.addPathByColor')}
+                            </Badge>
+                            {adjacentLineColors.map(info => {
+                                const isMultiColor = info.color.length > 1;
+                                const bg = isMultiColor
+                                    ? `linear-gradient(135deg, ${info.color
+                                          .map(
+                                              (c, i, arr) =>
+                                                  `${c} ${(i * 100) / arr.length}%, ${c} ${((i + 1) * 100) / arr.length}%`
+                                          )
+                                          .join(', ')})`
+                                    : info.color[0];
+                                const textColor = isMultiColor
+                                    ? 'white'
+                                    : info.color[0] === '#ffffff'
+                                      ? 'black'
+                                      : 'white';
+                                const borderWidth = !isMultiColor && info.color[0] === '#ffffff' ? '1px' : '0';
+
+                                return (
+                                    <Button
+                                        key={info.themeStr}
+                                        size="sm"
+                                        bg={bg}
+                                        color={textColor}
+                                        borderWidth={borderWidth}
+                                        borderColor="gray.300"
+                                        _dark={{ borderColor: 'gray.600' }}
+                                        _hover={{ bg, filter: 'brightness(0.9)' }}
+                                        onClick={() =>
+                                            setPathMode({
+                                                startNode: selectedEntry.refId as NodeId,
+                                                themeStr: info.themeStr,
+                                            })
+                                        }
+                                    >
+                                        {info.label || '\u00A0\u00A0\u00A0\u00A0'}
+                                    </Button>
+                                );
+                            })}
+                        </HStack>
+                    )}
+                    <Tooltip
+                        label={
+                            isDuplicate ? t('header.timelinePage.alreadyAdded') : t('header.timelinePage.addSelected')
+                        }
+                        hasArrow
+                    >
+                        <IconButton
+                            aria-label={
                                 isDuplicate
                                     ? t('header.timelinePage.alreadyAdded')
                                     : t('header.timelinePage.addSelected')
                             }
-                            hasArrow
-                        >
-                            <IconButton
-                                aria-label={
-                                    isDuplicate
-                                        ? t('header.timelinePage.alreadyAdded')
-                                        : t('header.timelinePage.addSelected')
-                                }
-                                variant="outline"
-                                size="lg"
-                                icon={<MdAdd />}
-                                colorScheme="blue"
-                                onClick={handleAddSelected}
-                                isDisabled={readOnly || !hasSelectedEntry || isDuplicate}
-                            />
-                        </Tooltip>
-                    </HStack>
-                </Flex>
-            ),
-        [
-            pathMode,
-            draftDocument.track.length,
-            insertionLabel,
-            hasSelectedEntry,
-            selectedEntry,
-            graph,
-            renderContext.graphRefresh,
-            isCoverageComplete,
-            missingNodeCount,
-            missingEdgeCount,
-            isMissingHighlightShown,
-            isPlaying,
-            timing?.duration,
-            insertionIndex,
-            adjacentLineColors,
-            isDuplicate,
-            t,
-            onToggleMissingHighlight,
-            onCursorChange,
-            onTogglePlayback,
-            handleAddSelected,
-            readOnly,
-        ]
-    );
+                            variant="outline"
+                            size="lg"
+                            icon={<MdAdd />}
+                            colorScheme="blue"
+                            onClick={handleAddSelected}
+                            isDisabled={readOnly || !hasSelectedEntry || isDuplicate}
+                        />
+                    </Tooltip>
+                </HStack>
+            </Flex>
+        );
+    }, [
+        pendingPath,
+        handleInsertPendingPath,
+        pathMode,
+        draftDocument.track.length,
+        insertionLabel,
+        hasSelectedEntry,
+        selectedEntry,
+        graph,
+        renderContext.graphRefresh,
+        isCoverageComplete,
+        missingNodeCount,
+        missingEdgeCount,
+        isMissingHighlightShown,
+        isPlaying,
+        timing?.duration,
+        insertionIndex,
+        adjacentLineColors,
+        isDuplicate,
+        t,
+        onToggleMissingHighlight,
+        onAddAllMissingToFixedResources,
+        onCursorChange,
+        onTogglePlayback,
+        handleAddSelected,
+        readOnly,
+        previewLocked,
+    ]);
 
     return (
         <Flex direction="column" height="100%" p={3} gap={3}>
@@ -641,7 +704,7 @@ export default function TimelineTrackPanel({
                     min={0}
                     max={timing?.duration || 1}
                     step={0.01}
-                    isDisabled={!timing?.duration}
+                    isDisabled={previewLocked || !timing?.duration}
                     onChange={onSeek}
                     colorScheme="purple"
                 >
@@ -757,11 +820,22 @@ export default function TimelineTrackPanel({
                         insertionIndex={insertionIndex}
                         cardWidth={cardWidth}
                         onSelectEntry={entry => {
+                            setSelectedAudioId(undefined);
                             setSelectedEntryIds(new Set([entry.id]));
                             onSelectEntry(entry);
                         }}
                         selectedEntryIds={selectedEntryIds}
-                        onSelectionChange={ids => setSelectedEntryIds(new Set(ids))}
+                        onSelectionChange={ids => {
+                            setSelectedAudioId(undefined);
+                            setSelectedEntryIds(new Set(ids));
+                        }}
+                        selectedAudioId={selectedAudioId}
+                        onSelectAudio={id => {
+                            setSelectedAudioId(id);
+                            if (id) setSelectedEntryIds(new Set());
+                            onSelectAudioEntry(id);
+                        }}
+                        previewLocked={previewLocked}
                         onToggleAnimation={handleToggleAnimation}
                         onPauseDurationChange={handlePauseDurationChange}
                         onInsertionIndexChange={onCursorChange}
@@ -778,7 +852,7 @@ export default function TimelineTrackPanel({
                         }}
                         timing={timing}
                         playbackTime={playbackTime}
-                        onSeek={onSeek}
+                        onSeek={previewLocked ? undefined : onSeek}
                     />
                 ) : (
                     <Flex height="100%" align="center" justify="center" color="gray.500">

@@ -266,9 +266,10 @@ export const reconcileTimelineAfterRmpSync = (timeline: TimelineDocument, graph:
         timeline,
         entry =>
             entry.kind === 'pause' ||
+            entry.kind === 'camera' ||
             (entry.kind === 'node' && graph.hasNode(entry.refId)) ||
             (entry.kind === 'edge' && graph.hasEdge(entry.refId)) ||
-            (entry.kind === 'keyframe' && graph.hasNode(entry.refId))
+            (entry.kind === 'keyframe' && (graph.hasNode(entry.refId) || graph.hasEdge(entry.refId)))
     );
     return setTimelineFixedResources(
         reconciled,

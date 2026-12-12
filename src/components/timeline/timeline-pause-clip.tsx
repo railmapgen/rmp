@@ -49,7 +49,6 @@ export default function TimelinePauseClip({
             borderRadius="md"
             borderColor={isSelected ? 'purple.500' : 'chakra-border-color'}
             bg={isSelected ? 'purple.50' : 'chakra-body-bg'}
-            boxShadow={isSelected ? 'md' : 'sm'}
             cursor="pointer"
             position="relative"
             overflow="hidden"

@@ -498,7 +498,10 @@
                 "guangdongIntercityRailway": {
                     "displayName": "廣東城際鐵路車站",
                     "secondaryNameZh": "中文次要名稱",
-                    "secondaryNameEn": "英文次要名稱"
+                    "secondaryNameEn": "英文次要名稱",
+                    "color": "顏色",
+                    "blue": "藍色",
+                    "gray": "灰色"
                 },
                 "chongqingRTBasic": {
                     "displayName": "重慶軌道交通基本車站",
@@ -851,7 +854,9 @@
         "lineInfo": {
             "calculating": "正在計算路綫資訊…",
             "title": "路綫資訊設定",
-            "help": "修改會自動儲存。點擊「調整區間」可分離或延長路綫，點擊 × 可將路綫移至待分配區間。",
+            "restoreDefault": "恢復預設",
+            "restoreDefaultConfirm": "將丟棄所有手動編輯的路線資訊（名稱、日期、區間分配等），並按路線顏色重新計算。確定繼續嗎？",
+            "help": "點擊「修改」編輯路線資訊並儲存，在修改彈窗內點擊「調整區間」可分離或延長路線。點擊 × 可將路線移至待分配區間。",
             "lineNumber": "路綫編號",
             "openingDate": "通車日期",
             "operator": "營運方",
@@ -899,7 +904,10 @@
             "exportHelp": "資訊自動同步自路綫資訊設定。點擊對應路綫即可下載地鐵路綫圖產生器設定檔。",
             "downloadLine": "下載路綫",
             "unnamed": "未命名路綫",
-            "unnamedStation": "未命名車站"
+            "unnamedStation": "未命名車站",
+            "edit": "修改",
+            "editTitle": "修改路線資訊",
+            "save": "儲存"
         },
         "popoverHeader": "你正在瀏覽<1>{{environment}}</1>環境！",
         "popoverBody": "我們正在測試最新的地鐵路綫圖繪製器。如果你有任何建議，歡迎在 https://github.com/railmapgen/rmp/issues 上提出。",
@@ -943,6 +951,11 @@
             "insertExitAnimation": "插入目前所選項目的退場動畫",
             "insertFramePauseBefore": "幀前停頓",
             "insertFramePauseAfter": "幀後停頓",
+            "moveSelectedToCursor": "將選中動畫區塊移到此處",
+            "moveConflict": "無法移到此位置：會破壞進入/退出與關鍵幀的先後順序。",
+            "insertFocus": "聚焦",
+            "insertOverview": "全覽",
+            "cameraDisabled": "已停用：不符合全覽/聚焦順序，不佔時長",
             "insertLabel": "標註",
             "editLabel": "編輯標註",
             "labelText": "標註文字",
@@ -960,16 +973,22 @@
             "enterPhase": "進入",
             "exitPhase": "退場",
             "showAnimation": "顯示動畫",
+            "reverseLine": "反轉線段",
+            "deleteSelected": "刪除所選時間線項目",
             "toggleAnimation": "顯示/隱藏動畫",
             "deleteEntry": "刪除",
             "invertSelection": "反轉多選區域順序",
             "editorPane": "編輯",
             "previewPane": "預覽",
-            "keyframeHint": "拖曳車站以設定關鍵幀位置",
+            "keyframeHint": "選中關鍵幀後拖動節點可設定該幀位置；點擊左側編輯區中同一元素可編輯該幀外觀",
             "selectDestNode": "在畫布中選擇終點車站",
+            "pathChoosePhase": "已找到路線，請選擇加入進場動畫還是出場動畫",
+            "pathPhaseEnter": "進入動畫",
+            "pathPhaseExit": "退出動畫",
             "noPathFound": "所選顏色在這兩站之間沒有找到路徑。",
             "pathAdded": "成功將 {{count}} 個元素新增至軌道。",
             "pathAlreadyAdded": "此路徑中的所有元素都已存在於軌道中。",
+            "pathInsertConflict": "插入位置與動畫順序衝突：進入動畫必須早於退出動畫。請移動游標後重試。",
             "cursorBefore": "將新增內容插入第 {{position}} 項之前",
             "cursorEnd": "將新增內容插入軌道末尾",
             "empty": "軌道仍是空的。先在上方選擇元素，再開始建立時間線。",
@@ -1110,7 +1129,15 @@
                     "right": "靠右對齊"
                 }
             },
-            "labelCaption": "標註：{{caption}}"
+            "labelCaption": "標註：{{caption}}",
+            "audioSourceStart": "素材起點（秒）",
+            "audioSourceStartHint": "從音訊素材的該位置開始播放和匯出",
+            "keyframeHintEdge": "選中關鍵幀後，點擊左側編輯區中的同一線段可編輯該幀外觀",
+            "playbackLockedByKeyframe": "編輯關鍵幀時已鎖定播放時間",
+            "appearanceEditor": {
+                "structuralChangeIgnored": "外觀關鍵幀僅支援屬性修改，已忽略結構變更"
+            },
+            "addAllMissingToFixedResources": "將所有遺漏項加入固定元素"
         },
         "mapToggle": {
             "show": "顯示地理地圖",
@@ -1181,6 +1208,8 @@
                 "quality": "影片品質",
                 "autoChangeStationType": "自動切換基本車站與轉乘車站",
                 "generating": "正在產生影片...",
+                "preparing": "正在準備匯出資源...",
+                "preparingHint": "正在算繪畫面與字型，請稍候...",
                 "progress": "進度：{{progress}}%",
                 "description": "此功能會匯出一段動畫影片，展示節點和路綫逐步繪製的過程。",
                 "timelineGuide": "影片會按照時間線中設定的順序依次渲染車站和路綫；如果尚未設定時間線，則使用預設順序。",
