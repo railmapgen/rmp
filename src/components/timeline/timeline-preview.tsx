@@ -164,6 +164,14 @@ export default function TimelinePreview({
 
     React.useEffect(() => {
         const preparationController = new AbortController();
+        // A renderer whose resource/font preparation never settles would leave the
+        // loading spinner up forever. Surface a retryable error instead.
+        const preparationTimeout = window.setTimeout(() => {
+            if (cancelled || renderer) return;
+            preparationController.abort();
+            setError(t('header.timelinePage.previewTimeout'));
+            setLoading(false);
+        }, 45000);
         let cancelled = false;
         let pending = false;
         let forcePending = false;
@@ -270,6 +278,7 @@ export default function TimelinePreview({
             void renderLatest(true);
         };
         if (visualDocument.track.length === 0 && !visualDocument.fixedResources?.length) {
+            window.clearTimeout(preparationTimeout);
             containerRef.current?.replaceChildren();
             setLoading(false);
             onTimingChange({ duration: 0, cursorTimes: [0] });
@@ -294,6 +303,7 @@ export default function TimelinePreview({
             preparationController.signal
         )
             .then(prepared => {
+                window.clearTimeout(preparationTimeout);
                 renderer = prepared;
                 if (cancelled) {
                     prepared.dispose();
@@ -308,12 +318,14 @@ export default function TimelinePreview({
                 void renderLatest();
             })
             .catch(cause => {
+                window.clearTimeout(preparationTimeout);
                 if (!cancelled) {
                     setError(cause instanceof Error ? cause.message : String(cause));
                     setLoading(false);
                 }
             });
         return () => {
+            window.clearTimeout(preparationTimeout);
             cancelled = true;
             preparationController.abort();
             unsubscribeLayout?.();

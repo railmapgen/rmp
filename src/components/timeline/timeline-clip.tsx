@@ -2,7 +2,7 @@ import { Badge, Box, CloseButton, Flex, IconButton, Text, Tooltip, VStack } from
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { MultiDirectedGraph } from 'graphology';
-import { MdAnimation } from 'react-icons/md';
+import { MdAnimation, MdCallMerge } from 'react-icons/md';
 import { EdgeAttributes, GraphAttributes, NodeAttributes } from '../../constants/constants';
 import { TimelineElementEntry } from '../../constants/timeline';
 import { getTimelineEntryAccent, getTimelineEntrySubtitle, getTimelineEntryTitle } from '../../util/timeline';
@@ -15,6 +15,9 @@ interface TimelineClipProps {
     cardWidth?: number;
     onSelect: () => void;
     onToggleAnimation: () => void;
+    /** Whether the entry may join the previous entry's start time (previous card is an element). */
+    canToggleParallel?: boolean;
+    onToggleParallel: () => void;
     onRemove: () => void;
     onPointerDown?: (event: React.PointerEvent<HTMLElement>) => void;
     onContextMenu: (e: React.MouseEvent) => void;
@@ -28,6 +31,8 @@ export default function TimelineClip({
     cardWidth = TIMELINE_CLIP_WIDTH,
     onSelect,
     onToggleAnimation,
+    canToggleParallel = false,
+    onToggleParallel,
     onRemove,
     onPointerDown,
     onContextMenu,
@@ -54,10 +59,11 @@ export default function TimelineClip({
             flexShrink={0}
             px={cardWidth < 80 ? 1.5 : cardWidth < 100 ? 2 : 3}
             py={cardWidth < 80 ? 1 : cardWidth < 100 ? 1.5 : 2}
-            borderWidth="1px"
+            borderWidth={isSelected ? '2px' : '1px'}
             borderRadius="md"
             borderColor={isSelected ? borderColor : 'chakra-border-color'}
             bg={isSelected ? 'blackAlpha.50' : 'chakra-body-bg'}
+            boxShadow={isSelected ? `0 0 0 2px ${borderColor}` : undefined}
             cursor="pointer"
             position="relative"
             _hover={{ borderColor: borderColor }}
@@ -160,6 +166,35 @@ export default function TimelineClip({
                             }}
                         />
                     </Tooltip>
+                    {(entry.kind === 'edge' || (entry.kind === 'node' && entry.refId.startsWith('stn_'))) && (
+                        <Tooltip
+                            label={t(
+                                canToggleParallel
+                                    ? 'header.timelinePage.withPrevious'
+                                    : 'header.timelinePage.withPreviousDisabled'
+                            )}
+                            hasArrow
+                        >
+                            <IconButton
+                                isDisabled={readOnly || !canToggleParallel}
+                                aria-label={t('header.timelinePage.withPrevious')}
+                                aria-pressed={entry.withPrevious === true}
+                                icon={<MdCallMerge />}
+                                size="xs"
+                                minW="auto"
+                                h={cardWidth < 100 ? '16px' : '20px'}
+                                w={cardWidth < 100 ? '16px' : '20px'}
+                                fontSize={cardWidth < 100 ? '11px' : '14px'}
+                                variant="ghost"
+                                color={entry.withPrevious ? 'teal.500' : 'gray.500'}
+                                opacity={entry.withPrevious ? 1 : 0.55}
+                                onClick={e => {
+                                    e.stopPropagation();
+                                    onToggleParallel();
+                                }}
+                            />
+                        </Tooltip>
+                    )}
                 </Flex>
                 <Text
                     fontSize={cardWidth < 90 ? '11px' : cardWidth < 120 ? '12px' : '13px'}

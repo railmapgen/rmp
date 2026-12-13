@@ -22,6 +22,7 @@ import {
     MdAudiotrack,
     MdDelete,
     MdDriveFileMove,
+    MdCallMerge,
     MdLabel,
     MdSwapHoriz,
     MdZoomOutMap,
@@ -29,7 +30,7 @@ import {
 import { MultiDirectedGraph } from 'graphology';
 import { nanoid } from 'nanoid';
 import { Id, LineId, NodeId } from '../../constants/constants';
-import { isElementEntry } from '../../constants/timeline';
+import { canJoinParallelGroup, isElementEntry } from '../../constants/timeline';
 import { useTimelineProjectContext } from '../../timeline/timeline-project-context';
 import { TimelineProjectGraph } from '../../timeline/timeline-project';
 import {
@@ -176,6 +177,26 @@ export default function TimelineActions({ compact = false }: TimelineActionsProp
         dispatch(setCursor(insertAt));
     };
 
+    const canToggleParallel =
+        selectedTimelineItem?.kind === 'track' &&
+        canJoinParallelGroup(selectedTimelineItem.entry, timeline.track[selectedTrackIndex - 1]);
+    const withPreviousActive =
+        selectedTimelineItem?.kind === 'track' &&
+        isElementEntry(selectedTimelineItem.entry) &&
+        selectedTimelineItem.entry.withPrevious === true;
+    const handleToggleParallel = () => {
+        if (editingRef.current || !selectedTimelineId || selectedTrackIndex < 0) return;
+        dispatch(
+            replaceTimeline({
+                ...timeline,
+                track: timeline.track.map(entry =>
+                    entry.id === selectedTimelineId && isElementEntry(entry)
+                        ? { ...entry, withPrevious: entry.withPrevious !== true }
+                        : entry
+                ),
+            })
+        );
+    };
     const handleDeleteSelected = () => {
         if (editingRef.current || !selectedTimelineId) return;
         if (selectedTimelineItem?.kind === 'audio') {
@@ -460,6 +481,24 @@ export default function TimelineActions({ compact = false }: TimelineActionsProp
                                     }}
                                 >
                                     {t('header.timelinePage.showAnimation')}
+                                </Button>
+                                <Button
+                                    size="sm"
+                                    justifyContent="flex-start"
+                                    variant="ghost"
+                                    fontWeight="normal"
+                                    leftIcon={<MdCallMerge />}
+                                    isDisabled={!canToggleParallel}
+                                    onClick={() => {
+                                        editMenu.onClose();
+                                        handleToggleParallel();
+                                    }}
+                                >
+                                    {t(
+                                        withPreviousActive
+                                            ? 'header.timelinePage.disableWithNext'
+                                            : 'header.timelinePage.enableWithNext'
+                                    )}
                                 </Button>
                                 <Button
                                     size="sm"

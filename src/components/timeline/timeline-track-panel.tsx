@@ -34,7 +34,14 @@ import {
     MdZoomOut,
 } from 'react-icons/md';
 import { Id, NodeId } from '../../constants/constants';
-import { isElementEntry, isPauseEntry, TimelineDocument, TimelineEntry, TimelinePhase } from '../../constants/timeline';
+import {
+    isElementEntry,
+    isPauseEntry,
+    canJoinParallelGroup,
+    TimelineDocument,
+    TimelineEntry,
+    TimelinePhase,
+} from '../../constants/timeline';
 import type { TimelineGraph } from '../../timeline/timeline-project-context';
 import { useSvgRenderContext } from '../svg-render-context';
 import {
@@ -317,6 +324,24 @@ export default function TimelineTrackPanel({
                 entryIds.has(entry.id) && isElementEntry(entry)
                     ? { ...entry, showAnimation: !entry.showAnimation }
                     : entry
+            ),
+        };
+        setDraftDocument(nextDocument);
+        onDocumentChange(nextDocument);
+    });
+    const handleToggleParallel = useEvent((entryId: string) => {
+        if (readOnly) return;
+        const index = draftDocument.track.findIndex(entry => entry.id === entryId);
+        if (index < 0) return;
+        // A station may follow any element; a line block may only follow
+        // another line block.
+        const entry = draftDocument.track[index];
+        const previous = draftDocument.track[index - 1];
+        if (!canJoinParallelGroup(entry, previous)) return;
+        const nextDocument: TimelineDocument = {
+            ...draftDocument,
+            track: draftDocument.track.map(candidate =>
+                candidate.id === entryId ? { ...candidate, withPrevious: candidate.withPrevious !== true } : candidate
             ),
         };
         setDraftDocument(nextDocument);
@@ -837,6 +862,7 @@ export default function TimelineTrackPanel({
                         }}
                         previewLocked={previewLocked}
                         onToggleAnimation={handleToggleAnimation}
+                        onToggleParallel={handleToggleParallel}
                         onPauseDurationChange={handlePauseDurationChange}
                         onInsertionIndexChange={onCursorChange}
                         onRemoveEntry={handleRemoveEntries}

@@ -9,6 +9,12 @@ export interface TimelineElementEntryBase {
     id: string;
     phase: TimelinePhase;
     showAnimation: boolean;
+    /**
+     * Start together with the first entry of the current parallel group instead of
+     * after the previous entry ends. Only consecutive node/edge enter/exit entries
+     * may set this; the group's first entry must leave it false.
+     */
+    withPrevious?: boolean;
     /** Overrides the element's look from the moment it enters, until a later keyframe. */
     appearance?: TimelineAppearanceSnapshot;
     /** Node only: the position where the element first appears. */
@@ -56,9 +62,34 @@ export interface TimelineCameraEntry {
     kind: 'camera';
     mode: TimelineCameraMode;
     duration: number;
+    /**
+     * Authored framing for a focus camera. When present the viewport fits
+     * `bounds` (recomputed from `refIds` when missing) instead of following
+     * the last drawn element. Optional for compatibility with older v3 data.
+     */
+    target?: TimelineCameraTarget;
     refId?: never;
     phase?: never;
     showAnimation?: never;
+}
+
+export interface TimelineCameraTargetBounds {
+    xMin: number;
+    yMin: number;
+    xMax: number;
+    yMax: number;
+}
+
+/** Group-level viewport guarantee for a focus camera (parallel group framing). */
+export interface TimelineCameraTarget {
+    /** Elements the framing must contain. */
+    refIds: Id[];
+    /** Visual bounding box; recomputed from refIds when missing. */
+    bounds?: TimelineCameraTargetBounds;
+    /** Extra margin around the bounds as a ratio of their size (default 0.1). */
+    paddingRatio?: number;
+    /** Upper zoom limit; defaults to the document's settings.cameraZoom. */
+    maxZoom?: number;
 }
 
 export type TimelineEntry = TimelineElementEntry | TimelineKeyframeEntry | TimelinePauseEntry | TimelineCameraEntry;
@@ -192,4 +223,97 @@ export const getDisabledCameraEntryIds = (track: readonly TimelineEntry[]): Set<
         }
     });
     return disabled;
+};
+
+/** A parallel group: a consecutive run of element entries sharing one start time. */
+export interface TimelineParallelGroup {
+    /** Track index of the group's first entry (withPrevious=false). */
+    leaderIndex: number;
+    /** Track indexes of every member in track order, leader included. */
+    memberIndexes: number[];
+}
+
+/**
+ * Explicit parallel groups from `withPrevious` flags. A group is a run of
+ * consecutive element entries; every member after the first must carry
+ * `withPrevious: true` and be a station node. Pauses, cameras and keyframes
+ * always break a group. The legacy implicit overlap of a node enter followed
+ * by an edge enter is handled by the scheduler, not here.
+ */
+export const isStationTimelineEntry = (entry: TimelineEntry): entry is TimelineElementEntry =>
+    isElementEntry(entry) && entry.kind === 'node' && entry.refId.startsWith('stn_');
+
+/**
+ * A follower may join the previous element's start time only when it is a
+ * station (after any element) or a line block directly after another line
+ * block. A line after a station/keyframe/camera is not allowed.
+ */
+export const canJoinParallelGroup = (entry: TimelineEntry, previous: TimelineEntry | undefined): boolean => {
+    if (!previous || !isElementEntry(entry) || !isElementEntry(previous)) return false;
+    if (isStationTimelineEntry(entry)) return true;
+    return entry.kind === 'edge' && previous.kind === 'edge';
+};
+
+export const getTimelineParallelGroups = (track: readonly TimelineEntry[]): TimelineParallelGroup[] => {
+    const groups: TimelineParallelGroup[] = [];
+    let current: TimelineParallelGroup | undefined;
+    track.forEach((entry, index) => {
+        if (!isElementEntry(entry)) {
+            current = undefined;
+            return;
+        }
+        // Only station entries and line-after-line may join a previous group.
+        if (entry.withPrevious === true && canJoinParallelGroup(entry, track[index - 1]) && current) {
+            current.memberIndexes.push(index);
+        } else {
+            current = { leaderIndex: index, memberIndexes: [index] };
+            groups.push(current);
+        }
+    });
+    return groups;
+};
+
+export type TimelineParallelIssue = 'leader-with-previous' | 'broken-chain' | 'same-element-in-group' | 'non-station';
+
+/**
+ * Entries whose `withPrevious` flag cannot be honoured: a group's first entry
+ * must not carry it, a flag after a pause/camera/keyframe has no anchor, and
+ * one element may not enter and exit inside the same group. Callers refuse or
+ * report these instead of silently reordering playback.
+ */
+export const getInvalidParallelEntryIds = (track: readonly TimelineEntry[]): Map<string, TimelineParallelIssue> => {
+    const issues = new Map<string, TimelineParallelIssue>();
+    track.forEach((entry, index) => {
+        if (isElementEntry(entry)) {
+            // Camera/keyframe/pause/audio flags are stripped by the normalizer;
+            // line/other node entries cannot join a station parallel group.
+            const previous = track[index - 1];
+            // A flag with no element anchor is a broken leader (reported below);
+            // a flag after an element but in an invalid combination is non-station.
+            if (
+                entry.withPrevious === true &&
+                previous &&
+                isElementEntry(previous) &&
+                !canJoinParallelGroup(entry, previous)
+            ) {
+                issues.set(entry.id, 'non-station');
+            }
+            return;
+        }
+        if ((entry as { withPrevious?: unknown }).withPrevious !== undefined) {
+            issues.set(entry.id, 'broken-chain');
+        }
+    });
+    for (const group of getTimelineParallelGroups(track)) {
+        const members = group.memberIndexes.map(memberIndex => track[memberIndex] as TimelineElementEntry);
+        if (members[0].withPrevious === true) {
+            issues.set(members[0].id, issues.get(members[0].id) ?? 'leader-with-previous');
+        }
+        const refIds = new Set<string>();
+        for (const member of members) {
+            if (refIds.has(member.refId)) issues.set(member.id, 'same-element-in-group');
+            refIds.add(member.refId);
+        }
+    }
+    return issues;
 };

@@ -3,13 +3,14 @@ import { MultiDirectedGraph } from 'graphology';
 import React from 'react';
 import useEvent from 'react-use-event-hook';
 import { useTranslation } from 'react-i18next';
-import { MdCenterFocusStrong, MdZoomOutMap } from 'react-icons/md';
+import { MdCenterFocusStrong, MdPinDrop, MdZoomOutMap } from 'react-icons/md';
 import { EdgeAttributes, GraphAttributes, Id, NodeAttributes, NodeId } from '../../constants/constants';
 import {
     getDisabledCameraEntryIds,
     isCameraEntry,
     isElementEntry,
     isPauseEntry,
+    canJoinParallelGroup,
     TimelineDocument,
     TimelineEntry,
     TimelineKeyframeEntry,
@@ -37,6 +38,7 @@ interface TimelineTrackProps {
     cardWidth?: number;
     onSelectEntry: (entry: TimelineEntry) => void;
     onToggleAnimation: (entryId: string) => void;
+    onToggleParallel: (entryId: string) => void;
     onPauseDurationChange: (entryId: string, duration: number) => void;
     onInsertionIndexChange: (index: number) => void;
     onRemoveEntry: (entryId: string) => void;
@@ -106,6 +108,7 @@ export default function TimelineTrack({
     cardWidth = TIMELINE_CLIP_WIDTH,
     onSelectEntry: onSelectEntryProp,
     onToggleAnimation: onToggleAnimationProp,
+    onToggleParallel: onToggleParallelProp,
     onPauseDurationChange: onPauseDurationChangeProp,
     onInsertionIndexChange: onInsertionIndexChangeProp,
     onRemoveEntry: onRemoveEntryProp,
@@ -129,6 +132,9 @@ export default function TimelineTrack({
     const onSelectEntry = useEvent(onSelectEntryProp);
     const onToggleAnimation = useEvent((id: string) => {
         if (!readOnly) onToggleAnimationProp(id);
+    });
+    const onToggleParallel = useEvent((id: string) => {
+        if (!readOnly) onToggleParallelProp(id);
     });
     const onPauseDurationChange = useEvent((id: string, duration: number) => {
         if (!readOnly) onPauseDurationChangeProp(id, duration);
@@ -441,6 +447,15 @@ export default function TimelineTrack({
     );
     // Virtualised card row: in-flow spacers preserve the scroll extent while only the
     // visible window of cards is mounted and absolutely positioned inside the middle block.
+    // "与上一动作同时" is only offered on entries that directly follow another element.
+    const parallelToggleableIds = React.useMemo(() => {
+        const set = new Set<string>();
+        document.track.forEach((entry, index) => {
+            const previous = document.track[index - 1];
+            if (canJoinParallelGroup(entry, previous)) set.add(entry.id);
+        });
+        return set;
+    }, [document.track]);
     const cards = React.useMemo(() => {
         const first = visibleLayout[0];
         const last = visibleLayout[visibleLayout.length - 1];
@@ -495,6 +510,8 @@ export default function TimelineTrack({
                                 onPauseDurationChange={onPauseDurationChange}
                                 onRemoveEntry={onRemoveEntry}
                                 onToggleAnimation={onToggleAnimation}
+                                onToggleParallel={onToggleParallel}
+                                canToggleParallel={parallelToggleableIds.has(entry.id)}
                             />
                         </Box>
                     ))}
@@ -524,6 +541,8 @@ export default function TimelineTrack({
         onPauseDurationChange,
         onRemoveEntry,
         onToggleAnimation,
+        onToggleParallel,
+        parallelToggleableIds,
         onInsertionIndexChange,
         cursorStore,
         readOnly,
@@ -853,12 +872,19 @@ export default function TimelineTrack({
 interface TrackCardProps
     extends Pick<
         TimelineTrackProps,
-        'graph' | 'graphRefresh' | 'onSelectEntry' | 'onPauseDurationChange' | 'onRemoveEntry' | 'onToggleAnimation'
+        | 'graph'
+        | 'graphRefresh'
+        | 'onSelectEntry'
+        | 'onPauseDurationChange'
+        | 'onRemoveEntry'
+        | 'onToggleAnimation'
+        | 'onToggleParallel'
     > {
     entry: TimelineEntry;
     isSelected: boolean;
     isDisabled?: boolean;
     cardWidth?: number;
+    canToggleParallel?: boolean;
     onContextMenu: (event: React.MouseEvent, entry: TimelineEntry) => void;
     onCardPointerDown: (event: React.PointerEvent<HTMLElement>, entry: TimelineEntry) => void;
     readOnly?: boolean;
@@ -871,12 +897,14 @@ const TrackCard = React.memo(function TrackCard({
     isSelected,
     isDisabled = false,
     cardWidth = TIMELINE_CLIP_WIDTH,
+    canToggleParallel = false,
     onSelectEntry,
     onContextMenu,
     onCardPointerDown,
     onPauseDurationChange,
     onRemoveEntry,
     onToggleAnimation,
+    onToggleParallel,
     readOnly,
 }: TrackCardProps) {
     const { t } = useTranslation();
@@ -913,11 +941,12 @@ const TrackCard = React.memo(function TrackCard({
             flexShrink={0}
             px={cardWidth < 80 ? 1.5 : cardWidth < 100 ? 2 : 3}
             py={cardWidth < 80 ? 1 : cardWidth < 100 ? 1.5 : 2}
-            borderWidth="1px"
+            borderWidth={isSelected ? '2px' : '1px'}
             borderRadius="md"
             borderColor={isSelected ? 'cyan.500' : 'chakra-border-color'}
             bg={isSelected ? 'cyan.50' : 'chakra-body-bg'}
             _dark={{ bg: isSelected ? 'cyan.900' : undefined }}
+            boxShadow={isSelected ? '0 0 0 2px var(--chakra-colors-cyan-500)' : undefined}
             cursor="pointer"
             position="relative"
             overflow="hidden"
@@ -965,6 +994,11 @@ const TrackCard = React.memo(function TrackCard({
                 >
                     {t(`header.timelinePage.${entry.mode === 'focus' ? 'insertFocus' : 'insertOverview'}`)}
                 </Text>
+                {entry.target && (
+                    <Tooltip label={t('header.timelinePage.cameraTarget')} hasArrow>
+                        <Box as={MdPinDrop} size="12" color="cyan.600" flexShrink={0} />
+                    </Tooltip>
+                )}
             </Flex>
             <Text fontSize="11px" color="gray.500" pl={cardWidth < 80 ? 0.5 : 1} mt={1} noOfLines={1}>
                 {entry.duration}
@@ -981,6 +1015,8 @@ const TrackCard = React.memo(function TrackCard({
             onSelect={() => onSelectEntry(entry)}
             onContextMenu={e => onContextMenu(e, entry)}
             onToggleAnimation={() => onToggleAnimation(entry.id)}
+            canToggleParallel={canToggleParallel}
+            onToggleParallel={() => onToggleParallel(entry.id)}
             onRemove={() => onRemoveEntry(entry.id)}
             onPointerDown={handlePointerDown}
         />

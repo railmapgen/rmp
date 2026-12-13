@@ -13,6 +13,7 @@ import {
 } from '../constants/constants';
 import {
     createEmptyTimelineDocument,
+    getTimelineParallelGroups,
     getTimelineSettings,
     isCameraEntry,
     isElementEntry,
@@ -26,6 +27,8 @@ import {
     TIMELINE_CAMERA_SECONDS,
     TIMELINE_LABEL_DEFAULT_SECONDS,
     TimelineAppearanceSnapshot,
+    TimelineCameraTarget,
+    TimelineCameraTargetBounds,
     TimelineElementEntry,
     TimelineEntry,
     TimelineKeyframeEntry,
@@ -407,13 +410,76 @@ interface RawTimelineEntry {
     refId?: unknown;
     phase?: unknown;
     showAnimation?: unknown;
+    withPrevious?: unknown;
     x?: unknown;
     y?: unknown;
     appearance?: unknown;
     position?: unknown;
     duration?: unknown;
     mode?: unknown;
+    target?: unknown;
 }
+
+/** Keys owned by the timeline model per entry kind; everything else rides along untouched. */
+const ENTRY_KNOWN_KEYS: Record<string, Set<string>> = {
+    pause: new Set(['id', 'kind', 'position', 'duration']),
+    camera: new Set(['id', 'kind', 'mode', 'duration', 'target']),
+    keyframe: new Set(['id', 'kind', 'refId', 'x', 'y', 'appearance']),
+    node: new Set(['id', 'kind', 'refId', 'phase', 'showAnimation', 'withPrevious', 'appearance', 'x', 'y']),
+    edge: new Set(['id', 'kind', 'refId', 'phase', 'showAnimation', 'withPrevious', 'appearance']),
+};
+
+/**
+ * Re-attach fields the normalizer does not model yet (beta v3 documents, future
+ * versions) so a load/save round trip never silently drops data.
+ */
+const preserveUnknownFields = <T extends object>(raw: RawTimelineEntry, known: Set<string>, parsed: T): T => {
+    const unknown: Record<string, unknown> = {};
+    let found = false;
+    for (const key of Object.keys(raw)) {
+        if (!known.has(key)) {
+            unknown[key] = (raw as Record<string, unknown>)[key];
+            found = true;
+        }
+    }
+    return found ? ({ ...parsed, ...unknown } as T) : parsed;
+};
+
+const normalizeCameraTargetBounds = (value: unknown): TimelineCameraTargetBounds | undefined => {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return undefined;
+    const raw = value as Record<string, unknown>;
+    const corners = ['xMin', 'yMin', 'xMax', 'yMax'].map(key => raw[key]);
+    if (!corners.every(corner => typeof corner === 'number' && Number.isFinite(corner))) return undefined;
+    const [xMin, yMin, xMax, yMax] = corners as number[];
+    if (xMin > xMax || yMin > yMax) return undefined;
+    return { xMin, yMin, xMax, yMax };
+};
+
+/** Field-driven target normalization; missing/invalid fields fall back to legacy focus. */
+const normalizeCameraTarget = (value: unknown): TimelineCameraTarget | undefined => {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return undefined;
+    const raw = value as Record<string, unknown>;
+    const refIds = Array.isArray(raw.refIds)
+        ? raw.refIds.filter((id): id is Id => typeof id === 'string' && id.length > 0)
+        : [];
+    const bounds = normalizeCameraTargetBounds(raw.bounds);
+    if (!refIds.length && !bounds) return undefined;
+    const paddingRatio =
+        typeof raw.paddingRatio === 'number' &&
+        Number.isFinite(raw.paddingRatio) &&
+        raw.paddingRatio >= 0 &&
+        raw.paddingRatio <= 1
+            ? raw.paddingRatio
+            : undefined;
+    const maxZoom =
+        typeof raw.maxZoom === 'number' && Number.isFinite(raw.maxZoom) && raw.maxZoom > 0 ? raw.maxZoom : undefined;
+    return {
+        refIds,
+        ...(bounds ? { bounds } : {}),
+        ...(paddingRatio !== undefined ? { paddingRatio } : {}),
+        ...(maxZoom !== undefined ? { maxZoom } : {}),
+    };
+};
 
 const normalizeTimelineEntry = (entry?: RawTimelineEntry): TimelineEntry | undefined => {
     if (!entry || typeof entry.id !== 'string') return undefined;
@@ -421,12 +487,12 @@ const normalizeTimelineEntry = (entry?: RawTimelineEntry): TimelineEntry | undef
     if (entry.kind === 'pause') {
         const position = entry.position === 'after' ? 'after' : entry.position === 'before' ? 'before' : undefined;
         if (!position || typeof entry.duration !== 'number' || !Number.isFinite(entry.duration)) return undefined;
-        return {
+        return preserveUnknownFields(entry, ENTRY_KNOWN_KEYS.pause, {
             id: entry.id,
             kind: 'pause',
             position,
             duration: Math.max(0, entry.duration),
-        };
+        } satisfies TimelineEntry);
     }
 
     if (entry.kind === 'camera') {
@@ -434,7 +500,14 @@ const normalizeTimelineEntry = (entry?: RawTimelineEntry): TimelineEntry | undef
             entry.mode === 'overview' ? 'overview' : entry.mode === 'focus' ? 'focus' : undefined;
         if (!mode || typeof entry.duration !== 'number' || !Number.isFinite(entry.duration) || entry.duration <= 0)
             return undefined;
-        return { id: entry.id, kind: 'camera', mode, duration: entry.duration };
+        const target = normalizeCameraTarget(entry.target);
+        return preserveUnknownFields(entry, ENTRY_KNOWN_KEYS.camera, {
+            id: entry.id,
+            kind: 'camera',
+            mode,
+            duration: entry.duration,
+            ...(target ? { target } : {}),
+        } satisfies TimelineEntry);
     }
 
     if (typeof entry.refId !== 'string') return undefined;
@@ -443,37 +516,43 @@ const normalizeTimelineEntry = (entry?: RawTimelineEntry): TimelineEntry | undef
         if (typeof entry.x !== 'number' || !Number.isFinite(entry.x)) return undefined;
         if (typeof entry.y !== 'number' || !Number.isFinite(entry.y)) return undefined;
         const appearance = normalizeAppearanceSnapshot(entry.appearance);
-        return {
+        return preserveUnknownFields(entry, ENTRY_KNOWN_KEYS.keyframe, {
             id: entry.id,
             kind: 'keyframe',
             refId: entry.refId as Id,
             x: entry.x,
             y: entry.y,
             ...(appearance ? { appearance } : {}),
-        };
+        } satisfies TimelineEntry);
     }
 
     if (entry.kind === 'node' || entry.kind === 'edge') {
         const phase = entry.phase === 'exit' ? ('exit' as const) : ('enter' as const);
         const showAnimation = entry.showAnimation !== false;
+        const withPrevious = entry.withPrevious === true;
         const appearance = normalizeAppearanceSnapshot(entry.appearance);
         const base = {
             id: entry.id,
             phase,
             showAnimation,
+            ...(withPrevious ? { withPrevious: true } : {}),
             ...(appearance ? { appearance } : {}),
         };
         if (entry.kind === 'node') {
             const x = typeof entry.x === 'number' && Number.isFinite(entry.x) ? entry.x : undefined;
             const y = typeof entry.y === 'number' && Number.isFinite(entry.y) ? entry.y : undefined;
-            return {
+            return preserveUnknownFields(entry, ENTRY_KNOWN_KEYS.node, {
                 ...base,
                 kind: 'node',
                 refId: entry.refId as NodeId,
                 ...(x !== undefined && y !== undefined ? { x, y } : {}),
-            };
+            } satisfies TimelineEntry);
         }
-        return { ...base, kind: 'edge', refId: entry.refId as LineId };
+        return preserveUnknownFields(entry, ENTRY_KNOWN_KEYS.edge, {
+            ...base,
+            kind: 'edge',
+            refId: entry.refId as LineId,
+        } satisfies TimelineEntry);
     }
 
     return undefined;
@@ -549,6 +628,21 @@ export const normalizeTimelineDocument = (source?: TimelineDocumentLike | null):
     const doc = upgradeTimelineDocument(source);
     if (!Array.isArray(doc.track)) return createEmptyTimelineDocument();
 
+    const raw = doc as unknown as Record<string, unknown>;
+    const documentKnownKeys = new Set([
+        'version',
+        'track',
+        'audioTrack',
+        'labelTrack',
+        'settings',
+        'overlayModules',
+        'fixedResources',
+    ]);
+    const unknownDocumentFields: Record<string, unknown> = {};
+    for (const key of Object.keys(raw)) {
+        if (!documentKnownKeys.has(key)) unknownDocumentFields[key] = raw[key];
+    }
+
     const normalized: TimelineDocument = {
         version: TIMELINE_DOCUMENT_VERSION,
         track: (doc.track as RawTimelineEntry[])
@@ -556,7 +650,8 @@ export const normalizeTimelineDocument = (source?: TimelineDocumentLike | null):
             .filter((entry): entry is TimelineEntry => !!entry),
         overlayModules: getTimelineOverlayModules(doc),
         fixedResources: normalizeTimelineFixedResources(doc.fixedResources),
-    };
+        ...(Object.keys(unknownDocumentFields).length ? unknownDocumentFields : {}),
+    } as TimelineDocument;
     if (doc.settings && typeof doc.settings === 'object') {
         normalized.settings = getTimelineSettings({ ...normalized, settings: doc.settings as TimelineSettings });
     }
@@ -872,6 +967,15 @@ export const getTimelinePreviewState = (
     const visibleIds = new Set<Id>(doc.fixedResources ?? []);
     const fixedIds = new Set(doc.fixedResources ?? []);
     const keyframesByRef = new Map<NodeId, TimelineKeyframeAt[]>();
+    // Parallel-group members all become visible at the group's shared start time,
+    // so the discrete editor cursor must apply them together, not one card at a time.
+    const groupLeaderByEntryId = new Map<string, number>();
+    for (const group of getTimelineParallelGroups(doc.track)) {
+        if (group.memberIndexes.length < 2) continue;
+        for (const memberIndex of group.memberIndexes) {
+            groupLeaderByEntryId.set(doc.track[memberIndex].id, group.leaderIndex);
+        }
+    }
 
     doc.track.forEach((entry, index) => {
         if (entry.kind === 'keyframe') {
@@ -883,7 +987,8 @@ export const getTimelinePreviewState = (
             return;
         }
 
-        if (index < cursor && isElementEntry(entry) && !fixedIds.has(entry.refId)) {
+        const effectiveIndex = groupLeaderByEntryId.get(entry.id) ?? index;
+        if (effectiveIndex < cursor && isElementEntry(entry) && !fixedIds.has(entry.refId)) {
             if (entry.phase === 'enter') visibleIds.add(entry.refId);
             else visibleIds.delete(entry.refId);
         }
