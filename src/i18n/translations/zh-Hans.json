@@ -945,6 +945,7 @@
             "renameProject": "项目重命名",
             "renameProjectPrompt": "编年器项目名称",
             "downloadProject": "下载编年器项目",
+            "importOtherTools": "从其他工具导入",
             "exportVideo": "导出视频",
             "insert": "插入",
             "insertKeyframe": "关键帧",
@@ -1137,7 +1138,22 @@
             "appearanceEditor": {
                 "structuralChangeIgnored": "外观关键帧仅支持属性修改，已忽略结构变更"
             },
-            "addAllMissingToFixedResources": "将所有遗漏项加入固定元素"
+            "addAllMissingToFixedResources": "将所有遗漏项加入固定元素",
+            "archiveImport": {
+                "title": "从其他工具导入存档",
+                "detectedRmh": "检测到带旧时间线的地铁线路图绘制器存档。{{nodes}} 个节点 · {{edges}} 条线段 · {{events}} 个时间线条目。",
+                "detectedBarc": "检测到 BARC 存档。{{nodes}} 个节点 · {{edges}} 条线段 · {{events}} 个时间线条目。",
+                "detectedUnknown": "该文件不是受支持的 RMH 或 BARC 存档。",
+                "upload": "上传 RMH / BARC 存档",
+                "import": "导入",
+                "replaceTimeline": "此操作会替换当前视觉轨道与地图。"
+            },
+            "withPrevious": "与上一动作同时",
+            "withPreviousDisabled": "上一条不是元素动作，无法同时开始",
+            "cameraTarget": "组级视口取景",
+            "previewTimeout": "预览准备超时，请重试。",
+            "enableWithNext": "开启与下一动作同时",
+            "disableWithNext": "关闭与下一动作同时"
         },
         "mapToggle": {
             "show": "显示地理地图",
@@ -1182,7 +1198,20 @@
                 "error": "您提交的存档文件不受支持。",
                 "next": "下一步",
                 "previous": "上一步",
-                "confirm": "清除当前并覆盖"
+                "confirm": "清除当前并覆盖",
+                "detectedBarc": "检测到 BARC 存档（AARC 历史导出）。",
+                "asOf": "快照日期",
+                "asOfAuto": "最新事件",
+                "downloadIcons": "下载文字标签图标为图片",
+                "applyStyleSlices": "尽可能应用分时段线路样式",
+                "reportTitle": "转换报告",
+                "reportCounts": "{{nodes}} 个节点 · {{edges}} 条线段 · {{definitions}} 个线路定义 · {{events}} 个时间线事件",
+                "reportTiming": "目标 {{target}} 秒 · 实际 {{actual}} 秒 · 偏差 {{drift}} 秒",
+                "reportWarnings": "警告",
+                "reportDropped": "已丢弃",
+                "reportApproximated": "已近似",
+                "reportUnsupported": "不支持",
+                "reportNone": "未发现问题。"
             }
         },
         "download": {
@@ -1222,7 +1251,9 @@
                 },
                 "mp4Transparency": "MP4 不支持透明背景，将使用当前界面背景色。",
                 "error": "视频导出失败，请重试或降低分辨率、帧率。",
-                "unavailableLines": "当前地图或普通模式下有些线段组合无法显示。请调整这些组合后再导出视频。"
+                "unavailableLines": "有 {{count}} 条线段使用了当前模式不支持的路径或样式（例如仅订阅可用的 Simple 路径）。请选中这些线段，把路径改成普通模式可用的 Diagonal/Perpendicular 等类型，或开通云端订阅后启用地图模式，再导出视频。",
+                "fixUnavailableLines": "一键转为可用类型",
+                "fixUnavailableLinesFailed": "无法自动转换：这些线段的样式本身需要订阅，请手动更改线段样式。"
             },
             "2rmg": {
                 "title": "导出地铁线路图生成器项目",

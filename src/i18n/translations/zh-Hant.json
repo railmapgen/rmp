@@ -945,6 +945,7 @@
             "renameProject": "重新命名項目",
             "renameProjectPrompt": "編年器項目名稱",
             "downloadProject": "下載編年器項目",
+            "importOtherTools": "從其他工具匯入",
             "exportVideo": "匯出影片",
             "insert": "插入",
             "insertKeyframe": "關鍵幀",
@@ -1137,7 +1138,22 @@
             "appearanceEditor": {
                 "structuralChangeIgnored": "外觀關鍵幀僅支援屬性修改，已忽略結構變更"
             },
-            "addAllMissingToFixedResources": "將所有遺漏項加入固定元素"
+            "addAllMissingToFixedResources": "將所有遺漏項加入固定元素",
+            "archiveImport": {
+                "title": "從其他工具匯入存檔",
+                "detectedRmh": "偵測到帶舊時間綫的地鐵路綫圖繪製器存檔。{{nodes}} 個節點 · {{edges}} 條綫段 · {{events}} 個時間綫項目。",
+                "detectedBarc": "偵測到 BARC 存檔。{{nodes}} 個節點 · {{edges}} 條綫段 · {{events}} 個時間綫項目。",
+                "detectedUnknown": "該檔案不是受支援的 RMH 或 BARC 存檔。",
+                "upload": "上傳 RMH / BARC 存檔",
+                "import": "匯入",
+                "replaceTimeline": "此操作會取代目前視覺軌道與地圖。"
+            },
+            "withPrevious": "與上一動作同時",
+            "withPreviousDisabled": "上一條不是元素動作，無法同時開始",
+            "cameraTarget": "組級視口取景",
+            "previewTimeout": "預覽準備逾時，請重試。",
+            "enableWithNext": "開啟與下一動作同時",
+            "disableWithNext": "關閉與下一動作同時"
         },
         "mapToggle": {
             "show": "顯示地理地圖",
@@ -1182,7 +1198,20 @@
                 "error": "你提交的存檔不受支援。",
                 "next": "下一步",
                 "previous": "上一步",
-                "confirm": "清除目前並覆蓋"
+                "confirm": "清除目前並覆蓋",
+                "detectedBarc": "偵測到 BARC 存檔（AARC 歷史匯出）。",
+                "asOf": "快照日期",
+                "asOfAuto": "最新事件",
+                "downloadIcons": "下載文字標籤圖示為圖片",
+                "applyStyleSlices": "盡可能套用分時段路綫樣式",
+                "reportTitle": "轉換報告",
+                "reportCounts": "{{nodes}} 個節點 · {{edges}} 條綫段 · {{definitions}} 個路綫定義 · {{events}} 個時間綫事件",
+                "reportTiming": "目標 {{target}} 秒 · 實際 {{actual}} 秒 · 偏差 {{drift}} 秒",
+                "reportWarnings": "警告",
+                "reportDropped": "已捨棄",
+                "reportApproximated": "已近似",
+                "reportUnsupported": "不支援",
+                "reportNone": "未發現問題。"
             }
         },
         "download": {
@@ -1222,7 +1251,9 @@
                 },
                 "mp4Transparency": "MP4 不支援透明背景，將使用目前介面背景色。",
                 "error": "影片匯出失敗，請重試或降低解析度、幀率。",
-                "unavailableLines": "目前地圖或普通模式下有些線段組合無法顯示。請調整這些組合後再匯出影片。"
+                "unavailableLines": "有 {{count}} 條線段使用了目前模式不支援的路徑或樣式（例如僅訂閱可用的 Simple 路徑）。請選取這些線段，把路徑改為普通模式可用的 Diagonal/Perpendicular 等類型，或開通雲端訂閱後啟用地圖模式，再匯出影片。",
+                "fixUnavailableLines": "一鍵轉為可用類型",
+                "fixUnavailableLinesFailed": "無法自動轉換：這些線段的樣式本身需要訂閱，請手動更改線段樣式。"
             },
             "2rmg": {
                 "title": "匯出地鐵路綫圖產生器項目",

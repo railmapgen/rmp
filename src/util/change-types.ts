@@ -24,7 +24,12 @@ import { LinePathType, LineStyleType } from '../constants/lines';
 import { MasterParam } from '../constants/master';
 import { MiscNodeType } from '../constants/nodes';
 import { ExternalStationAttributes, StationType } from '../constants/stations';
-import { canUseLineCombination } from './line-path-availability';
+import {
+    canUseLineCombination,
+    DIAGRAM_NATIVE_LINE_PATHS,
+    isLinePolicyVisible,
+    MAP_NATIVE_LINE_PATHS,
+} from './line-path-availability';
 import { makeParallelIndex, ParallelLinePathAttributes, supportsParallelLinePath } from './parallel';
 import { canReconcileLine } from './reconcile-ui';
 
@@ -233,6 +238,40 @@ export const changeLinePathTypeInBatch = (
     lines
         .filter(edge => currentLinePathType === 'any' || graph.getEdgeAttribute(edge, 'type') === currentLinePathType)
         .filter(edgeId => changeLinePathType(graph, edgeId, newLinePathType, mapEnabled, isSubscriber, autoParallel));
+
+/**
+ * One-click repair for lines that cannot be displayed in the current map
+ * context. Keeps each line's style and switches only its path to a native,
+ * non-subscription type that supports that style. Lines whose style itself is
+ * unavailable are left untouched (they need a manual style change).
+ * @returns IDs of the lines actually changed.
+ */
+export const makeLinePathsAvailable = (
+    graph: MultiDirectedGraph<NodeAttributes, EdgeAttributes, GraphAttributes>,
+    lineIds: readonly LineId[],
+    mapEnabled: boolean,
+    isSubscriber: boolean
+): LineId[] => {
+    const preferred = mapEnabled ? [...MAP_NATIVE_LINE_PATHS] : [...DIAGRAM_NATIVE_LINE_PATHS];
+    const candidates = [...preferred, ...(Object.keys(linePaths) as LinePathType[])].filter(
+        (type, index, all) => all.indexOf(type) === index
+    );
+    const changed: LineId[] = [];
+    for (const id of lineIds) {
+        if (!graph.hasEdge(id)) continue;
+        const style = graph.getEdgeAttribute(id, 'style');
+        const currentType = graph.getEdgeAttribute(id, 'type');
+        if (isLinePolicyVisible({ type: currentType, style }, mapEnabled, isSubscriber)) continue;
+        for (const type of candidates) {
+            if (type === currentType || !canUseLineCombination(type, style, mapEnabled, isSubscriber)) continue;
+            if (changeLinePathType(graph, id, type, mapEnabled, isSubscriber, false)) {
+                changed.push(id);
+                break;
+            }
+        }
+    }
+    return changed;
+};
 
 /**
  * Change a line's style type.

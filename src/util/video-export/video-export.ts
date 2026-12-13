@@ -7,10 +7,13 @@ import { MiscNodeType } from '../../constants/nodes';
 import { ImageAttributes } from '../../components/svgs/nodes/image';
 import {
     getDisabledCameraEntryIds,
+    getTimelineParallelGroups,
     getTimelineSettings,
     isElementEntry,
     isNodeTimelineEntry,
     TimelineCameraMode,
+    TimelineCameraTarget,
+    TimelineCameraTargetBounds,
     TimelineDocument,
     TimelineEntry,
     TimelineLabelEntry,
@@ -30,7 +33,8 @@ import { changeStationType, checkAndChangeStationIntType } from '../change-types
 import { getRmpWatermarkUrl, makeRenderReadySVGElement } from '../download';
 import { calculateCanvasSize } from '../helpers';
 import { Element as RenderElement, getLines, getNodes } from '../process-elements';
-import { getTimelineAudioRange, getTimelineClipRange } from '../timeline-playback';
+import { getTimelineAudioRange, getTimelineClipRange, getTimelineCursorAtTime } from '../timeline-playback';
+import { estimateTimelineElementsBounds, unionBounds } from '../timeline-camera-planning';
 import { imageStoreIndexedDB } from '../image-store-indexed-db';
 import { isOpenPath } from '../path';
 import { getOpenPathPrimitives } from '../open-path-primitives';
@@ -155,6 +159,8 @@ const CameraViewportAspectRatio = 16 / 9;
 const CameraViewportBaseHeight = 360;
 const StationRevealViewportLookaheadRatio = 0.75;
 const CameraFocusSmoothing = 0.14;
+/** Heavier inertia damping used while a parallel/instant group is on screen. */
+const ParallelFocusSmoothing = 0.05;
 const OverviewZoomTransitionRatio = 0.5;
 const CameraViewportHeight = (CameraViewportBaseHeight * CameraViewportZoom) / 100;
 const CameraViewportWidth = CameraViewportHeight * CameraViewportAspectRatio;
@@ -967,6 +973,7 @@ const prepareVideoRenderer = async (
             entry.kind === 'camera' ||
             (isElementEntry(entry) && entry.phase === 'exit') ||
             (isElementEntry(entry) && entry.showAnimation === false) ||
+            (isElementEntry(entry) && entry.withPrevious === true) ||
             // Authored enter appearance/position anchors are interpolated like keyframes.
             (isElementEntry(entry) &&
                 (entry.appearance !== undefined || (entry.kind === 'node' && entry.x !== undefined)))
@@ -1091,12 +1098,15 @@ const prepareVideoRenderer = async (
     const allEdges = new Set<LineId>();
     graph.forEachNode(node => allNodes.add(node as NodeId));
     graph.forEachEdge(edge => allEdges.add(edge as LineId));
+    let lastDampedZoom = currentZoom;
     const computeFrame = (frame: number) => {
+        const frameTime = Math.min(frame / fps, animationDuration);
         let visibleNodes = new Set<NodeId>();
         let visibleEdges = new Set<LineId>();
         let nodeProgress = new Map<NodeId, number>();
         let textProgress = new Map<NodeId, number>();
         let edgeProgress = new Map<LineId, number>();
+        let edgeOpacity = new Map<LineId, number>();
         let edgeDirections = new Map<LineId, boolean>();
         let focus: CameraFocus = { kind: 'none' };
         let nextZoom = currentZoom;
@@ -1106,7 +1116,7 @@ const prepareVideoRenderer = async (
 
         if (authoredPlayback) {
             const state = authoredPlayback.frameAt(Math.min(frame / fps, animationDuration));
-            ({ visibleNodes, visibleEdges, nodeProgress, edgeProgress, edgeDirections } = state);
+            ({ visibleNodes, visibleEdges, nodeProgress, edgeProgress, edgeOpacity, edgeDirections } = state);
             textProgress = nodeProgress;
             focus = state.focus;
             nodeAppearance = state.nodeAppearance;
@@ -1135,11 +1145,30 @@ const prepareVideoRenderer = async (
                 const camera = cameraStateAt(time);
                 if (camera.mode !== 'focus' || camera.progress < 1) {
                     const progress = smoothstep(0, 1, camera.progress);
-                    const zoomFrom = cameraModeZoomAt(camera.from, time, state);
-                    const zoomTo = cameraModeZoomAt(camera.mode, time, state);
+                    const zoomFrom = cameraModeZoomAt(camera.from, time, state, camera.fromTarget);
+                    const zoomTo = cameraModeZoomAt(camera.mode, time, state, camera.target);
                     nextZoom = zoomFrom + (zoomTo - zoomFrom) * progress;
+                } else {
+                    // Steady focus: a target already unions the group bounds; an
+                    // untargeted focus must still frame simultaneous groups.
+                    const extra = focusBoundsAt(time);
+                    if (extra)
+                        nextZoom = camera.target
+                            ? (cameraTargetAt(camera.target, time, state)?.zoom ?? currentZoom)
+                            : fitFocusZoom(extra);
                 }
+            } else if (cameraZoom !== 1 && !fixedOnly) {
+                // Without camera entries the whole timeline is a focus-follow;
+                // still widen the viewport for simultaneous / instant groups.
+                const extra = focusBoundsAt(frameTime);
+                if (extra) nextZoom = fitFocusZoom(extra);
             }
+            // Damp zoom changes while groups are on screen to avoid a jump at
+            // group boundaries; outside groups zoom follows the authored camera.
+            if (hasFocusInclusionAt(frameTime)) {
+                nextZoom = lastDampedZoom + (nextZoom - lastDampedZoom) * ParallelFocusSmoothing;
+            }
+            lastDampedZoom = nextZoom;
         } else {
             const weightedProgress = Math.min(frame / fps, animationDuration);
             let lastEdgeStartWeight = 0;
@@ -1250,6 +1279,7 @@ const prepareVideoRenderer = async (
             nodeProgress,
             textProgress,
             edgeProgress,
+            edgeOpacity,
             edgeDirections,
             focus,
             nextZoom,
@@ -1297,24 +1327,137 @@ const prepareVideoRenderer = async (
     const baseCenter = { x: (baseBounds.xMin + baseBounds.xMax) / 2, y: (baseBounds.yMin + baseBounds.yMax) / 2 };
     // Camera segments (focus/overview entries) in video seconds. Entry i starts at the
     // playback cursor just before it, and the viewport eases into its mode over its span.
-    const cameraSegments: { start: number; end: number; mode: TimelineCameraMode }[] = [];
+    const cameraSegments: { start: number; end: number; mode: TimelineCameraMode; target?: TimelineCameraTarget }[] =
+        [];
     const disabledCameras = getDisabledCameraEntryIds(playbackTimeline.track);
     playbackTimeline.track.forEach((entry, index) => {
         if (entry.kind !== 'camera' || disabledCameras.has(entry.id)) return;
         const start = authoredPlayback?.cursorTimes[index] ?? 0;
-        cameraSegments.push({ start, end: start + entry.duration, mode: entry.mode });
+        cameraSegments.push({
+            start,
+            end: start + entry.duration,
+            mode: entry.mode,
+            ...(entry.target ? { target: entry.target } : {}),
+        });
     });
-    const cameraStateAt = (time: number): { mode: TimelineCameraMode; from: TimelineCameraMode; progress: number } => {
+    const cameraStateAt = (
+        time: number
+    ): {
+        mode: TimelineCameraMode;
+        from: TimelineCameraMode;
+        progress: number;
+        target?: TimelineCameraTarget;
+        fromTarget?: TimelineCameraTarget;
+    } => {
         let from: TimelineCameraMode = 'focus';
         let mode: TimelineCameraMode = 'focus';
         let progress = 1;
+        let target: TimelineCameraTarget | undefined;
+        let fromTarget: TimelineCameraTarget | undefined;
         for (const segment of cameraSegments) {
             if (time < segment.start) break;
             from = mode;
+            fromTarget = target;
             mode = segment.mode;
+            target = segment.target;
             progress = clamp01((time - segment.start) / Math.max(segment.end - segment.start, 1e-6));
         }
-        return { mode, from, progress };
+        return { mode, from, progress, ...(target ? { target } : {}), ...(fromTarget ? { fromTarget } : {}) };
+    };
+    // A focus must frame everything drawn together: explicit withPrevious groups
+    // and consecutive instant-appearance entries (showAnimation=false) are
+    // collected once, then expanded from the keyframed graph at focus time.
+    const focusInclusions = (() => {
+        // A one-second viewport-adjustment pause may precede an instant run;
+        // include it so the framing is already wide while it plays.
+        const withLeadingPause = (index: number) => {
+            const previous = timeline.track[index - 1];
+            return previous && previous.kind === 'pause' && previous.duration > 0 ? index - 1 : index;
+        };
+        const groups = getTimelineParallelGroups(timeline.track)
+            .filter(group => group.memberIndexes.length > 1)
+            .map(group => ({
+                start: withLeadingPause(group.leaderIndex),
+                end: group.memberIndexes[group.memberIndexes.length - 1],
+                refIds: group.memberIndexes
+                    .map(index => timeline.track[index])
+                    .filter(isElementEntry)
+                    .map(entry => entry.refId),
+            }));
+        const instant: { start: number; end: number; refIds: Id[] }[] = [];
+        let run: Id[] = [];
+        let start = -1;
+        timeline.track.forEach((entry, index) => {
+            if (isElementEntry(entry) && entry.phase === 'enter' && entry.showAnimation === false) {
+                if (!run.length) start = index;
+                run.push(entry.refId);
+            } else if (run.length) {
+                if (run.length > 1) instant.push({ start: withLeadingPause(start), end: index - 1, refIds: run });
+                run = [];
+            }
+        });
+        if (run.length > 1)
+            instant.push({ start: withLeadingPause(start), end: timeline.track.length - 1, refIds: run });
+        return [...groups, ...instant];
+    })();
+    // Frame the group into the middle 50% of the viewport, leaving 25% clear on
+    // every side. The min of both axes keeps both width and height within that box.
+    const fitFocusZoom = (bounds: TimelineCameraTargetBounds, padding = 1) => {
+        const width = Math.max(bounds.xMax - bounds.xMin, 1);
+        const height = Math.max(bounds.yMax - bounds.yMin, 1);
+        return Math.min(
+            (CameraViewportWidth / (width * (1 + padding))) * 100,
+            (CameraViewportHeight / (height * (1 + padding))) * 100
+        );
+    };
+    const hasFocusInclusionAt = (time: number): boolean => {
+        const cursor = getTimelineCursorAtTime(cursorTimes, time);
+        return focusInclusions.some(item => cursor >= item.start && cursor <= item.end + 1);
+    };
+    const focusBoundsAt = (time: number): TimelineCameraTargetBounds | undefined => {
+        if (!focusInclusions.length) return undefined;
+        const cursor = getTimelineCursorAtTime(cursorTimes, time);
+        const refIds = focusInclusions
+            .filter(item => cursor >= item.start && cursor <= item.end + 1)
+            .flatMap(item => item.refIds);
+        if (!refIds.length) return undefined;
+        updateCameraGraph(time);
+        return estimateTimelineElementsBounds(graph, refIds, refId =>
+            cameraGraph.hasNode(refId)
+                ? {
+                      x: cameraGraph.getNodeAttributes(refId).x,
+                      y: cameraGraph.getNodeAttributes(refId).y,
+                  }
+                : undefined
+        );
+    };
+    // A focus camera with a target frames the authored bounds instead of following
+    // the last drawn element. Missing bounds are recomputed from refIds; an
+    // unresolvable target falls back to the legacy focus behaviour.
+    const cameraTargetAt = (
+        target: TimelineCameraTarget,
+        time: number,
+        state?: VideoTimelineFrame
+    ): { center: { x: number; y: number }; zoom: number } | undefined => {
+        const extraBounds = focusBoundsAt(time);
+        let bounds = target.bounds;
+        if (!bounds && target.refIds.length) {
+            updateCameraGraph(time);
+            bounds = estimateTimelineElementsBounds(graph, target.refIds, refId => {
+                if (!cameraGraph.hasNode(refId)) return undefined;
+                const attrs = cameraGraph.getNodeAttributes(refId);
+                return { x: attrs.x, y: attrs.y };
+            });
+        }
+        bounds = bounds && extraBounds ? unionBounds(bounds, extraBounds) : (bounds ?? extraBounds);
+        if (!bounds) return undefined;
+        const padding = Math.max(target.paddingRatio ?? 1, 1);
+        const zoom = fitFocusZoom(bounds, padding);
+        const maxZoom = target.maxZoom ?? currentZoom;
+        return {
+            center: { x: (bounds.xMin + bounds.xMax) / 2, y: (bounds.yMin + bounds.yMax) / 2 },
+            zoom: Math.min(zoom, maxZoom),
+        };
     };
     // Overview framing: fit everything visible at `time` (authored visibility plus fixed
     // resources, including the endpoints of visible edges) into the 16:9 camera viewport.
@@ -1360,9 +1503,18 @@ const prepareVideoRenderer = async (
             ),
         };
     };
-    const cameraModeZoomAt = (mode: TimelineCameraMode, time: number, state?: VideoTimelineFrame) => {
+    const cameraModeZoomAt = (
+        mode: TimelineCameraMode,
+        time: number,
+        state?: VideoTimelineFrame,
+        target?: TimelineCameraTarget
+    ) => {
         if (mode === 'overview') return cameraOverviewAt(time, state)?.zoom ?? currentZoom;
-        return currentZoom;
+        if (!target) {
+            const bounds = focusBoundsAt(time);
+            return bounds ? fitFocusZoom(bounds) : currentZoom;
+        }
+        return cameraTargetAt(target, time, state)?.zoom ?? currentZoom;
     };
     const minimapExtents = { ...baseBounds };
     graph.forEachNode((_id, attrs) => {
@@ -1443,6 +1595,10 @@ const prepareVideoRenderer = async (
         const time = Math.min(frame / VideoTimelineTimingFps, animationDuration);
         const focus = cameraFocusAt(frame);
         updateCameraGraph(time);
+        // Simultaneous and instant-appearance groups are framed together even
+        // when no camera entries were authored.
+        const inclusion = focusBoundsAt(time);
+        if (inclusion) return { x: (inclusion.xMin + inclusion.xMax) / 2, y: (inclusion.yMin + inclusion.yMax) / 2 };
         if (focus.kind === 'node') {
             const attrs = cameraGraph.getNodeAttributes(focus.id);
             return { x: attrs.x, y: attrs.y };
@@ -1499,32 +1655,47 @@ const prepareVideoRenderer = async (
     };
     // Camera entry framing helpers: a segment owns its whole span, easing from the
     // last rendered center to the new mode's framing, evaluated at this frame.
-    const cameraModeCenterAt = (mode: TimelineCameraMode, time: number, frame: number) => {
+    const cameraModeCenterAt = (
+        mode: TimelineCameraMode,
+        time: number,
+        frame: number,
+        target?: TimelineCameraTarget
+    ) => {
         if (mode === 'overview') return cameraOverviewAt(time)?.center ?? baseCenter;
+        if (target) return cameraTargetAt(target, time)?.center ?? followTargetAt(frame);
+        const bounds = focusBoundsAt(time);
+        if (bounds) return { x: (bounds.xMin + bounds.xMax) / 2, y: (bounds.yMin + bounds.yMax) / 2 };
         return followTargetAt(frame);
     };
     const prepareCameraCenters = (frame: number) => {
         for (let index = centers.length; index <= frame; index++) {
             const time = Math.min(index / VideoTimelineTimingFps, animationDuration);
             const camera = cameraSegments.length ? cameraStateAt(time) : undefined;
-            if (!camera || (camera.mode === 'focus' && camera.progress >= 1)) {
+            if (!camera || (camera.mode === 'focus' && camera.progress >= 1 && !camera.target)) {
                 const target = followTargetAt(index);
                 const previous = centers[index - 1];
+                // Parallel groups get heavier damping so the camera settles
+                // instead of jittering while several elements draw together.
+                const damping = hasFocusInclusionAt(time) ? ParallelFocusSmoothing : CameraFocusSmoothing;
                 centers.push(
                     previous
                         ? {
-                              x: previous.x + (target.x - previous.x) * CameraFocusSmoothing,
-                              y: previous.y + (target.y - previous.y) * CameraFocusSmoothing,
+                              x: previous.x + (target.x - previous.x) * damping,
+                              y: previous.y + (target.y - previous.y) * damping,
                           }
                         : target
                 );
             } else if (camera.progress >= 1) {
-                // Steady overview: exact framing, without the follow smoothing lag.
-                centers.push(cameraOverviewAt(time)?.center ?? baseCenter);
+                // Steady overview or steady targeted focus: exact framing, without
+                // the follow smoothing lag.
+                const steady = camera.target
+                    ? cameraTargetAt(camera.target, time)?.center
+                    : cameraOverviewAt(time)?.center;
+                centers.push(steady ?? baseCenter);
             } else {
                 // The easing completes exactly when the segment ends, so no camera
                 // motion trails into the actions that follow the segment.
-                const to = cameraModeCenterAt(camera.mode, time, index);
+                const to = cameraModeCenterAt(camera.mode, time, index, camera.target);
                 const from = centers[index - 1] ?? followTargetAt(index);
                 const progress = smoothstep(0, 1, camera.progress);
                 centers.push({ x: from.x + (to.x - from.x) * progress, y: from.y + (to.y - from.y) * progress });

@@ -945,6 +945,7 @@
             "renameProject": "Rename project",
             "renameProjectPrompt": "Chronicle project name",
             "downloadProject": "Download Chronicle project",
+            "importOtherTools": "Import from other tools",
             "exportVideo": "Export video",
             "insert": "Insert",
             "insertLabel": "Annotation",
@@ -1137,7 +1138,22 @@
             "appearanceEditor": {
                 "structuralChangeIgnored": "Appearance keyframes only support attribute edits; structural changes were ignored"
             },
-            "addAllMissingToFixedResources": "Add all missing to fixed resources"
+            "addAllMissingToFixedResources": "Add all missing to fixed resources",
+            "archiveImport": {
+                "title": "Import archive from other tools",
+                "detectedRmh": "Rail Map Painter save with legacy timeline detected. {{nodes}} nodes · {{edges}} edges · {{events}} timeline entries.",
+                "detectedBarc": "BARC archive detected. {{nodes}} nodes · {{edges}} edges · {{events}} timeline entries.",
+                "detectedUnknown": "This file is not a supported RMH or BARC archive.",
+                "upload": "Upload RMH / BARC archive",
+                "import": "Import",
+                "replaceTimeline": "This replaces the current visual track and map."
+            },
+            "withPrevious": "Start with previous action",
+            "withPreviousDisabled": "No preceding action to start with",
+            "cameraTarget": "Grouped viewport framing",
+            "previewTimeout": "Preview preparation timed out. Please retry.",
+            "enableWithNext": "Enable starting with next action",
+            "disableWithNext": "Disable starting with next action"
         },
         "mapToggle": {
             "show": "Show geographic map",
@@ -1182,7 +1198,20 @@
                 "error": "The save file you submitted is not supported.",
                 "next": "Next",
                 "previous": "Previous",
-                "confirm": "Clear current and overwrite"
+                "confirm": "Clear current and overwrite",
+                "detectedBarc": "BARC archive detected (AARC history export).",
+                "asOf": "Snapshot date",
+                "asOfAuto": "Latest event",
+                "downloadIcons": "Download text tag icons as images",
+                "applyStyleSlices": "Apply time-sliced line styles where possible",
+                "reportTitle": "Conversion report",
+                "reportCounts": "{{nodes}} nodes · {{edges}} edges · {{definitions}} line definitions · {{events}} timeline events",
+                "reportTiming": "Target {{target}} s · actual {{actual}} s · drift {{drift}} s",
+                "reportWarnings": "Warnings",
+                "reportDropped": "Dropped",
+                "reportApproximated": "Approximated",
+                "reportUnsupported": "Unsupported",
+                "reportNone": "No issues reported."
             }
         },
         "download": {
@@ -1222,7 +1251,9 @@
                 },
                 "mp4Transparency": "MP4 does not support transparent backgrounds. The current interface background will be used.",
                 "error": "Video export failed. Please try again, or lower the resolution or frame rate.",
-                "unavailableLines": "Some line combinations cannot be displayed in the current map or normal mode. Adjust these combinations before exporting."
+                "unavailableLines": "{{count}} line segment(s) use a path or style that is unavailable in the current mode (e.g. the Pro-only Simple path). Select those segments and switch to an available path such as Diagonal or Perpendicular, or enable a cloud subscription and use map mode, then export again.",
+                "fixUnavailableLines": "Convert to available types",
+                "fixUnavailableLinesFailed": "Automatic conversion is not possible: these lines use a Pro-only style. Please change the line style manually."
             },
             "2rmg": {
                 "title": "Export to Rail Map Generator project",

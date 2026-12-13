@@ -947,6 +947,7 @@
             "renameProject": "計画名を変更",
             "renameProjectPrompt": "編年器計画名",
             "downloadProject": "編年器計画を取得",
+            "importOtherTools": "他のツールからインポート",
             "exportVideo": "動画を書き出す",
             "insert": "挿入",
             "insertKeyframe": "基準駒",
@@ -1139,7 +1140,22 @@
             "appearanceEditor": {
                 "structuralChangeIgnored": "外観キーフレームは属性の変更のみ対応しています。構造の変更は無視されました"
             },
-            "addAllMissingToFixedResources": "未追加の項目をすべて固定リソースに追加"
+            "addAllMissingToFixedResources": "未追加の項目をすべて固定リソースに追加",
+            "archiveImport": {
+                "title": "他のツールからアーカイブをインポート",
+                "detectedRmh": "旧時間軸付きの路線図ペインターセーブを検出しました。節点 {{nodes}} · 区間 {{edges}} · 時間軸項目 {{events}}。",
+                "detectedBarc": "BARC アーカイブを検出しました。節点 {{nodes}} · 区間 {{edges}} · 時間軸項目 {{events}}。",
+                "detectedUnknown": "このファイルは対応する RMH または BARC アーカイブではありません。",
+                "upload": "RMH / BARC アーカイブをアップロード",
+                "import": "インポート",
+                "replaceTimeline": "現在の映像軌道と地図を置き換えます。"
+            },
+            "withPrevious": "前のアクションと同時に開始",
+            "withPreviousDisabled": "前の要素アクションがないため同時開始できません",
+            "cameraTarget": "グループ視点フレーミング",
+            "previewTimeout": "プレビューの準備がタイムアウトしました。再試行してください。",
+            "enableWithNext": "次のアクションとの同時開始をオンにする",
+            "disableWithNext": "次のアクションとの同時開始をオフにする"
         },
         "mapToggle": {
             "show": "地理地図を表示",
@@ -1184,7 +1200,20 @@
                 "error": "送信された保存文書には対応していません。",
                 "next": "次へ",
                 "previous": "前へ",
-                "confirm": "現在の内容を消去して上書き"
+                "confirm": "現在の内容を消去して上書き",
+                "detectedBarc": "BARC アーカイブ（AARC 履歴書き出し）を検出しました。",
+                "asOf": "スナップショット日",
+                "asOfAuto": "最新のイベント",
+                "downloadIcons": "テキストタグのアイコンを画像としてダウンロード",
+                "applyStyleSlices": "可能な範囲で時間区分ごとの路線スタイルを適用",
+                "reportTitle": "変換レポート",
+                "reportCounts": "節点 {{nodes}} · 区間 {{edges}} · 路線定義 {{definitions}} · 時間軸イベント {{events}}",
+                "reportTiming": "目標 {{target}} 秒 · 実際 {{actual}} 秒 · 誤差 {{drift}} 秒",
+                "reportWarnings": "警告",
+                "reportDropped": "破棄",
+                "reportApproximated": "近似",
+                "reportUnsupported": "非対応",
+                "reportNone": "問題はありません。"
             }
         },
         "download": {
@@ -1224,7 +1253,9 @@
                 },
                 "mp4Transparency": "MP4は透過背景に対応していないため、現在の画面背景色を使用します。",
                 "error": "動画の書出に失敗しました。再試行するか、解像度や毎秒駒数を下げてください。",
-                "unavailableLines": "現在の地図または通常方式では表示できない線分の組み合わせがあります。組み合わせを変更してから書き出してください。"
+                "unavailableLines": "{{count}} 本の線分が現在のモードで使用できないパスまたはスタイル（例：購読限定の Simple パス）を使用しています。該当する線分を選択して Diagonal や Perpendicular などの利用可能なパスに変更するか、クラウド購読を有効にして地図モードにしてから書き出してください。",
+                "fixUnavailableLines": "利用可能な種類に一括変換",
+                "fixUnavailableLinesFailed": "自動変換できません。これらの線分は購読限定のスタイルです。スタイルを手動で変更してください。"
             },
             "2rmg": {
                 "title": "地下鉄路線図生成器計画へ書き出し",

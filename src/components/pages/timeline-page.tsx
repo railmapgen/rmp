@@ -21,7 +21,7 @@ import {
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { MdCheck, MdPushPin } from 'react-icons/md';
-import { Id } from '../../constants/constants';
+import { Id, LineId } from '../../constants/constants';
 import {
     getTimelineSettings,
     isElementEntry,
@@ -64,6 +64,7 @@ import { TimelinePlaybackTiming } from '../../util/timeline-playback';
 import { useTimelineAudioPlayback } from '../timeline/use-timeline-audio-playback';
 import { useSvgRenderContext } from '../svg-render-context';
 import { useTimelinePlaybackClock } from '../timeline/use-timeline-playback-clock';
+import { createVideoTimelinePlayback } from '../../util/video-export/video-export-timeline';
 import { createTimelinePreviewOptions } from '../timeline/timeline-preview-options';
 import TimelineOverlayPanel from '../timeline/timeline-overlay-panel';
 import TimelineFixedResourcesPreview from '../timeline/timeline-fixed-resources-preview';
@@ -126,6 +127,31 @@ export default function TimelinePage() {
         () => createTimelinePreviewOptions(settings),
         [settings.cameraZoom, settings.speedMultiplier, settings.autoChangeStationType]
     );
+    // The scheduler is synchronous, so the track/labels can use the real time
+    // axis immediately after an import instead of waiting for preview preparation.
+    const provisionalTiming = React.useMemo(() => {
+        if (timing) return undefined;
+        const playback = createVideoTimelinePlayback(
+            graph,
+            timeline,
+            new Map(
+                graph.edges().map(id => {
+                    const [source, target] = graph.extremities(id);
+                    const from = graph.getNodeAttributes(source);
+                    const to = graph.getNodeAttributes(target);
+                    return [id, Math.hypot(to.x - from.x, to.y - from.y)] as const;
+                })
+            ) as Map<LineId, number>,
+            new Map(),
+            {
+                fps: previewOptions.fps,
+                drawingSpeed: 100 * settings.speedMultiplier,
+                nodeSeconds: 0.4 / settings.speedMultiplier,
+            }
+        );
+        return { duration: playback.duration, cursorTimes: playback.cursorTimes };
+    }, [timing, graph, timeline, previewOptions, settings.speedMultiplier]);
+    const displayTiming = timing ?? provisionalTiming;
     const handleTimingChange = React.useCallback((next: TimelinePlaybackTiming | undefined) => {
         setTiming(next);
         setIsPlaying(false);
@@ -836,7 +862,7 @@ export default function TimelinePage() {
                         onSelectAudioEntry={id => dispatch(setSelectedTimelineId(id))}
                         onCursorChange={handleCursorChange}
                         onDocumentChange={handleTimelineChange}
-                        timing={timing}
+                        timing={displayTiming}
                         playbackTime={previewTime}
                         isPlaying={isPlaying}
                         onSeek={handleSeek}

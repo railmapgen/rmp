@@ -21,6 +21,8 @@ export interface VideoSceneEdgeState {
     visible: boolean;
     progress?: number;
     reverse?: boolean;
+    /** Independent opacity fade (e.g. quick-complete lines); 1 means untouched. */
+    opacity?: number;
 }
 
 export interface VideoFrameSceneState {
@@ -30,6 +32,8 @@ export interface VideoFrameSceneState {
     textProgress?: ReadonlyMap<NodeId, number>;
     edgeProgress: ReadonlyMap<LineId, number>;
     edgeDirections: ReadonlyMap<LineId, boolean>;
+    /** Per-line opacity multiplier for fade-only (quick-complete) entries. */
+    edgeOpacity?: ReadonlyMap<LineId, number>;
     nodeTransforms?: ReadonlyMap<NodeId, string>;
     viewBox?: string | { x: number; y: number; width: number; height: number };
     /** Timeline time in seconds, used to drive appearance cross-fades. */
@@ -174,7 +178,7 @@ const sameNodeState = (a: VideoSceneNodeState | undefined, b: VideoSceneNodeStat
     a?.visible === b.visible && a.progress === b.progress && a.transform === b.transform;
 
 const sameEdgeState = (a: VideoSceneEdgeState | undefined, b: VideoSceneEdgeState) =>
-    a?.visible === b.visible && a.progress === b.progress && a.reverse === b.reverse;
+    a?.visible === b.visible && a.progress === b.progress && a.reverse === b.reverse && a.opacity === b.opacity;
 
 /**
  * Own a prepared SVG without rebuilding its graph or resources during playback.
@@ -316,11 +320,13 @@ export const createVideoFrameScene = (svg: SVGSVGElement, options: VideoFrameSce
 
     const applyEdge = (id: LineId, input: VideoSceneEdgeState) => {
         const progress = clamp01(input.progress);
+        const opacity = input.opacity === undefined ? undefined : clamp01(input.opacity);
         const state: VideoSceneEdgeState = {
             // Zero-length dashes still paint round caps, so hide every layer until drawing starts.
-            visible: input.visible && progress > 0,
+            visible: input.visible && (progress > 0 || opacity !== undefined),
             progress,
             reverse: !!input.reverse,
+            opacity,
         };
         const unchanged = !dirty.has(id) && sameEdgeState(edgeStates.get(id), state);
         // Only an animated edge checks its indexed paths for externally updated d attributes.
@@ -344,6 +350,21 @@ export const createVideoFrameScene = (svg: SVGSVGElement, options: VideoFrameSce
                     );
                 }
             });
+            if (opacity !== undefined) {
+                writeAttribute(record.element, 'opacity', String(record.opacity * opacity));
+                for (const target of record.opacityTargets) {
+                    writeAttribute(
+                        target.element,
+                        'opacity',
+                        String(target.isText ? opacity : target.opacity * opacity)
+                    );
+                }
+            } else if (edgeStates.get(id)?.opacity !== undefined) {
+                // Fade finished: restore the authored opacity from the baseline.
+                writeAttribute(record.element, 'opacity', record.opacity === 1 ? null : String(record.opacity));
+                for (const target of record.opacityTargets)
+                    writeAttribute(target.element, 'opacity', target.opacity === 1 ? null : String(target.opacity));
+            }
         }
         edgeStates.set(id, state);
         if (state.visible) visibleEdges.add(id);
@@ -436,6 +457,7 @@ export const createVideoFrameScene = (svg: SVGSVGElement, options: VideoFrameSce
                 visible: true,
                 progress: state.edgeProgress.get(id),
                 reverse: state.edgeDirections.get(id),
+                opacity: state.edgeOpacity?.get(id),
             });
         }
         if (state.time !== undefined) updateAppearanceTransitions(state.time, state);

@@ -28,6 +28,7 @@ import {
 } from '@chakra-ui/react';
 import { RmgFields, RmgFieldsField } from '@railmapgen/rmg-components';
 import rmgRuntime from '@railmapgen/rmg-runtime';
+import { MultiDirectedGraph } from 'graphology';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { MdOpenInNew } from 'react-icons/md';
@@ -35,7 +36,13 @@ import { Events } from '../../constants/constants';
 import { getTimelineSettings, TimelineEntry } from '../../constants/timeline';
 import { hasSubscriberOnlyTimelineOverlays } from '../../constants/timeline-overlays';
 import { useTimelineProjectContext } from '../../timeline/timeline-project-context';
-import { setError, setVideoOptions, useTimelineDispatch, useTimelineSelector } from '../../timeline/timeline-store';
+import {
+    commitRevision,
+    setError,
+    setVideoOptions,
+    useTimelineDispatch,
+    useTimelineSelector,
+} from '../../timeline/timeline-store';
 import {
     exportVideo,
     normalizeVideoExportOptions,
@@ -49,6 +56,7 @@ import {
     VideoExportStorageError,
 } from '../../util/video-export/video-export-destination';
 import { getUnavailableLineIds } from '../../util/line-path-availability';
+import { makeLinePathsAvailable } from '../../util/change-types';
 import { useSvgRenderContext } from '../svg-render-context';
 import SubscriptionBadge from '../subscription-badge';
 import TermsAndConditionsModal from './terms-and-conditions';
@@ -73,18 +81,33 @@ export default function VideoExportModal({ isOpen, onClose }: VideoExportModalPr
     const isSubscriber = useTimelineSelector(state => state.account.activeSubscriptions.RMP_CLOUD);
     const hasExportSubscription = useTimelineSelector(state => state.account.activeSubscriptions.RMP_EXPORT);
     const hasLockedOverlays = !hasExportSubscription && hasSubscriberOnlyTimelineOverlays(timeline);
+    const availabilityGraph = React.useMemo(
+        () => MultiDirectedGraph.from(active.revision.graph),
+        [active.revision.graph]
+    );
     const unavailableLineCount = React.useMemo(() => {
-        const unavailable = getUnavailableLineIds(graph, mapEnabled, isSubscriber);
+        const unavailable = getUnavailableLineIds(availabilityGraph, mapEnabled, isSubscriber);
         if (!timeline.fixedResources?.length) return unavailable.size;
         const renderedIds = new Set([
             ...timeline.fixedResources,
             ...timeline.track.flatMap((entry: TimelineEntry) => (entry.kind === 'edge' ? [entry.refId] : [])),
         ]);
         return [...unavailable].filter(id => renderedIds.has(id)).length;
-    }, [graph, mapEnabled, isSubscriber, timeline.fixedResources, timeline.track]);
+    }, [availabilityGraph, mapEnabled, isSubscriber, timeline.fixedResources, timeline.track]);
     const [isTransparent, setIsTransparent] = React.useState(savedVideoOptions?.isTransparent ?? false);
     const [isSystemFontsOnly, setIsSystemFontsOnly] = React.useState(savedVideoOptions?.isSystemFontsOnly ?? false);
 
+    const fixUnavailableLines = () => {
+        // Store revisions may be frozen by immer; clone before mutating attributes.
+        const nextGraph = MultiDirectedGraph.from(structuredClone(active.revision.graph));
+        const unavailable = [...getUnavailableLineIds(nextGraph as never, mapEnabled, isSubscriber)];
+        const changed = makeLinePathsAvailable(nextGraph as never, unavailable, mapEnabled, isSubscriber);
+        if (!changed.length) {
+            dispatch(setError(t('header.download.videoExport.fixUnavailableLinesFailed')));
+            return;
+        }
+        dispatch(commitRevision({ ...active.revision, graph: nextGraph.export() }));
+    };
     const [videoFps, setVideoFps] = React.useState<30 | 60>(savedVideoOptions?.fps === 60 ? 60 : 30);
     const [videoQuality, setVideoQuality] = React.useState(95);
     const [videoFormat, setVideoFormat] = React.useState<'webm' | 'mp4'>(savedVideoOptions?.format ?? 'mp4');
@@ -285,7 +308,12 @@ export default function VideoExportModal({ isOpen, onClose }: VideoExportModalPr
                         <Alert status="warning" mb={4}>
                             <AlertIcon />
                             <AlertDescription>
-                                {t('header.download.videoExport.unavailableLines')}
+                                {t('header.download.videoExport.unavailableLines', {
+                                    count: unavailableLineCount,
+                                })}
+                                <Button size="sm" colorScheme="teal" ml={2} onClick={fixUnavailableLines}>
+                                    {t('header.download.videoExport.fixUnavailableLines')}
+                                </Button>
                                 <SubscriptionBadge subscription="RMP_CLOUD" ml="1" />
                             </AlertDescription>
                         </Alert>
@@ -495,11 +523,11 @@ export default function VideoExportModal({ isOpen, onClose }: VideoExportModalPr
                             <Tooltip
                                 label={
                                     <Box>
-                                        {t(
-                                            hasLockedOverlays
-                                                ? 'header.timelinePage.overlayEditor.subscriptionExport'
-                                                : 'header.download.videoExport.unavailableLines'
-                                        )}
+                                        {hasLockedOverlays
+                                            ? t('header.timelinePage.overlayEditor.subscriptionExport')
+                                            : t('header.download.videoExport.unavailableLines', {
+                                                  count: unavailableLineCount,
+                                              })}
                                         <SubscriptionBadge
                                             subscription={hasLockedOverlays ? 'RMP_EXPORT' : 'RMP_CLOUD'}
                                             ml="1"

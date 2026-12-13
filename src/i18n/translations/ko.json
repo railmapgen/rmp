@@ -945,6 +945,7 @@
             "renameProject": "프로젝트 이름 변경",
             "renameProjectPrompt": "편년기 프로젝트 이름",
             "downloadProject": "편년기 프로젝트 다운로드",
+            "importOtherTools": "다른 도구에서 가져오기",
             "exportVideo": "동영상 내보내기",
             "insert": "삽입",
             "insertKeyframe": "키프레임",
@@ -1137,7 +1138,22 @@
             "appearanceEditor": {
                 "structuralChangeIgnored": "외관 키프레임은 속성 변경만 지원합니다. 구조 변경은 무시되었습니다"
             },
-            "addAllMissingToFixedResources": "누락된 항목을 모두 고정 리소스에 추가"
+            "addAllMissingToFixedResources": "누락된 항목을 모두 고정 리소스에 추가",
+            "archiveImport": {
+                "title": "다른 도구에서 아카이브 가져오기",
+                "detectedRmh": "레거시 타임라인이 포함된 노선도 페인터 세이브를 감지했습니다. 노드 {{nodes}} · 구간 {{edges}} · 타임라인 항목 {{events}}.",
+                "detectedBarc": "BARC 아카이브를 감지했습니다. 노드 {{nodes}} · 구간 {{edges}} · 타임라인 항목 {{events}}.",
+                "detectedUnknown": "이 파일은 지원되는 RMH 또는 BARC 아카이브가 아닙니다.",
+                "upload": "RMH / BARC 아카이브 업로드",
+                "import": "가져오기",
+                "replaceTimeline": "현재 영상 트랙과 지도를 대체합니다."
+            },
+            "withPrevious": "이전 동작과 동시에 시작",
+            "withPreviousDisabled": "앞에 요소 동작이 없어 동시 시작할 수 없습니다",
+            "cameraTarget": "그룹 뷰포트 프레이밍",
+            "previewTimeout": "미리보기 준비 시간이 초과되었습니다. 다시 시도해 주세요.",
+            "enableWithNext": "다음 동작과 동시에 시작 켜기",
+            "disableWithNext": "다음 동작과 동시에 시작 끄기"
         },
         "mapToggle": {
             "show": "지리 지도 표시",
@@ -1182,7 +1198,20 @@
                 "error": "제출한 저장 파일은 지원되지 않습니다.",
                 "next": "다음",
                 "previous": "이전",
-                "confirm": "현재 내용 지우고 덮어쓰기"
+                "confirm": "현재 내용 지우고 덮어쓰기",
+                "detectedBarc": "BARC 아카이브(AARC 히스토리 내보내기)를 감지했습니다.",
+                "asOf": "스냅샷 날짜",
+                "asOfAuto": "최신 이벤트",
+                "downloadIcons": "텍스트 태그 아이콘을 이미지로 다운로드",
+                "applyStyleSlices": "가능한 경우 시간 구간별 노선 스타일 적용",
+                "reportTitle": "변환 보고서",
+                "reportCounts": "노드 {{nodes}} · 구간 {{edges}} · 노선 정의 {{definitions}} · 타임라인 이벤트 {{events}}",
+                "reportTiming": "목표 {{target}}초 · 실제 {{actual}}초 · 오차 {{drift}}초",
+                "reportWarnings": "경고",
+                "reportDropped": "버려짐",
+                "reportApproximated": "근사",
+                "reportUnsupported": "미지원",
+                "reportNone": "보고된 문제가 없습니다."
             }
         },
         "download": {
@@ -1222,7 +1251,9 @@
                 },
                 "mp4Transparency": "MP4는 투명 배경을 지원하지 않으므로 현재 화면 배경색을 사용합니다.",
                 "error": "비디오 내보내기에 실패했습니다. 다시 시도하거나 해상도 또는 프레임 속도를 낮춰 주세요.",
-                "unavailableLines": "현재 지도 또는 일반 모드에서 표시할 수 없는 선 조합이 있습니다. 조합을 수정한 후 내보내세요."
+                "unavailableLines": "{{count}}개의 선분이 현재 모드에서 사용할 수 없는 경로 또는 스타일(예: 구독 전용 Simple 경로)을 사용합니다. 해당 선분을 선택해 Diagonal 또는 Perpendicular 같은 사용 가능한 경로로 바꾸거나, 클라우드 구독을 활성화한 뒤 지도 모드를 사용해 다시 내보내세요.",
+                "fixUnavailableLines": "사용 가능한 유형으로 일괄 변환",
+                "fixUnavailableLinesFailed": "자동 변환할 수 없습니다. 해당 선분은 구독 전용 스타일입니다. 스타일을 직접 변경해 주세요."
             },
             "2rmg": {
                 "title": "철도 노선도 생성기 프로젝트로 내보내기",

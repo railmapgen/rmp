@@ -179,18 +179,33 @@ export const createVideoResourceLayout = (options: LayoutOptions = {}) => {
 
     const measure = async (graph: RenderGraph, elements: RenderElement[]) => {
         throwIfVideoExportAborted(signal);
-        await waitForVideoExportOperation(
+        // A font subset download may never settle (offline browsers, blocked CDN).
+        // Fall back to system fonts for layout instead of failing preview/export.
+        let fontsUnavailable = false;
+        const settle = async (operation: PromiseLike<unknown> | undefined, timeoutMs = 10_000) => {
+            try {
+                await waitForVideoExportOperation(operation ?? Promise.resolve(), signal, timeoutMs);
+            } catch (error) {
+                if (signal?.aborted || (error instanceof DOMException && error.name === 'AbortError')) throw error;
+                // Only a stalled font/registry wait is tolerated; genuine layout
+                // failures must still reject so callers can show a real error.
+                if (!(error instanceof Error) || !/timed out/i.test(error.message)) throw error;
+                fontsUnavailable = true;
+            }
+        };
+        await settle(
             waitForFonts(
                 options.isSystemFontsOnly ? [] : getVideoResourceLanguages(elements, options.languages),
                 signal
             ),
-            signal
+            20_000
         );
         throwIfVideoExportAborted(signal);
+        const layoutOptions = { ...options, isSystemFontsOnly: options.isSystemFontsOnly || fontsUnavailable };
         const epoch = fontEpoch;
         const language = i18n.language;
         const output = document.createElementNS(namespace, 'svg');
-        output.innerHTML = renderStaticVideoElements(graph, elements, options);
+        output.innerHTML = renderStaticVideoElements(graph, elements, layoutOptions);
         // Images are embedded by export preparation; mounting their async editor loader is unnecessary.
         const measurable = elements.filter(
             element => element.type !== 'line' && element.miscNode?.type !== MiscNodeType.Image
@@ -253,19 +268,20 @@ export const createVideoResourceLayout = (options: LayoutOptions = {}) => {
                             <SvgLayoutProvider value={registry.value}>
                                 <svg xmlns={namespace} width={1280} height={720}>
                                     <style>{outlineCSS}</style>
-                                    <g data-layout-content="">{resourceTree(graph, batch, options)}</g>
+                                    <g data-layout-content="">{resourceTree(graph, batch, layoutOptions)}</g>
                                 </svg>
                             </SvgLayoutProvider>
                         )
                     );
                     registry.seal();
-                    if (!options.isSystemFontsOnly) {
+                    if (!layoutOptions.isSystemFontsOnly) {
                         // Force layout so the browser triggers on-demand subset downloads for mounted text,
                         // and wait until they settle before preview/export measures getBBox() or embeds CSS.
                         host.getBoundingClientRect();
-                        await waitForVideoExportOperation(Promise.resolve(document.fonts?.ready), signal);
+                        await settle(Promise.resolve(document.fonts?.ready));
+                        if (fontsUnavailable) layoutOptions.isSystemFontsOnly = true;
                     }
-                    await waitForVideoExportOperation(registry.ready, signal);
+                    await settle(registry.ready);
                     throwIfVideoExportAborted(signal);
                     const content = shadow.querySelector<SVGGElement>('[data-layout-content]');
                     if (!content) throw new Error('SVG layout root was not mounted');

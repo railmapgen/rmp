@@ -2,6 +2,7 @@ import { MultiDirectedGraph } from 'graphology';
 import { EdgeAttributes, GraphAttributes, Id, LineId, NodeAttributes, NodeId } from '../../constants/constants';
 import {
     getDisabledCameraEntryIds,
+    getTimelineParallelGroups,
     isElementEntry,
     isNodeTimelineEntry,
     TimelineAppearanceSnapshot,
@@ -23,6 +24,8 @@ interface PlaybackClip {
     entry: TimelineElementEntry;
     start: number;
     end: number;
+    /** Fade window for quick-complete entries; may be shared by a group of followers. */
+    fadeEnd?: number;
 }
 
 interface PositionKeyframe extends Position {
@@ -44,6 +47,9 @@ export const getTimelineEdgeSeconds = (length: number, drawingSpeed: number): nu
     return (length + EdgeWeightExtraFactor * Math.max(0, length - threshold)) / drawingSpeed;
 };
 
+/** Quick-complete entries still fade in/out briefly instead of popping. */
+export const HiddenAnimationFadeSeconds = 0.4;
+
 export interface VideoTimelineFrame {
     visibleNodes: Set<NodeId>;
     visibleEdges: Set<LineId>;
@@ -54,6 +60,8 @@ export interface VideoTimelineFrame {
     nodeAppearance: Map<NodeId, Record<string, unknown>>;
     edgeAppearance: Map<LineId, Record<string, unknown>>;
     disabledNodeAnimations: Set<NodeId>;
+    /** Fade-only (quick-complete) line reveal; drawn edges stay fully stroked. */
+    edgeOpacity: Map<LineId, number>;
     focus: VideoCameraFocus;
 }
 
@@ -99,11 +107,24 @@ export const createVideoTimelinePlayback = (
         const entry = entries[index].entry;
         if (entry.kind === 'pause' || entry.kind === 'camera' || entry.kind === 'keyframe') continue;
         if (entry.kind === 'node' && entry.phase === 'enter') {
-            if (nextElement?.kind === 'edge' && nextElement.phase === 'enter') overlappingEntrances.add(entry.id);
+            // Explicit withPrevious membership already makes the node start with its
+            // group, so the legacy implicit overlap must not stack on top of it.
+            if (nextElement?.kind === 'edge' && nextElement.phase === 'enter' && entry.withPrevious !== true) {
+                overlappingEntrances.add(entry.id);
+            }
         } else {
             nextElement = entry;
         }
     }
+    // Explicit parallel groups: consecutive element entries whose followers carry
+    // withPrevious. Track indexes drive both the grouping and the filtered schedule.
+    const groupSizeById = new Map<number, number>();
+    const groupOfTrackIndex = new Map<number, number>();
+    getTimelineParallelGroups(timeline.track).forEach((group, groupId) => {
+        groupSizeById.set(groupId, group.memberIndexes.length);
+        group.memberIndexes.forEach(memberIndex => groupOfTrackIndex.set(memberIndex, groupId));
+    });
+
     const getBaseAppearance = (id: Id): TimelineAppearanceSnapshot => {
         let snapshot = baseSnapshots.get(id);
         if (!snapshot) {
@@ -124,13 +145,34 @@ export const createVideoTimelinePlayback = (
     // Seconds at each insertion cursor (index i = time just before track entry i).
     const cursorTimes = new Array<number>(timeline.track.length + 1).fill(0);
     let cursor = 0;
+    // One scheduling pass covers serial entries, the legacy node/edge overlap and
+    // explicit withPrevious groups: group members share one start time and the main
+    // cursor advances to the group's latest end once the group closes.
+    let activeGroupId: number | undefined;
+    let activeGroup: { start: number; maxEnd: number } | undefined;
+    // Consecutive instant-entrance elements share one 0.5s fade window; only
+    // the first one advances the playhead.
+    let lastHiddenEnter = false;
+    let hiddenRunStart: number | undefined;
+    const closeActiveGroup = () => {
+        if (!activeGroup) return;
+        duration = Math.max(duration, activeGroup.maxEnd);
+        activeGroup = undefined;
+        activeGroupId = undefined;
+    };
 
     for (const { entry, trackIndex } of entries) {
+        const groupId = isElementEntry(entry) ? groupOfTrackIndex.get(trackIndex) : undefined;
+        const isGroupMember = groupId !== undefined && (groupSizeById.get(groupId) ?? 1) > 1;
+        const joinsActiveGroup = isGroupMember && groupId === activeGroupId;
+        // Pauses, cameras, keyframes and unrelated elements always close a running group.
+        if (!joinsActiveGroup) closeActiveGroup();
         while (cursor <= trackIndex) {
             cursorTimes[cursor] = duration;
             cursor++;
         }
         if (entry.kind === 'pause') {
+            if (entry.duration > 0) lastHiddenEnter = false;
             duration += entry.duration;
             positions.forEach(anchors => {
                 const last = anchors[anchors.length - 1];
@@ -161,35 +203,66 @@ export const createVideoTimelinePlayback = (
             if (entry.appearance) addAppearanceAnchor(entry.refId, duration, entry.appearance);
             continue;
         }
+        const isHiddenEnter = entry.phase === 'enter' && !entry.showAnimation;
+        const hiddenFollower = isHiddenEnter && lastHiddenEnter;
         let seconds = entry.showAnimation
             ? entry.kind === 'edge'
                 ? getTimelineEdgeSeconds(edgeLengths.get(entry.refId) ?? 0, drawingSpeed)
                 : nodeSeconds
-            : 0;
+            : HiddenAnimationFadeSeconds;
+        // Followers of an instant run do not advance the playhead; the whole
+        // run fades together over 0.5s. The first element keeps its own window.
+        if (hiddenFollower) seconds = 0;
         // Preserve enter/exit ordering, but let station entrances animate while the next line is drawing.
-        seconds = Math.max(seconds, 1 / fps);
-        const overlapsLine = overlappingEntrances.has(entry.id);
+        seconds = Math.max(seconds, hiddenFollower ? 0 : 1 / fps);
+        if (isGroupMember) {
+            activeGroupId = groupId;
+            activeGroup ??= { start: duration, maxEnd: duration };
+        }
+        // Followers share the run's start so all of them fade in the same 0.5s
+        // window; they never advance the playhead on their own.
+        const start = hiddenFollower ? (hiddenRunStart ?? duration) : activeGroup ? activeGroup.start : duration;
+        const overlapsLine = !isGroupMember && overlappingEntrances.has(entry.id);
         if (entry.kind === 'node' && entry.phase === 'enter') {
             const origin = graph.getNodeAttributes(entry.refId);
             const anchors = positions.get(entry.refId) ?? [];
             if (entry.x !== undefined && entry.y !== undefined) {
                 // The element first appears at the authored enter position.
-                anchors.push({ x: entry.x, y: entry.y, time: duration });
+                anchors.push({ x: entry.x, y: entry.y, time: start });
             } else {
-                anchors.push({ x: origin.x, y: origin.y, time: overlapsLine ? duration : duration + seconds });
+                // Group members land at their position the moment the group starts; a
+                // solo node settles only once its own reveal animation has finished.
+                anchors.push({
+                    x: origin.x,
+                    y: origin.y,
+                    time: isGroupMember || overlapsLine ? start : start + seconds,
+                });
             }
             positions.set(entry.refId, anchors);
         }
         if (entry.phase === 'enter') {
             // An authored enter appearance anchors the element's look from the moment it appears.
-            if (entry.appearance) addAppearanceAnchor(entry.refId, duration, entry.appearance);
-            if (!enterTimes.has(entry.refId)) enterTimes.set(entry.refId, duration);
+            if (entry.appearance) addAppearanceAnchor(entry.refId, start, entry.appearance);
+            if (!enterTimes.has(entry.refId)) enterTimes.set(entry.refId, start);
         }
-        clips.push({ entry, start: duration, end: duration + seconds });
-        if (!overlapsLine) duration += seconds;
+        if (isHiddenEnter && !hiddenFollower) hiddenRunStart = start;
+        const fadeEnd = isHiddenEnter
+            ? hiddenFollower
+                ? (hiddenRunStart ?? start) + 0.5
+                : start + HiddenAnimationFadeSeconds
+            : undefined;
+        const visualEnd = fadeEnd ?? start + seconds;
+        clips.push({ entry, start, end: start + seconds, ...(fadeEnd !== undefined ? { fadeEnd } : {}) });
+        lastHiddenEnter = isHiddenEnter;
+        if (isGroupMember && activeGroup) {
+            activeGroup.maxEnd = Math.max(activeGroup.maxEnd, visualEnd);
+        } else if (!overlapsLine) {
+            duration = visualEnd;
+        }
     }
+    closeActiveGroup();
     // A short final line must not truncate an overlapping station fade.
-    for (const clip of clips) duration = Math.max(duration, clip.end);
+    for (const clip of clips) duration = Math.max(duration, clip.fadeEnd ?? clip.end);
     while (cursor <= timeline.track.length) {
         cursorTimes[cursor] = duration;
         cursor++;
@@ -213,7 +286,13 @@ export const createVideoTimelinePlayback = (
     }
     const focusForClip = ({ entry, start, end }: PlaybackClip, time: number): VideoCameraFocus => {
         if (entry.kind === 'node') return { kind: 'node', id: entry.refId };
-        const progress = entry.showAnimation ? Math.min(1, Math.max(0, (time - start) / (end - start))) : 1;
+        // Quick-complete entries are fully drawn for camera purposes; only
+        // their visual opacity fades, so both focus queries agree.
+        const progress = entry.showAnimation
+            ? Math.min(1, Math.max(0, (time - start) / (end - start)))
+            : entry.phase === 'enter'
+              ? 1
+              : 0;
         return {
             kind: 'edge',
             id: entry.refId,
@@ -304,12 +383,17 @@ export const createVideoTimelinePlayback = (
             nodeAppearance: new Map(),
             edgeAppearance: new Map(),
             disabledNodeAnimations: new Set(),
+            edgeOpacity: new Map(),
             focus: { kind: 'none' },
         };
 
-        for (const { entry, start, end } of clips) {
-            if (time < start) break;
-            const progress = entry.showAnimation ? Math.min(1, Math.max(0, (time - start) / (end - start))) : 1;
+        for (const clip of clips) {
+            if (time < clip.start) break;
+            // Animated entries use their own progress; quick-complete entries
+            // share a 0→1 ramp so they fade together instead of popping.
+            const clipEnd = clip.fadeEnd ?? clip.end;
+            const progress = Math.min(1, Math.max(0, (time - clip.start) / Math.max(clipEnd - clip.start, 1e-6)));
+            const { entry } = clip;
             const entering = entry.phase === 'enter';
             const reveal = entering ? progress : 1 - progress;
 
@@ -324,12 +408,16 @@ export const createVideoTimelinePlayback = (
             } else {
                 if (entering) state.visibleEdges.add(entry.refId);
                 if (!state.visibleEdges.has(entry.refId)) continue;
-                state.edgeProgress.set(entry.refId, reveal);
+                state.edgeProgress.set(entry.refId, entry.showAnimation ? reveal : 1);
+                if (entry.showAnimation) state.edgeOpacity.delete(entry.refId);
+                else state.edgeOpacity.set(entry.refId, reveal);
                 if (!entering && progress === 1) state.visibleEdges.delete(entry.refId);
                 state.focus = {
                     kind: 'edge',
                     id: entry.refId,
-                    progress: reveal,
+                    // Camera focus stays on the finished line; only the visual
+                    // opacity fades for quick-complete entries.
+                    progress: entry.showAnimation ? reveal : 1,
                     reverse: directions.get(entry.refId) ?? false,
                 };
             }

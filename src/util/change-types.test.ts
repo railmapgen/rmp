@@ -15,7 +15,9 @@ import {
     changeLineStyleType,
     changeStationType,
     checkAndChangeStationIntType,
+    makeLinePathsAvailable,
 } from './change-types';
+import { getUnavailableLineIds } from './line-path-availability';
 
 const makeLineGraph = () => {
     const graph = new MultiDirectedGraph<NodeAttributes, EdgeAttributes, GraphAttributes>();
@@ -35,6 +37,19 @@ const makeLineGraph = () => {
     });
     return graph;
 };
+
+describe('makeLinePathsAvailable', () => {
+    it('switches a restricted path to an available one while keeping the style', () => {
+        const graph = makeLineGraph();
+        expect(getUnavailableLineIds(graph, false, false).size).toBe(1);
+
+        expect(makeLinePathsAvailable(graph, ['line_1'], false, false)).toEqual(['line_1']);
+
+        expect(getUnavailableLineIds(graph, false, false).size).toBe(0);
+        expect(graph.getEdgeAttribute('line_1', 'style')).toBe(LineStyleType.SingleColor);
+        expect(graph.hasEdgeAttribute('line_1', LinePathType.Diagonal)).toBe(true);
+    });
+});
 
 describe('changeLinePathType', () => {
     it('rejects a diagram-native path for a free user while the map is shown', () => {
