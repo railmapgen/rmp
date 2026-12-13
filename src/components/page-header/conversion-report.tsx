@@ -7,8 +7,31 @@ import { ConversionReport } from '../../util/archive-conversion';
  * Presentational view of a ConversionReport (doc §3.3), shared by the RMP
  * "other tools" modal and the RMC archive import modal.
  */
+/** Normalize report detail text into an i18n key, extracting dynamic values as params. */
+const detailKey = (text: string): { key: string; params: Record<string, string> } => {
+    const params: Record<string, string> = {};
+    let index = 0;
+    const normalized = text.replace(
+        /\b(?:\d+(?:\.\d+)?|(?:stn|line|misc_node|img|segment)_[A-Za-z0-9_-]+)\b/g,
+        match => {
+            params[`p${index}`] = match;
+            return `{{p${index++}}}`;
+        }
+    );
+    const key = normalized
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '_')
+        .replace(/^_|_$/g, '')
+        .slice(0, 110);
+    return { key, params };
+};
+
 export default function ConversionReportView({ report }: { report: ConversionReport }) {
     const { t } = useTranslation();
+    const detail = (text: string) => {
+        const { key, params } = detailKey(text);
+        return t(`header.open.otherPlatform.detail.${key}`, { ...params, defaultValue: text });
+    };
     const issues =
         report.warnings.length + report.dropped.length + report.approximated.length + report.unsupported.length;
 
@@ -36,7 +59,7 @@ export default function ConversionReportView({ report }: { report: ConversionRep
                     </Text>
                     {report.warnings.map((item, index) => (
                         <Text key={`w${index}`} w="full" color="orange.500">
-                            {item.message}
+                            {detail(item.message)}
                         </Text>
                     ))}
                 </>
@@ -48,7 +71,7 @@ export default function ConversionReportView({ report }: { report: ConversionRep
                     </Text>
                     {report.dropped.map((item, index) => (
                         <Text key={`d${index}`} w="full" color="orange.500">
-                            [{item.reason}] {item.ref ?? ''} {item.at !== undefined ? `@${item.at}` : ''}
+                            [{detail(item.reason)}] {item.ref ?? ''} {item.at !== undefined ? `@${item.at}` : ''}
                         </Text>
                     ))}
                 </>
@@ -60,7 +83,7 @@ export default function ConversionReportView({ report }: { report: ConversionRep
                     </Text>
                     {report.approximated.map((item, index) => (
                         <Text key={`a${index}`} w="full" color="gray.500">
-                            {item.feature}: {item.strategy}
+                            {detail(item.feature)}: {detail(item.strategy)}
                         </Text>
                     ))}
                 </>
@@ -72,7 +95,7 @@ export default function ConversionReportView({ report }: { report: ConversionRep
                     </Text>
                     {report.unsupported.map((item, index) => (
                         <Text key={`u${index}`} w="full" color="gray.500">
-                            {item.feature}: {item.reason}
+                            {detail(item.feature)}: {detail(item.reason)}
                         </Text>
                     ))}
                 </>
