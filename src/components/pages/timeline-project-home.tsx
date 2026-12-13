@@ -29,8 +29,13 @@ import {
 } from '@chakra-ui/react';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { MdAdd, MdDelete, MdEdit, MdFolderOpen, MdUpload } from 'react-icons/md';
+import { MdAdd, MdDelete, MdEdit, MdFolderOpen, MdInsertDriveFile, MdUpload } from 'react-icons/md';
+import { detectArchiveFormat } from '../../util/archive-conversion';
+import { BarcConversionResult, convertBarcToRmc } from '../../util/barc-timeline';
+import { RmhConversionResult, convertRmhToRmc } from '../../util/rmh-timeline';
+import { useFilePicker } from '../../util/use-file-picker';
 import {
+    createTimelineProjectFromParsedConversion,
     createTimelineProjectFromParsedRmp,
     getOpenRmpProjectSource,
     importTimelineProjectFile,
@@ -47,9 +52,12 @@ import {
     useTimelineDispatch,
     useTimelineSelector,
 } from '../../timeline/timeline-store';
+import TimelineArchiveImportModal, { PendingArchiveImport } from '../timeline/timeline-archive-import-modal';
 import TimelineRmpImportModal from '../timeline/timeline-rmp-import-modal';
 
 const readText = (file: File) => file.text();
+
+type ArchiveConversionResult = RmhConversionResult | BarcConversionResult;
 
 export default function TimelineProjectHome() {
     const { t, i18n } = useTranslation();
@@ -57,11 +65,17 @@ export default function TimelineProjectHome() {
     const projects = useTimelineSelector(state => state.project.projects);
     const lastProjectId = useTimelineSelector(state => state.project.lastProjectId);
     const error = useTimelineSelector(state => state.project.error);
-    const timelineInput = React.useRef<HTMLInputElement>(null);
     const renameInput = React.useRef<HTMLInputElement>(null);
     const deleteCancel = React.useRef<HTMLButtonElement>(null);
     const [busy, setBusy] = React.useState(false);
     const [pendingRmp, setPendingRmp] = React.useState<ParsedRmpTimelineSource>();
+    const [pendingArchive, setPendingArchive] = React.useState<{
+        summary: PendingArchiveImport;
+        result: ArchiveConversionResult;
+        source: string;
+    }>();
+    const timelineFile = useFilePicker(file => void runImport(file));
+    const archiveFile = useFilePicker(file => void runArchiveImport(file));
     const [renameTarget, setRenameTarget] = React.useState<{ id: string; currentName: string }>();
     const [renameName, setRenameName] = React.useState('');
     const [deleteTarget, setDeleteTarget] = React.useState<{ id: string; name: string }>();
@@ -113,6 +127,59 @@ export default function TimelineProjectHome() {
             dispatch(setLastProjectId(record.id));
             dispatch(openProject(record));
             setPendingRmp(undefined);
+        } catch (cause) {
+            dispatch(setError(cause instanceof Error ? cause.message : String(cause)));
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    const runArchiveImport = async (file: File | undefined) => {
+        if (!file) return;
+        setBusy(true);
+        dispatch(setError(undefined));
+        try {
+            const sourceText = await readText(file);
+            const kind = detectArchiveFormat(JSON.parse(sourceText));
+            if (kind === 'timeline-project') {
+                await runImport(file);
+                return;
+            }
+            if (kind !== 'rmh' && kind !== 'barc') {
+                throw new Error(t('header.timelinePage.archiveImport.detectedUnknown'));
+            }
+            const result = kind === 'rmh' ? await convertRmhToRmc(sourceText) : await convertBarcToRmc(sourceText);
+            setPendingArchive({
+                summary: {
+                    kind,
+                    name: result.name,
+                    nodeCount: result.report.counts.nodes,
+                    edgeCount: result.report.counts.edges,
+                    eventCount: result.report.counts.events,
+                    report: result.report,
+                },
+                result,
+                source: sourceText,
+            });
+        } catch (cause) {
+            dispatch(setError(cause instanceof Error ? cause.message : String(cause)));
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    const confirmArchiveImport = async () => {
+        if (!pendingArchive) return;
+        setBusy(true);
+        dispatch(setError(undefined));
+        try {
+            const { result } = pendingArchive;
+            const record = await createTimelineProjectFromParsedConversion(result.revision, result.assets, result.name);
+            await refreshTimelineProjects();
+            dispatch(clearRuntime());
+            dispatch(setLastProjectId(record.id));
+            dispatch(openProject(record));
+            setPendingArchive(undefined);
         } catch (cause) {
             dispatch(setError(cause instanceof Error ? cause.message : String(cause)));
         } finally {
@@ -176,16 +243,8 @@ export default function TimelineProjectHome() {
                             {error}
                         </Alert>
                     )}
-                    <input
-                        ref={timelineInput}
-                        type="file"
-                        accept=".json,application/json"
-                        hidden
-                        onChange={event => {
-                            void runImport(event.target.files?.[0]);
-                            event.target.value = '';
-                        }}
-                    />
+                    <input {...timelineFile.inputProps} />
+                    <input {...archiveFile.inputProps} />
                     <Stack
                         data-testid="timeline-home-actions"
                         direction={{ base: 'column', md: 'row' }}
@@ -210,8 +269,11 @@ export default function TimelineProjectHome() {
                         >
                             {t('header.timelinePage.startFromCurrentRmp')}
                         </Button>
-                        <Button leftIcon={<MdUpload />} isLoading={busy} onClick={() => timelineInput.current?.click()}>
+                        <Button leftIcon={<MdUpload />} isLoading={busy} onClick={timelineFile.open}>
                             {t('header.timelinePage.importTimelineProject')}
+                        </Button>
+                        <Button leftIcon={<MdInsertDriveFile />} isLoading={busy} onClick={archiveFile.open}>
+                            {t('header.timelinePage.importOtherTools')}
                         </Button>
                     </Stack>
                     <SimpleGrid columns={{ base: 1, md: 2, lg: 3 }} spacing={4}>
@@ -266,6 +328,13 @@ export default function TimelineProjectHome() {
                 isLoading={busy}
                 onClose={() => setPendingRmp(undefined)}
                 onImport={applyLineInformation => void confirmRmpImport(applyLineInformation)}
+            />
+            <TimelineArchiveImportModal
+                pending={pendingArchive?.summary}
+                replacesTimeline={false}
+                isLoading={busy}
+                onClose={() => setPendingArchive(undefined)}
+                onImport={() => void confirmArchiveImport()}
             />
             <Modal
                 isOpen={renameTarget !== undefined}
