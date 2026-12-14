@@ -37,7 +37,7 @@ const SuzhouRTNumLineBadge = (props: NodeComponentProps<SuzhouRTNumLineBadgeAttr
         >
             <rect fill={color[2]} width="20" height="20" rx="2" ry="2" />
             <text
-                {...getLangStyle(TextLanguage.zh)}
+                {...getLangStyle(TextLanguage.en)}
                 textAnchor="middle"
                 dominantBaseline="middle"
                 x="10"
