@@ -98,7 +98,7 @@ const LANG_STYLE: Record<TextLanguage, FontStyle> = {
         fontSynthesis: 'none',
     },
     en: {
-        fontFamily: 'Arimo, sans-serif',
+        fontFamily: 'Inter, sans-serif',
     },
     berlin: {
         fontFamily: 'Roboto, sans-serif',
@@ -192,7 +192,7 @@ const Railway: FontFaceConfig = { source: getBundledFontSource('Railway-PlyE.otf
 
 const FONTS: Partial<Record<TextLanguage, { config: FontFaceConfig | undefined; name: string }>> = {
     zh: { config: undefined, name: 'Noto Sans CJK SC' },
-    en: { config: undefined, name: 'Arimo' },
+    en: { config: undefined, name: 'Inter' },
     mtr_zh: { config: undefined, name: 'GenYoMinTW-SB' },
     mtr_en: { config: undefined, name: 'Vegur-Bold' },
     mrt: { config: LTAIdentity, name: 'LTAIdentity' },
