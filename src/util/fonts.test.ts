@@ -146,7 +146,7 @@ describe('font preparation', () => {
 
         expect(runtime.loadFont.mock.calls).toEqual([
             ['Noto Sans CJK SC', undefined],
-            ['Arimo', undefined],
+            ['Inter', undefined],
             ['Taipei Sans TC Beta', undefined],
         ]);
         for (const font of Object.values(loadedFonts)) expect(font.configs[0].font.load).not.toHaveBeenCalled();

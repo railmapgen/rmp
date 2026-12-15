@@ -60,10 +60,29 @@ describe('map regional routing', () => {
     });
 
     it.each([
+        [205, 116], // Central Vietnam coast (previously unowned coastal cell).
+        [201, 127], // Singapore.
+        [199, 118], // Bangkok.
+        [214, 117], // Manila.
+        [203, 132], // Jakarta.
+    ])('routes Asia Southeast cell %i/%i and its z13 corners to the canonical origin', (x, y) => {
+        const asiaSoutheast = {
+            id: 'asia-southeast',
+            ownerId: 6,
+            origin: 'https://asia-southeast.tiles.railmapgen.org',
+        };
+        expect(sourceForTile(MAP_ROUTING, 8, x, y)).toEqual(asiaSoutheast);
+        for (const dx of [0, 31]) {
+            for (const dy of [0, 31]) {
+                expect(sourceForTile(MAP_ROUTING, 13, x * 32 + dx, y * 32 + dy)).toEqual(asiaSoutheast);
+            }
+        }
+    });
+
+    it.each([
         [216, 98],
         [216, 99],
         [216, 102],
-        [205, 116],
         [230, 91],
         [220, 100],
         [218, 102],
