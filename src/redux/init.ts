@@ -6,7 +6,7 @@ import i18n from '../i18n/config';
 import { onLocalStorageChangeRMT, onRMPSaveUpdate } from '../util/rmt-save';
 import { RMPSave, stringifyParam, upgrade } from '../util/save';
 import { RootStore, startRootListening } from '.';
-import { defaultActiveSubscriptions, setActiveSubscriptions, setState } from './account/account-slice';
+import { setActiveSubscriptions, setState } from './account/account-slice';
 import {
     setAutoChangeStationType,
     setAutoParallel,
@@ -100,8 +100,7 @@ export const initStore = async (store: RootStore) => {
         store.dispatch(setState(loginState.state));
     }
     if ('activeSubscriptions' in loginState) {
-        // LOCAL ONLY: temporarily unlock all PRO features for local development.
-        store.dispatch(setActiveSubscriptions({ ...defaultActiveSubscriptions }));
+        store.dispatch(setActiveSubscriptions(loginState.activeSubscriptions));
     }
 
     // Upgrade the serialized save, then initialize the current project without

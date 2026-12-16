@@ -1,6 +1,7 @@
 import { Alert, AlertIcon, Box, Button, Flex, Spinner, Text } from '@chakra-ui/react';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
+import { Id, LineId, NodeId } from '../../constants/constants';
 import { isElementEntry, TimelineDocument, TimelineKeyframeEntry, TimelineLabelEntry } from '../../constants/timeline';
 import {
     getTimelineOverlayModules,
@@ -35,6 +36,8 @@ interface TimelinePreviewProps {
     getImage?: (id: string) => Promise<string | undefined>;
     editableKeyframe?: TimelineKeyframeEntry;
     onKeyframeMove: (entryId: string, x: number, y: number) => void;
+    /** Clicking a rendered node/edge in the preview requests inline appearance editing for it. */
+    onSelectElement?: (id: Id) => void;
     overlayEditing?: boolean;
     selectedOverlayModuleId?: string;
     onSelectOverlayModule?: (id: string) => void;
@@ -62,6 +65,7 @@ export default function TimelinePreview({
     getImage,
     editableKeyframe,
     onKeyframeMove,
+    onSelectElement,
     overlayEditing = false,
     selectedOverlayModuleId,
     onSelectOverlayModule,
@@ -109,6 +113,7 @@ export default function TimelinePreview({
           }
         | undefined
     >(undefined);
+    const suppressClickRef = React.useRef(false);
     const areaRef = React.useRef<HTMLDivElement>(null);
     const [frameSize, setFrameSize] = React.useState<ReturnType<typeof fitVideoPreviewFrame>>();
     React.useEffect(() => {
@@ -408,11 +413,24 @@ export default function TimelinePreview({
         dragRef.current = undefined;
         if (event.currentTarget.hasPointerCapture(event.pointerId))
             event.currentTarget.releasePointerCapture(event.pointerId);
+        // A real drag also emits a click afterwards; suppress it so a drag does not open the editor.
+        if (Math.abs(drag.delta.x) + Math.abs(drag.delta.y) > 3) suppressClickRef.current = true;
         if (commit) onKeyframeMove(drag.entry.id, drag.entry.x + drag.delta.x, drag.entry.y + drag.delta.y);
         else {
             drag.group.setAttribute('transform', drag.transform);
             requestRenderRef.current(true);
         }
+    };
+    const handleClick = (event: React.MouseEvent<HTMLDivElement>) => {
+        if (suppressClickRef.current) {
+            suppressClickRef.current = false;
+            return;
+        }
+        if (!onSelectElement) return;
+        const target = event.target as Element;
+        const group = target.closest<SVGElement>('[id]');
+        const id = group?.id as Id | undefined;
+        if (id && (graph.hasNode(id as NodeId) || graph.hasEdge(id as LineId))) onSelectElement(id);
     };
 
     return (
@@ -436,6 +454,7 @@ export default function TimelinePreview({
                     onPointerUp={event => finishDrag(event, true)}
                     onPointerCancel={event => finishDrag(event, false)}
                     onLostPointerCapture={event => finishDrag(event, false)}
+                    onClick={handleClick}
                 />
                 <TimelineOverlayCanvasControls
                     modules={modules}

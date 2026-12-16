@@ -2,7 +2,7 @@ import { MultiDirectedGraph } from 'graphology';
 import { describe, expect, it } from 'vitest';
 import { EdgeAttributes, GraphAttributes, NodeAttributes } from '../constants/constants';
 import { getDisabledCameraEntryIds, TimelineEntry } from '../constants/timeline';
-import { createConversionReport, ConversionReport } from './archive-conversion';
+import { createConversionReport, ConversionReport } from './timeline-conversion-report';
 import { estimateTimelineElementsBounds, planParallelGroupCameras } from './timeline-camera-planning';
 
 type TimelineGraph = MultiDirectedGraph<NodeAttributes, EdgeAttributes, GraphAttributes>;

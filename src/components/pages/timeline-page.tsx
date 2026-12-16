@@ -379,8 +379,8 @@ export default function TimelinePage() {
             if (index >= 0) pinPreviewTime(index);
             if (editingLocked) return;
 
-            // Selecting only enables dragging the element; the appearance editor opens when
-            // the same element is clicked on the canvas, so the panel never blocks the drag.
+            // Selecting only reveals the element for dragging; the inline appearance editor
+            // opens by clicking the same element in the right preview.
             setEditingAppearance(undefined);
             setSelectedEntryId(entry.id);
             dispatch(setSelectedTimelineId(entry.id));
@@ -409,23 +409,8 @@ export default function TimelinePage() {
                 }
                 return;
             }
-            const activeEntry = selectedEntryId
-                ? timeline.track.find(entry => entry.id === selectedEntryId)
-                : undefined;
-            const activeIndex = activeEntry ? timeline.track.indexOf(activeEntry) : -1;
-            if (
-                !editingLocked &&
-                id &&
-                activeEntry &&
-                (isKeyframeEntry(activeEntry) || (isElementEntry(activeEntry) && activeEntry.phase === 'enter')) &&
-                activeEntry.refId === id
-            ) {
-                setIsPlaying(false);
-                const pinnedTime = pinPreviewTime(activeIndex);
-                setSelectedEntryId(activeEntry.id);
-                setEditingAppearance({ entryId: activeEntry.id, refId: id, time: pinnedTime });
-                return;
-            }
+            // The floating details editor was replaced by inline style controls opened from the
+            // right preview. A left-canvas click now only selects the element for dragging.
             setEditingAppearance(undefined);
             if (id) {
                 const index = timeline.track.findIndex(entry => isElementEntry(entry) && entry.refId === id);
@@ -439,7 +424,29 @@ export default function TimelinePage() {
             if (id) dispatch(setSelected(new Set<Id>([id])));
             else dispatch(setSelected(new Set()));
         },
-        [dispatch, timeline.track, selectedEntryId, fixedResourceEditing, editingLocked, pinPreviewTime]
+        [dispatch, timeline.track, fixedResourceEditing, pinPreviewTime]
+    );
+
+    // Clicking a rendered element in the right preview opens the inline appearance editor,
+    // but only when a keyframe (or enter block) for that element is selected — i.e. after a
+    // keyframe has been created. This mirrors the "click in preview to edit" annotation flow.
+    const handlePreviewSelect = React.useCallback(
+        (id: Id) => {
+            if (editingLocked || fixedResourceEditing) return;
+            const entry = selectedEntryId ? timeline.track.find(item => item.id === selectedEntryId) : undefined;
+            if (
+                !entry ||
+                !(isKeyframeEntry(entry) || (isElementEntry(entry) && entry.phase === 'enter')) ||
+                entry.refId !== id
+            )
+                return;
+            const index = timeline.track.indexOf(entry);
+            setIsPlaying(false);
+            const pinnedTime = pinPreviewTime(index);
+            setSelectedEntryId(entry.id);
+            setEditingAppearance({ entryId: entry.id, refId: id, time: pinnedTime });
+        },
+        [editingLocked, fixedResourceEditing, timeline.track, selectedEntryId, pinPreviewTime]
     );
 
     const handleKeyframeMove = React.useCallback(
@@ -714,6 +721,7 @@ export default function TimelinePage() {
                             onDone={finishOverlayEditing}
                         />
                     )}
+                    {appearanceEditor}
                 </Flex>
                 <Divider orientation="vertical" borderColor={borderColor} />
                 <Box flex="1" minW="0" position="relative">
@@ -744,6 +752,7 @@ export default function TimelinePage() {
                             getImage={getImage}
                             editableKeyframe={editingLocked ? undefined : editableKeyframe}
                             onKeyframeMove={handleKeyframeMove}
+                            onSelectElement={handlePreviewSelect}
                             graph={graph}
                             mapEnabled={mapEnabled}
                             mapStyle={mapStyle}
@@ -876,8 +885,6 @@ export default function TimelinePage() {
                     />
                 </Box>
             </Flex>
-            {/* The appearance panel overlays the whole page (editor + track) from the left. */}
-            {appearanceEditor}
             <Modal isOpen={fixedResourceNotice.isOpen} onClose={fixedResourceNotice.onClose} isCentered>
                 <ModalOverlay />
                 <ModalContent>

@@ -7,7 +7,7 @@ import {
     TimelineCameraTargetBounds,
     TimelineEntry,
 } from '../constants/timeline';
-import { ConversionReport, deterministicEntryId } from './archive-conversion';
+import { ConversionReport, deterministicEntryId } from './timeline-conversion-report';
 
 type TimelineGraph = MultiDirectedGraph<NodeAttributes, EdgeAttributes, GraphAttributes>;
 

@@ -14,7 +14,7 @@ import {
     StnId,
     Theme,
 } from '../constants/constants';
-import { LineDefinition, LineOperatingStatus } from '../constants/line-definitions';
+import { LineOperatingStatus } from '../constants/line-definitions';
 import { ExternalLinePathAttributes, LinePathType, LineStyleType } from '../constants/lines';
 import { MiscNodeAttributes, MiscNodeType } from '../constants/nodes';
 import { ExternalStationAttributes, StationType } from '../constants/stations';
@@ -31,7 +31,7 @@ import { autoPopulateTransfer, autoUpdateStationType, changeNodesColorInBatch } 
 import { TextLanguage } from './fonts';
 import { getEndPoint, getStartPoint, isOpenPath } from './path';
 
-export const ScalingFactor = 0.3125;
+const ScalingFactor = 0.3125;
 
 /** AARC JSON fields consumed by the importer. See Aurouscia/aarc, aarc/src/models/save.ts. */
 interface AarcSave {
@@ -158,8 +158,6 @@ interface AarcLineTime {
     abandon?: number;
 }
 
-export type { AarcLineTime, AarcSave, Line, Point, TextTag, TimeSlice };
-
 interface TimeSlice {
     id: number;
     line: number;
@@ -169,7 +167,7 @@ interface TimeSlice {
 }
 
 /** Match AARC's save normalization and sliceResolver for unique and repeated endpoints. */
-export const resolveSlice = (pts: number[], fromPt: number, toPt: number): [number, number] | undefined => {
+const resolveSlice = (pts: number[], fromPt: number, toPt: number): [number, number] | undefined => {
     if (fromPt === toPt) return;
     let fromIndices = pts.flatMap((id, i) => (id === fromPt ? [i] : []));
     let toIndices = pts.flatMap((id, i) => (id === toPt ? [i] : []));
@@ -193,7 +191,7 @@ interface AarcTimeSpan {
 }
 
 /** AARC synchronizes a branch's appearance from its parent, but its name, style and dates stay independent. */
-export const normalizeAarcLines = (lines: Line[]): Line[] => {
+const normalizeAarcLines = (lines: Line[]): Line[] => {
     const source = new Map(lines.map(line => [line.id, line]));
     const normalized = new Map<number, Line>();
     const resolving = new Set<number>();
@@ -223,7 +221,7 @@ export const normalizeAarcLines = (lines: Line[]): Line[] => {
 };
 
 /** TimeSlice replaces the complete time object. An empty slice clears the line's dates. */
-export const getAarcTimeSpans = (line: Line, slices: TimeSlice[] = []): AarcTimeSpan[] => {
+const getAarcTimeSpans = (line: Line, slices: TimeSlice[] = []): AarcTimeSpan[] => {
     if (line.pts.length < 2) return [];
     const resolved = slices
         .filter(slice => slice.line === line.id)
@@ -249,7 +247,7 @@ export const getAarcTimeSpans = (line: Line, slices: TimeSlice[] = []): AarcTime
 };
 
 /** AARC's fromYMD/toYMD use local calendar dates, not UTC dates. Epoch zero is valid. */
-export const formatAarcDate = (timestamp: number | undefined): string => {
+const formatAarcDate = (timestamp: number | undefined): string => {
     if (typeof timestamp !== 'number' || !Number.isFinite(timestamp)) return '';
     const date = new Date(timestamp);
     if (Number.isNaN(date.valueOf())) return '';
@@ -759,7 +757,7 @@ interface AarcDrawingSegment {
 const getAarcDrawingGeometry = (
     line: Line,
     removableBends: Set<number>,
-    spans?: AarcTimeSpan[]
+    timeSlices?: TimeSlice[]
 ): AarcDrawingSegment[] => {
     const geometry = getAarcLineGeometry(line, stationPoints).map(segment => ({
         fromIndex: segment.index,
@@ -768,7 +766,11 @@ const getAarcDrawingGeometry = (
             ([x, y], i, points) => i === 0 || Math.hypot(x - points[i - 1][0], y - points[i - 1][1]) > 1e-4
         ),
     }));
-    const boundaries = new Set((spans ?? getAarcTimeSpans(line)).slice(0, -1).map(span => span.toIndex));
+    const boundaries = new Set(
+        getAarcTimeSpans(line, timeSlices)
+            .slice(0, -1)
+            .map(span => span.toIndex)
+    );
     if (!line.isFilled) {
         for (let i = 0; i < geometry.length - 1; i++) {
             const current = geometry[i];
@@ -813,13 +815,13 @@ const createLine = (
     line: Line,
     removableBends: Set<number>,
     config: AarcSave['config'],
-    spans?: AarcTimeSpan[]
+    timeSlices: TimeSlice[] | undefined
 ) => {
     const { style, theme } = generateLineStyleType(line.type, line.colorPre ?? 0, line.color);
     const segments: LineId[][] = Array.from({ length: Math.max(0, line.pts.length - 1) }, () => []);
     if (line.pts.length < 2) return segments;
     const pointIds = new Map(stationIds);
-    const geometry = getAarcDrawingGeometry(line, removableBends, spans);
+    const geometry = getAarcDrawingGeometry(line, removableBends, timeSlices);
     for (const segment of geometry) {
         for (const [pointId, coordinate] of [
             [line.pts[segment.fromIndex], segment.coordinates[0]],
@@ -1034,8 +1036,7 @@ const planAarcInterchanges = (
     groups: Map<StnId, StnId[]>,
     save: AarcSave,
     removableBends: Set<number>,
-    clinging: (from: StnId, to: StnId) => boolean,
-    spansByLine?: Map<number, AarcTimeSpan[]>
+    clinging: (from: StnId, to: StnId) => boolean
 ) => {
     const rawPointIds = new Map([...stationIds].map(([pointId, nodeId]) => [nodeId, pointId]));
     const candidates = [...groups.values()].map(ids => ({
@@ -1049,11 +1050,7 @@ const planAarcInterchanges = (
     const byPoint = new Map(candidates.flatMap(group => group.ids.map(id => [rawPointIds.get(id)!, group] as const)));
     const drawings = save.lines.map(line => ({
         line,
-        geometry: getAarcDrawingGeometry(
-            line,
-            removableBends,
-            spansByLine?.get(line.id) ?? getAarcTimeSpans(line, save.timeSlices)
-        ),
+        geometry: getAarcDrawingGeometry(line, removableBends, save.timeSlices),
     }));
     const scaled = ([x, y]: [number, number]) => makePoint(x * ScalingFactor, y * ScalingFactor);
     let changed = true;
@@ -1266,18 +1263,10 @@ const isAarcSave = (data: any): data is AarcSave => {
     );
 };
 
-/** Overrides per-line-definition metadata (name/openingDate/status/notes) computed by the caller, e.g. from BARC historyLines. */
-export type AarcMetadataOverride = (
-    line: Line,
-    span: AarcTimeSpan
-) => Partial<Pick<LineDefinition, 'name' | 'openingDate' | 'status' | 'notes'>>;
-
 const createLineDefinitions = (
     graph: MultiDirectedGraph<NodeAttributes, EdgeAttributes, GraphAttributes>,
     save: AarcSave,
-    lineSegments: Map<number, LineId[][]>,
-    spansByLine?: Map<number, AarcTimeSpan[]>,
-    metadataOverride?: AarcMetadataOverride
+    lineSegments: Map<number, LineId[][]>
 ) => {
     const snapshot = graph.export();
     const edges = new Map(snapshot.edges.map(edge => [edge.key!, edge]));
@@ -1288,15 +1277,14 @@ const createLineDefinitions = (
             unassigned.push(...segments.flat());
             return [];
         }
-        return (spansByLine?.get(line.id) ?? getAarcTimeSpans(line, save.timeSlices)).flatMap(span => {
+        return getAarcTimeSpans(line, save.timeSlices).flatMap(span => {
             const ids = segments.slice(span.fromIndex, span.toIndex).flat();
             const components = lineEdgeComponents(ids.flatMap(id => (edges.has(id) ? [edges.get(id)!] : [])));
             const metadata = getAarcTimeMetadata(span.time);
-            const override = metadataOverride?.(line, span);
             const group = save.lineGroups?.find(group => group.id === line.group);
             const parent = save.lines.find(parent => parent.id === line.parent);
             const notes = [
-                override?.notes ?? metadata.notes,
+                metadata.notes,
                 group?.name ? `AARC group: ${group.name}` : '',
                 parent ? `AARC parent: ${parent.name || parent.id}` : '',
             ]
@@ -1309,7 +1297,6 @@ const createLineDefinitions = (
                     ...metadata,
                     name: [line.name || '', line.nameSub || ''] as [string, string],
                     notes,
-                    ...override,
                 };
                 const topology = getLineTopology(snapshot, definition);
                 definition.exportStartStationId =
@@ -1327,32 +1314,19 @@ const createLineDefinitions = (
     graph.replaceAttributes(reconcileLineDefinitions(graph.export()).attributes!);
 };
 
-export interface AarcConversionResult {
-    /** Edge id groups per point-pair index for each line (index i = edge(s) between pts[i] and pts[i+1]). */
-    lineSegments: Map<number, LineId[][]>;
-    /** BARC/AARC point id -> graph node id; bend points merged into edges have no entry. */
-    pointNodeIds: Map<number, string>;
-}
-
-/**
- * Shared conversion kernel for AARC-shaped saves. Not reentrant: the module-global
- * point maps are cleared at the start, so never run two conversions interleaved —
- * the UI must await one conversion before starting the next.
- *
- * `spansByLine` overrides `line.time`/`timeSlices` span derivation per line (BARC
- * historySegments). `metadataOverride` replaces the per-span LineDefinition metadata
- * (name/openingDate/status/notes), e.g. derived from BARC historyLines.
- */
-export const runAarcConversion = (
-    aarcSave: AarcSave,
+export const convertAARCToRmp = (
+    aarc: string,
     targetGraph: MultiDirectedGraph<NodeAttributes, EdgeAttributes, GraphAttributes>,
-    stationTypeOption: StationTypeOption = StationTypeOption.Suzhou,
-    spansByLine?: Map<number, AarcTimeSpan[]>,
-    metadataOverride?: AarcMetadataOverride
-): AarcConversionResult => {
+    stationTypeOption: StationTypeOption = StationTypeOption.Suzhou
+) => {
     stationIds.clear();
     stationPoints.clear();
+    const aarcSave = JSON.parse(aarc);
 
+    if (!isAarcSave(aarcSave)) {
+        throw new Error('Invalid AARC save data');
+    }
+    aarcSave.lines = normalizeAarcLines(aarcSave.lines);
     // Build off-canvas so an invalid file cannot partially replace the caller's graph.
     const graph = new MultiDirectedGraph<NodeAttributes, EdgeAttributes, GraphAttributes>();
 
@@ -1374,8 +1348,7 @@ export const runAarcConversion = (
         findInterchangeGroups(graph, clinging),
         aarcSave,
         removableBends,
-        clinging,
-        spansByLine
+        clinging
     );
     const importedInterchanges = new Set<StnId>();
     let index = 0;
@@ -1386,11 +1359,11 @@ export const runAarcConversion = (
     const lineSegments = new Map(
         aarcSave.lines.map(line => [
             line.id,
-            createLine(graph, line, removableBends, aarcSave.config, spansByLine?.get(line.id)),
+            createLine(graph, line, removableBends, aarcSave.config, aarcSave.timeSlices),
         ])
     );
     populateLinkedStationNames(graph, aarcSave);
-    createLineDefinitions(graph, aarcSave, lineSegments, spansByLine, metadataOverride);
+    createLineDefinitions(graph, aarcSave, lineSegments);
     createPointLinks(graph, aarcSave);
 
     // Create text tags.
@@ -1433,19 +1406,4 @@ export const runAarcConversion = (
     targetGraph.import(graph);
     // Graphology's instance import omits graph attributes.
     targetGraph.replaceAttributes(graph.getAttributes());
-    return { lineSegments, pointNodeIds: new Map(stationIds) };
-};
-
-export const convertAARCToRmp = (
-    aarc: string,
-    targetGraph: MultiDirectedGraph<NodeAttributes, EdgeAttributes, GraphAttributes>,
-    stationTypeOption: StationTypeOption = StationTypeOption.Suzhou
-) => {
-    const aarcSave = JSON.parse(aarc);
-
-    if (!isAarcSave(aarcSave)) {
-        throw new Error('Invalid AARC save data');
-    }
-    aarcSave.lines = normalizeAarcLines(aarcSave.lines);
-    runAarcConversion(aarcSave, targetGraph, stationTypeOption);
 };
