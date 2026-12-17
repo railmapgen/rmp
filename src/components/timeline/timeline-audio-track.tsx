@@ -2,6 +2,7 @@ import {
     Alert,
     AlertIcon,
     Box,
+    Button,
     CloseButton,
     FormControl,
     FormLabel,
@@ -19,7 +20,7 @@ import {
 } from '@chakra-ui/react';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { MdTune } from 'react-icons/md';
+import { MdDelete, MdTune } from 'react-icons/md';
 import { nanoid } from 'nanoid';
 import { TimelineAudioEntry, TimelineDocument } from '../../constants/timeline';
 import { useOptionalTimelineProjectContext } from '../../timeline/timeline-project-context';
@@ -34,6 +35,8 @@ interface TimelineAudioTrackProps {
     timeScale?: TimelineTrackTimeScale;
     onChange: (document: TimelineDocument) => void;
     readOnly?: boolean;
+    selectedId?: string;
+    onSelect?: (id: string | undefined) => void;
 }
 
 const AUDIO_ROW_HEIGHT = 28;
@@ -49,6 +52,8 @@ export default function TimelineAudioTrack({
     timeScale,
     onChange,
     readOnly = false,
+    selectedId,
+    onSelect,
 }: TimelineAudioTrackProps) {
     const { t } = useTranslation();
     const projectContext = useOptionalTimelineProjectContext();
@@ -57,6 +62,7 @@ export default function TimelineAudioTrack({
     const entries = document.audioTrack ?? [];
     const [missing, setMissing] = React.useState<Set<string>>(new Set());
     const [durations, setDurations] = React.useState<Record<string, number>>({});
+    const [editingPopoverId, setEditingPopoverId] = React.useState<string>();
     const inputRef = React.useRef<HTMLInputElement>(null);
     const restoreRef = React.useRef<TimelineAudioEntry | undefined>(undefined);
     const readOnlyRef = React.useRef(readOnly);
@@ -123,6 +129,31 @@ export default function TimelineAudioTrack({
             audioTrack: entries.map(item => (item.id === entryId ? { ...item, startTime, endTime } : item)),
         });
     };
+    const updateSourceStart = (entryId: string, value: number) => {
+        if (readOnly) return;
+        const entry = entries.find(item => item.id === entryId);
+        if (!entry) return;
+        const { start, end } = getTimelineAudioRange(entry, cursorTimes, duration);
+        const clipLength = Math.max(0, end - start);
+        const materialDuration = durations[entryId];
+        const maxStart = materialDuration !== undefined ? Math.max(0, materialDuration - clipLength) : undefined;
+        const sourceStart = Math.max(0, maxStart !== undefined ? Math.min(value, maxStart) : value);
+        onChange({
+            ...document,
+            audioTrack: entries.map(item =>
+                item.id === entryId ? { ...item, sourceStart: Math.round(sourceStart * 100) / 100 } : item
+            ),
+        });
+    };
+    const removeEntry = (entryId: string) => {
+        if (readOnly) return;
+        onChange({
+            ...document,
+            audioTrack: entries.filter(item => item.id !== entryId),
+        });
+        if (editingPopoverId === entryId) setEditingPopoverId(undefined);
+        if (selectedId === entryId) onSelect?.(undefined);
+    };
     const { laneRef, draft, dragRef, handlePointerDown, handlePointerMove, finishDrag } = useTimelineClipDrag({
         document,
         totalWidth,
@@ -183,6 +214,10 @@ export default function TimelineAudioTrack({
                     (endPosition !== undefined && startPosition !== undefined
                         ? endPosition - startPosition
                         : ((end - start) / duration) * totalWidth) < 80;
+                const isSelected = selectedId === entry.id;
+                const materialDuration = durations[entry.id];
+                const sourceMax =
+                    materialDuration !== undefined ? Math.max(0, materialDuration - (end - start)) : undefined;
                 return (
                     <Tooltip
                         key={entry.id}
@@ -206,6 +241,10 @@ export default function TimelineAudioTrack({
                             height="24px"
                             bg={isMissing ? 'gray.400' : 'blue.500'}
                             borderRadius="md"
+                            borderWidth={isSelected ? '2px' : undefined}
+                            borderColor={isSelected ? 'blue.200' : undefined}
+                            boxShadow={isSelected ? '0 0 0 2px var(--chakra-colors-blue-200)' : undefined}
+                            zIndex={isSelected ? 1 : undefined}
                             cursor={
                                 readOnly
                                     ? 'default'
@@ -215,11 +254,29 @@ export default function TimelineAudioTrack({
                             }
                             userSelect="none"
                             style={{ touchAction: 'none' }}
+                            tabIndex={readOnly ? undefined : 0}
                             data-audio-clip={entry.id}
+                            data-audio-selected={isSelected ? 'true' : undefined}
                             title={entry.name}
-                            role="group"
+                            role="button"
+                            aria-pressed={isSelected}
                             onPointerDown={event => handlePointerDown(event, entry, 'move')}
-                            onClick={() => isMissing && restore(entry)}
+                            onDoubleClick={event => {
+                                event.stopPropagation();
+                                if (!isMissing && !readOnly) setEditingPopoverId(entry.id);
+                            }}
+                            onClick={() => {
+                                if (isMissing) restore(entry);
+                                else onSelect?.(entry.id);
+                            }}
+                            onKeyDown={event => {
+                                if (event.key !== 'Delete' && event.key !== 'Backspace') return;
+                                const target = event.target as HTMLElement;
+                                if (target.closest('input, textarea, [contenteditable="true"]')) return;
+                                event.preventDefault();
+                                event.stopPropagation();
+                                removeEntry(entry.id);
+                            }}
                         >
                             <Box
                                 position="absolute"
@@ -233,6 +290,24 @@ export default function TimelineAudioTrack({
                                 data-audio-handle="start"
                                 onPointerDown={event => handlePointerDown(event, entry, 'start')}
                             />
+                            <CloseButton
+                                size="xs"
+                                position="absolute"
+                                left={`${AUDIO_HANDLE_WIDTH}px`}
+                                top="1px"
+                                color="white"
+                                opacity={isCompact && !isSelected ? 0 : undefined}
+                                _groupHover={{ opacity: 1 }}
+                                _groupFocusWithin={{ opacity: 1 }}
+                                isDisabled={readOnly}
+                                aria-label={`${t('header.timelinePage.deleteEntry')}: ${entry.name}`}
+                                onClick={event => {
+                                    event.stopPropagation();
+                                    removeEntry(entry.id);
+                                }}
+                                onPointerDown={event => event.stopPropagation()}
+                                onDoubleClick={event => event.stopPropagation()}
+                            />
                             <Box width="100%" height="100%" overflow="hidden">
                                 <Text
                                     fontSize="11px"
@@ -240,7 +315,7 @@ export default function TimelineAudioTrack({
                                     height="100%"
                                     lineHeight="24px"
                                     px={3}
-                                    pr={isCompact ? 3 : '60px'}
+                                    pr={isCompact ? 3 : '82px'}
                                     overflow="hidden"
                                     whiteSpace="nowrap"
                                     textOverflow="ellipsis"
@@ -251,16 +326,20 @@ export default function TimelineAudioTrack({
                             <HStack
                                 spacing={0}
                                 position="absolute"
-                                right={isCompact ? 0 : `${AUDIO_HANDLE_WIDTH}px`}
+                                right={isCompact ? 0 : `${AUDIO_HANDLE_WIDTH + 22}px`}
                                 top={isCompact ? '-22px' : 0}
                                 height="22px"
                                 borderRadius="sm"
                                 bg={isCompact ? 'blue.500' : undefined}
-                                opacity={isCompact ? 0 : 1}
+                                opacity={isCompact && !isSelected ? 0 : 1}
                                 _groupHover={{ opacity: 1 }}
                                 _groupFocusWithin={{ opacity: 1 }}
                             >
-                                <Popover placement="top">
+                                <Popover
+                                    placement="top"
+                                    isOpen={editingPopoverId === entry.id}
+                                    onClose={() => setEditingPopoverId(undefined)}
+                                >
                                     <PopoverTrigger>
                                         <IconButton
                                             isDisabled={readOnly}
@@ -271,7 +350,13 @@ export default function TimelineAudioTrack({
                                             height="22px"
                                             icon={<MdTune />}
                                             aria-label={`${t('header.timelinePage.audioTiming')}: ${entry.name}`}
-                                            onClick={event => event.stopPropagation()}
+                                            onClick={event => {
+                                                event.stopPropagation();
+                                                setEditingPopoverId(current =>
+                                                    current === entry.id ? undefined : entry.id
+                                                );
+                                            }}
+                                            onDoubleClick={event => event.stopPropagation()}
                                         />
                                     </PopoverTrigger>
                                     <Portal>
@@ -328,6 +413,31 @@ export default function TimelineAudioTrack({
                                                         />
                                                     </NumberInput>
                                                 </FormControl>
+                                                <FormControl mt={2}>
+                                                    <FormLabel fontSize="xs">
+                                                        {t('header.timelinePage.audioSourceStart')}
+                                                    </FormLabel>
+                                                    <NumberInput
+                                                        isDisabled={readOnly}
+                                                        size="sm"
+                                                        value={Math.max(0, entry.sourceStart ?? 0)}
+                                                        min={0}
+                                                        max={sourceMax}
+                                                        step={0.1}
+                                                        precision={2}
+                                                        onChange={(_value, number) =>
+                                                            Number.isFinite(number) &&
+                                                            updateSourceStart(entry.id, number)
+                                                        }
+                                                    >
+                                                        <NumberInputField
+                                                            aria-label={`${t('header.timelinePage.audioSourceStart')}: ${entry.name}`}
+                                                        />
+                                                    </NumberInput>
+                                                    <Text fontSize="xs" color="gray.500" mt={1}>
+                                                        {t('header.timelinePage.audioSourceStartHint')}
+                                                    </Text>
+                                                </FormControl>
                                                 {durations[entry.id] !== undefined && (
                                                     <Text fontSize="xs" color="gray.500" mt={2}>
                                                         {t('header.timelinePage.audioDuration', {
@@ -335,6 +445,21 @@ export default function TimelineAudioTrack({
                                                         })}
                                                     </Text>
                                                 )}
+                                                <Button
+                                                    mt={3}
+                                                    size="sm"
+                                                    width="100%"
+                                                    colorScheme="red"
+                                                    variant="outline"
+                                                    leftIcon={<MdDelete />}
+                                                    isDisabled={readOnly}
+                                                    onClick={event => {
+                                                        event.stopPropagation();
+                                                        removeEntry(entry.id);
+                                                    }}
+                                                >
+                                                    {t('header.timelinePage.deleteEntry')}
+                                                </Button>
                                             </PopoverBody>
                                         </PopoverContent>
                                     </Portal>
@@ -346,11 +471,7 @@ export default function TimelineAudioTrack({
                                     aria-label={`${t('header.timelinePage.deleteEntry')}: ${entry.name}`}
                                     onClick={event => {
                                         event.stopPropagation();
-                                        if (readOnly) return;
-                                        onChange({
-                                            ...document,
-                                            audioTrack: entries.filter(item => item.id !== entry.id),
-                                        });
+                                        removeEntry(entry.id);
                                     }}
                                 />
                             </HStack>
@@ -365,6 +486,24 @@ export default function TimelineAudioTrack({
                                 borderRightRadius="md"
                                 data-audio-handle="end"
                                 onPointerDown={event => handlePointerDown(event, entry, 'end')}
+                            />
+                            <CloseButton
+                                size="xs"
+                                position="absolute"
+                                right={`${AUDIO_HANDLE_WIDTH}px`}
+                                top="1px"
+                                color="white"
+                                opacity={isCompact && !isSelected ? 0 : undefined}
+                                _groupHover={{ opacity: 1 }}
+                                _groupFocusWithin={{ opacity: 1 }}
+                                isDisabled={readOnly}
+                                aria-label={`${t('header.timelinePage.deleteEntry')}: ${entry.name}`}
+                                onClick={event => {
+                                    event.stopPropagation();
+                                    removeEntry(entry.id);
+                                }}
+                                onPointerDown={event => event.stopPropagation()}
+                                onDoubleClick={event => event.stopPropagation()}
                             />
                         </Box>
                     </Tooltip>

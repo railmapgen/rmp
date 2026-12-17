@@ -48,6 +48,10 @@ import {
 } from 'react-icons/md';
 import { downloadAs } from '../../util/download';
 import { yieldLineCalculation } from '../../util/line-export';
+import { detectArchiveFormat } from '../../util/archive-conversion';
+import { BarcConversionResult, convertBarcToRmc } from '../../util/barc-timeline';
+import { RmhConversionResult, convertRmhToRmc } from '../../util/rmh-timeline';
+import { useFilePicker } from '../../util/use-file-picker';
 import { populateTimelineFromLineInformation } from '../../util/timeline-line-import';
 import {
     exportTimelineProjectFile,
@@ -70,12 +74,14 @@ import {
     useTimelineSelector,
 } from '../../timeline/timeline-store';
 import { useWindowSize } from '../../util/hooks';
+import TimelineArchiveImportModal, { PendingArchiveImport } from '../timeline/timeline-archive-import-modal';
 import TimelineRmpImportModal from '../timeline/timeline-rmp-import-modal';
 import AboutModal from './about-modal';
 import TimelineActions from './timeline-actions';
 import VideoExportModal from './video-export-modal';
 
 type PendingTimelineSync = Awaited<ReturnType<typeof prepareTimelineProjectSync>>;
+type ArchiveConversionResult = RmhConversionResult | BarcConversionResult;
 const COMPACT_HEADER_TEXT_WIDTH = 1150;
 const STACKED_HEADER_WIDTH = 900;
 
@@ -91,15 +97,21 @@ export default function TimelineWindowHeader() {
     const canRedo = useTimelineSelector(state => state.project.future.length > 0);
     const runtimeViewport = useTimelineSelector(state => state.runtime.viewport);
     const { width: windowWidth } = useWindowSize();
-    const syncInput = React.useRef<HTMLInputElement>(null);
+    const syncFile = useFilePicker(file => void handleSync(() => file.text()));
+    const archiveFile = useFilePicker(file => void file.text().then(handleArchiveImport));
     const renameInput = React.useRef<HTMLInputElement>(null);
     const filesMenu = useDisclosure();
-    const [filesMenuPage, setFilesMenuPage] = React.useState<'root' | 'importRmp'>('root');
+    const [filesMenuPage, setFilesMenuPage] = React.useState<'root' | 'importRmp' | 'importArchive'>('root');
     const [isVideoOpen, setIsVideoOpen] = React.useState(false);
     const [isAboutOpen, setIsAboutOpen] = React.useState(false);
     const [isRenameOpen, setIsRenameOpen] = React.useState(false);
     const [renameName, setRenameName] = React.useState('');
     const [pendingSync, setPendingSync] = React.useState<PendingTimelineSync>();
+    const [pendingArchive, setPendingArchive] = React.useState<{
+        summary: PendingArchiveImport;
+        result: ArchiveConversionResult;
+        source: string;
+    }>();
     const [syncBusy, setSyncBusy] = React.useState(false);
     const syncBusyRef = React.useRef(false);
     const editingRef = React.useRef(editingLocked);
@@ -228,6 +240,66 @@ export default function TimelineWindowHeader() {
         }
     };
 
+    const handleArchiveImport = async (sourceText: string) => {
+        if (editingRef.current || !active || syncBusyRef.current) return;
+        const generation = editingGeneration.current;
+        syncBusyRef.current = true;
+        setSyncBusy(true);
+        dispatch(setError(undefined));
+        try {
+            const kind = detectArchiveFormat(JSON.parse(sourceText));
+            if (kind !== 'rmh' && kind !== 'barc') {
+                throw new Error(t('header.timelinePage.archiveImport.detectedUnknown'));
+            }
+            const result = kind === 'rmh' ? await convertRmhToRmc(sourceText) : await convertBarcToRmc(sourceText);
+            if (editingRef.current || generation !== editingGeneration.current) return;
+            setPendingArchive({
+                summary: {
+                    kind,
+                    name: result.name,
+                    nodeCount: result.report.counts.nodes,
+                    edgeCount: result.report.counts.edges,
+                    eventCount: result.report.counts.events,
+                    report: result.report,
+                },
+                result,
+                source: sourceText,
+            });
+        } catch (cause) {
+            dispatch(setError(cause instanceof Error ? cause.message : String(cause)));
+        } finally {
+            syncBusyRef.current = false;
+            setSyncBusy(false);
+        }
+    };
+
+    const confirmArchiveImport = async () => {
+        if (editingRef.current || !active || !pendingArchive || syncBusyRef.current) return;
+        const generation = editingGeneration.current;
+        syncBusyRef.current = true;
+        setSyncBusy(true);
+        try {
+            const { result } = pendingArchive;
+            const next = { ...active, revision: result.revision, updatedAt: Date.now() };
+            await timelineProjectDB.saveProjectWithAssets(next, result.assets);
+            if (editingRef.current || generation !== editingGeneration.current) return;
+            dispatch(commitRevision(result.revision));
+            dispatch(
+                setViewport({
+                    x: result.revision.svgViewBoxMin.x,
+                    y: result.revision.svgViewBoxMin.y,
+                    zoom: result.revision.svgViewBoxZoom,
+                })
+            );
+            setPendingArchive(undefined);
+        } catch (cause) {
+            dispatch(setError(cause instanceof Error ? cause.message : String(cause)));
+        } finally {
+            syncBusyRef.current = false;
+            setSyncBusy(false);
+        }
+    };
+
     return (
         <RmgWindowHeader>
             <Flex
@@ -304,6 +376,20 @@ export default function TimelineWindowHeader() {
                                                         justifyContent="flex-start"
                                                         variant="ghost"
                                                         fontWeight="normal"
+                                                        leftIcon={<MdInsertDriveFile />}
+                                                        isDisabled={editingLocked}
+                                                        rightIcon={<MdChevronRight />}
+                                                        onClick={() => setFilesMenuPage('importArchive')}
+                                                    >
+                                                        <Text flex="1" textAlign="left">
+                                                            {t('header.timelinePage.importOtherTools')}
+                                                        </Text>
+                                                    </Button>
+                                                    <Button
+                                                        size="sm"
+                                                        justifyContent="flex-start"
+                                                        variant="ghost"
+                                                        fontWeight="normal"
                                                         leftIcon={<MdEdit />}
                                                         isDisabled={fixedResourceEditing}
                                                         onClick={() => {
@@ -354,10 +440,32 @@ export default function TimelineWindowHeader() {
                                                                 leftIcon={<MdUpload />}
                                                                 onClick={() => {
                                                                     closeFilesMenu();
-                                                                    syncInput.current?.click();
+                                                                    syncFile.open();
                                                                 }}
                                                             >
                                                                 {t('header.timelinePage.importLocalConfig')}
+                                                            </Button>
+                                                        </VStack>
+                                                    </Box>
+                                                )}
+                                                {filesMenuPage === 'importArchive' && (
+                                                    <Box borderLeftWidth="1px" ml={1} pl={1} minW="240px">
+                                                        <Text px={3} py={2} fontSize="sm" fontWeight="semibold">
+                                                            {t('header.timelinePage.importOtherTools')}
+                                                        </Text>
+                                                        <VStack align="stretch" spacing={0}>
+                                                            <Button
+                                                                size="sm"
+                                                                justifyContent="flex-start"
+                                                                variant="ghost"
+                                                                fontWeight="normal"
+                                                                leftIcon={<MdUpload />}
+                                                                onClick={() => {
+                                                                    closeFilesMenu();
+                                                                    archiveFile.open();
+                                                                }}
+                                                            >
+                                                                {t('header.timelinePage.archiveImport.upload')}
                                                             </Button>
                                                         </VStack>
                                                     </Box>
@@ -367,18 +475,8 @@ export default function TimelineWindowHeader() {
                                     </PopoverContent>
                                 </Portal>
                             </Popover>
-                            <input
-                                ref={syncInput}
-                                type="file"
-                                accept=".json,application/json"
-                                hidden
-                                disabled={editingLocked || syncBusy}
-                                onChange={event => {
-                                    const file = event.target.files?.[0];
-                                    if (file) void handleSync(() => file.text());
-                                    event.target.value = '';
-                                }}
-                            />
+                            <input {...syncFile.inputProps} disabled={editingLocked || syncBusy} />
+                            <input {...archiveFile.inputProps} disabled={editingLocked || syncBusy} />
                         </>
                     )}
                     {active && (
@@ -511,6 +609,13 @@ export default function TimelineWindowHeader() {
                 isLoading={syncBusy}
                 onClose={() => setPendingSync(undefined)}
                 onImport={applyLineInformation => void confirmSync(applyLineInformation)}
+            />
+            <TimelineArchiveImportModal
+                pending={pendingArchive?.summary}
+                replacesTimeline={!!active?.revision.timeline.track.length}
+                isLoading={syncBusy}
+                onClose={() => setPendingArchive(undefined)}
+                onImport={() => void confirmArchiveImport()}
             />
         </RmgWindowHeader>
     );

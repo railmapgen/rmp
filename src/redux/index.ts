@@ -23,7 +23,10 @@ export type RootState = ReturnType<typeof rootReducer>;
 
 const listenerMiddleware = createListenerMiddleware();
 
-export const createStore = (preloadedState: Partial<RootState> = {}) =>
+export const createStore = (
+    preloadedState: Partial<RootState> = {},
+    { withListeners = true }: { withListeners?: boolean } = {}
+) =>
     configureStore({
         reducer: rootReducer,
         middleware: getDefaultMiddleware =>
@@ -31,7 +34,7 @@ export const createStore = (preloadedState: Partial<RootState> = {}) =>
             // from persistence and the serializable state check is disabled.
             // https://stackoverflow.com/questions/61704805/getting-an-error-a-non-serializable-value-was-detected-in-the-state-when-using
             getDefaultMiddleware({ serializableCheck: false }).prepend(
-                listenerMiddleware.middleware,
+                ...(withListeners ? [listenerMiddleware.middleware] : []),
                 lineDefinitionMiddleware
             ),
         preloadedState,

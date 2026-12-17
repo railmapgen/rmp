@@ -6,8 +6,14 @@ import { StationType } from '../../constants/stations';
 import { MiscNodeType } from '../../constants/nodes';
 import { ImageAttributes } from '../../components/svgs/nodes/image';
 import {
+    getDisabledCameraEntryIds,
+    getTimelineParallelGroups,
     getTimelineSettings,
     isElementEntry,
+    isNodeTimelineEntry,
+    TimelineCameraMode,
+    TimelineCameraTarget,
+    TimelineCameraTargetBounds,
     TimelineDocument,
     TimelineEntry,
     TimelineLabelEntry,
@@ -27,7 +33,8 @@ import { changeStationType, checkAndChangeStationIntType } from '../change-types
 import { getRmpWatermarkUrl, makeRenderReadySVGElement } from '../download';
 import { calculateCanvasSize } from '../helpers';
 import { Element as RenderElement, getLines, getNodes } from '../process-elements';
-import { getTimelineAudioRange, getTimelineClipRange } from '../timeline-playback';
+import { getTimelineAudioRange, getTimelineClipRange, getTimelineCursorAtTime } from '../timeline-playback';
+import { estimateTimelineElementsBounds, unionBounds } from '../timeline-camera-planning';
 import { imageStoreIndexedDB } from '../image-store-indexed-db';
 import { isOpenPath } from '../path';
 import { getOpenPathPrimitives } from '../open-path-primitives';
@@ -40,7 +47,12 @@ import {
 } from './video-overlay-modules';
 import { createVideoFrameWriter, NativeVideoEncodingError, VideoEncodingOptions } from './video-encoder';
 import { createVideoExportCanvas } from './video-export-canvas';
-import { createVideoTimelinePlayback, VideoCameraFocus } from './video-export-timeline';
+import {
+    createVideoTimelinePlayback,
+    getTimelineEdgeSeconds,
+    VideoCameraFocus,
+    VideoTimelineFrame,
+} from './video-export-timeline';
 import { createVideoFrameScene, VIDEO_FRAME_BASE_VARIANT } from './video-frame-scene';
 import { renderVideoSVGToCanvas } from './video-export-rasterizer';
 import { throwIfVideoExportAborted } from './video-export-control';
@@ -116,6 +128,8 @@ export interface VideoExportEnvironment {
 export interface VideoExportRuntime {
     destinationFactory?: VideoExportDestinationFactory;
     signal?: AbortSignal;
+    /** Reports the export stage so the UI can show preparation feedback before frame 0. */
+    onPhase?: (phase: 'preparing' | 'rendering') => void;
 }
 
 export interface AnimationStep {
@@ -139,13 +153,14 @@ const NodeRevealSeconds = 0.4;
 const NodeTextDelaySeconds = 0.05;
 const NodeTextRevealSeconds = 0.8;
 const CameraRepositionPauseSeconds = 1;
-const OverviewSeconds = 1;
 const HorizontalGroupingThreshold = 50;
 const CameraViewportZoom = 40;
 const CameraViewportAspectRatio = 16 / 9;
 const CameraViewportBaseHeight = 360;
 const StationRevealViewportLookaheadRatio = 0.75;
 const CameraFocusSmoothing = 0.14;
+/** Heavier inertia damping used while a parallel/instant group is on screen. */
+const ParallelFocusSmoothing = 0.05;
 const OverviewZoomTransitionRatio = 0.5;
 const CameraViewportHeight = (CameraViewportBaseHeight * CameraViewportZoom) / 100;
 const CameraViewportWidth = CameraViewportHeight * CameraViewportAspectRatio;
@@ -244,9 +259,7 @@ export const getPlaybackSegmentDurations = (
     const minimumEdgeDuration = 1 / fps;
     return {
         edgeDurations: edgeLengths.map(length =>
-            Number.isFinite(length) && length > 0
-                ? Math.max(minimumEdgeDuration, length / drawingSpeed)
-                : minimumEdgeDuration
+            Math.max(minimumEdgeDuration, getTimelineEdgeSeconds(length, drawingSpeed))
         ),
         pauseDuration: pauseCount > 0 ? CameraRepositionPauseSeconds : 0,
     };
@@ -490,8 +503,11 @@ const buildTimelineSequence = (
     return { steps, nodes, edges };
 };
 
-export const getOverviewZoom = (graph: MultiDirectedGraph<NodeAttributes, EdgeAttributes, GraphAttributes>): number => {
-    const bounds = calculateCanvasSize(graph);
+export const getOverviewZoom = (
+    graph: MultiDirectedGraph<NodeAttributes, EdgeAttributes, GraphAttributes>,
+    excludeIds?: ReadonlySet<Id>
+): number => {
+    const bounds = calculateCanvasSize(graph, 50, excludeIds);
     const graphWidth = Math.max(bounds.xMax - bounds.xMin, 1);
     const graphHeight = Math.max(bounds.yMax - bounds.yMin, 1);
     const fitWidthZoom = (CameraViewportWidth / (graphWidth * 1.12)) * 100;
@@ -941,20 +957,26 @@ const prepareVideoRenderer = async (
     const fixedEdges = new Set<LineId>([...fixedResources].filter(id => graph.hasEdge(id)) as LineId[]);
     // Persisted normalization normally removes these clips. Zero-length placeholders also
     // protect direct renderer callers while preserving every original cursor index.
-    const playbackTimeline: TimelineDocument = {
-        ...timeline,
-        track: timeline.track.map(entry =>
+    const toPlaybackTimeline = (doc: TimelineDocument): TimelineDocument => ({
+        ...doc,
+        track: doc.track.map(entry =>
             isElementEntry(entry) && fixedResources.has(entry.refId)
                 ? { id: entry.id, kind: 'pause', position: 'before', duration: 0 }
                 : entry
         ),
-    };
+    });
+    const playbackTimeline = toPlaybackTimeline(timeline);
     const usesAuthoredPlayback = playbackTimeline.track.some(
         entry =>
             entry.kind === 'keyframe' ||
             entry.kind === 'pause' ||
+            entry.kind === 'camera' ||
             (isElementEntry(entry) && entry.phase === 'exit') ||
-            (isElementEntry(entry) && entry.showAnimation === false)
+            (isElementEntry(entry) && entry.showAnimation === false) ||
+            (isElementEntry(entry) && entry.withPrevious === true) ||
+            // Authored enter appearance/position anchors are interpolated like keyframes.
+            (isElementEntry(entry) &&
+                (entry.appearance !== undefined || (entry.kind === 'node' && entry.x !== undefined)))
     );
     const renderGeometry = usesAuthoredPlayback || source.renderGeometry || environment.mapEnabled;
     if (renderGeometry) {
@@ -967,15 +989,17 @@ const prepareVideoRenderer = async (
         ? buildTimelineSequence(graph, playbackTimeline.track)
         : generateAnimationSequence(graph, playbackTimeline);
     const fixedOnly = fixedResources.size > 0 && sequence.steps.length === 0;
+    // Fullscreen framing only covers the animated content; fixed resources may sit far outside it.
+    // A fixed-only timeline still needs them, so they remain part of its bounds.
+    const cameraExcludeIds = cameraZoom === 1 && !fixedOnly ? fixedResources : undefined;
     const { width: outputWidth, height: outputHeight } = getVideoExportDimensions(resolution);
 
     if (sequence.steps.length === 0 && !fixedResources.size) {
         throw new Error('No timeline steps to animate');
     }
 
-    const fitToElementsZoom = getOverviewZoom(graph);
+    const fitToElementsZoom = getOverviewZoom(graph, cameraExcludeIds);
     const currentZoom = fitToElementsZoom * (fixedOnly ? 1 : cameraZoom);
-    const fullscreenZoom = fitToElementsZoom;
     const playbackSegments: PlaybackSegment[] = [];
     let previousEdgeForPause: LineId | undefined;
     sequence.steps.forEach(step => {
@@ -1010,20 +1034,15 @@ const prepareVideoRenderer = async (
     const multiplier = Number.isFinite(speedMultiplier)
         ? Math.max(videoExportSpeedRange.min, Math.min(videoExportSpeedRange.max, speedMultiplier))
         : videoExportSpeedRange.default;
-    const authoredPlayback = usesAuthoredPlayback
-        ? createVideoTimelinePlayback(
-              graph,
-              playbackTimeline,
-              measuredEdgeLengths,
-              new Map(
-                  sequence.steps.filter(step => step.kind === 'edge').map(step => [step.id as LineId, step.reverse])
-              ),
-              {
-                  fps: VideoTimelineTimingFps,
-                  drawingSpeed: BaseDrawingSpeed * multiplier,
-                  nodeSeconds: NodeRevealSeconds / multiplier,
-              }
-          )
+    const authoredEdgeDirections = new Map(
+        sequence.steps.filter(step => step.kind === 'edge').map(step => [step.id as LineId, step.reverse])
+    );
+    let authoredPlayback = usesAuthoredPlayback
+        ? createVideoTimelinePlayback(graph, playbackTimeline, measuredEdgeLengths, authoredEdgeDirections, {
+              fps: VideoTimelineTimingFps,
+              drawingSpeed: BaseDrawingSpeed * multiplier,
+              nodeSeconds: NodeRevealSeconds / multiplier,
+          })
         : undefined;
     const playbackEdgeLengths: number[] = [];
     playbackSegments.forEach(segment => {
@@ -1053,8 +1072,8 @@ const prepareVideoRenderer = async (
     );
     // Include the endpoint frame, and leave at least one second for node-only timelines to reveal their labels.
     const animationFrames = Math.ceil(animationDuration * fps) + 1;
-    const overviewFrames = Math.max(1, Math.round(OverviewSeconds * fps));
-    const totalFrames = animationFrames + overviewFrames;
+    // The video ends with the timeline itself; overview framings come only from camera entries.
+    const totalFrames = animationFrames;
     // Resolve each audio clip's cursor slots into real video seconds. The last cursor is
     // stretched to the end of the overview so music aimed at the timeline end covers it.
     const validTrackIndices: number[] = [];
@@ -1079,23 +1098,32 @@ const prepareVideoRenderer = async (
     const allEdges = new Set<LineId>();
     graph.forEachNode(node => allNodes.add(node as NodeId));
     graph.forEachEdge(edge => allEdges.add(edge as LineId));
+    let lastDampedZoom = currentZoom;
     const computeFrame = (frame: number) => {
+        const frameTime = Math.min(frame / fps, animationDuration);
         let visibleNodes = new Set<NodeId>();
         let visibleEdges = new Set<LineId>();
         let nodeProgress = new Map<NodeId, number>();
         let textProgress = new Map<NodeId, number>();
         let edgeProgress = new Map<LineId, number>();
+        let edgeOpacity = new Map<LineId, number>();
         let edgeDirections = new Map<LineId, boolean>();
         let focus: CameraFocus = { kind: 'none' };
         let nextZoom = currentZoom;
         let frameGraph = graph;
+        let nodeAppearance = new Map<NodeId, Record<string, unknown>>();
+        let edgeAppearance = new Map<LineId, Record<string, unknown>>();
 
         if (authoredPlayback) {
             const state = authoredPlayback.frameAt(Math.min(frame / fps, animationDuration));
-            ({ visibleNodes, visibleEdges, nodeProgress, edgeProgress, edgeDirections } = state);
+            ({ visibleNodes, visibleEdges, nodeProgress, edgeProgress, edgeOpacity, edgeDirections } = state);
             textProgress = nodeProgress;
             focus = state.focus;
+            nodeAppearance = state.nodeAppearance;
+            edgeAppearance = state.edgeAppearance;
             if (
+                state.nodeAppearance.size > 0 ||
+                state.edgeAppearance.size > 0 ||
                 [...state.positions].some(([id, position]) => {
                     const original = graph.getNodeAttributes(id);
                     return original.x !== position.x || original.y !== position.y;
@@ -1103,17 +1131,45 @@ const prepareVideoRenderer = async (
             ) {
                 frameGraph = graph.copy();
                 state.positions.forEach((position, nodeId) => frameGraph.mergeNodeAttributes(nodeId, position));
-            }
-            if (frame >= animationFrames) {
-                focus = { kind: 'none' };
-                const finalFullscreenZoom = getOverviewZoom(frameGraph);
-                nextZoom = interpolateCameraZoom(
-                    currentZoom,
-                    finalFullscreenZoom,
-                    getOverviewZoomProgress(frame - animationFrames, overviewFrames)
+                state.nodeAppearance.forEach((attrs, nodeId) =>
+                    frameGraph.mergeNodeAttributes(nodeId, attrs as Partial<NodeAttributes>)
+                );
+                state.edgeAppearance.forEach((attrs, edgeId) =>
+                    frameGraph.mergeEdgeAttributes(edgeId, attrs as Partial<EdgeAttributes>)
                 );
             }
-        } else if (frame < animationFrames) {
+            if (cameraSegments.length && cameraZoom !== 1 && !fixedOnly) {
+                // Camera entries ease the viewport between the focus and overview modes;
+                // both endpoint framings are evaluated at this frame so boundaries stay continuous.
+                const time = Math.min(frame / fps, animationDuration);
+                const camera = cameraStateAt(time);
+                if (camera.mode !== 'focus' || camera.progress < 1) {
+                    const progress = smoothstep(0, 1, camera.progress);
+                    const zoomFrom = cameraModeZoomAt(camera.from, time, state, camera.fromTarget);
+                    const zoomTo = cameraModeZoomAt(camera.mode, time, state, camera.target);
+                    nextZoom = zoomFrom + (zoomTo - zoomFrom) * progress;
+                } else {
+                    // Steady focus: a target already unions the group bounds; an
+                    // untargeted focus must still frame simultaneous groups.
+                    const extra = focusBoundsAt(time);
+                    if (extra)
+                        nextZoom = camera.target
+                            ? (cameraTargetAt(camera.target, time, state)?.zoom ?? currentZoom)
+                            : fitFocusZoom(extra);
+                }
+            } else if (cameraZoom !== 1 && !fixedOnly) {
+                // Without camera entries the whole timeline is a focus-follow;
+                // still widen the viewport for simultaneous / instant groups.
+                const extra = focusBoundsAt(frameTime);
+                if (extra) nextZoom = fitFocusZoom(extra);
+            }
+            // Damp zoom changes while groups are on screen to avoid a jump at
+            // group boundaries; outside groups zoom follows the authored camera.
+            if (hasFocusInclusionAt(frameTime)) {
+                nextZoom = lastDampedZoom + (nextZoom - lastDampedZoom) * ParallelFocusSmoothing;
+            }
+            lastDampedZoom = nextZoom;
+        } else {
             const weightedProgress = Math.min(frame / fps, animationDuration);
             let lastEdgeStartWeight = 0;
             let lastEdgeWeight = 0;
@@ -1204,21 +1260,6 @@ const prepareVideoRenderer = async (
                     reverse: edgeDirections.get(edgeId) ?? false,
                 };
             });
-        } else {
-            const overviewProgress = getOverviewZoomProgress(frame - animationFrames, overviewFrames);
-            nextZoom = interpolateCameraZoom(currentZoom, fullscreenZoom, overviewProgress);
-            const overviewNodes = fixedResources.size ? sequence.nodes : allNodes;
-            const overviewEdges = fixedResources.size ? sequence.edges : allEdges;
-            overviewNodes.forEach(nodeId => {
-                visibleNodes.add(nodeId);
-                nodeProgress.set(nodeId, 1);
-                textProgress.set(nodeId, 1);
-            });
-            overviewEdges.forEach(edgeId => {
-                visibleEdges.add(edgeId);
-                edgeDirections.set(edgeId, false);
-                edgeProgress.set(edgeId, 1);
-            });
         }
         for (const id of fixedNodes) {
             visibleNodes.add(id);
@@ -1230,7 +1271,7 @@ const prepareVideoRenderer = async (
             edgeProgress.set(id, 1);
             edgeDirections.set(id, false);
         }
-        if (cameraZoom === 1 || fixedOnly) nextZoom = getOverviewZoom(frameGraph);
+        if (cameraZoom === 1 || fixedOnly) nextZoom = getOverviewZoom(frameGraph, cameraExcludeIds);
         return {
             frameGraph,
             visibleNodes,
@@ -1238,9 +1279,12 @@ const prepareVideoRenderer = async (
             nodeProgress,
             textProgress,
             edgeProgress,
+            edgeOpacity,
             edgeDirections,
             focus,
             nextZoom,
+            nodeAppearance,
+            edgeAppearance,
         };
     };
 
@@ -1256,7 +1300,11 @@ const prepareVideoRenderer = async (
         return state;
     };
     const movingNodes = new Set<NodeId>(
-        timeline.track.filter(entry => entry.kind === 'keyframe').map(entry => entry.refId)
+        timeline.track.flatMap(entry =>
+            entry.kind === 'keyframe' && isNodeTimelineEntry(entry.refId) && graph.hasNode(entry.refId)
+                ? [entry.refId]
+                : []
+        )
     );
     const cameraGraph = movingNodes.size ? graph.copy() : graph;
     let cameraLines: Map<Id, RenderElement> | undefined;
@@ -1274,14 +1322,200 @@ const prepareVideoRenderer = async (
         if (changed) cameraLines = undefined;
     };
     updateCameraGraph(animationDuration);
-    const finalBounds = calculateCanvasSize(cameraGraph);
-    const overviewCenter = {
-        x: (finalBounds.xMin + finalBounds.xMax) / 2,
-        y: (finalBounds.yMin + finalBounds.yMax) / 2,
-    };
-    const finalFullscreenZoom = getOverviewZoom(cameraGraph);
+    const finalFullscreenZoom = getOverviewZoom(cameraGraph, cameraExcludeIds);
     const baseBounds = calculateCanvasSize(graph);
     const baseCenter = { x: (baseBounds.xMin + baseBounds.xMax) / 2, y: (baseBounds.yMin + baseBounds.yMax) / 2 };
+    // Camera segments (focus/overview entries) in video seconds. Entry i starts at the
+    // playback cursor just before it, and the viewport eases into its mode over its span.
+    const cameraSegments: { start: number; end: number; mode: TimelineCameraMode; target?: TimelineCameraTarget }[] =
+        [];
+    const disabledCameras = getDisabledCameraEntryIds(playbackTimeline.track);
+    playbackTimeline.track.forEach((entry, index) => {
+        if (entry.kind !== 'camera' || disabledCameras.has(entry.id)) return;
+        const start = authoredPlayback?.cursorTimes[index] ?? 0;
+        cameraSegments.push({
+            start,
+            end: start + entry.duration,
+            mode: entry.mode,
+            ...(entry.target ? { target: entry.target } : {}),
+        });
+    });
+    const cameraStateAt = (
+        time: number
+    ): {
+        mode: TimelineCameraMode;
+        from: TimelineCameraMode;
+        progress: number;
+        target?: TimelineCameraTarget;
+        fromTarget?: TimelineCameraTarget;
+    } => {
+        let from: TimelineCameraMode = 'focus';
+        let mode: TimelineCameraMode = 'focus';
+        let progress = 1;
+        let target: TimelineCameraTarget | undefined;
+        let fromTarget: TimelineCameraTarget | undefined;
+        for (const segment of cameraSegments) {
+            if (time < segment.start) break;
+            from = mode;
+            fromTarget = target;
+            mode = segment.mode;
+            target = segment.target;
+            progress = clamp01((time - segment.start) / Math.max(segment.end - segment.start, 1e-6));
+        }
+        return { mode, from, progress, ...(target ? { target } : {}), ...(fromTarget ? { fromTarget } : {}) };
+    };
+    // A focus must frame everything drawn together: explicit withPrevious groups
+    // and consecutive instant-appearance entries (showAnimation=false) are
+    // collected once, then expanded from the keyframed graph at focus time.
+    const focusInclusions = (() => {
+        // A one-second viewport-adjustment pause may precede an instant run;
+        // include it so the framing is already wide while it plays.
+        const withLeadingPause = (index: number) => {
+            const previous = timeline.track[index - 1];
+            return previous && previous.kind === 'pause' && previous.duration > 0 ? index - 1 : index;
+        };
+        const groups = getTimelineParallelGroups(timeline.track)
+            .filter(group => group.memberIndexes.length > 1)
+            .map(group => ({
+                start: withLeadingPause(group.leaderIndex),
+                end: group.memberIndexes[group.memberIndexes.length - 1],
+                refIds: group.memberIndexes
+                    .map(index => timeline.track[index])
+                    .filter(isElementEntry)
+                    .map(entry => entry.refId),
+            }));
+        const instant: { start: number; end: number; refIds: Id[] }[] = [];
+        let run: Id[] = [];
+        let start = -1;
+        timeline.track.forEach((entry, index) => {
+            if (isElementEntry(entry) && entry.phase === 'enter' && entry.showAnimation === false) {
+                if (!run.length) start = index;
+                run.push(entry.refId);
+            } else if (run.length) {
+                if (run.length > 1) instant.push({ start: withLeadingPause(start), end: index - 1, refIds: run });
+                run = [];
+            }
+        });
+        if (run.length > 1)
+            instant.push({ start: withLeadingPause(start), end: timeline.track.length - 1, refIds: run });
+        return [...groups, ...instant];
+    })();
+    // Frame the group into the middle 50% of the viewport, leaving 25% clear on
+    // every side. The min of both axes keeps both width and height within that box.
+    const fitFocusZoom = (bounds: TimelineCameraTargetBounds, padding = 1) => {
+        const width = Math.max(bounds.xMax - bounds.xMin, 1);
+        const height = Math.max(bounds.yMax - bounds.yMin, 1);
+        return Math.min(
+            (CameraViewportWidth / (width * (1 + padding))) * 100,
+            (CameraViewportHeight / (height * (1 + padding))) * 100
+        );
+    };
+    const hasFocusInclusionAt = (time: number): boolean => {
+        const cursor = getTimelineCursorAtTime(cursorTimes, time);
+        return focusInclusions.some(item => cursor >= item.start && cursor <= item.end + 1);
+    };
+    const focusBoundsAt = (time: number): TimelineCameraTargetBounds | undefined => {
+        if (!focusInclusions.length) return undefined;
+        const cursor = getTimelineCursorAtTime(cursorTimes, time);
+        const refIds = focusInclusions
+            .filter(item => cursor >= item.start && cursor <= item.end + 1)
+            .flatMap(item => item.refIds);
+        if (!refIds.length) return undefined;
+        updateCameraGraph(time);
+        return estimateTimelineElementsBounds(graph, refIds, refId =>
+            cameraGraph.hasNode(refId)
+                ? {
+                      x: cameraGraph.getNodeAttributes(refId).x,
+                      y: cameraGraph.getNodeAttributes(refId).y,
+                  }
+                : undefined
+        );
+    };
+    // A focus camera with a target frames the authored bounds instead of following
+    // the last drawn element. Missing bounds are recomputed from refIds; an
+    // unresolvable target falls back to the legacy focus behaviour.
+    const cameraTargetAt = (
+        target: TimelineCameraTarget,
+        time: number,
+        state?: VideoTimelineFrame
+    ): { center: { x: number; y: number }; zoom: number } | undefined => {
+        const extraBounds = focusBoundsAt(time);
+        let bounds = target.bounds;
+        if (!bounds && target.refIds.length) {
+            updateCameraGraph(time);
+            bounds = estimateTimelineElementsBounds(graph, target.refIds, refId => {
+                if (!cameraGraph.hasNode(refId)) return undefined;
+                const attrs = cameraGraph.getNodeAttributes(refId);
+                return { x: attrs.x, y: attrs.y };
+            });
+        }
+        bounds = bounds && extraBounds ? unionBounds(bounds, extraBounds) : (bounds ?? extraBounds);
+        if (!bounds) return undefined;
+        const padding = Math.max(target.paddingRatio ?? 1, 1);
+        const zoom = fitFocusZoom(bounds, padding);
+        const maxZoom = target.maxZoom ?? currentZoom;
+        return {
+            center: { x: (bounds.xMin + bounds.xMax) / 2, y: (bounds.yMin + bounds.yMax) / 2 },
+            zoom: Math.min(zoom, maxZoom),
+        };
+    };
+    // Overview framing: fit everything visible at `time` (authored visibility plus fixed
+    // resources, including the endpoints of visible edges) into the 16:9 camera viewport.
+    const cameraOverviewAt = (time: number, state?: VideoTimelineFrame) => {
+        if (!authoredPlayback) return undefined;
+        updateCameraGraph(time);
+        const frameState = state ?? authoredPlayback.frameAt(time);
+        const nodes = new Set<NodeId>(fixedNodes);
+        frameState.visibleNodes.forEach(id => nodes.add(id));
+        const edges = new Set<LineId>(fixedEdges);
+        frameState.visibleEdges.forEach(id => edges.add(id));
+        const bounds = { xMin: Infinity, yMin: Infinity, xMax: -Infinity, yMax: -Infinity };
+        let count = 0;
+        const consider = (x: number, y: number) => {
+            count++;
+            bounds.xMin = Math.min(bounds.xMin, x - 50);
+            bounds.xMax = Math.max(bounds.xMax, x + 50);
+            bounds.yMin = Math.min(bounds.yMin, y - 50);
+            bounds.yMax = Math.max(bounds.yMax, y + 50);
+        };
+        nodes.forEach(id => {
+            if (!cameraGraph.hasNode(id)) return;
+            const attrs = cameraGraph.getNodeAttributes(id);
+            consider(attrs.x, attrs.y);
+        });
+        edges.forEach(id => {
+            if (!graph.hasEdge(id)) return;
+            const [sourceId, targetId] = graph.extremities(id);
+            for (const nodeId of [sourceId, targetId]) {
+                if (nodes.has(nodeId) || !cameraGraph.hasNode(nodeId)) continue;
+                const attrs = cameraGraph.getNodeAttributes(nodeId);
+                consider(attrs.x, attrs.y);
+            }
+        });
+        if (!count) return undefined;
+        const width = Math.max(bounds.xMax - bounds.xMin, 1);
+        const height = Math.max(bounds.yMax - bounds.yMin, 1);
+        return {
+            center: { x: (bounds.xMin + bounds.xMax) / 2, y: (bounds.yMin + bounds.yMax) / 2 },
+            zoom: Math.min(
+                (CameraViewportWidth / (width * 1.12)) * 100,
+                (CameraViewportHeight / (height * 1.12)) * 100
+            ),
+        };
+    };
+    const cameraModeZoomAt = (
+        mode: TimelineCameraMode,
+        time: number,
+        state?: VideoTimelineFrame,
+        target?: TimelineCameraTarget
+    ) => {
+        if (mode === 'overview') return cameraOverviewAt(time, state)?.zoom ?? currentZoom;
+        if (!target) {
+            const bounds = focusBoundsAt(time);
+            return bounds ? fitFocusZoom(bounds) : currentZoom;
+        }
+        return cameraTargetAt(target, time, state)?.zoom ?? currentZoom;
+    };
     const minimapExtents = { ...baseBounds };
     graph.forEachNode((_id, attrs) => {
         minimapExtents.xMin = Math.min(minimapExtents.xMin, attrs.x - 50);
@@ -1290,7 +1524,7 @@ const prepareVideoRenderer = async (
         minimapExtents.yMax = Math.max(minimapExtents.yMax, attrs.y + 50);
     });
     for (const entry of timeline.track) {
-        if (entry.kind !== 'keyframe' || !graph.hasNode(entry.refId)) continue;
+        if (entry.kind !== 'keyframe' || !isNodeTimelineEntry(entry.refId) || !graph.hasNode(entry.refId)) continue;
         minimapExtents.xMin = Math.min(minimapExtents.xMin, entry.x - 50);
         minimapExtents.xMax = Math.max(minimapExtents.xMax, entry.x + 50);
         minimapExtents.yMin = Math.min(minimapExtents.yMin, entry.y - 50);
@@ -1346,7 +1580,6 @@ const prepareVideoRenderer = async (
         return low - 1;
     };
     const cameraFocusAt = (frame: number): CameraFocus => {
-        if (frame >= Math.ceil(animationDuration * VideoTimelineTimingFps) + 1) return { kind: 'none' };
         const time = Math.min(frame / VideoTimelineTimingFps, animationDuration);
         if (authoredPlayback) return authoredPlayback.cameraFocusAt(time);
         const index = lastStartedIndex(cumulativeWeights, time);
@@ -1358,11 +1591,14 @@ const prepareVideoRenderer = async (
     };
     // Camera-only queries avoid generating visibility maps and copying the graph for skipped frames.
     const centers: { x: number; y: number }[] = [];
-    const cameraTargetAt = (frame: number) => {
-        if (frame >= Math.ceil(animationDuration * VideoTimelineTimingFps) + 1) return overviewCenter;
+    const followTargetAt = (frame: number) => {
         const time = Math.min(frame / VideoTimelineTimingFps, animationDuration);
         const focus = cameraFocusAt(frame);
         updateCameraGraph(time);
+        // Simultaneous and instant-appearance groups are framed together even
+        // when no camera entries were authored.
+        const inclusion = focusBoundsAt(time);
+        if (inclusion) return { x: (inclusion.xMin + inclusion.xMax) / 2, y: (inclusion.yMin + inclusion.yMax) / 2 };
         if (focus.kind === 'node') {
             const attrs = cameraGraph.getNodeAttributes(focus.id);
             return { x: attrs.x, y: attrs.y };
@@ -1417,25 +1653,62 @@ const prepareVideoRenderer = async (
         const bounds = calculateCanvasSize(cameraGraph);
         return { x: (bounds.xMin + bounds.xMax) / 2, y: (bounds.yMin + bounds.yMax) / 2 };
     };
+    // Camera entry framing helpers: a segment owns its whole span, easing from the
+    // last rendered center to the new mode's framing, evaluated at this frame.
+    const cameraModeCenterAt = (
+        mode: TimelineCameraMode,
+        time: number,
+        frame: number,
+        target?: TimelineCameraTarget
+    ) => {
+        if (mode === 'overview') return cameraOverviewAt(time)?.center ?? baseCenter;
+        if (target) return cameraTargetAt(target, time)?.center ?? followTargetAt(frame);
+        const bounds = focusBoundsAt(time);
+        if (bounds) return { x: (bounds.xMin + bounds.xMax) / 2, y: (bounds.yMin + bounds.yMax) / 2 };
+        return followTargetAt(frame);
+    };
     const prepareCameraCenters = (frame: number) => {
         for (let index = centers.length; index <= frame; index++) {
-            const target = cameraTargetAt(index);
-            const previous = centers[index - 1];
-            centers.push(
-                previous
-                    ? {
-                          x: previous.x + (target.x - previous.x) * CameraFocusSmoothing,
-                          y: previous.y + (target.y - previous.y) * CameraFocusSmoothing,
-                      }
-                    : target
-            );
+            const time = Math.min(index / VideoTimelineTimingFps, animationDuration);
+            const camera = cameraSegments.length ? cameraStateAt(time) : undefined;
+            if (!camera || (camera.mode === 'focus' && camera.progress >= 1 && !camera.target)) {
+                const target = followTargetAt(index);
+                const previous = centers[index - 1];
+                // Parallel groups get heavier damping so the camera settles
+                // instead of jittering while several elements draw together.
+                const damping = hasFocusInclusionAt(time) ? ParallelFocusSmoothing : CameraFocusSmoothing;
+                centers.push(
+                    previous
+                        ? {
+                              x: previous.x + (target.x - previous.x) * damping,
+                              y: previous.y + (target.y - previous.y) * damping,
+                          }
+                        : target
+                );
+            } else if (camera.progress >= 1) {
+                // Steady overview or steady targeted focus: exact framing, without
+                // the follow smoothing lag.
+                const steady = camera.target
+                    ? cameraTargetAt(camera.target, time)?.center
+                    : cameraOverviewAt(time)?.center;
+                centers.push(steady ?? baseCenter);
+            } else {
+                // The easing completes exactly when the segment ends, so no camera
+                // motion trails into the actions that follow the segment.
+                const to = cameraModeCenterAt(camera.mode, time, index, camera.target);
+                const from = centers[index - 1] ?? followTargetAt(index);
+                const progress = smoothstep(0, 1, camera.progress);
+                centers.push({ x: from.x + (to.x - from.x) * progress, y: from.y + (to.y - from.y) * progress });
+            }
         }
     };
     const cameraCenterAt = (frame: number) => {
-        if (frame === totalFrames - 1) return overviewCenter;
         if (cameraZoom === 1 || fixedOnly) {
             const frameGraph = frameAt(frame).frameGraph;
-            const bounds = frameGraph === graph ? baseBounds : calculateCanvasSize(frameGraph);
+            const bounds =
+                frameGraph === graph
+                    ? calculateCanvasSize(graph, 50, cameraExcludeIds)
+                    : calculateCanvasSize(frameGraph, 50, cameraExcludeIds);
             return { x: (bounds.xMin + bounds.xMax) / 2, y: (bounds.yMin + bounds.yMax) / 2 };
         }
         const position = (frame * VideoTimelineTimingFps) / fps;
@@ -1452,7 +1725,7 @@ const prepareVideoRenderer = async (
     if (environment.mapEnabled && !exportRuntime) {
         const bounds = { ...baseBounds };
         for (const entry of timeline.track) {
-            if (entry.kind !== 'keyframe' || !graph.hasNode(entry.refId)) continue;
+            if (entry.kind !== 'keyframe' || !isNodeTimelineEntry(entry.refId) || !graph.hasNode(entry.refId)) continue;
             bounds.xMin = Math.min(bounds.xMin, entry.x);
             bounds.xMax = Math.max(bounds.xMax, entry.x);
             bounds.yMin = Math.min(bounds.yMin, entry.y);
@@ -1545,11 +1818,17 @@ const prepareVideoRenderer = async (
         stations: Map<StnId, { key: string; attrs: NodeAttributes }>;
     };
     const appearances = new Map<string, Appearance>();
-    const stationAppearanceAt = (visibleEdges: Set<LineId>): Appearance => {
-        const key = autoChangeStationType ? [...visibleEdges].join('|') : '';
+    const stationAppearanceAt = (frameGraph: typeof graph, visibleEdges: Set<LineId>): Appearance => {
+        const stationSignature = JSON.stringify(
+            [...baseStationKeys.keys()].map(id => {
+                const attrs = frameGraph.getNodeAttributes(id);
+                return [id, attrs.type, attrs[attrs.type]];
+            })
+        );
+        const key = `${autoChangeStationType ? [...visibleEdges].join('|') : ''}#${stationSignature}`;
         let appearance = appearances.get(key);
         if (appearance) return appearance;
-        const analysis = autoChangeStationType ? createFrameStationGraph(graph, visibleEdges) : graph;
+        const analysis = autoChangeStationType ? createFrameStationGraph(frameGraph, visibleEdges) : frameGraph;
         appearance = { graph: analysis, stations: new Map() };
         analysis.forEachNode((id, attrs) => {
             const stationId = id as StnId;
@@ -1563,6 +1842,13 @@ const prepareVideoRenderer = async (
         return appearance;
     };
     const currentStationKeys = new Map<StnId, string>();
+    // Station name/type changes are discrete; colour interpolation changes every frame and must stay continuous.
+    const lastStationSignatures = new Map<StnId, string>();
+    const stationAppearanceSignature = (attrs: Record<string, unknown>): string => {
+        const type = String(attrs.type ?? '');
+        const specific = (attrs as Record<string, Record<string, unknown> | undefined>)[type];
+        return JSON.stringify([type, specific?.names, specific?.interchange]);
+    };
     const stationTemplates = new Map<string, Map<string, SVGElement>>();
     const parseTemplates = (markup: string) => {
         const root = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -1587,32 +1873,56 @@ const prepareVideoRenderer = async (
     if (environment.mapEnabled) getLines(graph, { showReconcileWarnings: false }).forEach(updateGeographicLength);
     let currentLineKeys = new Map<Id, string>();
     let lastGeometryGraph = graph;
+    // Tracks style/type overrides so a keyframe change can cross-fade while pure geometry updates do not.
+    const lastLineAppearance = new Map<LineId, string>();
     if (movingNodes.size) {
         for (const line of getLines(graph, { showReconcileWarnings: false }))
             baselineLineKeys.set(line.id, JSON.stringify(line.line?.path));
         currentLineKeys = new Map(baselineLineKeys);
     }
-    const updateGeometry = (frameGraph: typeof graph) => {
+    const updateGeometry = (
+        frameGraph: typeof graph,
+        edgeAppearance: Map<LineId, Record<string, unknown>> = new Map(),
+        transitionStart?: number,
+        visibleEdgesBefore?: Set<LineId>
+    ) => {
         if (lastGeometryGraph === frameGraph) return;
         const changed: RenderElement[] = [];
+        const transitionById = new Map<Id, number>();
         for (const line of getLines(frameGraph, { showReconcileWarnings: false })) {
-            const key = JSON.stringify(line.line?.path);
+            const override = edgeAppearance.get(line.id as LineId);
+            // Only discrete style/type switches cross-fade; continuous colour interpolation must not.
+            const appearanceSignature = override ? `${override.type}|${override.style}` : '';
+            const previousSignature = lastLineAppearance.get(line.id as LineId);
+            const appearanceChanged = previousSignature !== undefined && previousSignature !== appearanceSignature;
+            lastLineAppearance.set(line.id as LineId, appearanceSignature);
+            const key = JSON.stringify(override ? [line.line?.path, override] : line.line?.path);
             if (currentLineKeys.get(line.id) === key) continue;
             currentLineKeys.set(line.id, key);
             updateGeographicLength(line);
+            // Cross-fade only when the line was already on screen. A line's first
+            // appearance must show its authored look directly instead of fading the
+            // pre-edit look it never appeared with.
+            const fadeStart =
+                appearanceChanged && visibleEdgesBefore?.has(line.id as LineId) ? transitionStart : undefined;
             if (key === baselineLineKeys.get(line.id)) {
                 for (const suffix of ['', '.pre', '.post']) {
                     const id = line.id + suffix;
-                    if (scene.getGroup(id)) scene.replaceGroup(id, VIDEO_FRAME_BASE_VARIANT);
+                    if (scene.getGroup(id)) scene.replaceGroup(id, VIDEO_FRAME_BASE_VARIANT, undefined, fadeStart);
                 }
-            } else changed.push(line);
+            } else {
+                if (fadeStart !== undefined) transitionById.set(line.id, fadeStart);
+                changed.push(line);
+            }
         }
         if (changed.length) {
             const templates = parseTemplates(
                 renderVideoElementsGeometry(frameGraph, changed, environment.mapEnabled, !!environment.isSubscriber)
             );
-            for (const [id, template] of templates)
-                scene.replaceGroup(id, currentLineKeys.get(id.replace(/\.(pre|post)$/, '') as Id)!, template);
+            for (const [id, template] of templates) {
+                const owner = id.replace(/\.(pre|post)$/, '') as Id;
+                scene.replaceGroup(id, currentLineKeys.get(owner)!, template, transitionById.get(owner));
+            }
         }
         lastGeometryGraph = frameGraph;
     };
@@ -1638,20 +1948,32 @@ const prepareVideoRenderer = async (
         }
         return prepared;
     };
-    const updateStationAppearance = async (appearance: Appearance) => {
+    const updateStationAppearance = async (
+        appearance: Appearance,
+        transitionStart?: number,
+        visibleNodesBefore?: Set<NodeId>
+    ) => {
         const prepared = await prepareStationAppearance(appearance);
         for (const id of baseStationKeys.keys()) {
             const variant = appearance.stations.get(id);
             const key = variant?.key ?? VIDEO_FRAME_BASE_VARIANT;
+            const signature = variant ? stationAppearanceSignature(variant.attrs as Record<string, unknown>) : '';
+            const previousSignature = lastStationSignatures.get(id);
+            const discreteChange = previousSignature !== undefined && previousSignature !== signature;
+            lastStationSignatures.set(id, signature);
             if ((currentStationKeys.get(id) ?? VIDEO_FRAME_BASE_VARIANT) === key) continue;
+            // A station entering for the first time shows its authored look directly;
+            // cross-fading the base look would flash the pre-edit style as it appears.
+            const fadeStart = discreteChange && visibleNodesBefore?.has(id) ? transitionStart : undefined;
             if (!variant) {
                 for (const suffix of ['', '.pre', '.post'])
-                    if (scene.getGroup(id + suffix)) scene.replaceGroup(id + suffix, VIDEO_FRAME_BASE_VARIANT);
+                    if (scene.getGroup(id + suffix))
+                        scene.replaceGroup(id + suffix, VIDEO_FRAME_BASE_VARIANT, undefined, fadeStart);
             } else {
                 const cacheKey = id + key;
                 const templates = prepared.get(cacheKey)!;
                 for (const [groupId, template] of templates)
-                    if (scene.getGroup(id)) scene.replaceGroup(groupId, key, template);
+                    if (scene.getGroup(id)) scene.replaceGroup(groupId, key, template, fadeStart);
             }
             currentStationKeys.set(id, key);
         }
@@ -1660,11 +1982,15 @@ const prepareVideoRenderer = async (
     const fills = getNodes(graph).filter(element => element.miscNode?.type === MiscNodeType.Fill);
     let fillStateKey: string | undefined;
     const fillVariantKeys = new Map<string, string>();
-    const updateFills = (frameGraph: typeof graph, visibleEdges: Set<LineId>) => {
+    const updateFills = (
+        frameGraph: typeof graph,
+        visibleEdges: Set<LineId>,
+        nodeAppearance: Map<NodeId, Record<string, unknown>>
+    ) => {
         if (!fills.length) return;
         const key = JSON.stringify([
             autoChangeStationType ? [...visibleEdges] : [],
-            [...movingNodes].map(id => (graph.hasNode(id) ? frameGraph.getNodeAttributes(id) : undefined)),
+            [...nodeAppearance].map(([id, attrs]) => [id, attrs]),
         ]);
         if (key === fillStateKey) return;
         const fillGraph = autoChangeStationType ? frameGraph.copy() : frameGraph;
@@ -1725,6 +2051,10 @@ const prepareVideoRenderer = async (
     let overlay: SVGGElement | undefined;
     let annotationKey: string | undefined;
     let lastFrame = -1;
+    // Visibility of the previous rendered frame, so a first appearance can skip the
+    // appearance cross-fade and never flash the look the element had before editing.
+    let lastFrameVisibleNodes: Set<NodeId> | undefined;
+    let lastFrameVisibleEdges: Set<LineId> | undefined;
     let layoutRevision = resourceLayout.revision;
     const refreshFontLayout = async () => {
         if (layoutRevision === resourceLayout.revision) return;
@@ -1769,6 +2099,27 @@ const prepareVideoRenderer = async (
         annotationKey = undefined;
         lastFrame = -1;
     };
+    // Keyframe appearance edits do not change the schedule, so swap only the authored
+    // appearance anchors instead of rebuilding the whole renderer.
+    const setTimelineAppearance = (next: TimelineDocument) => {
+        if (!usesAuthoredPlayback || !authoredPlayback) return;
+        const nextPlayback = createVideoTimelinePlayback(
+            graph,
+            toPlaybackTimeline(next),
+            measuredEdgeLengths,
+            authoredEdgeDirections,
+            {
+                fps: VideoTimelineTimingFps,
+                drawingSpeed: BaseDrawingSpeed * multiplier,
+                nodeSeconds: NodeRevealSeconds / multiplier,
+            }
+        );
+        if (Math.abs(nextPlayback.duration - authoredPlayback.duration) > 1e-6) return;
+        authoredPlayback = nextPlayback;
+        frameStates.clear();
+        lastFrame = -1;
+        scene.invalidate();
+    };
     const renderPreviewFrame = async (time: number, request: { force?: boolean } = {}): Promise<SVGSVGElement> => {
         if (disposed) throw new DOMException('Video renderer disposed', 'AbortError');
         await refreshFontLayout();
@@ -1779,10 +2130,18 @@ const prepareVideoRenderer = async (
         if (lastFrame === frame && !request.force) return geometry;
         if (request.force) scene.invalidate();
         const state = frameAt(frame);
-        const appearance = stationAppearanceAt(state.visibleEdges);
-        updateGeometry(state.frameGraph);
-        await updateStationAppearance(appearance);
-        updateFills(state.frameGraph, state.visibleEdges);
+        const appearance = stationAppearanceAt(state.frameGraph, state.visibleEdges);
+        const frameTime = frame / fps;
+        // A seek (non-adjacent frame) jumps across appearance changes; apply them
+        // instantly instead of cross-fading a stale look that was never on screen.
+        const fadeTime = lastFrame >= 0 && frame >= lastFrame && frame - lastFrame <= 2 ? frameTime : undefined;
+        const visibleNodesBefore = lastFrameVisibleNodes;
+        const visibleEdgesBefore = lastFrameVisibleEdges;
+        lastFrameVisibleNodes = state.visibleNodes;
+        lastFrameVisibleEdges = state.visibleEdges;
+        updateGeometry(state.frameGraph, state.edgeAppearance, fadeTime, visibleEdgesBefore);
+        await updateStationAppearance(appearance, fadeTime, visibleNodesBefore);
+        updateFills(state.frameGraph, state.visibleEdges, state.nodeAppearance);
         const nodeTransforms = new Map<NodeId, string>();
         for (const id of state.visibleNodes) {
             if (movingNodes.has(id)) {
@@ -1792,7 +2151,7 @@ const prepareVideoRenderer = async (
         }
         const viewBox = getCameraViewBox(cameraCenterAt(frame), state.nextZoom);
         if (exportRuntime) await updateExportMap(viewBox);
-        scene.applyFrame({ ...state, nodeTransforms, viewBox });
+        scene.applyFrame({ ...state, nodeTransforms, viewBox, time: frameTime });
         if (mapAttribution) {
             const unit = viewBox.width / outputWidth;
             positionMapAttribution(mapAttribution, viewBox.x + 8 * unit, viewBox.y + viewBox.height - 8 * unit, unit);
@@ -1906,7 +2265,8 @@ const prepareVideoRenderer = async (
             if (disposed || !remainingWarmFrames.length) return;
             resourceWarmupRunning = true;
             const frame = remainingWarmFrames.shift()!;
-            void prepareStationAppearance(stationAppearanceAt(frameAt(frame).visibleEdges))
+            const warmState = frameAt(frame);
+            void prepareStationAppearance(stationAppearanceAt(warmState.frameGraph, warmState.visibleEdges))
                 .catch(() => {
                     // The foreground request retries and reports a resource failure with its context.
                 })
@@ -1946,6 +2306,7 @@ const prepareVideoRenderer = async (
         setLabelTrack,
         setOverlayModules,
         setOverlayEditing,
+        setTimelineAppearance,
         getOverlayLayout: () => overlayLayout.map(item => ({ ...item })),
         warmCamera,
         dispose,
@@ -1961,6 +2322,8 @@ export interface VideoPreviewRenderer {
     setLabelTrack: (labels: readonly TimelineLabelEntry[]) => void;
     setOverlayModules: (modules: readonly TimelineOverlayModule[]) => void;
     setOverlayEditing: (editing: boolean) => void;
+    /** Re-apply keyframe appearance anchors without rebuilding the renderer. */
+    setTimelineAppearance?: (document: TimelineDocument) => void;
     getOverlayLayout: () => TimelineOverlayLayoutItem[];
     dispose: () => void;
 }
@@ -2032,6 +2395,7 @@ const renderVideo = async (
     runtime: VideoExportRuntime = {}
 ): Promise<VideoExportResult> => {
     const transparent = options.isTransparent && options.format === 'webm';
+    runtime.onPhase?.('preparing');
     const renderer = await createPreparedVideoRenderer(
         graph,
         timeline,
@@ -2053,10 +2417,14 @@ const renderVideo = async (
             .map(clip => ({
                 blob: clip.blob,
                 ...getTimelineAudioRange(clip.entry, renderer.cursorTimes, renderer.duration),
+                sourceStart: clip.entry.sourceStart ?? 0,
             }))
             .filter(clip => clip.end > clip.start);
         throwIfVideoExportAborted(runtime.signal);
         videoWriter = await createVideoFrameWriter(canvas, { ...options, audioTracks, ...runtime }, forceSoftware);
+        // Encoder probing and session setup belong to preparation: stay on the
+        // indeterminate "preparing" view until frames actually start flowing.
+        runtime.onPhase?.('rendering');
         for (let frame = 0; frame < renderer.totalFrames; frame++) {
             throwIfVideoExportAborted(runtime.signal);
             const elem = await renderer.renderFrame(frame / options.fps);

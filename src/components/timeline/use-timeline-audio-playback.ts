@@ -54,12 +54,14 @@ export const useTimelineAudioPlayback = (
                 return;
             }
             const { start, end } = getTimelineAudioRange(entry, timing.cursorTimes, timing.duration);
+            const sourceStart = Math.max(0, entry.sourceStart ?? 0);
             const offset = Math.max(0, time - start);
-            const active =
-                playing && time >= start && time < end && (!Number.isFinite(audio.duration) || offset < audio.duration);
+            const position = sourceStart + offset;
+            const materialDuration = Number.isFinite(audio.duration) ? audio.duration : Infinity;
+            const active = playing && time >= start && time < end && position < materialDuration;
             if (!active) audio.pause();
-            if (!Number.isFinite(audio.duration) || offset <= audio.duration) {
-                if (Math.abs(audio.currentTime - offset) > 0.2 || !playing) audio.currentTime = offset;
+            if (position <= materialDuration) {
+                if (Math.abs(audio.currentTime - position) > 0.2 || !playing) audio.currentTime = position;
             }
             if (active && audio.paused) void audio.play().catch(() => {});
         });

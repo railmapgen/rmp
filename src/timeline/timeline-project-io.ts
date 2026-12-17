@@ -172,6 +172,25 @@ export const createTimelineProjectFromRmp = async (
 ): Promise<TimelineProjectRecord> =>
     createTimelineProjectFromParsedRmp(await parseRmpTimelineSource(source), name, options);
 
+/** Persist a fully built revision + assets from an archive conversion (RMH/BARC); no timeline regeneration. */
+export const createTimelineProjectFromParsedConversion = async (
+    revision: TimelineProjectRevision,
+    assets: Omit<TimelineAssetRecord, 'key' | 'projectId'>[],
+    name: string
+): Promise<TimelineProjectRecord> => {
+    const now = Date.now();
+    const record: TimelineProjectRecord = {
+        id: `timeline_project_${nanoid(12)}`,
+        name,
+        version: TIMELINE_PROJECT_VERSION,
+        createdAt: now,
+        updatedAt: now,
+        revision: structuredClone(revision),
+    };
+    await timelineProjectDB.createProject(record, assets);
+    return record;
+};
+
 const normalizeTimelineProjectFile = (raw: unknown): TimelineProjectFile => {
     if (!raw || typeof raw !== 'object') throw new Error('Invalid Timeline project file');
     if ((raw as Partial<TimelineProjectFile>).app !== TIMELINE_PROJECT_APP)
@@ -266,9 +285,10 @@ export const reconcileTimelineAfterRmpSync = (timeline: TimelineDocument, graph:
         timeline,
         entry =>
             entry.kind === 'pause' ||
+            entry.kind === 'camera' ||
             (entry.kind === 'node' && graph.hasNode(entry.refId)) ||
             (entry.kind === 'edge' && graph.hasEdge(entry.refId)) ||
-            (entry.kind === 'keyframe' && graph.hasNode(entry.refId))
+            (entry.kind === 'keyframe' && (graph.hasNode(entry.refId) || graph.hasEdge(entry.refId)))
     );
     return setTimelineFixedResources(
         reconciled,

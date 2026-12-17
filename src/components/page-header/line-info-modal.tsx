@@ -1,4 +1,11 @@
 import {
+    AlertDialog,
+    AlertDialogBody,
+    AlertDialogCloseButton,
+    AlertDialogContent,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogOverlay,
     Badge,
     Box,
     Button,
@@ -25,7 +32,7 @@ import {
 import { RmgLineBadge } from '@railmapgen/rmg-components';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { MdAltRoute, MdClose } from 'react-icons/md';
+import { MdAltRoute, MdClose, MdEdit } from 'react-icons/md';
 import type { LineDefinition, LineOperatingStatus } from '../../constants/line-definitions';
 import { useRootDispatch } from '../../redux';
 import { ParamGraph, saveGraph } from '../../redux/param/param-slice';
@@ -36,6 +43,7 @@ import {
     getLineTopology,
     getStationLabel,
     isOpeningDateValid,
+    reconcileLineDefinitions,
     unassignLineDefinition,
 } from '../../util/line-definitions';
 import { LineExport } from '../../util/line-export';
@@ -44,76 +52,26 @@ import { LineIntervalModal } from './line-interval-modal';
 
 const STATUSES: LineOperatingStatus[] = ['planned', 'construction', 'operating', 'closed'];
 
-/** Each input owns its draft so a sibling's save cannot reset unfinished typing. */
-const AutosaveTextField = ({
-    label,
-    value,
-    onSave,
-    date = false,
-    multiline = false,
-}: {
-    label: string;
-    value: string;
-    onSave: (value: string) => void;
-    date?: boolean;
-    multiline?: boolean;
-}) => {
-    const { t } = useTranslation();
-    const [draft, setDraft] = React.useState(value);
-    React.useEffect(() => setDraft(value), [value]);
-    const inputProps = {
-        size: 'sm' as const,
-        value: draft,
-        'aria-label': label,
-        onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setDraft(event.target.value),
-        onBlur: (event: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-            const next = event.currentTarget.value;
-            if (next !== value && (!date || isOpeningDateValid(next))) onSave(next);
-        },
-    };
-    return (
-        <FormControl isInvalid={date && !isOpeningDateValid(draft)}>
-            <FormLabel fontSize="sm">{label}</FormLabel>
-            {multiline ? (
-                <Textarea {...inputProps} />
-            ) : (
-                <Input {...inputProps} type="text" placeholder={date ? 'YYYY-MM-DD' : undefined} />
-            )}
-            {date && <FormErrorMessage>{t('header.lineInfo.invalidDate')}</FormErrorMessage>}
-        </FormControl>
-    );
-};
-
-const LineInfoRow = ({
+const LineSummaryRow = ({
     entry,
     graph,
-    onUpdate,
-    onEditInterval,
+    onEdit,
     onRemove,
     isLoading,
 }: {
     entry: LineExport;
     graph: ParamGraph;
-    onUpdate: (id: string, patch: Partial<LineDefinition>) => void;
-    onEditInterval: () => void;
+    onEdit: () => void;
     onRemove: () => void;
     isLoading: boolean;
 }) => {
     const { t } = useTranslation();
     const { line, topology } = entry;
     const endpoints = getLineEndpointsLabel(graph, line, topology);
-    const textField = (field: 'lineNumber' | 'openingDate' | 'operator' | 'notes') => (
-        <AutosaveTextField
-            label={t(`header.lineInfo.${field}`)}
-            value={line[field]}
-            date={field === 'openingDate'}
-            multiline={field === 'notes'}
-            onSave={value => onUpdate(line.id, { [field]: value })}
-        />
-    );
+    const name = line.name.filter(Boolean).join(' / ');
     return (
         <Box borderWidth="1px" borderRadius="md" p="4" data-testid={`line-info-${line.id}`}>
-            <HStack mb={entry.error ? '0' : '4'} flexWrap="wrap" spacing="3">
+            <HStack flexWrap="wrap" spacing="3">
                 <RmgLineBadge
                     name={
                         topology.theme[0] === 'other' && topology.theme[1] === 'other'
@@ -123,21 +81,28 @@ const LineInfoRow = ({
                     bg={topology.theme[2]}
                     fg={topology.theme[3]}
                 />
-                <Text flex="1" minW="120px">
-                    {endpoints}
-                </Text>
+                <Stack flex="1" minW="160px" spacing="0">
+                    <Text fontWeight="semibold" noOfLines={1}>
+                        {name || t('header.lineInfo.unnamed')}
+                    </Text>
+                    <Text fontSize="sm" color="gray.600" noOfLines={1}>
+                        {endpoints}
+                    </Text>
+                    <Text fontSize="xs" color="gray.500">
+                        {line.lineNumber || '—'} · {t(`header.lineInfo.statuses.${line.status}`)}
+                    </Text>
+                </Stack>
                 <Badge>{t(`header.download.2rmg.type.${topology.type.toLowerCase()}`)}</Badge>
                 <HStack width={{ base: '100%', sm: 'auto' }} flexShrink="0">
                     <Button
                         size="sm"
-                        colorScheme="blue"
-                        leftIcon={<MdAltRoute />}
+                        leftIcon={<MdEdit />}
                         flex="1"
-                        aria-label={`${t('header.lineInfo.adjustInterval')}: ${endpoints}`}
                         isDisabled={isLoading}
-                        onClick={onEditInterval}
+                        aria-label={`${t('header.lineInfo.edit')}: ${name || endpoints}`}
+                        onClick={onEdit}
                     >
-                        {t('header.lineInfo.adjustInterval')}
+                        {t('header.lineInfo.edit')}
                     </Button>
                     <IconButton
                         size="sm"
@@ -150,67 +115,162 @@ const LineInfoRow = ({
                     />
                 </HStack>
             </HStack>
-            {!entry.error && (
-                <SimpleGrid columns={{ base: 1, md: 2 }} spacing="3">
-                    {([0, 1] as const).map(index => (
-                        <AutosaveTextField
-                            key={index}
-                            label={t(`header.download.2rmg.placeholder.${index === 0 ? 'chinese' : 'english'}`)}
-                            value={line.name[index]}
-                            onSave={value => {
-                                const current = window.graph
-                                    .getAttribute('lineDefinitions')
-                                    ?.find(item => item.id === line.id);
-                                const name: [string, string] = [...(current?.name ?? line.name)];
-                                name[index] = value.trim();
-                                onUpdate(line.id, { name });
-                            }}
-                        />
-                    ))}
-                    {textField('lineNumber')}
-                    {textField('openingDate')}
-                    {textField('operator')}
-                    <FormControl>
-                        <FormLabel fontSize="sm">{t('header.lineInfo.status')}</FormLabel>
-                        <Select
-                            size="sm"
-                            value={line.status}
-                            aria-label={t('header.lineInfo.status')}
-                            onChange={event => onUpdate(line.id, { status: event.target.value as LineOperatingStatus })}
-                        >
-                            {STATUSES.map(status => (
-                                <option key={status} value={status}>
-                                    {t(`header.lineInfo.statuses.${status}`)}
-                                </option>
-                            ))}
-                        </Select>
-                    </FormControl>
-                    <FormControl>
-                        <FormLabel fontSize="sm">{t('header.lineInfo.exportStart')}</FormLabel>
-                        <Select
-                            size="sm"
-                            value={line.exportStartStationId}
-                            aria-label={t('header.lineInfo.exportStart')}
-                            onChange={event => onUpdate(line.id, { exportStartStationId: event.target.value })}
-                        >
-                            {(entry.startCandidates.length ? entry.startCandidates : topology.startCandidates).map(
-                                id => (
-                                    <option key={id} value={id}>
-                                        {getStationLabel(graph, id)}
-                                    </option>
-                                )
-                            )}
-                        </Select>
-                    </FormControl>
-                    {textField('notes')}
-                </SimpleGrid>
-            )}
             {entry.error && (
                 <Text mt="2" fontSize="sm" color="orange.600">
                     {t(`header.lineInfo.${entry.error}`)}
                 </Text>
             )}
         </Box>
+    );
+};
+
+const LinePropertiesModal = ({
+    entry,
+    graph,
+    onClose,
+    onSave,
+    onEditInterval,
+}: {
+    entry: LineExport;
+    graph: ParamGraph;
+    onClose: () => void;
+    onSave: (patch: Partial<LineDefinition>) => void;
+    onEditInterval: () => void;
+}) => {
+    const { t } = useTranslation();
+    const { line, topology } = entry;
+    const [draft, setDraft] = React.useState(() => ({
+        name: [...line.name] as [string, string],
+        lineNumber: line.lineNumber,
+        openingDate: line.openingDate,
+        operator: line.operator,
+        status: line.status,
+        exportStartStationId: line.exportStartStationId,
+        notes: line.notes,
+    }));
+    const dateValid = isOpeningDateValid(draft.openingDate);
+    const candidates = entry.startCandidates.length ? entry.startCandidates : topology.startCandidates;
+    const setName = (index: 0 | 1, value: string) =>
+        setDraft(current => {
+            const name: [string, string] = [...current.name];
+            name[index] = value;
+            return { ...current, name };
+        });
+    const save = () => {
+        onSave({
+            ...draft,
+            name: draft.name.map(item => item.trim()) as [string, string],
+        });
+        onClose();
+    };
+    const textField = (field: 'lineNumber' | 'openingDate' | 'operator' | 'notes', multiline = false) => (
+        <FormControl isInvalid={field === 'openingDate' && !dateValid}>
+            <FormLabel fontSize="sm">{t(`header.lineInfo.${field}`)}</FormLabel>
+            {multiline ? (
+                <Textarea
+                    size="sm"
+                    value={draft[field]}
+                    aria-label={t(`header.lineInfo.${field}`)}
+                    onChange={event => setDraft(current => ({ ...current, [field]: event.target.value }))}
+                />
+            ) : (
+                <Input
+                    size="sm"
+                    type="text"
+                    placeholder={field === 'openingDate' ? 'YYYY-MM-DD' : undefined}
+                    value={draft[field]}
+                    aria-label={t(`header.lineInfo.${field}`)}
+                    onChange={event => setDraft(current => ({ ...current, [field]: event.target.value }))}
+                />
+            )}
+            {field === 'openingDate' && <FormErrorMessage>{t('header.lineInfo.invalidDate')}</FormErrorMessage>}
+        </FormControl>
+    );
+    return (
+        <Modal isOpen onClose={onClose} size="2xl" scrollBehavior="inside">
+            <ModalOverlay />
+            <ModalContent>
+                <ModalHeader>{t('header.lineInfo.editTitle')}</ModalHeader>
+                <ModalCloseButton />
+                <ModalBody>
+                    <SimpleGrid columns={{ base: 1, md: 2 }} spacing="3">
+                        {([0, 1] as const).map(index => (
+                            <FormControl key={index}>
+                                <FormLabel fontSize="sm">
+                                    {t(`header.download.2rmg.placeholder.${index === 0 ? 'chinese' : 'english'}`)}
+                                </FormLabel>
+                                <Input
+                                    size="sm"
+                                    value={draft.name[index]}
+                                    aria-label={t(
+                                        `header.download.2rmg.placeholder.${index === 0 ? 'chinese' : 'english'}`
+                                    )}
+                                    onChange={event => setName(index, event.target.value)}
+                                />
+                            </FormControl>
+                        ))}
+                        {textField('lineNumber')}
+                        {textField('openingDate')}
+                        {textField('operator')}
+                        <FormControl>
+                            <FormLabel fontSize="sm">{t('header.lineInfo.status')}</FormLabel>
+                            <Select
+                                size="sm"
+                                value={draft.status}
+                                aria-label={t('header.lineInfo.status')}
+                                onChange={event =>
+                                    setDraft(current => ({
+                                        ...current,
+                                        status: event.target.value as LineOperatingStatus,
+                                    }))
+                                }
+                            >
+                                {STATUSES.map(status => (
+                                    <option key={status} value={status}>
+                                        {t(`header.lineInfo.statuses.${status}`)}
+                                    </option>
+                                ))}
+                            </Select>
+                        </FormControl>
+                        <FormControl>
+                            <FormLabel fontSize="sm">{t('header.lineInfo.exportStart')}</FormLabel>
+                            <Select
+                                size="sm"
+                                value={draft.exportStartStationId}
+                                aria-label={t('header.lineInfo.exportStart')}
+                                onChange={event =>
+                                    setDraft(current => ({ ...current, exportStartStationId: event.target.value }))
+                                }
+                            >
+                                {candidates.map(id => (
+                                    <option key={id} value={id}>
+                                        {getStationLabel(graph, id)}
+                                    </option>
+                                ))}
+                            </Select>
+                        </FormControl>
+                        {textField('notes', true)}
+                    </SimpleGrid>
+                </ModalBody>
+                <ModalFooter gap="2">
+                    <Button
+                        colorScheme="blue"
+                        leftIcon={<MdAltRoute />}
+                        mr="auto"
+                        aria-label={`${t('header.lineInfo.adjustInterval')}: ${getLineEndpointsLabel(graph, line, topology)}`}
+                        onClick={onEditInterval}
+                    >
+                        {t('header.lineInfo.adjustInterval')}
+                    </Button>
+                    <Button variant="outline" onClick={onClose}>
+                        {t('cancel')}
+                    </Button>
+                    <Button colorScheme="blue" isDisabled={!dateValid} onClick={save}>
+                        {t('header.lineInfo.save')}
+                    </Button>
+                </ModalFooter>
+            </ModalContent>
+        </Modal>
     );
 };
 
@@ -286,11 +346,14 @@ export const LineInfoModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: (
     const entries = lineEntries.filter(entry => entry.topology.stationIds.length >= 2);
     const available = entries.filter(entry => !entry.error);
     const unavailable = entries.filter(entry => entry.error);
-    const [editingId, setEditingId] = React.useState<string>();
-    const editingLine = graph.attributes?.lineDefinitions?.find(line => line.id === editingId);
+    const [propertyLineId, setPropertyLineId] = React.useState<string>();
+    const [intervalLineId, setIntervalLineId] = React.useState<string>();
+    const propertyEntry = entries.find(entry => entry.line.id === propertyLineId);
+    const intervalLine = graph.attributes?.lineDefinitions?.find(line => line.id === intervalLineId);
     const close = () => {
         if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
-        setEditingId(undefined);
+        setPropertyLineId(undefined);
+        setIntervalLineId(undefined);
         onClose();
     };
     const update = (id: string, patch: Partial<LineDefinition>) => {
@@ -305,14 +368,29 @@ export const LineInfoModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: (
         window.graph.replaceAttributes(structuredClone(next.attributes));
         dispatch(saveGraph(window.graph.export()));
     };
+    const [isRestoreConfirmOpen, setIsRestoreConfirmOpen] = React.useState(false);
+    const restoreOverlayRef = React.useRef<HTMLButtonElement>(null);
+    // Discard every authored definition and re-derive one line per themed component.
+    const restoreDefault = () => {
+        setIsRestoreConfirmOpen(false);
+        apply(
+            reconcileLineDefinitions({
+                ...window.graph.export(),
+                attributes: {
+                    ...window.graph.graphAttributes,
+                    lineDefinitions: undefined,
+                    unassignedLineEdgeIds: undefined,
+                },
+            })
+        );
+    };
     const renderLine = (entry: LineExport) => (
-        <LineInfoRow
+        <LineSummaryRow
             key={entry.line.id}
             entry={entry}
             graph={graph}
             isLoading={isLoading}
-            onUpdate={update}
-            onEditInterval={() => setEditingId(entry.line.id)}
+            onEdit={() => setPropertyLineId(entry.line.id)}
             onRemove={() => apply(unassignLineDefinition(window.graph.export(), entry.line.id))}
         />
     );
@@ -366,22 +444,65 @@ export const LineInfoModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: (
                             )}
                         </Stack>
                     </ModalBody>
-                    <ModalFooter>
+                    <ModalFooter gap="2">
+                        <Button
+                            variant="outline"
+                            colorScheme="red"
+                            isDisabled={isLoading}
+                            onClick={() => setIsRestoreConfirmOpen(true)}
+                        >
+                            {t('header.lineInfo.restoreDefault')}
+                        </Button>
                         <Button variant="outline" onClick={close}>
                             {t('close')}
                         </Button>
                     </ModalFooter>
                 </ModalContent>
             </Modal>
-            {isOpen && !isLoading && editingLine && (
-                <LineIntervalModal
-                    key={editingLine.id}
+            <AlertDialog
+                isOpen={isRestoreConfirmOpen}
+                leastDestructiveRef={restoreOverlayRef}
+                onClose={() => setIsRestoreConfirmOpen(false)}
+            >
+                <AlertDialogOverlay>
+                    <AlertDialogContent>
+                        <AlertDialogHeader>{t('header.lineInfo.restoreDefault')}</AlertDialogHeader>
+                        <AlertDialogCloseButton />
+                        <AlertDialogBody>{t('header.lineInfo.restoreDefaultConfirm')}</AlertDialogBody>
+                        <AlertDialogFooter gap="2">
+                            <Button ref={restoreOverlayRef} onClick={() => setIsRestoreConfirmOpen(false)}>
+                                {t('cancel')}
+                            </Button>
+                            <Button colorScheme="red" onClick={restoreDefault}>
+                                {t('header.lineInfo.restoreDefault')}
+                            </Button>
+                        </AlertDialogFooter>
+                    </AlertDialogContent>
+                </AlertDialogOverlay>
+            </AlertDialog>
+            {isOpen && !isLoading && propertyEntry && (
+                <LinePropertiesModal
+                    key={propertyEntry.line.id}
                     graph={graph}
-                    line={editingLine}
-                    onClose={() => setEditingId(undefined)}
+                    entry={propertyEntry}
+                    onClose={() => setPropertyLineId(undefined)}
+                    onSave={patch => update(propertyEntry.line.id, patch)}
+                    onEditInterval={() => {
+                        // Keep the properties modal mounted underneath so closing the
+                        // interval modal returns to it instead of closing both.
+                        setIntervalLineId(propertyEntry.line.id);
+                    }}
+                />
+            )}
+            {isOpen && !isLoading && intervalLine && (
+                <LineIntervalModal
+                    key={intervalLine.id}
+                    graph={graph}
+                    line={intervalLine}
+                    onClose={() => setIntervalLineId(undefined)}
                     onApply={preview => {
                         apply(preview);
-                        setEditingId(undefined);
+                        setIntervalLineId(undefined);
                     }}
                 />
             )}

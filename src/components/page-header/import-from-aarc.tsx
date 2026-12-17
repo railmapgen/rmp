@@ -22,12 +22,54 @@ import { StationType } from '../../constants/stations';
 import { useRootDispatch, useRootSelector } from '../../redux';
 import { replaceProject } from '../../redux/project-history';
 import { autoPopulateTransfer, changeStationsTypeInBatch } from '../../util/change-types';
+import { ConversionReport, detectArchiveFormat } from '../../util/archive-conversion';
+import { maxEventTime, normalizeBarc } from '../../util/barc-normalize';
+import { convertBarcToRmp } from '../../util/barc-timeline';
 import { convertAARCToRmp, StationTypeOption, stationTypeOptions } from '../../util/import-from-aarc';
+import ConversionReportView from './conversion-report';
 
 interface ImportFromAarcProps {
     isOpen: boolean;
     onClose: () => void;
 }
+
+const DAY_MS = 86400000;
+
+const formatDate = (ms: number) => {
+    const date = new Date(ms);
+    if (Number.isNaN(date.valueOf())) return '';
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+};
+
+/** Distinct event dates (descending) offered as BARC snapshot candidates. */
+const collectBarcDateOptions = (text: string): string[] => {
+    try {
+        const report: ConversionReport = {
+            sourceFormat: 'barc',
+            targetFormat: 'rmp',
+            counts: { nodes: 0, edges: 0, definitions: 0, events: 0 },
+            warnings: [],
+            dropped: [],
+            approximated: [],
+            unsupported: [],
+        };
+        const normalized = normalizeBarc(JSON.parse(text), report);
+        const times = new Set<number>(
+            (normalized.historySegments ?? [])
+                .map(segment => segment.resolvedTime)
+                .filter((time): time is number => time !== undefined && Number.isFinite(time))
+        );
+        times.add(maxEventTime(normalized));
+        return [...times]
+            .filter(time => time > 0)
+            .sort((a, b) => b - a)
+            .slice(0, 20)
+            .map(formatDate)
+            .filter(Boolean);
+    } catch {
+        return [];
+    }
+};
 
 export default function ImportFromAarc({ isOpen, onClose }: ImportFromAarcProps) {
     const dispatch = useRootDispatch();
@@ -36,6 +78,13 @@ export default function ImportFromAarc({ isOpen, onClose }: ImportFromAarcProps)
     const [text, setText] = React.useState('');
     const [step, setStep] = React.useState<1 | 2>(1);
     const [mode, setMode] = React.useState<StationTypeOption>(StationTypeOption.Suzhou);
+    const [isBarc, setIsBarc] = React.useState(false);
+    const [report, setReport] = React.useState<ConversionReport | null>(null);
+    const [asOf, setAsOf] = React.useState('auto');
+    const [downloadIcons, setDownloadIcons] = React.useState(true);
+    const [applyStyleSlices, setApplyStyleSlices] = React.useState(true);
+    const [dateOptions, setDateOptions] = React.useState<string[]>([]);
+    const [isLoading, setIsLoading] = React.useState(false);
     const graphNew = React.useRef<MultiDirectedGraph<NodeAttributes, EdgeAttributes, GraphAttributes> | null>(null);
 
     const [nodeCount, setNodeCount] = React.useState(0);
@@ -43,29 +92,75 @@ export default function ImportFromAarc({ isOpen, onClose }: ImportFromAarcProps)
     const [lineCount, setLineCount] = React.useState(0);
     const [datedLineCount, setDatedLineCount] = React.useState(0);
 
+    const runConversion = React.useCallback(
+        async (sourceText: string, barc: boolean) => {
+            setIsLoading(true);
+            let converted = false;
+            try {
+                const candidate = new MultiDirectedGraph<NodeAttributes, EdgeAttributes, GraphAttributes>();
+                if (barc) {
+                    const asOfMs = asOf === 'auto' ? undefined : new Date(`${asOf}T00:00:00`).getTime();
+                    const { report: conversionReport } = await convertBarcToRmp(sourceText, candidate, {
+                        asOf: Number.isFinite(asOfMs) ? asOfMs : undefined,
+                        downloadIcons,
+                        applyStyleSlices,
+                    });
+                    setReport(conversionReport);
+                } else {
+                    convertAARCToRmp(sourceText, candidate);
+                    setReport(null);
+                }
+                graphNew.current = candidate;
+                const lines = candidate.getAttribute('lineDefinitions') ?? [];
+                setNodeCount(candidate.order);
+                setEdgeCount(candidate.size);
+                setLineCount(lines.length);
+                setDatedLineCount(lines.filter(line => line.openingDate).length);
+                converted = true;
+            } catch (error) {
+                logger.error(
+                    'ImportFromAarc.runConversion():: Error occurred while importing data from other tools',
+                    error
+                );
+                graphNew.current = null;
+                setReport(null);
+                setNodeCount(0);
+                setEdgeCount(0);
+                setLineCount(0);
+                setDatedLineCount(0);
+            } finally {
+                setIsLoading(false);
+            }
+            return converted;
+        },
+        [asOf, downloadIcons, applyStyleSlices]
+    );
+
     const handleImport = () => {
         if (!text.trim()) return;
-
+        let barc = false;
         try {
-            const candidate = new MultiDirectedGraph<NodeAttributes, EdgeAttributes, GraphAttributes>();
-            convertAARCToRmp(text, candidate);
-            graphNew.current = candidate;
-            const lines = candidate.getAttribute('lineDefinitions') ?? [];
-            setNodeCount(candidate.order);
-            setEdgeCount(candidate.size);
-            setLineCount(lines.length);
-            setDatedLineCount(lines.filter(line => line.openingDate).length);
-        } catch (error) {
-            logger.error('ImportFromAarc.handleImport():: Error occurred while importing data from other tools', error);
-            graphNew.current = null;
-            setNodeCount(0);
-            setEdgeCount(0);
-            setLineCount(0);
-            setDatedLineCount(0);
+            barc = detectArchiveFormat(JSON.parse(text)) === 'barc';
+        } catch {
+            barc = false;
         }
-
+        setIsBarc(barc);
+        if (barc) {
+            setDateOptions(collectBarcDateOptions(text));
+            setAsOf('auto');
+        } else {
+            setDateOptions([]);
+        }
+        void runConversion(text, barc);
         setStep(2);
     };
+
+    // Re-run the conversion when BARC options change while reviewing the preview.
+    React.useEffect(() => {
+        if (step === 2 && isBarc) {
+            void runConversion(text, true);
+        }
+    }, [asOf, downloadIcons, applyStyleSlices]);
 
     const confirmImport = () => {
         const candidate = graphNew.current;
@@ -106,12 +201,14 @@ export default function ImportFromAarc({ isOpen, onClose }: ImportFromAarcProps)
     const handlePrevious = () => {
         graphNew.current = null;
         setText('');
+        setReport(null);
         setStep(1);
     };
 
     const handleClose = () => {
         graphNew.current = null;
         setText('');
+        setReport(null);
         setStep(1);
         onClose();
     };
@@ -131,6 +228,31 @@ export default function ImportFromAarc({ isOpen, onClose }: ImportFromAarcProps)
             value: mode,
             options: modeOptions,
             onChange: value => setMode(value as StationTypeOption),
+        },
+    ];
+
+    const barcFields: RmgFieldsField[] = [
+        {
+            type: 'select',
+            label: t('header.open.otherPlatform.asOf'),
+            value: asOf,
+            options: {
+                auto: t('header.open.otherPlatform.asOfAuto'),
+                ...Object.fromEntries(dateOptions.map(date => [date, date])),
+            },
+            onChange: value => setAsOf(value as string),
+        },
+        {
+            type: 'switch',
+            label: t('header.open.otherPlatform.downloadIcons'),
+            isChecked: downloadIcons,
+            onChange: value => setDownloadIcons(value as boolean),
+        },
+        {
+            type: 'switch',
+            label: t('header.open.otherPlatform.applyStyleSlices'),
+            isChecked: applyStyleSlices,
+            onChange: value => setApplyStyleSlices(value as boolean),
         },
     ];
 
@@ -203,22 +325,44 @@ export default function ImportFromAarc({ isOpen, onClose }: ImportFromAarcProps)
                             <ModalBody pt={2}>
                                 <VStack align="stretch" spacing={4}>
                                     <Text fontSize="md">
-                                        {t('header.open.otherPlatform.detected', { x: nodeCount, y: edgeCount })}
+                                        {isBarc
+                                            ? t('header.open.otherPlatform.detectedBarc')
+                                            : t('header.open.otherPlatform.detected', { x: nodeCount, y: edgeCount })}
                                     </Text>
-                                    <Text fontSize="sm">
-                                        {t('header.open.otherPlatform.lineMetadata', {
-                                            x: lineCount,
-                                            y: datedLineCount,
-                                        })}
-                                    </Text>
+                                    {!isBarc && (
+                                        <Text fontSize="sm">
+                                            {t('header.open.otherPlatform.lineMetadata', {
+                                                x: lineCount,
+                                                y: datedLineCount,
+                                            })}
+                                        </Text>
+                                    )}
                                     <RmgFields fields={modeFields} />
+                                    {isBarc && (
+                                        <>
+                                            <RmgFields fields={barcFields} minW="full" />
+                                            {report && (
+                                                <VStack align="stretch" spacing={1}>
+                                                    <Text fontSize="sm" fontWeight="bold">
+                                                        {t('header.open.otherPlatform.reportTitle')}
+                                                    </Text>
+                                                    <ConversionReportView report={report} />
+                                                </VStack>
+                                            )}
+                                        </>
+                                    )}
+                                    {isLoading && (
+                                        <Text fontSize="sm" color="gray.500">
+                                            ...
+                                        </Text>
+                                    )}
                                 </VStack>
                             </ModalBody>
                             <ModalFooter>
                                 <Button variant="outline" mr={3} onClick={handlePrevious}>
                                     {t('header.open.otherPlatform.previous')}
                                 </Button>
-                                <Button colorScheme="red" onClick={confirmImport}>
+                                <Button colorScheme="red" onClick={confirmImport} isDisabled={isLoading}>
                                     {t('header.open.otherPlatform.confirm')}
                                 </Button>
                             </ModalFooter>
