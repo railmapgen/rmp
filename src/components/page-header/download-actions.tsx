@@ -31,7 +31,6 @@ import { Trans, useTranslation } from 'react-i18next';
 import { MdDownload, MdImage, MdOpenInNew, MdSave, MdSaveAs } from 'react-icons/md';
 import { Events } from '../../constants/constants';
 import { GlobalAlertId } from '../../constants/global-alerts';
-import { isTauri } from '../../constants/server';
 import { useRootDispatch, useRootSelector } from '../../redux';
 import { setGlobalAlert } from '../../redux/runtime/runtime-slice';
 import { downloadAs, downloadBlobAs, makeRenderReadySVGElement, shouldForceRmpInfo } from '../../util/download';
@@ -72,6 +71,7 @@ export default function DownloadActions() {
     const param = useRootSelector(state => state.param);
     const { existsNodeTypes } = useRootSelector(state => state.runtime);
     const isAllowAppTelemetry = rmgRuntime.isAllowAnalytics();
+    const isTauri = rmgRuntime.isTauri();
     const { t } = useTranslation();
 
     const graph = React.useRef(window.graph);
