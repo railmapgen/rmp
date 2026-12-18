@@ -270,11 +270,10 @@ export const insertKeyframeEntry = (
         entry => isElementEntry(entry) && entry.refId === refId && entry.phase === 'exit'
     );
     if (exitIndex !== -1) cursor = Math.min(cursor, exitIndex);
-    // Two keyframes for the same element that sit next to each other resolve to the same
-    // timestamp, so the later one silently overwrites the earlier. Append in that case so
-    // the new keyframe still gets a distinct point in the timeline.
-    const isSameElementKeyframe = (entry?: TimelineEntry) => entry?.kind === 'keyframe' && entry.refId === refId;
-    if (isSameElementKeyframe(track[cursor - 1]) || isSameElementKeyframe(track[cursor])) cursor = track.length;
+    // Consecutive keyframes for the same element are allowed: they resolve to the same
+    // timestamp and the later one wins in playback. Inserting at the cursor (before the
+    // element's exit) keeps the new keyframe next to the one it follows instead of
+    // jumping to the end of the whole track.
     track.splice(cursor, 0, createKeyframeEntry(graph, refId));
 
     return { document: { ...doc, track }, cursor };
