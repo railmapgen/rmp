@@ -1,4 +1,4 @@
-import { logger } from '@railmapgen/rmg-runtime';
+import rmgRuntime, { logger } from '@railmapgen/rmg-runtime';
 import { MultiDirectedGraph } from 'graphology';
 import { FacilitiesType } from '../components/svgs/nodes/facilities';
 import { EdgeAttributes, GraphAttributes, NodeAttributes, NodeType } from '../constants/constants';
@@ -10,23 +10,9 @@ import { makeBase64EncodedFontsStyle, TextLanguage } from './fonts';
 import { findNodesExist } from './graph';
 import { calculateCanvasSize, transformedBoundingBox } from './helpers';
 
-export const downloadAs = (filename: string, type: string, data: any) => {
-    const blob = new Blob([data], { type });
-    downloadBlobAs(filename, blob);
-};
+export const downloadAs = (filename: string, type: string, data: any) => rmgRuntime.downloadAs(filename, type, data);
 
-export const downloadBlobAs = (filename: string, blob: Blob) => {
-    const url = window.URL.createObjectURL(blob);
-
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-
-    document.body.removeChild(a);
-    window.URL.revokeObjectURL(url);
-};
+export const downloadBlobAs = (filename: string, blob: Blob) => rmgRuntime.downloadBlobAs(filename, blob);
 
 /**
  * Clone the svg element and add fonts & missing external svg to it.
