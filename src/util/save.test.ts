@@ -2,7 +2,6 @@ import { MultiDirectedGraph } from 'graphology';
 import { describe, expect, it } from 'vitest';
 import { EdgeAttributes, GraphAttributes, LocalStorageKey, NodeAttributes } from '../constants/constants';
 import { MiscNodeType } from '../constants/nodes';
-import { StationType } from '../constants/stations';
 import { createEmptyTimelineDocument } from '../constants/timeline';
 import { DEFAULT_MAP_STYLE } from '../map/map-style';
 import { createStore } from '../redux';
@@ -1263,26 +1262,26 @@ describe('Unit tests for param upgrade function', () => {
     });
 
     it('82 -> 83', () => {
-        // Guangdong intercity railway stations gain a blue/gray colour choice;
-        // existing stations without a colour default to blue and explicitly set
-        // colours are preserved.
-        const gd = StationType.GuangdongIntercityRailway;
-        const graph = new MultiDirectedGraph<NodeAttributes, EdgeAttributes, GraphAttributes>();
-        graph.addNode('gd_no_color', { visible: true, zIndex: 0, x: 0, y: 0, type: gd, [gd]: {} });
-        graph.addNode('gd_gray', { visible: true, zIndex: 0, x: 100, y: 0, type: gd, [gd]: { color: 'gray' } });
-        graph.addNode('other', { visible: true, zIndex: 0, x: 200, y: 0, type: MiscNodeType.Master });
-        const oldParam = JSON.stringify({
-            graph: graph.export(),
-            svgViewBoxZoom: 100,
-            svgViewBoxMin: { x: 0, y: 0 },
-            version: 82,
-        });
+        // Support Guangzhou different-name transfer edges.
+        const oldParam =
+            '{"graph":{"options":{"type":"directed","multi":true,"allowSelfLoops":true},"attributes":{},"nodes":[],"edges":[]},"svgViewBoxZoom":100,"svgViewBoxMin":{"x":0,"y":0},"version":82}';
         const newParam = UPGRADE_COLLECTION[82](oldParam);
-        expect(JSON.parse(newParam).version).toBe(83);
-        const upgraded = new MultiDirectedGraph<NodeAttributes, EdgeAttributes, GraphAttributes>();
-        upgraded.import(JSON.parse(newParam).graph);
-        expect(upgraded.getNodeAttribute('gd_no_color', gd)).toEqual({ color: 'blue' });
-        expect(upgraded.getNodeAttribute('gd_gray', gd)).toEqual({ color: 'gray' });
-        expect(upgraded.getNodeAttribute('other', MiscNodeType.Master)).toBeUndefined();
+        const graph = new MultiDirectedGraph() as MultiDirectedGraph<NodeAttributes, EdgeAttributes, GraphAttributes>;
+        expect(() => graph.import(JSON.parse(newParam))).not.toThrow();
+        const expectParam =
+            '{"graph":{"options":{"type":"directed","multi":true,"allowSelfLoops":true},"attributes":{},"nodes":[],"edges":[]},"svgViewBoxZoom":100,"svgViewBoxMin":{"x":0,"y":0},"version":83}';
+        expect(newParam).toEqual(expectParam);
+    });
+
+    it('83 -> 84', () => {
+        // Add blue/gray colour option to Guangdong Intercity Railway stations.
+        const oldParam =
+            '{"graph":{"options":{"type":"directed","multi":true,"allowSelfLoops":true},"attributes":{},"nodes":[{"key":"stn_gd_ir","attributes":{"visible":true,"zIndex":0,"x":100,"y":100,"type":"guangdong-intercity-rwy","guangdong-intercity-rwy":{"names":["番禺","Panyu"],"nameOffsetX":"right","nameOffsetY":"top","secondaryNames":["",""],"interchange":false}}},{"key":"stn_gd_ir_gray","attributes":{"visible":true,"zIndex":0,"x":200,"y":100,"type":"guangdong-intercity-rwy","guangdong-intercity-rwy":{"names":["花都","Huadu"],"nameOffsetX":"left","nameOffsetY":"bottom","secondaryNames":["广州北站","Guangzhoubei Railway Station"],"interchange":true,"color":"gray"}}},{"key":"stn_basic","attributes":{"visible":true,"zIndex":0,"x":300,"y":100,"type":"shmetro-basic","shmetro-basic":{"names":["普通站"],"nameOffsetX":"right","nameOffsetY":"top","color":["shanghai","sh1","#E4002B","#fff"]}}}],"edges":[]},"svgViewBoxZoom":100,"svgViewBoxMin":{"x":0,"y":0},"version":83}';
+        const newParam = UPGRADE_COLLECTION[83](oldParam);
+        const graph = new MultiDirectedGraph() as MultiDirectedGraph<NodeAttributes, EdgeAttributes, GraphAttributes>;
+        expect(() => graph.import(JSON.parse(newParam).graph)).not.toThrow();
+        const expectParam =
+            '{"graph":{"options":{"type":"directed","multi":true,"allowSelfLoops":true},"attributes":{},"nodes":[{"key":"stn_gd_ir","attributes":{"visible":true,"zIndex":0,"x":100,"y":100,"type":"guangdong-intercity-rwy","guangdong-intercity-rwy":{"names":["番禺","Panyu"],"nameOffsetX":"right","nameOffsetY":"top","secondaryNames":["",""],"interchange":false,"color":"blue"}}},{"key":"stn_gd_ir_gray","attributes":{"visible":true,"zIndex":0,"x":200,"y":100,"type":"guangdong-intercity-rwy","guangdong-intercity-rwy":{"names":["花都","Huadu"],"nameOffsetX":"left","nameOffsetY":"bottom","secondaryNames":["广州北站","Guangzhoubei Railway Station"],"interchange":true,"color":"gray"}}},{"key":"stn_basic","attributes":{"visible":true,"zIndex":0,"x":300,"y":100,"type":"shmetro-basic","shmetro-basic":{"names":["普通站"],"nameOffsetX":"right","nameOffsetY":"top","color":["shanghai","sh1","#E4002B","#fff"]}}}],"edges":[]},"svgViewBoxZoom":100,"svgViewBoxMin":{"x":0,"y":0},"version":84}';
+        expect(newParam).toEqual(expectParam);
     });
 });

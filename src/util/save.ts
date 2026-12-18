@@ -56,7 +56,7 @@ export interface RMPSave extends ProjectSnapshot {
     images?: { id: string; base64: string }[];
 }
 
-export const CURRENT_VERSION = 83;
+export const CURRENT_VERSION = 84;
 
 /**
  * Temporary load-time repair for legacy saves where node `x`/`y` may be serialized as `null`.
@@ -1107,7 +1107,10 @@ export const UPGRADE_COLLECTION: { [version: number]: (param: string) => string 
     81: param =>
         // Add Taiwan Railway (Taipei) station and Taipei style improvements.
         JSON.stringify({ ...JSON.parse(param), version: 82 }),
-    82: param => {
+    82: param =>
+        // Support Guangzhou different-name transfer edges.
+        JSON.stringify({ ...JSON.parse(param), version: 83 }),
+    83: param => {
         // Guangdong intercity railway stations now offer a blue/gray colour choice.
         const save = JSON.parse(param) as RMPSave;
         const graph = new MultiDirectedGraph<NodeAttributes, EdgeAttributes, GraphAttributes>();
@@ -1120,6 +1123,6 @@ export const UPGRADE_COLLECTION: { [version: number]: (param: string) => string 
             if (!station || station.color) return;
             graph.setNodeAttribute(node, StationType.GuangdongIntercityRailway, { ...station, color: 'blue' });
         });
-        return JSON.stringify({ ...save, version: 83, graph: graph.export() });
+        return JSON.stringify({ ...save, version: 84, graph: graph.export() });
     },
 };
