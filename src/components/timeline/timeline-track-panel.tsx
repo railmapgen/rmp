@@ -341,7 +341,9 @@ export default function TimelineTrackPanel({
         const nextDocument: TimelineDocument = {
             ...draftDocument,
             track: draftDocument.track.map(candidate =>
-                candidate.id === entryId ? { ...candidate, withPrevious: candidate.withPrevious !== true } : candidate
+                candidate.id === entryId && isElementEntry(candidate)
+                    ? { ...candidate, withPrevious: candidate.withPrevious !== true }
+                    : candidate
             ),
         };
         setDraftDocument(nextDocument);

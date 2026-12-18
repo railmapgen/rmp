@@ -7,6 +7,7 @@ import {
     DEFAULT_TIMELINE_SETTINGS,
     getTimelineSettings,
     TimelineDocument,
+    TIMELINE_DOCUMENT_VERSION,
 } from '../constants/timeline';
 import { createTimelineOverlayModule } from '../constants/timeline-overlays';
 import { LinePathType, LineStyleType } from '../constants/lines';
@@ -63,7 +64,7 @@ const makeGraph = () => {
     return graph;
 };
 
-const emptyDocument = (): TimelineDocument => ({ version: 2, track: [] });
+const emptyDocument = (): TimelineDocument => ({ version: TIMELINE_DOCUMENT_VERSION, track: [] });
 
 describe('timeline overlay moves', () => {
     const a = createTimelineOverlayModule('date', 'top-left', 'a');
@@ -340,8 +341,8 @@ describe('timeline utilities', () => {
 
     it('normalizeTimelineDocument should fallback to an empty document', () => {
         expect(normalizeTimelineDocument(undefined)).toEqual(createEmptyTimelineDocument());
-        expect(normalizeTimelineDocument({ version: 2, track: [{} as never] })).toEqual({
-            version: 2,
+        expect(normalizeTimelineDocument({ version: TIMELINE_DOCUMENT_VERSION, track: [{} as never] })).toEqual({
+            version: TIMELINE_DOCUMENT_VERSION,
             track: [],
             overlayModules: createEmptyTimelineDocument().overlayModules,
             fixedResources: [],
@@ -354,41 +355,41 @@ describe('timeline utilities', () => {
             speedMultiplier: 1.7,
             autoChangeStationType: false,
         };
-        expect(normalizeTimelineDocument({ version: 2, track: [], settings }).settings).toEqual(settings);
+        expect(normalizeTimelineDocument({ version: TIMELINE_DOCUMENT_VERSION, track: [], settings }).settings).toEqual(settings);
         expect(
             normalizeTimelineDocument({
-                version: 2,
+                version: TIMELINE_DOCUMENT_VERSION,
                 track: [],
                 settings: { ...settings, showLineLength: true, lineLengthUnit: 'mi' },
             }).settings
         ).toEqual(settings);
         expect(
             normalizeTimelineDocument({
-                version: 2,
+                version: TIMELINE_DOCUMENT_VERSION,
                 track: [],
                 settings: { ...settings, lineLengthUnit: 'invalid' } as never,
             }).settings
         ).toEqual(settings);
         expect(
             normalizeTimelineDocument({
-                version: 2,
+                version: TIMELINE_DOCUMENT_VERSION,
                 track: [],
                 settings: { speedMultiplier: Number.NaN, autoChangeStationType: undefined } as never,
             }).settings
         ).toEqual(DEFAULT_TIMELINE_SETTINGS);
         expect(
-            normalizeTimelineDocument({ version: 2, track: [], settings: { ...settings, speedMultiplier: 10 } })
+            normalizeTimelineDocument({ version: TIMELINE_DOCUMENT_VERSION, track: [], settings: { ...settings, speedMultiplier: 10 } })
                 .settings?.speedMultiplier
         ).toBe(2);
         for (const cameraZoom of [1, 2, 4, 8, 16]) {
             expect(
-                normalizeTimelineDocument({ version: 2, track: [], settings: { ...settings, cameraZoom } } as never)
+                normalizeTimelineDocument({ version: TIMELINE_DOCUMENT_VERSION, track: [], settings: { ...settings, cameraZoom } } as never)
                     .settings?.cameraZoom
             ).toBe(cameraZoom);
         }
         for (const cameraZoom of [0, 3, 100, '4', Number.NaN]) {
             expect(
-                normalizeTimelineDocument({ version: 2, track: [], settings: { ...settings, cameraZoom } } as never)
+                normalizeTimelineDocument({ version: TIMELINE_DOCUMENT_VERSION, track: [], settings: { ...settings, cameraZoom } } as never)
                     .settings?.cameraZoom
             ).toBe(DEFAULT_TIMELINE_SETTINGS.cameraZoom);
         }
@@ -440,9 +441,9 @@ describe('timeline utilities', () => {
             startTime: 0.125,
             endTime: 4.75,
         };
-        expect(normalizeTimelineDocument({ version: 2, track: [], audioTrack: [clip] }).audioTrack).toEqual([clip]);
+        expect(normalizeTimelineDocument({ version: TIMELINE_DOCUMENT_VERSION, track: [], audioTrack: [clip] }).audioTrack).toEqual([clip]);
         const invalid = normalizeTimelineDocument({
-            version: 2,
+            version: TIMELINE_DOCUMENT_VERSION,
             track: [],
             audioTrack: [{ ...clip, startTime: -1, endTime: Number.POSITIVE_INFINITY }],
         }).audioTrack![0];
@@ -451,7 +452,7 @@ describe('timeline utilities', () => {
         expect(invalid).toMatchObject({ startSlot: 1, endSlot: 3 });
         expect(
             normalizeTimelineDocument({
-                version: 2,
+                version: TIMELINE_DOCUMENT_VERSION,
                 track: [],
                 audioTrack: [{ ...clip, startTime: 5, endTime: 2 }],
             }).audioTrack![0].endTime
@@ -460,7 +461,7 @@ describe('timeline utilities', () => {
 
     it('normalizeTimelineDocument should fill advanced entry defaults and discard legacy mode', () => {
         const normalized = normalizeTimelineDocument({
-            version: 2,
+            version: TIMELINE_DOCUMENT_VERSION,
             mode: 'pro',
             track: [
                 { id: 'clip_1', kind: 'node', refId: 'stn_a' },
@@ -475,7 +476,7 @@ describe('timeline utilities', () => {
 
     it('normalizeTimelineDocument should preserve pause entries without a ref', () => {
         const normalized = normalizeTimelineDocument({
-            version: 2,
+            version: TIMELINE_DOCUMENT_VERSION,
             track: [{ id: 'pause_1', kind: 'pause', position: 'after', duration: 2 }],
         });
 
@@ -497,7 +498,7 @@ describe('timeline utilities', () => {
     it('should report only graph entries that are not already on the timeline', () => {
         const graph = makeGraph();
         const coverage = getTimelineCoverage(graph, {
-            version: 2,
+            version: TIMELINE_DOCUMENT_VERSION,
             track: [
                 { id: 'clip_1', kind: 'node', refId: 'stn_a', phase: 'enter', showAnimation: true },
                 { id: 'clip_deleted', kind: 'edge', refId: 'line_deleted', phase: 'enter', showAnimation: true },
@@ -514,7 +515,7 @@ describe('timeline utilities', () => {
     it('should mark coverage complete when every current graph entry is on the timeline', () => {
         const graph = makeGraph();
         const coverage = getTimelineCoverage(graph, {
-            version: 2,
+            version: TIMELINE_DOCUMENT_VERSION,
             track: [
                 { id: 'clip_1', kind: 'node', refId: 'stn_a', phase: 'enter', showAnimation: true },
                 { id: 'clip_2', kind: 'node', refId: 'stn_b', phase: 'enter', showAnimation: true },
@@ -532,7 +533,7 @@ describe('timeline utilities', () => {
     it('should compute visibility and keyframe positions at the cursor', () => {
         const graph = makeGraph();
         const document: TimelineDocument = {
-            version: 2,
+            version: TIMELINE_DOCUMENT_VERSION,
             track: [
                 { id: 'clip_a', kind: 'node', refId: 'stn_a', phase: 'enter', showAnimation: true },
                 { id: 'key_a1', kind: 'keyframe', refId: 'stn_a', x: 30, y: 40 },
@@ -578,7 +579,7 @@ describe('timeline utilities', () => {
     it('should keep a visible line when its stations are not visible', () => {
         const graph = makeGraph();
         const document: TimelineDocument = {
-            version: 2,
+            version: TIMELINE_DOCUMENT_VERSION,
             track: [{ id: 'line_ab', kind: 'edge', refId: 'line_ab', phase: 'enter', showAnimation: true }],
         };
 

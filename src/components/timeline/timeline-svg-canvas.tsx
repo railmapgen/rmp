@@ -86,7 +86,7 @@ export default function TimelineSvgCanvas({
         [selectedId, selectedIds]
     );
 
-    const dragRef = React.useRef<CanvasDragState>();
+    const dragRef = React.useRef<CanvasDragState | undefined>(undefined);
 
     const handlePointerDown = useEvent((node: NodeId, e: React.PointerEvent<SVGElement>) => {
         e.stopPropagation();

@@ -240,7 +240,7 @@ export interface TimelineParallelGroup {
  * always break a group. The legacy implicit overlap of a node enter followed
  * by an edge enter is handled by the scheduler, not here.
  */
-export const isStationTimelineEntry = (entry: TimelineEntry): entry is TimelineElementEntry =>
+export const isStationTimelineEntry = (entry: TimelineEntry): boolean =>
     isElementEntry(entry) && entry.kind === 'node' && entry.refId.startsWith('stn_');
 
 /**

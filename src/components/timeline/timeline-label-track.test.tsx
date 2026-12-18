@@ -2,7 +2,7 @@ import { ChakraProvider } from '@chakra-ui/react';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { TimelineDocument } from '../../constants/timeline';
+import { TimelineDocument, TIMELINE_DOCUMENT_VERSION } from '../../constants/timeline';
 import TimelineLabelTrack from './timeline-label-track';
 import { createTimelineTrackTimeScale, getTimelineTrackLayout } from './timeline-track-layout';
 
@@ -13,7 +13,7 @@ vi.mock('react-i18next', () => ({
     }),
 }));
 const timeline: TimelineDocument = {
-    version: 2,
+    version: TIMELINE_DOCUMENT_VERSION,
     track: [
         { id: 'a', kind: 'pause', duration: 1, position: 'after' },
         { id: 'b', kind: 'pause', duration: 10, position: 'after' },

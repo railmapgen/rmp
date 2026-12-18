@@ -760,7 +760,7 @@ export const getTimelineCoverage = (graph: TimelineGraph, doc: TimelineDocument)
 export const getTimelineEntryTitle = (graph: TimelineGraph, entry: TimelineEntry): string => {
     if (entry.kind === 'pause') return entry.position === 'before' ? 'Frame pause before' : 'Frame pause after';
     if (entry.kind === 'keyframe') {
-        if (graph.hasNode(entry.refId)) return getNodePrimaryName(graph, entry.refId);
+        if (graph.hasNode(entry.refId)) return getNodePrimaryName(graph, entry.refId as NodeId);
         if (!graph.hasEdge(entry.refId)) return entry.refId;
         const [source, target] = graph.extremities(entry.refId) as [NodeId, NodeId];
         return `${getNodePrimaryName(graph, source)} -> ${getNodePrimaryName(graph, target)}`;
@@ -770,7 +770,7 @@ export const getTimelineEntryTitle = (graph: TimelineGraph, entry: TimelineEntry
         return getNodePrimaryName(graph, entry.refId);
     }
 
-    if (!graph.hasEdge(entry.refId)) return entry.refId;
+    if (!graph.hasEdge(entry.refId)) return entry.refId ?? '';
 
     const [source, target] = graph.extremities(entry.refId) as [NodeId, NodeId];
     return `${getNodePrimaryName(graph, source)} -> ${getNodePrimaryName(graph, target)}`;
@@ -1034,7 +1034,7 @@ export const findShortestPathByLine = (
             // Report equivalent virtual nodes as the stations they stand for.
             const resolved: Id[] = [];
             for (const id of path) {
-                const next = isNodeTimelineEntry(id) ? (stationRange.get(id) ?? id) : id;
+                const next = (isNodeTimelineEntry(id) ? (stationRange.get(id) ?? id) : id) as Id;
                 if (isNodeTimelineEntry(next) && resolved[resolved.length - 1] === next) continue;
                 resolved.push(next);
             }

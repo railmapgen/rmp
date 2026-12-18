@@ -191,7 +191,7 @@ export default function TimelineTrack({
         scrollLeft: 0,
         width: typeof window === 'undefined' ? 1280 : window.innerWidth,
     }));
-    const viewportFrameRef = React.useRef<number>();
+    const viewportFrameRef = React.useRef<number | undefined>(undefined);
     const syncViewport = React.useCallback(() => {
         viewportFrameRef.current = undefined;
         const element = trackRef.current;

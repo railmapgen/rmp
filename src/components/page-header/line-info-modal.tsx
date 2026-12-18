@@ -377,7 +377,7 @@ export const LineInfoModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: (
             reconcileLineDefinitions({
                 ...window.graph.export(),
                 attributes: {
-                    ...window.graph.graphAttributes,
+                    ...window.graph.getAttributes(),
                     lineDefinitions: undefined,
                     unassignedLineEdgeIds: undefined,
                 },

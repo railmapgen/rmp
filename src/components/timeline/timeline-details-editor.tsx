@@ -28,9 +28,9 @@ interface TimelineDetailsEditorProps {
 const getSerializedAttrs = (serialized: ParamGraph, id: Id): Record<string, unknown> => {
     // graphology export() identifies nodes and edges by `key`, not `id`.
     const node = serialized.nodes.find(item => item.key === id);
-    if (node) return node.attributes as Record<string, unknown>;
+    if (node) return node.attributes as unknown as Record<string, unknown>;
     const edge = serialized.edges.find(item => item.key === id);
-    return (edge?.attributes ?? {}) as Record<string, unknown>;
+    return (edge?.attributes ?? {}) as unknown as Record<string, unknown>;
 };
 
 /** Keeps the palette app clip working inside the isolated details-panel store. */

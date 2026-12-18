@@ -310,11 +310,14 @@ export default function TimelinePage() {
 
     const timelineRef = React.useRef(timeline);
     timelineRef.current = timeline;
-    const pendingAppearanceRef = React.useRef<{
-        entryId: string;
-        appearance: Parameters<typeof updateKeyframeAppearance>[2];
-    }>();
-    const appearanceTimerRef = React.useRef<ReturnType<typeof setTimeout>>();
+    const pendingAppearanceRef = React.useRef<
+        | {
+              entryId: string;
+              appearance: Parameters<typeof updateKeyframeAppearance>[2];
+          }
+        | undefined
+    >(undefined);
+    const appearanceTimerRef = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
     const flushAppearance = React.useCallback(() => {
         if (appearanceTimerRef.current !== undefined) {
             clearTimeout(appearanceTimerRef.current);

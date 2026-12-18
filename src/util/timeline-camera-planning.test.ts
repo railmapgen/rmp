@@ -1,6 +1,6 @@
 import { MultiDirectedGraph } from 'graphology';
 import { describe, expect, it } from 'vitest';
-import { EdgeAttributes, GraphAttributes, NodeAttributes } from '../constants/constants';
+import { EdgeAttributes, GraphAttributes, NodeAttributes, NodeId } from '../constants/constants';
 import { getDisabledCameraEntryIds, TimelineEntry } from '../constants/timeline';
 import { createConversionReport, ConversionReport } from './timeline-conversion-report';
 import { estimateTimelineElementsBounds, planParallelGroupCameras } from './timeline-camera-planning';
@@ -15,7 +15,7 @@ const makeGraph = (positions: [string, number, number][]): TimelineGraph => {
     return graph;
 };
 
-const nodeEnter = (id: string, refId: string, withPrevious = false): TimelineEntry => ({
+const nodeEnter = (id: string, refId: NodeId, withPrevious = false): TimelineEntry => ({
     id,
     kind: 'node',
     refId,

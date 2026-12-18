@@ -56,8 +56,8 @@ const measureStationCoreBounds = (id: string, attrs: NodeAttributes): StationBou
     const cached = stationBoundsCache.get(cacheKey);
     if (cached) return cached;
     try {
-        const core = document.getElementById(`stn_core_${id}`);
-        const outer = document.getElementById(id);
+        const core = document.getElementById(`stn_core_${id}`) as SVGGraphicsElement | null;
+        const outer = document.getElementById(id) as SVGGraphicsElement | null;
         if (
             !core ||
             !outer ||

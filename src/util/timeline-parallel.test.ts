@@ -6,7 +6,7 @@ import {
     TimelineElementEntry,
     TimelineEntry,
 } from '../constants/timeline';
-import { EdgeAttributes, GraphAttributes, LineId, NodeAttributes } from '../constants/constants';
+import { EdgeAttributes, GraphAttributes, LineId, NodeAttributes, NodeId } from '../constants/constants';
 import { StationType } from '../constants/stations';
 import {
     getTimelinePreviewState,
@@ -26,7 +26,7 @@ const makeGraph = () => {
     return graph;
 };
 
-const nodeEnter = (id: string, refId: string, extra: Partial<TimelineElementEntry> = {}): TimelineEntry => ({
+const nodeEnter = (id: string, refId: NodeId, extra: Partial<Omit<TimelineElementEntry, 'kind' | 'refId'>> = {}): TimelineEntry => ({
     id,
     kind: 'node',
     refId,
@@ -34,7 +34,7 @@ const nodeEnter = (id: string, refId: string, extra: Partial<TimelineElementEntr
     showAnimation: true,
     ...extra,
 });
-const nodeExit = (id: string, refId: string, extra: Partial<TimelineElementEntry> = {}): TimelineEntry => ({
+const nodeExit = (id: string, refId: NodeId, extra: Partial<Omit<TimelineElementEntry, 'kind' | 'refId'>> = {}): TimelineEntry => ({
     id,
     kind: 'node',
     refId,
@@ -42,7 +42,7 @@ const nodeExit = (id: string, refId: string, extra: Partial<TimelineElementEntry
     showAnimation: true,
     ...extra,
 });
-const edgeEnter = (id: string, refId: string, extra: Partial<TimelineElementEntry> = {}): TimelineEntry => ({
+const edgeEnter = (id: string, refId: LineId, extra: Partial<Omit<TimelineElementEntry, 'kind' | 'refId'>> = {}): TimelineEntry => ({
     id,
     kind: 'edge',
     refId,
@@ -204,15 +204,15 @@ describe('document normalization and migration', () => {
                 { id: 'p', kind: 'pause', position: 'after', duration: 1, stray: true },
             ],
             someFutureDocumentField: 42,
-        });
+        } as unknown as Parameters<typeof normalizeTimelineDocument>[0]);
         expect(doc.version).toBe(3);
-        expect((doc.track[0] as Record<string, unknown>).betaField).toEqual({ keep: 1 });
+        expect((doc.track[0] as unknown as Record<string, unknown>).betaField).toEqual({ keep: 1 });
         const camera = doc.track[1];
         if (camera.kind !== 'camera') throw new Error('expected camera');
         expect(camera.target?.refIds).toEqual(['stn_a']);
-        expect((camera as Record<string, unknown>).extra).toBe('x');
-        expect((doc as Record<string, unknown>).someFutureDocumentField).toBe(42);
-        expect((doc.track[2] as Record<string, unknown>).stray).toBe(true);
+        expect((camera as unknown as Record<string, unknown>).extra).toBe('x');
+        expect((doc as unknown as Record<string, unknown>).someFutureDocumentField).toBe(42);
+        expect((doc.track[2] as unknown as Record<string, unknown>).stray).toBe(true);
     });
 
     it('normalizes withPrevious and drops invalid camera targets field-driven', () => {
@@ -245,7 +245,7 @@ describe('document normalization and migration', () => {
         };
         const upgraded = upgradeTimelineDocument(v2);
         expect(upgraded.version).toBe(3);
-        expect(upgraded.track?.every(entry => (entry as TimelineElementEntry).withPrevious === undefined)).toBe(true);
+        expect((upgraded.track as TimelineEntry[]).every(entry => (entry as TimelineElementEntry).withPrevious === undefined)).toBe(true);
         const before = playback(v2.track as TimelineEntry[]);
         const after = playback(upgraded.track as TimelineEntry[]);
         expect(after.cursorTimes).toEqual(before.cursorTimes);
