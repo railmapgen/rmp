@@ -26,6 +26,7 @@ export interface MasterSvgsElem {
     attrs?: Record<string, string>;
     attrBindings?: Record<string, MasterAttrBinding>;
     children?: MasterSvgsElem[];
+    compositePresetId?: string;
 }
 
 export interface MasterComponent {

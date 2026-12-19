@@ -4,15 +4,47 @@ import { MonoColour } from '@railmapgen/rmg-palette-resources';
 import React, { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MdSettings, MdUpload } from 'react-icons/md';
+import { MultilineText } from '../common/multiline-text';
 import { SameStyleLineEndpointOverlay } from '../common/same-style-line-endpoint-overlay';
 import { AttrsProps, Theme } from '../../../constants/constants';
-import { defaultMasterTransform, MasterParam, MasterSvgsElem } from '../../../constants/master';
+import { defaultMasterTransform, MasterComponent, MasterParam, MasterSvgsElem } from '../../../constants/master';
 import { Node, NodeComponentProps } from '../../../constants/nodes';
 import { usePaletteTheme } from '../../../util/hooks';
 import { collectMasterSvgAttrErrors, evaluateMasterSvgAttrs, normalizeTheme } from '../../../util/master-attr-binding';
 import { MasterImport } from '../../page-header/master-import';
 import { MasterManager } from '../../page-header/master-manager';
 import ThemeButton from '../../panels/theme-button';
+
+const STATION_NAME_LINE_HEIGHT_RATIO = 1.15;
+const round2 = (value: number) => Number(value.toFixed(2));
+const getLineHeight = (fontSize: unknown, fallback: number) => {
+    const n = Number(fontSize);
+    return round2((Number.isFinite(n) && n > 0 ? n : fallback) * STATION_NAME_LINE_HEIGHT_RATIO);
+};
+
+const getStationNameGroupDy = (
+    elem: MasterSvgsElem,
+    components: MasterComponent[],
+    evalAttrs: (child: MasterSvgsElem) => Record<string, any>
+) => {
+    const [textCh, textEn] = elem.children ?? [];
+    if (!textCh || !textEn) return 0;
+    const chAttrs = evalAttrs(textCh);
+    const enAttrs = evalAttrs(textEn);
+    const chLines = Math.max(1, String(chAttrs._rmp_children_text ?? '').split(/\r?\n/).length);
+    const enLines = Math.max(1, String(enAttrs._rmp_children_text ?? '').split(/\r?\n/).length);
+    if (chLines === 1 && enLines === 1) return 0;
+
+    const yBinding = textCh.attrBindings?.y;
+    const offsetYId = yBinding?.kind === 'formula' ? yBinding.expression.match(/\{([^{}]+)\}/)?.[1]?.trim() : undefined;
+    const comp =
+        (offsetYId ? components.find(c => c.id === offsetYId || c.label === offsetYId) : undefined) ??
+        components.find(c => c.label === 'nameOffsetY');
+    const curY = comp ? (comp.value ?? comp.defaultValue) : 'top';
+    const extraCh = (chLines - 1) * getLineHeight(chAttrs['font-size'], 12);
+    const extraEn = (enLines - 1) * getLineHeight(enAttrs['font-size'], 6.5);
+    return curY === 'bottom' ? round2(extraCh) : curY === 'middle' ? round2((extraCh - extraEn) / 2) : round2(-extraEn);
+};
 
 const svgAttrNameOverrides: Record<string, string> = {
     class: 'className',
@@ -291,41 +323,59 @@ const MasterNode = React.memo((props: NodeComponentProps<MasterAttributes>) => {
             ? { id: `stn_core_${id}`, onPointerDown, onPointerMove, onPointerUp, style: { cursor: 'move' } }
             : {};
 
-    const dfsCreateElement = (svgs: MasterSvgsElem[]): ReactNode => {
-        return svgs.map(s => {
+    const evalAttrs = (s: MasterSvgsElem): Record<string, any> =>
+        attrs.version === 4
+            ? evaluateMasterSvgAttrs(s, attrs.components).attrs
+            : modifyAttributes(
+                  s.attrs,
+                  attrs.components.map(c => c.value),
+                  attrs.components.map(c => c.type)
+              );
+
+    const dfsCreateElement = (svgs: MasterSvgsElem[], isStationNameChild = false): ReactNode => {
+        return svgs.map((s, idx) => {
             const coreProps =
                 attrs.version !== 4 && attrs.nodeType === 'Station' && attrs.core && attrs.core === s.id
                     ? { id: `stn_core_${id}`, onPointerDown, onPointerMove, onPointerUp, style: { cursor: 'move' } }
                     : {};
-            const evaluatedAttrsResult =
-                attrs.version === 4
-                    ? evaluateMasterSvgAttrs(s, attrs.components)
-                    : {
-                          attrs: modifyAttributes(
-                              s.attrs,
-                              attrs.components.map(s => s.value),
-                              attrs.components.map(s => s.type)
-                          ),
-                      };
-            const calcAttrs = evaluatedAttrsResult.attrs as Record<string, any>;
+            const calcAttrs = evalAttrs(s);
             const reactAttrs = normalizeSvgAttrsForReact(calcAttrs);
+            const isStationName = s.compositePresetId === 'station-name';
+            const groupDy = isStationName ? getStationNameGroupDy(s, attrs.components, evalAttrs) : 0;
+            const translateY = groupDy ? round2(Number(calcAttrs.y ?? 0) + groupDy) : (calcAttrs.y ?? 0);
+            const rawText = !s.children && '_rmp_children_text' in calcAttrs ? calcAttrs._rmp_children_text : undefined;
+
             return (
-                <g key={s.id} transform={`translate(${calcAttrs.x ?? 0}, ${calcAttrs.y ?? 0})`}>
-                    {React.createElement(
-                        s.type,
-                        {
-                            ...reactAttrs,
-                            x: 0,
-                            y: 0,
-                            ...coreProps,
-                        },
-                        s.children
-                            ? dfsCreateElement(s.children)
-                            : !('_rmp_children_text' in calcAttrs)
-                              ? null
-                              : s.type === 'style'
-                                ? scopeMasterCss(String(calcAttrs._rmp_children_text), id)
-                                : String(calcAttrs._rmp_children_text)
+                <g key={s.id} transform={`translate(${calcAttrs.x ?? 0}, ${translateY})`}>
+                    {s.type === 'text' && typeof rawText === 'string' && rawText.includes('\n') ? (
+                        <MultilineText
+                            text={rawText.split(/\r?\n/).map(line => line || '\u200B')}
+                            lineHeight={getLineHeight(calcAttrs['font-size'], 12)}
+                            grow={isStationNameChild && idx === 0 ? 'up' : 'down'}
+                            baseOffset={0}
+                            dominantBaseline={reactAttrs.dominantBaseline ?? 'auto'}
+                            {...reactAttrs}
+                            x={0}
+                            y={0}
+                            {...coreProps}
+                        />
+                    ) : (
+                        React.createElement(
+                            s.type,
+                            {
+                                ...reactAttrs,
+                                x: 0,
+                                y: 0,
+                                ...coreProps,
+                            },
+                            s.children
+                                ? dfsCreateElement(s.children, isStationName)
+                                : !('_rmp_children_text' in calcAttrs)
+                                  ? null
+                                  : s.type === 'style'
+                                    ? scopeMasterCss(String(calcAttrs._rmp_children_text), id)
+                                    : String(calcAttrs._rmp_children_text)
+                        )
                     )}
                 </g>
             );
