@@ -23,6 +23,10 @@ describe('map style', () => {
         expect(css).toContain('stroke-dasharray: 3 2');
         expect(css).toContain('.labels.label-area-water {\n    display: inline;\n    fill: #477285;');
         expect(css).toContain('[data-map-layer] .rmp-map-tile[data-level="overview"] .road-arterial.detail');
+        expect(css).toContain('.road-motorway.casing { stroke: #c96a7a; }');
+        expect(css).toContain('.road-motorway.detail { stroke: #eba2ae; }');
+        expect(css).toContain('[data-level="zoomed"] .road-motorway.casing { stroke-width: 2.8; }');
+        expect(css).toContain('[data-level="overview"] .road-motorway.detail { stroke-width: 1.1; }');
         expect(css).toContain('.road-local { display: none; }');
         expect(css).toContain('.road-area { display: none; }');
         expect(css).toContain('stroke-width: 1.6');
@@ -58,6 +62,8 @@ describe('map style', () => {
         expect(style.roads.arterial.enabled).toBe(false);
         expect(style.roads.arterial.color).toBe('#123456');
         expect(style.roads.arterial.widthScale).toBe(DEFAULT_MAP_STYLE.roads.arterial.widthScale);
+        expect(style.roads.motorway).toEqual(DEFAULT_MAP_STYLE.roads.motorway);
+        expect(style.labels.categories['road-motorway']).toEqual(DEFAULT_MAP_STYLE.labels.categories['road-motorway']);
         expect(style.labels.categories.building.enabled).toBe(false);
         expect(style.labels.categories['place-major']).toEqual(DEFAULT_MAP_STYLE.labels.categories['place-major']);
         expect(() => compileMapStyleCss(style)).not.toThrow();

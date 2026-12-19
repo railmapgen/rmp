@@ -1,10 +1,10 @@
 import type { LocalMapReference } from './local-map';
 
-export type MapRoadKind = 'path' | 'local' | 'collector' | 'arterial';
+export type MapRoadKind = 'path' | 'local' | 'collector' | 'arterial' | 'motorway';
 export type MapRailKind = 'metro' | 'national';
 export const MAP_LABEL_GROUPS = [
     { name: 'places', kinds: ['place-major', 'place-medium', 'place-minor'] },
-    { name: 'roads', kinds: ['road-arterial', 'road-collector'] },
+    { name: 'roads', kinds: ['road-motorway', 'road-arterial', 'road-collector'] },
     { name: 'buildings', kinds: ['building'] },
     {
         name: 'areas',
@@ -75,6 +75,7 @@ export const DEFAULT_MAP_STYLE: MapStyle = {
         local: { enabled: true, casingColor: '#cfd39c', color: '#fbf8d0', widthScale: 1 },
         collector: { enabled: true, casingColor: '#c8cf86', color: '#f7fabf', widthScale: 1 },
         arterial: { enabled: true, casingColor: '#d8ab62', color: '#f6d19b', widthScale: 1 },
+        motorway: { enabled: true, casingColor: '#c96a7a', color: '#eba2ae', widthScale: 1 },
     },
     rails: {
         metro: { enabled: true, color: '#4d8fd1', widthScale: 1 },
@@ -86,6 +87,7 @@ export const DEFAULT_MAP_STYLE: MapStyle = {
             'place-major': { enabled: true, color: '#3a342d', strokeColor: '#f8f5ef', sizeScale: 1 },
             'place-medium': { enabled: true, color: '#4a443d', strokeColor: '#f8f5ef', sizeScale: 1 },
             'place-minor': { enabled: true, color: '#625c54', strokeColor: '#f8f5ef', sizeScale: 1 },
+            'road-motorway': { enabled: true, color: '#4e3f42', strokeColor: '#f8f5ef', sizeScale: 1 },
             'road-arterial': { enabled: true, color: '#554f48', strokeColor: '#f8f5ef', sizeScale: 1 },
             'road-collector': { enabled: true, color: '#68625a', strokeColor: '#f8f5ef', sizeScale: 1 },
             building: { enabled: true, color: '#726c64', strokeColor: '#f8f5ef', sizeScale: 1 },
@@ -338,7 +340,7 @@ const compileLabelStyleCss = (labels: MapStyle['labels']) =>
  */
 export const compileMapStyleCss = (style: MapStyle) => {
     style = normalizeMapStyle(style);
-    const { path, local, collector, arterial } = style.roads;
+    const { path, local, collector, arterial, motorway } = style.roads;
     const display = (enabled: boolean) => (enabled ? 'inline' : 'none');
     const labelDisplay = style.labels.enabled ? 'inline' : 'none';
     const labelStyleCss = compileLabelStyleCss(style.labels);
@@ -350,6 +352,7 @@ export const compileMapStyleCss = (style: MapStyle) => {
 [data-map-layer] .rmp-map-tile .road-local { display: ${display(local.enabled)}; }
 [data-map-layer] .rmp-map-tile .road-collector { display: ${display(collector.enabled)}; }
 [data-map-layer] .rmp-map-tile .road-arterial { display: ${display(arterial.enabled)}; }
+[data-map-layer] .rmp-map-tile .road-motorway { display: ${display(motorway.enabled)}; }
 [data-map-layer] .rmp-map-tile .road-area { display: ${display(local.enabled)}; }
 [data-map-layer] .rmp-map-tile .road-path.detail { stroke: ${path.color}; }
 [data-map-layer] .rmp-map-tile .road-local.casing { stroke: ${local.casingColor}; }
@@ -358,6 +361,8 @@ export const compileMapStyleCss = (style: MapStyle) => {
 [data-map-layer] .rmp-map-tile .road-collector.detail { stroke: ${collector.color}; }
 [data-map-layer] .rmp-map-tile .road-arterial.casing { stroke: ${arterial.casingColor}; }
 [data-map-layer] .rmp-map-tile .road-arterial.detail { stroke: ${arterial.color}; }
+[data-map-layer] .rmp-map-tile .road-motorway.casing { stroke: ${motorway.casingColor}; }
+[data-map-layer] .rmp-map-tile .road-motorway.detail { stroke: ${motorway.color}; }
 [data-map-layer] .rmp-map-tile .road-area { fill: ${local.color}; }
 
 [data-map-layer] .rmp-map-tile[data-level="zoomed"] .road-path.detail { stroke-width: ${scaled(0.45, path.widthScale)}; }
@@ -367,8 +372,12 @@ export const compileMapStyleCss = (style: MapStyle) => {
 [data-map-layer] .rmp-map-tile[data-level="zoomed"] .road-collector.detail { stroke-width: ${scaled(0.9, collector.widthScale)}; }
 [data-map-layer] .rmp-map-tile[data-level="zoomed"] .road-arterial.casing { stroke-width: ${scaled(2, arterial.widthScale)}; }
 [data-map-layer] .rmp-map-tile[data-level="zoomed"] .road-arterial.detail { stroke-width: ${scaled(1.2, arterial.widthScale)}; }
+[data-map-layer] .rmp-map-tile[data-level="zoomed"] .road-motorway.casing { stroke-width: ${scaled(2.8, motorway.widthScale)}; }
+[data-map-layer] .rmp-map-tile[data-level="zoomed"] .road-motorway.detail { stroke-width: ${scaled(1.8, motorway.widthScale)}; }
 [data-map-layer] .rmp-map-tile[data-level="overview"] .road-arterial.casing { stroke-width: ${scaled(1.4, arterial.widthScale)}; }
 [data-map-layer] .rmp-map-tile[data-level="overview"] .road-arterial.detail { stroke-width: ${scaled(0.8, arterial.widthScale)}; }
+[data-map-layer] .rmp-map-tile[data-level="overview"] .road-motorway.casing { stroke-width: ${scaled(1.9, motorway.widthScale)}; }
+[data-map-layer] .rmp-map-tile[data-level="overview"] .road-motorway.detail { stroke-width: ${scaled(1.1, motorway.widthScale)}; }
 
 [data-map-layer] .rmp-map-tile .rail-metro { display: ${display(style.rails.metro.enabled)}; }
 [data-map-layer] .rmp-map-tile .rail-national { display: ${display(style.rails.national.enabled)}; }

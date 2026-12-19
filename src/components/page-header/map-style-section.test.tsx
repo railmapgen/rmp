@@ -115,6 +115,8 @@ describe('MapStyleSection', () => {
         expect(majorPlaceRow.getByRole('slider')).toBeInTheDocument();
 
         expect(screen.queryByRole('tab')).not.toBeInTheDocument();
+        expect(screen.getByTestId('map-style-road-motorway')).toBeInTheDocument();
+        expect(screen.getByTestId('map-style-label-road-motorway')).toBeInTheDocument();
         expect(screen.getByTestId('map-style-label-road-arterial')).toBeInTheDocument();
         expect(screen.getByTestId('map-style-label-building')).toBeInTheDocument();
         expect(screen.getByTestId('map-style-label-area-water')).toBeInTheDocument();

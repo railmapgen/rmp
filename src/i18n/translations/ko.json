@@ -1465,7 +1465,8 @@
                 "path": "보행로",
                 "local": "지선도로",
                 "collector": "보조간선도로",
-                "arterial": "간선도로"
+                "arterial": "간선도로",
+                "motorway": "고속도로"
             },
             "rails": {
                 "title": "철도",
@@ -1489,6 +1490,7 @@
                     "place-major": "주요 지명",
                     "place-medium": "중간 지명",
                     "place-minor": "소규모 지명",
+                    "road-motorway": "고속도로",
                     "road-arterial": "간선도로",
                     "road-collector": "보조간선도로",
                     "building": "건물",

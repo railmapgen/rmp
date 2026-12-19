@@ -1466,7 +1466,8 @@
                 "path": "小道",
                 "local": "一般道",
                 "collector": "補助幹線道路",
-                "arterial": "幹線道路"
+                "arterial": "幹線道路",
+                "motorway": "高速道路"
             },
             "rails": {
                 "title": "鉄道",
@@ -1490,6 +1491,7 @@
                     "place-major": "主要地名",
                     "place-medium": "中規模地名",
                     "place-minor": "小規模地名",
+                    "road-motorway": "高速道路",
                     "road-arterial": "幹線道路",
                     "road-collector": "補助幹線道路",
                     "building": "建物",

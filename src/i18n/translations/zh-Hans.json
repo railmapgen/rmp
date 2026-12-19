@@ -1462,7 +1462,8 @@
                 "path": "小径",
                 "local": "支路",
                 "collector": "次干路",
-                "arterial": "主干路"
+                "arterial": "主干路",
+                "motorway": "高速公路"
             },
             "rails": {
                 "title": "铁路",
@@ -1486,6 +1487,7 @@
                     "place-major": "主要地名",
                     "place-medium": "中等地名",
                     "place-minor": "次要地名",
+                    "road-motorway": "高速公路",
                     "road-arterial": "主干路",
                     "road-collector": "次干路",
                     "building": "建筑",

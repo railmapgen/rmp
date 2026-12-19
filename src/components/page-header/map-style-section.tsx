@@ -18,7 +18,7 @@ import { getContrastingColor } from '../../util/color';
 import { usePaletteTheme } from '../../util/hooks';
 import ThemeButton from '../panels/theme-button';
 
-const roadKinds: MapRoadKind[] = ['path', 'local', 'collector', 'arterial'];
+const roadKinds: MapRoadKind[] = ['path', 'local', 'collector', 'arterial', 'motorway'];
 const railKinds: MapRailKind[] = ['metro', 'national'];
 
 const PaletteColorInput = (props: { value: string; isDisabled?: boolean; onChange: (value: string) => void }) => {
