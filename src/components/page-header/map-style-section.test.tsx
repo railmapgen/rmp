@@ -98,6 +98,12 @@ describe('MapStyleSection', () => {
         expect(pathRow.getByRole('slider')).toBeInTheDocument();
         expect(pathRow.getByRole('checkbox').closest('td')).toBe(pathRowElement.lastElementChild);
 
+        const trunkRow = within(screen.getByTestId('map-style-road-trunk'));
+        expect(trunkRow.getByRole('checkbox', { name: 'Trunk Show' })).toBeInTheDocument();
+
+        const motorwayRow = within(screen.getByTestId('map-style-road-motorway'));
+        expect(motorwayRow.getByRole('checkbox', { name: 'Motorway Show' })).toBeInTheDocument();
+
         const metroRowElement = screen.getByTestId('map-style-rail-metro');
         const metroRow = within(metroRowElement);
         expect(metroRow.getByRole('checkbox', { name: 'Metro Show' })).toBeInTheDocument();

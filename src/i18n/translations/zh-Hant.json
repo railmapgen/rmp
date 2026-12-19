@@ -1453,7 +1453,9 @@
                 "path": "步道",
                 "local": "支路",
                 "collector": "次幹路",
-                "arterial": "主幹路"
+                "arterial": "主幹路",
+                "trunk": "快速路",
+                "motorway": "高速"
             },
             "rails": {
                 "title": "鐵路",

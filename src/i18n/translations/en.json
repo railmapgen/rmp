@@ -1453,7 +1453,9 @@
                 "path": "Walking path",
                 "local": "Local road",
                 "collector": "Collector",
-                "arterial": "Arterial"
+                "arterial": "Arterial",
+                "trunk": "Trunk",
+                "motorway": "Motorway"
             },
             "rails": {
                 "title": "Railways",
