@@ -1453,7 +1453,9 @@
                 "path": "보행로",
                 "local": "생활도로",
                 "collector": "보조간선도로",
-                "arterial": "간선도로"
+                "arterial": "간선도로",
+                "trunk": "고속화도로",
+                "motorway": "고속도로"
             },
             "rails": {
                 "title": "철도",

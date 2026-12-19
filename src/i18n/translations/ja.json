@@ -1455,7 +1455,9 @@
                 "path": "歩道",
                 "local": "生活道路",
                 "collector": "補助幹線道路",
-                "arterial": "幹線道路"
+                "arterial": "幹線道路",
+                "trunk": "主要幹線道路",
+                "motorway": "高速道路"
             },
             "rails": {
                 "title": "鉄道",
