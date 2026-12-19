@@ -23,8 +23,8 @@ describe('map style', () => {
         expect(css).toContain('stroke-dasharray: 3 2');
         expect(css).toContain('.labels.label-area-water {\n    display: inline;\n    fill: #477285;');
         expect(css).toContain('[data-map-layer] .rmp-map-tile[data-level="overview"] .road-arterial.detail');
-        expect(css).toContain('.road-motorway.casing { stroke: #c96a7a; }');
-        expect(css).toContain('.road-motorway.detail { stroke: #eba2ae; }');
+        expect(css).toContain('.road-motorway.casing { stroke: #d18a52; }');
+        expect(css).toContain('.road-motorway.detail { stroke: #f2b37e; }');
         expect(css).toContain('[data-level="zoomed"] .road-motorway.casing { stroke-width: 2.8; }');
         expect(css).toContain('[data-level="overview"] .road-motorway.detail { stroke-width: 1.1; }');
         expect(css).toContain('.road-local { display: none; }');

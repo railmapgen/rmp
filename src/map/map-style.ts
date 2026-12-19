@@ -75,7 +75,7 @@ export const DEFAULT_MAP_STYLE: MapStyle = {
         local: { enabled: true, casingColor: '#cfd39c', color: '#fbf8d0', widthScale: 1 },
         collector: { enabled: true, casingColor: '#c8cf86', color: '#f7fabf', widthScale: 1 },
         arterial: { enabled: true, casingColor: '#d8ab62', color: '#f6d19b', widthScale: 1 },
-        motorway: { enabled: true, casingColor: '#c96a7a', color: '#eba2ae', widthScale: 1 },
+        motorway: { enabled: true, casingColor: '#d18a52', color: '#f2b37e', widthScale: 1 },
     },
     rails: {
         metro: { enabled: true, color: '#4d8fd1', widthScale: 1 },
@@ -87,7 +87,7 @@ export const DEFAULT_MAP_STYLE: MapStyle = {
             'place-major': { enabled: true, color: '#3a342d', strokeColor: '#f8f5ef', sizeScale: 1 },
             'place-medium': { enabled: true, color: '#4a443d', strokeColor: '#f8f5ef', sizeScale: 1 },
             'place-minor': { enabled: true, color: '#625c54', strokeColor: '#f8f5ef', sizeScale: 1 },
-            'road-motorway': { enabled: true, color: '#4e3f42', strokeColor: '#f8f5ef', sizeScale: 1 },
+            'road-motorway': { enabled: true, color: '#4f453b', strokeColor: '#f8f5ef', sizeScale: 1 },
             'road-arterial': { enabled: true, color: '#554f48', strokeColor: '#f8f5ef', sizeScale: 1 },
             'road-collector': { enabled: true, color: '#68625a', strokeColor: '#f8f5ef', sizeScale: 1 },
             building: { enabled: true, color: '#726c64', strokeColor: '#f8f5ef', sizeScale: 1 },
