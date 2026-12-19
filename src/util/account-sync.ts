@@ -7,9 +7,11 @@ import {
     type ActiveSubscriptions,
     defaultActiveSubscriptions,
     setActiveSubscriptions,
+    setAnalyticsId,
     setState,
     setToken,
 } from '../redux/account/account-slice';
+import { syncRmpAnalyticsUser } from './analytics';
 
 export interface APISubscription {
     type: 'RMP' | 'RMP_CLOUD' | 'RMP_EXPORT';
@@ -18,6 +20,7 @@ export interface APISubscription {
 
 interface AccountSyncOptions {
     onCloudSubscription?: () => void;
+    analyticsId?: string;
 }
 
 const updateToken = async (store: { dispatch: Dispatch }, token: string) => {
@@ -28,7 +31,7 @@ const updateToken = async (store: { dispatch: Dispatch }, token: string) => {
 export const fetchLoginStateAndSubscriptions = async (
     dispatch: Dispatch,
     token: string,
-    { onCloudSubscription }: AccountSyncOptions = {}
+    { onCloudSubscription, analyticsId }: AccountSyncOptions = {}
 ) => {
     const rep = await fetch(subscription_endpoint, {
         headers: {
@@ -41,9 +44,15 @@ export const fetchLoginStateAndSubscriptions = async (
         logger.debug('Token is invalid, expiring the login state');
         dispatch(setState('expired'));
         dispatch(setActiveSubscriptions(defaultActiveSubscriptions));
+        syncRmpAnalyticsUser({
+            state: 'expired',
+            activeSubscriptions: defaultActiveSubscriptions,
+            analyticsId,
+        });
         return;
     }
 
+    let nextState: 'free' | 'subscriber' = 'free';
     dispatch(setState('free'));
     const subscriptions = (await rep.json()).subscriptions as APISubscription[];
 
@@ -51,11 +60,17 @@ export const fetchLoginStateAndSubscriptions = async (
     for (const subscription of subscriptions) {
         const type = subscription.type;
         if (type in activeSubscriptions) {
+            nextState = 'subscriber';
             dispatch(setState('subscriber'));
             activeSubscriptions[type as keyof ActiveSubscriptions] = true;
         }
     }
     dispatch(setActiveSubscriptions(activeSubscriptions));
+    syncRmpAnalyticsUser({
+        state: nextState,
+        activeSubscriptions,
+        analyticsId,
+    });
     if (activeSubscriptions.RMP_CLOUD) {
         onCloudSubscription?.();
     }
@@ -70,6 +85,7 @@ interface AccountState {
     id: number;
     name: string;
     email: string;
+    analyticsId?: string;
     token: string;
     expires: string;
     refreshToken: string;
@@ -84,13 +100,20 @@ export const onLocalStorageChangeRMT = (store: { dispatch: Dispatch }, options: 
         if (!accountString) {
             logger.debug('Account string is empty, logging out');
             store.dispatch(setToken(undefined));
+            store.dispatch(setAnalyticsId(undefined));
             store.dispatch(setState('logged-out'));
             store.dispatch(setActiveSubscriptions(defaultActiveSubscriptions));
+            syncRmpAnalyticsUser({
+                state: 'logged-out',
+                activeSubscriptions: defaultActiveSubscriptions,
+                analyticsId: undefined,
+            });
             return;
         }
 
         const accountState = JSON.parse(accountString) as AccountState;
-        const { token } = accountState;
+        const { token, analyticsId } = accountState;
+        store.dispatch(setAnalyticsId(analyticsId));
         updateToken(store, token);
         // Ignore an in-flight response if the account changed while it was being fetched.
         const dispatch: Dispatch = action => {
@@ -98,6 +121,7 @@ export const onLocalStorageChangeRMT = (store: { dispatch: Dispatch }, options: 
             return action;
         };
         void fetchLoginStateAndSubscriptions(dispatch, token, {
+            analyticsId,
             onCloudSubscription: () => {
                 if (localStorage.getItem(LocalStorageKey.ACCOUNT) === accountString) options.onCloudSubscription?.();
             },

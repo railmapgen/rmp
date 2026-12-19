@@ -450,7 +450,9 @@ const SvgCanvas = () => {
                     }
 
                     dispatch(setSelected(new Set([newLineId])));
-                    if (isAllowProjectTelemetry) rmgRuntime.event(Events.ADD_LINE, { type });
+                    if (rmgRuntime.isAllowAnalytics() && isAllowProjectTelemetry) {
+                        rmgRuntime.event(Events.ADD_LINE, { type, style, source: 'draw' });
+                    }
                     normalizeEdgeAttributes(graph.current, [newLineId], 'created');
                     dispatch(saveGraph(graph.current.export()));
                     dispatch(refreshEdgesThunk());
@@ -572,9 +574,9 @@ const SvgCanvas = () => {
             normalizeEdgeAttributes(graph.current, [firstSplitEdgeId, secondSplitEdgeId], 'created');
             graph.current.dropEdge(edge);
             refreshAndSave();
-            if (isAllowProjectTelemetry) {
+            if (rmgRuntime.isAllowAnalytics() && isAllowProjectTelemetry) {
                 rmgRuntime.event(Events.ADD_STATION, { type: stnType });
-                rmgRuntime.event(Events.ADD_LINE, { type: linePathType });
+                rmgRuntime.event(Events.ADD_LINE, { type: linePathType, style: lineStyleType, source: 'draw' });
             }
             dispatch(setMode('free'));
             dispatch(setSelected(new Set([id])));

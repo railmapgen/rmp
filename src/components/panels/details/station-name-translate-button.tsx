@@ -1,7 +1,8 @@
 import { Button } from '@chakra-ui/react';
+import rmgRuntime from '@railmapgen/rmg-runtime';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { AttrsProps } from '../../../constants/constants';
+import { AttrsProps, Events } from '../../../constants/constants';
 import { StationAttributes } from '../../../constants/stations';
 import { useRootDispatch, useRootSelector } from '../../../redux';
 import { undoAction } from '../../../redux/project-history';
@@ -91,7 +92,21 @@ const StationNameTranslateButton = <T extends StationAttributes>(props: AttrsPro
             nextAttrs.names[1] = en;
             handleAttrsUpdate(id, nextAttrs);
             focusEnglishNameTextarea(en);
+            if (rmgRuntime.isAllowAnalytics()) {
+                rmgRuntime.event(Events.USE_FEATURE, {
+                    feature: 'translate_station_name',
+                    mode: stationNameTranslationMode === 'semantic' ? 'semantic' : 'pinyin',
+                    status: 'success',
+                });
+            }
         } catch {
+            if (rmgRuntime.isAllowAnalytics()) {
+                rmgRuntime.event(Events.USE_FEATURE, {
+                    feature: 'translate_station_name',
+                    mode: stationNameTranslationMode === 'semantic' ? 'semantic' : 'pinyin',
+                    status: 'error',
+                });
+            }
             sendErrorNotification(
                 t('panel.details.stations.common.translateName'),
                 t('panel.details.stations.common.translateNameFailed')

@@ -15,9 +15,11 @@ import {
     Text,
 } from '@chakra-ui/react';
 import { RmgLineBadge } from '@railmapgen/rmg-components';
+import rmgRuntime from '@railmapgen/rmg-runtime';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { MdDownload } from 'react-icons/md';
+import { Events } from '../../constants/constants';
 import { useLineInformation } from '../../util/hooks';
 import { getLineEndpointsLabel } from '../../util/line-definitions';
 import { exportToRmg } from '../../util/to-rmg';
@@ -69,8 +71,12 @@ export const ToRmgModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () =
                                     isDisabled={!param}
                                     aria-label={`${t('header.lineInfo.downloadLine')} ${line.name.filter(Boolean).join(' / ') || endpoints}`}
                                     onClick={() => {
-                                        if (param)
+                                        if (param) {
+                                            if (rmgRuntime.isAllowAnalytics()) {
+                                                rmgRuntime.event(Events.USE_FEATURE, { feature: 'export_rmg' });
+                                            }
                                             exportToRmg(structuredClone(param), line.name, line.lineNumber, new Map());
+                                        }
                                     }}
                                 >
                                     <Stack width="100%" spacing="2">

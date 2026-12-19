@@ -18,9 +18,10 @@ import {
 } from '@chakra-ui/react';
 import { RmgAutoComplete, RmgFields, RmgFieldsField, RmgLineBadge } from '@railmapgen/rmg-components';
 import { MonoColour } from '@railmapgen/rmg-palette-resources';
+import rmgRuntime from '@railmapgen/rmg-runtime';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { CityCode, LineId, MiscNodeId, NodeId, StnId, Theme } from '../../../constants/constants';
+import { CityCode, Events, LineId, MiscNodeId, NodeId, StnId, Theme } from '../../../constants/constants';
 import { LinePathType, LineStyleType, isVisibleLineStyle } from '../../../constants/lines';
 import { StationType } from '../../../constants/stations';
 import { useRootDispatch, useRootSelector } from '../../../redux';
@@ -371,6 +372,9 @@ export const ChangeTypeModal = (props: {
         dispatch(saveGraph(graph.current.export()));
         await dispatch(refreshEdgesThunk()).unwrap();
         await dispatch(refreshNodesThunk()).unwrap();
+        if (rmgRuntime.isAllowAnalytics()) {
+            rmgRuntime.event(Events.USE_FEATURE, { feature: 'batch_procedure', action: 'change_type' });
+        }
         onClose();
     };
 

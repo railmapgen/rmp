@@ -1,8 +1,9 @@
 import { Box, Divider, Portal, useOutsideClick } from '@chakra-ui/react';
+import rmgRuntime from '@railmapgen/rmg-runtime';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import useEvent from 'react-use-event-hook';
-import { Id, LineId, NodeId } from '../constants/constants';
+import { Events, Id, LineId, NodeId } from '../constants/constants';
 import { MAX_MASTER_NODE_FREE } from '../constants/master';
 import { useRootDispatch, useRootSelector } from '../redux';
 import { saveGraph } from '../redux/param/param-slice';
@@ -273,6 +274,9 @@ const ContextMenu: React.FC<ContextMenuProps> = ({ isOpen, position, onClose }) 
 
     const handleReconcile = useEvent(() => {
         if (reconcileSelectedEdges(graph.current, selected)) {
+            if (rmgRuntime.isAllowAnalytics()) {
+                rmgRuntime.event(Events.USE_FEATURE, { feature: 'reconcile_lines' });
+            }
             refreshAndSave();
         }
     });
