@@ -498,7 +498,10 @@
                 "guangdongIntercityRailway": {
                     "displayName": "Guangdong Intercity Railway station",
                     "secondaryNameZh": "Secondary name in Chinese",
-                    "secondaryNameEn": "Secondary name in English"
+                    "secondaryNameEn": "Secondary name in English",
+                    "color": "Color",
+                    "blue": "Blue",
+                    "gray": "Gray"
                 },
                 "chongqingRTBasic": {
                     "displayName": "Chongqing Rail Transit basic station",

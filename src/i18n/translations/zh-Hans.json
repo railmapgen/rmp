@@ -498,7 +498,10 @@
                 "guangdongIntercityRailway": {
                     "displayName": "广东城际铁路车站",
                     "secondaryNameZh": "中文次要名称",
-                    "secondaryNameEn": "英文次要名称"
+                    "secondaryNameEn": "英文次要名称",
+                    "color": "颜色",
+                    "blue": "蓝色",
+                    "gray": "灰色"
                 },
                 "chongqingRTBasic": {
                     "displayName": "重庆轨道交通基本车站",

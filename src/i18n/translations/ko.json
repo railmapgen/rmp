@@ -498,7 +498,10 @@
                 "guangdongIntercityRailway": {
                     "displayName": "광둥 도시간 철도역",
                     "secondaryNameZh": "중국어 보조 이름",
-                    "secondaryNameEn": "영어 보조 이름"
+                    "secondaryNameEn": "영어 보조 이름",
+                    "color": "색상",
+                    "blue": "파란색",
+                    "gray": "회색"
                 },
                 "chongqingRTBasic": {
                     "displayName": "충칭 궤도교통 기본역",

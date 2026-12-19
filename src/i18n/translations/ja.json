@@ -500,7 +500,10 @@
                 "guangdongIntercityRailway": {
                     "displayName": "広東都市間鉄道駅",
                     "secondaryNameZh": "中国語副名称",
-                    "secondaryNameEn": "英語副名称"
+                    "secondaryNameEn": "英語副名称",
+                    "color": "色",
+                    "blue": "青色",
+                    "gray": "灰色"
                 },
                 "chongqingRTBasic": {
                     "displayName": "重慶軌道交通基本駅",
