@@ -1,5 +1,5 @@
 {
-    "formatVersion": 1,
+    "formatVersion": 2,
     "ownerZoom": 8,
     "regions": [
         {
@@ -7168,6 +7168,194 @@
             "start": 56328,
             "length": 4,
             "ownerId": 5
+        }
+    ],
+    "overlays": [
+        {
+            "index": 27332,
+            "ownerIds": [
+                6
+            ]
+        },
+        {
+            "index": 27333,
+            "ownerIds": [
+                6
+            ]
+        },
+        {
+            "index": 27587,
+            "ownerIds": [
+                6
+            ]
+        },
+        {
+            "index": 27588,
+            "ownerIds": [
+                6
+            ]
+        },
+        {
+            "index": 27589,
+            "ownerIds": [
+                6
+            ]
+        },
+        {
+            "index": 27590,
+            "ownerIds": [
+                6
+            ]
+        },
+        {
+            "index": 27845,
+            "ownerIds": [
+                6
+            ]
+        },
+        {
+            "index": 27846,
+            "ownerIds": [
+                6
+            ]
+        },
+        {
+            "index": 28101,
+            "ownerIds": [
+                6
+            ]
+        },
+        {
+            "index": 28102,
+            "ownerIds": [
+                6
+            ]
+        },
+        {
+            "index": 28357,
+            "ownerIds": [
+                6
+            ]
+        },
+        {
+            "index": 28358,
+            "ownerIds": [
+                6
+            ]
+        },
+        {
+            "index": 28362,
+            "ownerIds": [
+                6
+            ]
+        },
+        {
+            "index": 28363,
+            "ownerIds": [
+                6
+            ]
+        },
+        {
+            "index": 28614,
+            "ownerIds": [
+                6
+            ]
+        },
+        {
+            "index": 28615,
+            "ownerIds": [
+                6
+            ]
+        },
+        {
+            "index": 28616,
+            "ownerIds": [
+                6
+            ]
+        },
+        {
+            "index": 28617,
+            "ownerIds": [
+                6
+            ]
+        },
+        {
+            "index": 28618,
+            "ownerIds": [
+                6
+            ]
+        },
+        {
+            "index": 28619,
+            "ownerIds": [
+                6
+            ]
+        },
+        {
+            "index": 28620,
+            "ownerIds": [
+                6
+            ]
+        },
+        {
+            "index": 28870,
+            "ownerIds": [
+                6
+            ]
+        },
+        {
+            "index": 28871,
+            "ownerIds": [
+                6
+            ]
+        },
+        {
+            "index": 28872,
+            "ownerIds": [
+                6
+            ]
+        },
+        {
+            "index": 28875,
+            "ownerIds": [
+                6
+            ]
+        },
+        {
+            "index": 28876,
+            "ownerIds": [
+                6
+            ]
+        },
+        {
+            "index": 28877,
+            "ownerIds": [
+                6
+            ]
+        },
+        {
+            "index": 28886,
+            "ownerIds": [
+                6
+            ]
+        },
+        {
+            "index": 29132,
+            "ownerIds": [
+                6
+            ]
+        },
+        {
+            "index": 29907,
+            "ownerIds": [
+                6
+            ]
+        },
+        {
+            "index": 30163,
+            "ownerIds": [
+                6
+            ]
         }
     ]
 }

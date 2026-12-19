@@ -26,7 +26,8 @@ import {
 } from './map-attribution';
 import { getMapStyleCacheKey, mapRasterCache, MapRasterCacheApi, MapSourceSession } from './map-raster-cache';
 import { createMapRasterizer, MapRasterizer } from './map-rasterizer';
-import { MapRegionSource, MapRouting, ownerForTile } from './map-routing';
+import { MapRegionSource, MapRouting, ownersForTile } from './map-routing';
+import { mergeSvgTileTemplates } from './merge-svg-tiles';
 import {
     AvailabilityIndex,
     BundleAddress,
@@ -87,14 +88,23 @@ interface LoadedMapSource extends MapRegionSource {
     session: MapSourceSession;
 }
 
-interface TileRequest {
-    key: string;
-    x: number;
-    y: number;
+interface TileSourceRequest {
     source: LoadedMapSource;
     level: MapLevel;
     address: BundleAddress;
     url: string;
+}
+
+interface TileRequest {
+    key: string;
+    levelName: MapLevelName;
+    zoom: number;
+    x: number;
+    y: number;
+    /** Canonical ordered list of ready, available sources for this tile (primary first, then overlays). */
+    sources: readonly TileSourceRequest[];
+    /** Stable signature of participating sources (e.g. "1" or "1+6") used to detect in-place upgrades. */
+    signature: string;
 }
 
 /** Queued promises retain their own resolvers because some tasks wait before fetch even starts. */
@@ -107,6 +117,7 @@ interface FetchQueueEntry<T> {
 interface MountedTile {
     request: TileRequest;
     svg: SVGSVGElement;
+    partialFailure?: boolean;
     rasterCacheRevision?: number;
     rasterUnavailable?: boolean;
     raster?: SVGImageElement;
@@ -118,6 +129,7 @@ interface MountQueueEntry {
     generation: number;
     request: TileRequest;
     tile: SVGSVGElement;
+    partialFailure: boolean;
 }
 
 export interface MapTileControllerOptions {
@@ -270,8 +282,8 @@ export class MapTileController {
      * when an individual tile cannot be loaded.
      */
     private readonly nodes = new Map<string, MountedTile>();
-    private readonly pending = new Set<string>();
-    private readonly settled = new Set<string>();
+    private readonly pending = new Map<string, string>();
+    private readonly settled = new Map<string, string>();
     private desired = new Map<string, TileRequest>();
     private readonly sources = new Map<number, LoadedMapSource>();
     private readonly sourceRequests = new Map<number, Promise<LoadedMapSource>>();
@@ -444,8 +456,7 @@ export class MapTileController {
         const tiles = await Promise.all(
             [...requests.values()].map(async request => {
                 try {
-                    const template = await this.loadTileTemplate(request);
-                    const tile = template.cloneNode(true) as SVGSVGElement;
+                    const { tile } = await this.loadCompositeTile(request);
                     this.positionTile(tile, request);
                     return tile;
                 } catch (error) {
@@ -675,12 +686,23 @@ export class MapTileController {
                 this.nodes.delete(key);
             }
         }
-        for (const key of [...this.settled]) {
+        for (const key of [...this.settled.keys()]) {
             if (!nextDesired.has(key)) this.settled.delete(key);
         }
+        for (const key of [...this.pending.keys()]) {
+            if (!nextDesired.has(key)) this.pending.delete(key);
+        }
         for (const request of nextDesired.values()) {
-            if (this.nodes.has(request.key)) this.settled.add(request.key);
-            else if (!this.pending.has(request.key) && !this.settled.has(request.key)) this.requestTile(request);
+            const mounted = this.nodes.get(request.key);
+            if (mounted && mounted.request.signature === request.signature) {
+                this.settled.set(request.key, request.signature);
+                continue;
+            }
+            if (this.settled.get(request.key) === request.signature) continue;
+            this.settled.delete(request.key);
+            if (this.pending.get(request.key) !== request.signature) {
+                this.requestTile(request);
+            }
         }
         this.maybeFinishSwitch();
     }
@@ -715,8 +737,14 @@ export class MapTileController {
         const maxOwnerY = Math.floor(range.maxY / divisor);
         for (let ownerY = minOwnerY; ownerY <= maxOwnerY; ownerY += 1) {
             for (let ownerX = minOwnerX; ownerX <= maxOwnerX; ownerX += 1) {
-                const ownerId = this.options.routing.owners[ownerY * ownerWidth + ownerX] ?? 0;
-                if (ownerId !== 0) ownerIds.add(ownerId);
+                const cellIndex = ownerY * ownerWidth + ownerX;
+                const primaryOwnerId = this.options.routing.owners[cellIndex] ?? 0;
+                if (primaryOwnerId === 0) continue;
+                ownerIds.add(primaryOwnerId);
+                const overlayOwnerIds = this.options.routing.overlays.get(cellIndex);
+                if (overlayOwnerIds) {
+                    for (const overlayOwnerId of overlayOwnerIds) ownerIds.add(overlayOwnerId);
+                }
             }
         }
         return [...ownerIds]
@@ -728,61 +756,62 @@ export class MapTileController {
             });
     }
 
-    /** Combines only owner-selected, successfully initialized sources into one logical desired set. */
+    /** Combines owner-selected, successfully initialized sources into one logical desired set. */
     private getTilesForSources(
         levelName: MapLevelName,
         graphBounds: MapRenderBounds,
         buffer: number,
         sourceConfigs: readonly MapRegionSource[]
     ) {
-        const desired = new Map<string, TileRequest>();
+        const zoom = levelName === 'overview' ? this.options.routing.ownerZoom : MAP_COMMON_ZOOM;
+        const range = this.getTileRangeForBounds(zoom, graphBounds, buffer);
+        if (!range) return new Map<string, TileRequest>();
+
+        const loadedByOwnerId = new Map<number, { source: LoadedMapSource; level: MapLevel }>();
+        let minX = Number.POSITIVE_INFINITY;
+        let maxX = Number.NEGATIVE_INFINITY;
+        let minY = Number.POSITIVE_INFINITY;
+        let maxY = Number.NEGATIVE_INFINITY;
+
         for (const sourceConfig of sourceConfigs) {
             const source = this.sources.get(sourceConfig.ownerId);
             if (!source) continue;
-            for (const [key, request] of this.getTilesForBounds(
-                source,
-                source.levels[levelName],
-                graphBounds,
-                buffer
-            )) {
-                if (desired.has(key)) throw new Error(`Duplicate routed map tile ${key}`);
-                desired.set(key, request);
-            }
+            const level = source.levels[levelName];
+            loadedByOwnerId.set(source.ownerId, { source, level });
+            const bounds = level.tileBounds;
+            minX = Math.min(minX, Math.max(bounds.minX, range.minX));
+            maxX = Math.max(maxX, Math.min(bounds.maxX, range.maxX));
+            minY = Math.min(minY, Math.max(bounds.minY, range.minY));
+            maxY = Math.max(maxY, Math.min(bounds.maxY, range.maxY));
         }
-        return desired;
-    }
+        if (loadedByOwnerId.size === 0 || minX > maxX || minY > maxY) {
+            return new Map<string, TileRequest>();
+        }
 
-    /**
-     * Resolves available tiles for either the live viewport or an export clone.
-     *
-     * The buffer belongs to interactive panning, where one off-screen tile hides
-     * frame latency. Export bounds are stable and clipped by the final viewBox,
-     * so their caller passes zero to avoid fetching invisible border tiles.
-     */
-    private getTilesForBounds(source: LoadedMapSource, level: MapLevel, graphBounds: MapRenderBounds, buffer: number) {
-        const worldMin = graphToWorldPixel({ x: graphBounds.xMin, y: graphBounds.yMin });
-        const worldMax = graphToWorldPixel({ x: graphBounds.xMax, y: graphBounds.yMax });
-
-        // Level tiles are scaled into the common zoom before converting back to graph units.
-        const factor = 2 ** (MAP_COMMON_ZOOM - level.zoom);
-        const commonTileSize = MAP_TILE_SIZE * factor;
-        const bounds = level.tileBounds;
-        const minX = Math.max(bounds.minX, Math.floor(worldMin.x / commonTileSize) - buffer);
-        const maxX = Math.min(bounds.maxX, Math.floor(worldMax.x / commonTileSize) + buffer);
-        const minY = Math.max(bounds.minY, Math.floor(worldMin.y / commonTileSize) - buffer);
-        const maxY = Math.min(bounds.maxY, Math.floor(worldMax.y / commonTileSize) + buffer);
         const desired = new Map<string, TileRequest>();
         for (let y = minY; y <= maxY; y += 1) {
             for (let x = minX; x <= maxX; x += 1) {
-                if (ownerForTile(this.options.routing, level.zoom, x, y) !== source.ownerId) continue;
-                if (!hasAvailableTile(level.availabilityIndex, x, y)) continue;
-                const bundle = this.resolveBundle(source, level, x, y);
-                if (!bundle) {
-                    console.error(`Available tile has no bundle: ${level.zoom}/${x}/${y}`);
-                    continue;
+                const ownerIds = ownersForTile(this.options.routing, zoom, x, y);
+                if (ownerIds.length === 0) continue;
+                const tileSources: TileSourceRequest[] = [];
+                for (const ownerId of ownerIds) {
+                    const loaded = loadedByOwnerId.get(ownerId);
+                    if (!loaded) continue;
+                    const { source, level } = loaded;
+                    const bounds = level.tileBounds;
+                    if (x < bounds.minX || x > bounds.maxX || y < bounds.minY || y > bounds.maxY) continue;
+                    if (!hasAvailableTile(level.availabilityIndex, x, y)) continue;
+                    const bundle = this.resolveBundle(source, level, x, y);
+                    if (!bundle) {
+                        console.error(`Available tile has no bundle: ${zoom}/${x}/${y}`);
+                        continue;
+                    }
+                    tileSources.push({ source, level, ...bundle });
                 }
-                const key = `${level.zoom}/${x}/${y}`;
-                desired.set(key, { key, x, y, source, level, ...bundle });
+                if (tileSources.length === 0) continue;
+                const key = `${zoom}/${x}/${y}`;
+                const signature = tileSources.map(item => item.source.ownerId).join('+');
+                desired.set(key, { key, levelName, zoom, x, y, sources: tileSources, signature });
             }
         }
         return desired;
@@ -808,32 +837,36 @@ export class MapTileController {
 
     /**
      * Mounts the authoritative SVG independently from optional raster-cache work,
-     * while capturing the generation so late completions cannot restore stale geometry.
+     * while capturing the generation and source signature so stale completions
+     * cannot overwrite newer geometry or upgraded composite tiles.
      */
     private requestTile(request: TileRequest) {
         const generation = this.generation;
-        this.pending.add(request.key);
-        this.loadTileTemplate(request)
-            .then(template => {
+        const signature = request.signature;
+        this.pending.set(request.key, signature);
+        this.loadCompositeTile(request)
+            .then(({ tile, partialFailure }) => {
                 if (this.disposed || generation !== this.generation) return;
-                if (!this.desired.has(request.key)) {
-                    this.pending.delete(request.key);
+                if (this.desired.get(request.key)?.signature !== signature) {
+                    if (this.pending.get(request.key) === signature) this.pending.delete(request.key);
                     return;
                 }
 
-                // The cache retains an unmounted template; every appearance gets an independent DOM node.
-                const tile = template.cloneNode(true) as SVGSVGElement;
                 this.positionTile(tile, request);
-                this.mountQueue.push({ generation, request, tile });
+                this.mountQueue.push({ generation, request, tile, partialFailure });
                 this.scheduleMount();
             })
             .catch(error => {
                 if (this.disposed || generation !== this.generation) return;
+                if (this.desired.get(request.key)?.signature !== signature) {
+                    if (this.pending.get(request.key) === signature) this.pending.delete(request.key);
+                    return;
+                }
                 console.error(`Map tile failed: ${request.key}`, error);
-                this.pending.delete(request.key);
+                if (this.pending.get(request.key) === signature) this.pending.delete(request.key);
 
                 // A failed desired tile is terminal for this switch; otherwise the loading state could remain forever.
-                if (this.desired.has(request.key)) this.settled.add(request.key);
+                this.settled.set(request.key, signature);
                 this.maybeFinishSwitch();
             });
     }
@@ -847,18 +880,23 @@ export class MapTileController {
             // A fragment turns a burst of completed requests into one mutation of the live SVG tree.
             const fragment = document.createDocumentFragment();
             for (const item of this.mountQueue.splice(0)) {
-                const { generation, request, tile } = item;
+                const { generation, request, tile, partialFailure } = item;
                 if (generation !== this.generation) continue;
-                if (!this.desired.has(request.key)) {
-                    this.pending.delete(request.key);
+                if (this.desired.get(request.key)?.signature !== request.signature) {
+                    if (this.pending.get(request.key) === request.signature) this.pending.delete(request.key);
                     continue;
                 }
-                if (!this.nodes.has(request.key)) {
+                const existing = this.nodes.get(request.key);
+                if (!existing) {
                     fragment.append(tile);
-                    this.nodes.set(request.key, { request, svg: tile });
+                    this.nodes.set(request.key, { request, svg: tile, partialFailure });
+                } else if (existing.request.signature !== request.signature) {
+                    this.clearRaster(existing);
+                    existing.svg.replaceWith(tile);
+                    this.nodes.set(request.key, { request, svg: tile, partialFailure });
                 }
-                this.pending.delete(request.key);
-                this.settled.add(request.key);
+                if (this.pending.get(request.key) === request.signature) this.pending.delete(request.key);
+                this.settled.set(request.key, request.signature);
             }
             this.tileRoot.append(fragment);
             this.maybeFinishSwitch();
@@ -882,8 +920,8 @@ export class MapTileController {
 
         // "Finished" means every currently visible tile either mounted or failed, not that every request succeeded.
         let completed = 0;
-        for (const key of this.desired.keys()) {
-            if (this.settled.has(key)) completed += 1;
+        for (const [key, request] of this.desired) {
+            if (this.settled.get(key) === request.signature) completed += 1;
         }
         if (completed < this.desired.size) {
             // The desired range may change while panning, so progress always describes the latest viewport.
@@ -896,33 +934,71 @@ export class MapTileController {
     }
 
     /**
-     * Caches parsed, unmounted SVG templates and deduplicates concurrent requests
-     * for the same tile. Keeping templates detached makes later cloning safe.
+     * Loads and merges all participating sources for one logical tile.
+     * Partial bundle failure on a multi-source border tile degrades to the
+     * healthy source(s) and marks `partialFailure` so it is not persisted to
+     * `MapRasterCache`.
      */
-    private loadTileTemplate(request: TileRequest): Promise<SVGSVGElement> {
-        const cached = this.tileCache.get(request.key);
+    private async loadCompositeTile(request: TileRequest): Promise<{ tile: SVGSVGElement; partialFailure: boolean }> {
+        if (request.sources.length === 1) {
+            const template = await this.loadSourceTileTemplate(request.key, request.sources[0]);
+            return { tile: template.cloneNode(true) as SVGSVGElement, partialFailure: false };
+        }
+        const results = await Promise.allSettled(
+            request.sources.map(sourceRequest => this.loadSourceTileTemplate(request.key, sourceRequest))
+        );
+        const fulfilled: SVGSVGElement[] = [];
+        let firstError: unknown;
+        let rejectedCount = 0;
+        results.forEach((result, index) => {
+            if (result.status === 'fulfilled') {
+                fulfilled.push(result.value);
+            } else {
+                rejectedCount += 1;
+                if (firstError === undefined) firstError = result.reason;
+                console.error(
+                    `Map tile source failed: ${request.key} (${request.sources[index].source.id})`,
+                    result.reason
+                );
+            }
+        });
+        if (fulfilled.length === 0) throw firstError ?? new Error(`All tile sources failed for ${request.key}`);
+        return {
+            tile: mergeSvgTileTemplates(fulfilled),
+            partialFailure: rejectedCount > 0,
+        };
+    }
+
+    /**
+     * Caches parsed, unmounted SVG templates per regional source and deduplicates
+     * concurrent requests. Keeping templates detached makes later cloning and
+     * multi-source merging safe.
+     */
+    private loadSourceTileTemplate(tileKey: string, sourceRequest: TileSourceRequest): Promise<SVGSVGElement> {
+        const cacheKey = `${sourceRequest.source.ownerId}:${tileKey}`;
+        const cached = this.tileCache.get(cacheKey);
         if (cached) return Promise.resolve(cached);
-        const inFlight = this.tileRequests.get(request.key);
+        const inFlight = this.tileRequests.get(cacheKey);
         if (inFlight) return inFlight;
         const promise = this.loadBundle(
-            request.url,
-            request.address,
-            request.level.bundleFormat,
-            request.source.session
+            sourceRequest.url,
+            sourceRequest.address,
+            sourceRequest.level.bundleFormat,
+            sourceRequest.source.session
         )
             .then(bundle => {
-                const entry = bundle.entries.get(request.key);
-                if (!entry) throw new Error(`RMPB tile is missing ${request.key}`);
+                const entry = bundle.entries.get(tileKey);
+                if (!entry) throw new Error(`RMPB tile is missing ${tileKey}`);
                 const payload = bundle.bytes.subarray(entry.start, entry.start + entry.length);
                 const source = new TextDecoder('utf-8', { fatal: true }).decode(payload);
-                const template = this.parseTileTemplate(source, request.key, request.url);
-                this.tileCache.set(request.key, template, entry.length);
+                const template = this.parseTileTemplate(source, tileKey, sourceRequest.url);
+                this.tileCache.set(cacheKey, template, entry.length);
                 return template;
             })
             .finally(() => {
-                if (this.tileRequests.get(request.key) === promise) this.tileRequests.delete(request.key);
+                if (this.tileRequests.get(cacheKey) === promise) this.tileRequests.delete(cacheKey);
             });
-        this.tileRequests.set(request.key, promise);
+        this.tileRequests.set(cacheKey, promise);
         return promise;
     }
 
@@ -1041,7 +1117,7 @@ export class MapTileController {
     /** Keeps SVG source tiles and their raster replacements on exactly the same graph bounds. */
     private positionTileElement(element: SVGSVGElement | SVGImageElement, request: TileRequest) {
         // Normalize every source level through the common zoom so switching detail never shifts geographic features.
-        const factor = 2 ** (MAP_COMMON_ZOOM - request.level.zoom);
+        const factor = 2 ** (MAP_COMMON_ZOOM - request.zoom);
         const commonTileSize = MAP_TILE_SIZE * factor;
         const graphPosition = worldPixelToGraph({ x: request.x * commonTileSize, y: request.y * commonTileSize });
         const graphSize = commonTileSize / MAP_WORLD_PIXELS_PER_GRAPH_UNIT;
@@ -1049,8 +1125,24 @@ export class MapTileController {
         element.setAttribute('y', String(graphPosition.y));
         element.setAttribute('width', String(graphSize));
         element.setAttribute('height', String(graphSize));
-        element.dataset.level = request.level.name;
+        element.dataset.level = request.levelName;
         element.dataset.tileKey = request.key;
+    }
+
+    /**
+     * Returns the single regional session for ordinary tiles, or a composite
+     * session for multi-source border tiles so cached rasters auto-miss older
+     * single-source entries and invalidate when any participating region refreshes.
+     */
+    private getRasterSession(request: TileRequest): MapSourceSession {
+        if (request.sources.length === 1) return request.sources[0].source.session;
+        const sessions = request.sources.map(item => item.source.session);
+        return {
+            sourceKey: `composite:${sessions.map(session => session.sourceKey).join('+')}`,
+            epoch: sessions.map(session => `${session.sourceKey}@${session.epoch}`).join('|'),
+            expiresAt: Math.min(...sessions.map(session => session.expiresAt)),
+            refreshSource: false,
+        };
     }
 
     private async loadSourceSession(sourceKey: string): Promise<MapSourceSession> {
@@ -1096,8 +1188,12 @@ export class MapTileController {
         if (this.disposed || !this.rasterEnabled || this.desired.size === 0) return;
         if (!this.rasterCache && !this.rasterizer && !this.shouldCreateRasterizer) return;
         if (this.switching || this.interactionActive) return;
-        for (const key of this.desired.keys()) {
-            if (!this.nodes.has(key)) return;
+        for (const ownerId of this.visibleOwnerIds) {
+            if (!this.sources.has(ownerId) && !this.sourceFailures.has(ownerId)) return;
+        }
+        for (const [key, request] of this.desired) {
+            const mounted = this.nodes.get(key);
+            if (!mounted || mounted.request.signature !== request.signature) return;
         }
         const remainingDelay = Math.max(0, this.rasterIdleDelayMs - (this.now() - this.lastActivityAt));
         this.rasterTimer = setTimeout(() => {
@@ -1117,8 +1213,8 @@ export class MapTileController {
             for (const request of this.desired.values()) {
                 if (!this.canContinueRasterWork(revision)) return;
                 const mounted = this.nodes.get(request.key);
-                if (!mounted || mounted.raster || mounted.rasterUnavailable) continue;
-                const session = request.source.session;
+                if (!mounted || mounted.partialFailure || mounted.raster || mounted.rasterUnavailable) continue;
+                const session = this.getRasterSession(request);
                 let cached: Blob | null | undefined;
                 if (mounted.rasterCacheRevision !== revision) {
                     cached = await this.loadCachedRaster(session, styleKey, styleCss, request.key);
@@ -1155,7 +1251,7 @@ export class MapTileController {
                 if (!this.canUseRasterResult(mounted, revision)) return;
                 try {
                     await this.rasterCache?.putRaster(
-                        mounted.request.source.session,
+                        this.getRasterSession(mounted.request),
                         styleKey,
                         styleCss,
                         mounted.request.key,
@@ -1198,6 +1294,9 @@ export class MapTileController {
         ) {
             return false;
         }
+        for (const ownerId of this.visibleOwnerIds) {
+            if (!this.sources.has(ownerId) && !this.sourceFailures.has(ownerId)) return false;
+        }
         return this.now() - this.lastActivityAt >= this.rasterIdleDelayMs;
     }
 
@@ -1205,7 +1304,7 @@ export class MapTileController {
         return (
             this.canContinueRasterWork(revision) &&
             this.nodes.get(mounted.request.key) === mounted &&
-            this.desired.has(mounted.request.key)
+            this.desired.get(mounted.request.key)?.signature === mounted.request.signature
         );
     }
 
@@ -1231,7 +1330,7 @@ export class MapTileController {
 
     private applyRaster(mounted: MountedTile, blob: Blob) {
         if (!this.rasterEnabled || mounted.raster || typeof URL.createObjectURL !== 'function') return;
-        const session = mounted.request.source.session;
+        const session = this.getRasterSession(mounted.request);
         const styleKey = this.styleKey;
         const styleCss = this.styleCss;
         const image = document.createElementNS(SVG_NAMESPACE, 'image');
