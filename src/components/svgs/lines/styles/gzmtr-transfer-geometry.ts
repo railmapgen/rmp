@@ -86,6 +86,24 @@ export interface TransferBadge extends PathPoint {
     foshan: boolean;
 }
 
+/** Build an explicit path from the centreline points that survive every junction clip. */
+export function transferVisiblePath(points: readonly PathPoint[], keep: readonly boolean[]) {
+    const runs: PathPoint[][] = [];
+    let run: PathPoint[] = [];
+    for (const [i, point] of points.entries()) {
+        if (keep[i]) run.push(point);
+        else if (run.length) {
+            runs.push(run);
+            run = [];
+        }
+    }
+    if (run.length) runs.push(run);
+    return runs
+        .filter(segment => segment.length > 1)
+        .map(segment => `M${segment.map(p => `${formatNumber(p.x)} ${formatNumber(p.y)}`).join(' L')}`)
+        .join(' ');
+}
+
 // Offset the eight straight sides of svg-assets' Foshan station number, including its miter joins.
 function foshanRing(badge: PathPoint, padding: number): Ring {
     const w = 2 * HALF_HEIGHT,
@@ -142,7 +160,7 @@ function contourPath(values: number[], width: number, height: number, left: numb
 /** Paint only the mouth of the passage over the original station shell. */
 export function transferJunction(path: Path, badges: readonly TransferBadge[], station: PathPoint, osi?: PathPoint) {
     const band = transferRibbon(path);
-    const empty = { outer: '', inner: '', clip: band?.frame ?? '' };
+    const empty = { outer: '', inner: '', clip: band?.frame ?? '', visible: [] as boolean[] };
     if (!band || !badges.length) return empty;
     const bandOuterPad = BAND_WIDTH / 2;
     // Leave a rim-width halo around both paint limits. The artificial edges where
@@ -288,9 +306,38 @@ export function transferJunction(path: Path, badges: readonly TransferBadge[], s
             innerValues.push(Math.min(inset, -innerLimits[index]));
         }
     }
+    // Sample the resolved centreline against the same station shell used for the clip.
+    // The band is drawn from this explicit span so an exported SVG does not depend on
+    // how each engine evaluates a long composite clip-path (WebKit leaves a grey stub).
+    const visible = band.points.map(point => {
+        const x = point.x - station.x;
+        const y = point.y - station.y;
+        let outer = reach;
+        for (const shape of shapes) {
+            if (shape.outer) {
+                outer = Math.min(outer, distancesOnRow(shape.outer, y, reach)(x));
+            } else {
+                const pill =
+                    Math.hypot(Math.max(0, Math.abs(x - shape.badge.x) - HALF_HEIGHT), y - shape.badge.y) - HALF_HEIGHT;
+                outer = Math.min(outer, pill - STATION_OUTER_PAD);
+            }
+        }
+        if (layoutMaxY > layoutMinY) {
+            const dx = Math.abs(x - layoutMidX) - 12 * GZMTR_2024_SCALE;
+            const dy = Math.max(layoutMinY - y, y - layoutMaxY);
+            const bridge = Math.hypot(Math.max(dx, 0), Math.max(dy, 0)) + Math.min(0, Math.max(dx, dy));
+            outer = Math.min(outer, bridge);
+        }
+        if (osi) {
+            const d = Math.hypot(x - osi.x, y - osi.y) - (ICON_FULL_WIDTH * GZMTR_2024_SCALE) / 2.9;
+            outer = Math.min(outer, d - ICON_STROKE * 1.1 * GZMTR_2024_SCALE);
+        }
+        return outer > SMOOTHNESS;
+    });
     return {
         clip: band.frame + ' ' + contourPath(clipValues, width, height, left + station.x, top + station.y),
         outer: contourPath(outerValues, width, height, left, top),
         inner: contourPath(innerValues, width, height, left, top),
+        visible,
     };
 }
