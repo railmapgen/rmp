@@ -4,7 +4,7 @@ import { EdgeAttributes, GraphAttributes, LocalStorageKey, NodeAttributes } from
 import { LinePathType, LineStyleType } from '../constants/lines';
 import { MiscNodeType } from '../constants/nodes';
 import { StationType } from '../constants/stations';
-import { createEmptyTimelineDocument, TimelineDocument } from '../constants/timeline';
+import { createEmptyTimelineDocument, TimelineDocument, TIMELINE_DOCUMENT_VERSION } from '../constants/timeline';
 import { createTimelineOverlayModule } from '../constants/timeline-overlays';
 import { DEFAULT_MAP_STYLE } from '../map/map-style';
 import { blobToBase64 } from '../util/binary';
@@ -20,7 +20,7 @@ import {
     prepareTimelineProjectSync,
     reconcileTimelineAfterRmpSync,
 } from './timeline-project-io';
-import { TimelineAssetRecord, TimelineProjectRecord, TimelineProjectRevision } from './timeline-project';
+import { TimelineAssetRecord, TimelineProjectRecord, TimelineProjectRevision, TIMELINE_PROJECT_VERSION } from './timeline-project';
 
 type Graph = MultiDirectedGraph<NodeAttributes, EdgeAttributes, GraphAttributes>;
 const makeStationAttributes = (name: string) =>
@@ -355,7 +355,7 @@ describe('Timeline project import and sync', () => {
         const original: TimelineProjectRecord = {
             id: 'original-local-id',
             name: 'Round trip',
-            version: 2,
+            version: TIMELINE_PROJECT_VERSION,
             createdAt: 1,
             updatedAt: 1,
             revision: {
@@ -453,7 +453,7 @@ describe('Timeline project import and sync', () => {
             parallelIndex: -1,
         } as EdgeAttributes);
         const timeline: TimelineDocument = {
-            version: 2,
+            version: TIMELINE_DOCUMENT_VERSION,
             track: [
                 { id: 'keep', kind: 'node', refId: 'stn_keep', phase: 'enter', showAnimation: true },
                 { id: 'remove-node', kind: 'node', refId: 'stn_remove', phase: 'enter', showAnimation: true },

@@ -8,5 +8,9 @@ export const createTimelinePreviewOptions = (settings: TimelineSettings): VideoE
     ...videoPreviewDefaultOptions,
     ...TIMELINE_PREVIEW_PROFILE,
     ...settings,
+    // The live preview is rendered in the browser with its available fonts.
+    // Web fonts (especially the ~40 CJK shards on gitlab.io) are only needed
+    // for exported frames; waiting for them here stalls the preview.
+    isSystemFontsOnly: true,
     hideWatermark: true,
 });

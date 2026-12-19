@@ -258,13 +258,13 @@ describe('VideoExportModal subscription policy', () => {
         const exportTrigger = document.getElementById('video_export_button')!.parentElement!;
         fireEvent.pointerOver(exportTrigger);
         expect(await screen.findByRole('tooltip')).toHaveTextContent(
-            'Some line combinations cannot be displayed in the current map or normal mode.'
+            i18n.t('header.download.videoExport.unavailableLines', { count: 1 }).split(' Open ')[0]
         );
         expect(screen.getByRole('tooltip')).toHaveTextContent('Proceed Signal');
 
         act(() => store.dispatch(setActiveSubscriptions({ RMP_CLOUD: false, RMP_EXPORT: true })));
         expect(screen.getByRole('tooltip')).toHaveTextContent(
-            'Some line combinations cannot be displayed in the current map or normal mode.'
+            i18n.t('header.download.videoExport.unavailableLines', { count: 1 }).split(' Open ')[0]
         );
         expect(document.getElementById('video_export_button')).toBeDisabled();
 
@@ -292,6 +292,33 @@ describe('VideoExportModal subscription policy', () => {
         }
     });
 
+    it('converts unavailable line paths to available types in one click', () => {
+        const graph = createTestLineGraph([['A', 'B']]);
+        graph.replaceEdgeAttributes('line_0', {
+            type: LinePathType.Simple,
+            [LinePathType.Simple]: structuredClone(linePaths[LinePathType.Simple].defaultAttrs),
+            style: LineStyleType.SingleColor,
+            [LineStyleType.SingleColor]: structuredClone(lineStyles[LineStyleType.SingleColor].defaultAttrs),
+            visible: true,
+            zIndex: 0,
+            reconcileId: '',
+            parallelIndex: -1,
+        });
+        const { store } = renderDefaultModal(graph, false);
+        const warning = i18n.t('header.download.videoExport.unavailableLines', { count: 1 });
+        expect(screen.getByText(warning)).toBeInTheDocument();
+
+        fireEvent.click(
+            screen.getByRole('button', { name: i18n.t('header.download.videoExport.fixUnavailableLines') })
+        );
+
+        const active = store.getState().project.active!;
+        const nextGraph = MultiDirectedGraph.from(active.revision.graph);
+        expect(nextGraph.getEdgeAttribute('line_0', 'type')).not.toBe(LinePathType.Simple);
+        expect(nextGraph.getEdgeAttribute('line_0', 'style')).toBe(LineStyleType.SingleColor);
+        expect(screen.queryByText(warning)).not.toBeInTheDocument();
+    });
+
     it.each([
         { type: LinePathType.Bezier, style: LineStyleType.GzmtrVirtualInt, mapEnabled: false },
         { type: LinePathType.Diagonal, style: LineStyleType.SingleColor, mapEnabled: true },
@@ -308,7 +335,7 @@ describe('VideoExportModal subscription policy', () => {
             parallelIndex: -1,
         });
         const { store } = renderDefaultModal(graph, mapEnabled);
-        const warning = i18n.t('header.download.videoExport.unavailableLines');
+        const warning = i18n.t('header.download.videoExport.unavailableLines', { count: 1 });
         const exportButton = document.getElementById('video_export_button')!;
 
         expect(screen.getByText(warning)).toBeInTheDocument();

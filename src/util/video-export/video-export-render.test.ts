@@ -13,7 +13,7 @@ import { DEFAULT_MAP_STYLE } from '../../map/map-style';
 import { isMapZoomed } from '../../map/map-config';
 import * as mapTileController from '../../map/map-tile-controller';
 import type { LiveViewport } from '../../redux/viewport/viewport-slice';
-import { createEmptyTimelineDocument, TimelineDocument, TimelineEntry } from '../../constants/timeline';
+import { createEmptyTimelineDocument, TimelineDocument, TimelineEntry, TIMELINE_DOCUMENT_VERSION } from '../../constants/timeline';
 import { createTimelineOverlayModule } from '../../constants/timeline-overlays';
 import { makeRenderReadySVGElement } from '../download';
 import { calculateCanvasSize } from '../helpers';
@@ -329,7 +329,7 @@ describe('video export frame timing', () => {
     });
 });
 
-const authoredTimeline = (...track: TimelineEntry[]): TimelineDocument => ({ version: 2, track });
+const authoredTimeline = (...track: TimelineEntry[]): TimelineDocument => ({ version: TIMELINE_DOCUMENT_VERSION, track });
 const nodeEntry: TimelineEntry = { id: 'enter_a', kind: 'node', refId: 'stn_a', phase: 'enter', showAnimation: true };
 const edgeEntry: TimelineEntry = {
     id: 'enter_ab',

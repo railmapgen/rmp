@@ -2,7 +2,7 @@ import { MultiDirectedGraph } from 'graphology';
 import { describe, expect, it, vi } from 'vitest';
 import { EdgeAttributes, GraphAttributes, LineId, NodeAttributes, NodeId } from '../../constants/constants';
 import { StationType } from '../../constants/stations';
-import { TimelineElementEntry, TimelineEntry } from '../../constants/timeline';
+import { TIMELINE_DOCUMENT_VERSION, TimelineElementEntry, TimelineEntry } from '../../constants/timeline';
 import { createVideoTimelinePlayback } from './video-export-timeline';
 
 const makeGraph = () => {
@@ -39,7 +39,7 @@ const keyframe = (id: string, x: number, y: number): TimelineEntry => ({
 const playback = (track: TimelineEntry[], speed = 1) =>
     createVideoTimelinePlayback(
         makeGraph(),
-        { version: 2, track },
+        { version: TIMELINE_DOCUMENT_VERSION, track },
         new Map<LineId, number>([
             ['line_ab', 200],
             ['line_bc', 200],
@@ -112,7 +112,7 @@ describe('authored video timeline playback', () => {
             track.push(keyframe(`move-${index}`, index * 10 + 10, -index * 10 - 10));
         }
         track.push({ id: 'final-hold', kind: 'pause', position: 'after', duration: 3 });
-        const animation = createVideoTimelinePlayback(graph, { version: 2, track }, new Map(), new Map(), {
+        const animation = createVideoTimelinePlayback(graph, { version: TIMELINE_DOCUMENT_VERSION, track }, new Map(), new Map(), {
             fps: 30,
             drawingSpeed: 100,
             nodeSeconds: 0.2,
@@ -230,18 +230,50 @@ describe('authored video timeline playback', () => {
         expect(animation.frameAt(4).visibleEdges.size).toBe(0);
     });
 
-    it('applies animation-disabled cards instantly while retaining their ordering', () => {
+    it('fades a run of quick-complete followers together over 0.5s without extra playhead time', () => {
+        const first: TimelineElementEntry = { ...node, id: 'first', showAnimation: false };
+        const second: TimelineElementEntry = {
+            ...edge,
+            id: 'second',
+            refId: 'line_bc',
+            showAnimation: false,
+        };
+        const third: TimelineElementEntry = {
+            ...node,
+            id: 'third',
+            refId: 'stn_c',
+            showAnimation: false,
+        };
+        const animation = playback([first, second, third]);
+
+        // Followers do not advance the playhead; the run's fade ends at 0.5s.
+        expect(animation.cursorTimes[3]).toBeCloseTo(0.5);
+        expect(animation.duration).toBeCloseTo(0.5);
+
+        const mid = animation.frameAt(0.25);
+        expect(mid.nodeProgress.get('stn_a')).toBeCloseTo(0.625);
+        expect(mid.edgeOpacity.get('line_bc')).toBeCloseTo(0.5);
+        expect(mid.nodeProgress.get('stn_c')).toBeCloseTo(0.5);
+        const end = animation.frameAt(0.5);
+        expect(end.nodeProgress.get('stn_c')).toBeCloseTo(1);
+        expect(end.edgeOpacity.get('line_bc')).toBeCloseTo(1);
+    });
+
+    it('fades animation-disabled cards in/out while retaining their ordering', () => {
         const animation = playback([
             { ...node, showAnimation: false },
             { ...node, id: 'exit', phase: 'exit', showAnimation: false },
             { ...edge, showAnimation: false },
             { ...edge, id: 'edge_exit', phase: 'exit', showAnimation: false },
         ]);
-        expect(animation.frameAt(0).nodeProgress.get('stn_a')).toBe(1);
-        expect(animation.frameAt(0).disabledNodeAnimations.has('stn_a')).toBe(true);
-        expect(animation.frameAt(1 / 30).visibleNodes.size).toBe(0);
-        expect(animation.frameAt(2 / 30).edgeProgress.get('line_ab')).toBe(1);
-        expect(animation.frameAt(3 / 30).visibleEdges.size).toBe(0);
+        expect(animation.frameAt(0).nodeProgress.get('stn_a')).toBe(0);
+        expect(animation.frameAt(0.2).nodeProgress.get('stn_a')).toBeCloseTo(0.5);
+        expect(animation.frameAt(0.2).disabledNodeAnimations.has('stn_a')).toBe(true);
+        expect(animation.frameAt(0.4).nodeProgress.get('stn_a')).toBeCloseTo(1);
+        expect(animation.frameAt(0.8).visibleNodes.size).toBe(0);
+        expect(animation.frameAt(1).edgeProgress.get('line_ab')).toBe(1);
+        expect(animation.frameAt(1).edgeOpacity.get('line_ab')).toBeCloseTo(0.5);
+        expect(animation.frameAt(1.6).visibleEdges.size).toBe(0);
     });
 
     it('scales movement and exit timing with export speed', () => {

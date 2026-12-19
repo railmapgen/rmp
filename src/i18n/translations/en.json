@@ -858,7 +858,9 @@
         "lineInfo": {
             "calculating": "Calculating line information…",
             "title": "Line information settings",
-            "help": "Changes are saved automatically. Use Adjust interval to separate or extend a line, or × to move a line to Unassigned intervals.",
+            "restoreDefault": "Restore default",
+            "restoreDefaultConfirm": "All manually edited line information (names, dates, interval assignments, etc.) will be discarded and recalculated from line colours. Continue?",
+            "help": "Use Edit to change line information and save. Use Adjust interval inside the edit dialog to separate or extend a line, or × to move a line to Unassigned intervals.",
             "lineNumber": "Line number",
             "openingDate": "Opening date",
             "operator": "Operator",
@@ -906,7 +908,10 @@
             "exportHelp": "Information is synced from Line information settings. Click a line to download its Rail Map Generator configuration.",
             "downloadLine": "Download line",
             "unnamed": "Unnamed line",
-            "unnamedStation": "Unnamed station"
+            "unnamedStation": "Unnamed station",
+            "edit": "Edit",
+            "editTitle": "Edit line information",
+            "save": "Save"
         },
         "popoverHeader": "You're on <1>{{environment}}</1> environment!",
         "popoverBody": "We are currently testing the latest Rail Map Painter. If you have any suggestions, feel free to raise at https://github.com/railmapgen/rmp/issues",
@@ -959,6 +964,11 @@
             "insertExitAnimation": "Insert exit animation for selected item",
             "insertFramePauseBefore": "Frame pause before",
             "insertFramePauseAfter": "Frame pause after",
+            "moveSelectedToCursor": "Move selected block here",
+            "moveConflict": "Cannot move here: it would break the entrance/exit and keyframe order.",
+            "insertFocus": "Focus",
+            "insertOverview": "Overview",
+            "cameraDisabled": "Disabled: breaks the overview/focus order and takes no time",
             "framePauseBefore": "Frame pause before",
             "framePauseAfter": "Frame pause after",
             "pauseDuration": "Pause duration",
@@ -967,16 +977,22 @@
             "enterPhase": "Enter",
             "exitPhase": "Exit animation",
             "showAnimation": "Show animation",
+            "reverseLine": "Reverse segment",
+            "deleteSelected": "Delete selected timeline item",
             "toggleAnimation": "Show/hide animation",
             "deleteEntry": "Delete",
             "invertSelection": "Reverse selected order",
             "editorPane": "Editor",
             "previewPane": "Preview",
-            "keyframeHint": "Drag the station to set its keyframe position",
+            "keyframeHint": "Select the keyframe, then drag the node to set its position; click the same element in the right preview to edit that frame's appearance",
             "selectDestNode": "Select destination station on canvas",
+            "pathChoosePhase": "Route found. Choose to add its entry or exit animation",
+            "pathPhaseEnter": "Enter animation",
+            "pathPhaseExit": "Exit animation",
             "noPathFound": "No path found between selected stations along this line.",
             "pathAdded": "Successfully added {{count}} elements to the track.",
             "pathAlreadyAdded": "All elements in this path are already added.",
+            "pathInsertConflict": "The insertion cursor conflicts with the animation order: an entrance must come before its exit. Move the cursor and try again.",
             "cursorBefore": "Insert new content before item {{position}}",
             "cursorEnd": "Insert new content at the end of the track",
             "empty": "The track is empty. Select an element above to start building the timeline.",
@@ -1117,7 +1133,22 @@
                     "right": "Align right"
                 }
             },
-            "labelCaption": "Label: {{caption}}"
+            "labelCaption": "Label: {{caption}}",
+            "audioSourceStart": "Start in source (seconds)",
+            "audioSourceStartHint": "Play and export from this position in the audio source",
+            "keyframeHintEdge": "Select the keyframe, then click the same line in the right preview to edit that frame's appearance",
+            "playbackLockedByKeyframe": "Playback is locked while editing a keyframe",
+            "appearanceEditor": {
+                "structuralChangeIgnored": "Appearance keyframes only support attribute edits; structural changes were ignored"
+            },
+            "addAllMissingToFixedResources": "Add all missing to fixed resources",
+            "archiveImport": {},
+            "withPrevious": "Start with previous action",
+            "withPreviousDisabled": "No preceding action to start with",
+            "cameraTarget": "Grouped viewport framing",
+            "previewTimeout": "Preview preparation timed out. Please retry.",
+            "enableWithNext": "Enable starting with next action",
+            "disableWithNext": "Disable starting with next action"
         },
         "mapToggle": {
             "show": "Show geographic map",
@@ -1162,7 +1193,8 @@
                 "error": "The save file you submitted is not supported.",
                 "next": "Next",
                 "previous": "Previous",
-                "confirm": "Clear current and overwrite"
+                "confirm": "Clear current and overwrite",
+                "detail": {}
             }
         },
         "download": {
@@ -1188,6 +1220,8 @@
                 "quality": "Video quality",
                 "autoChangeStationType": "Automatically switch basic and interchange stations",
                 "generating": "Generating video...",
+                "preparing": "Preparing export resources...",
+                "preparingHint": "Rendering assets and fonts, this may take a moment...",
                 "progress": "Progress: {{progress}}%",
                 "description": "This feature exports an animated video showing nodes and lines being drawn progressively.",
                 "timelineGuide": "Stations and lines are rendered in the order set on the timeline. If the timeline has not been configured, the default order is used.",
@@ -1200,7 +1234,9 @@
                 },
                 "mp4Transparency": "MP4 does not support transparent backgrounds. The current interface background will be used.",
                 "error": "Video export failed. Please try again, or lower the resolution or frame rate.",
-                "unavailableLines": "Some line combinations cannot be displayed in the current map or normal mode. Adjust these combinations before exporting."
+                "unavailableLines": "{{count}} line segment(s) use a path or style that is unavailable in the current mode (e.g. the Pro-only Simple path). Select those segments and switch to an available path such as Diagonal or Perpendicular, or enable a cloud subscription and use map mode, then export again.",
+                "fixUnavailableLines": "Convert to available types",
+                "fixUnavailableLinesFailed": "Automatic conversion is not possible: these lines use a Pro-only style. Please change the line style manually."
             },
             "2rmg": {
                 "title": "Export to Rail Map Generator project",

@@ -21,6 +21,8 @@ export interface VideoSceneEdgeState {
     visible: boolean;
     progress?: number;
     reverse?: boolean;
+    /** Independent opacity fade (e.g. quick-complete lines); 1 means untouched. */
+    opacity?: number;
 }
 
 export interface VideoFrameSceneState {
@@ -30,8 +32,21 @@ export interface VideoFrameSceneState {
     textProgress?: ReadonlyMap<NodeId, number>;
     edgeProgress: ReadonlyMap<LineId, number>;
     edgeDirections: ReadonlyMap<LineId, boolean>;
+    /** Per-line opacity multiplier for fade-only (quick-complete) entries. */
+    edgeOpacity?: ReadonlyMap<LineId, number>;
     nodeTransforms?: ReadonlyMap<NodeId, string>;
     viewBox?: string | { x: number; y: number; width: number; height: number };
+    /** Timeline time in seconds, used to drive appearance cross-fades. */
+    time?: number;
+}
+
+/** Discrete appearance changes (station name/type, line type) cross-fade instead of snapping. */
+const APPEARANCE_TRANSITION_SECONDS = 0.5;
+
+interface AppearanceTransition {
+    overlay: SVGElement;
+    owner: Id;
+    start: number;
 }
 
 interface OpacityTarget {
@@ -111,6 +126,29 @@ const patchElement = (element: SVGElement, template: SVGElement) => {
     });
 };
 
+/** Clone an element for a cross-fade while keeping its ids and internal references unique. */
+const cloneForCrossFade = (element: SVGElement): SVGElement => {
+    const clone = element.cloneNode(true) as SVGElement;
+    const ids = new Map<string, string>();
+    if (clone.id) ids.set(clone.id, `fade-${clone.id}`);
+    clone.querySelectorAll('[id]').forEach(node => ids.set(node.id, `fade-${node.id}`));
+    const rewriteReferences = (target: Element) => {
+        for (const attribute of Array.from(target.attributes)) {
+            let value = attribute.value;
+            for (const [from, to] of ids) value = value.split(`#${from}`).join(`#${to}`);
+            if (value !== attribute.value) target.setAttribute(attribute.name, value);
+        }
+    };
+    clone.querySelectorAll('*').forEach(rewriteReferences);
+    rewriteReferences(clone);
+    if (clone.id) clone.id = ids.get(clone.id) ?? clone.id;
+    clone.querySelectorAll('[id]').forEach(node => {
+        const next = ids.get(node.id);
+        if (next) node.id = next;
+    });
+    return clone;
+};
+
 const cacheVariant = (source: SVGElement, markup?: string | SVGElement): CachedVariant => ({
     template: source.cloneNode(true) as SVGElement,
     source,
@@ -140,7 +178,7 @@ const sameNodeState = (a: VideoSceneNodeState | undefined, b: VideoSceneNodeStat
     a?.visible === b.visible && a.progress === b.progress && a.transform === b.transform;
 
 const sameEdgeState = (a: VideoSceneEdgeState | undefined, b: VideoSceneEdgeState) =>
-    a?.visible === b.visible && a.progress === b.progress && a.reverse === b.reverse;
+    a?.visible === b.visible && a.progress === b.progress && a.reverse === b.reverse && a.opacity === b.opacity;
 
 /**
  * Own a prepared SVG without rebuilding its graph or resources during playback.
@@ -160,6 +198,50 @@ export const createVideoFrameScene = (svg: SVGSVGElement, options: VideoFrameSce
     const requestedLimit = options.maxCachedVariants ?? 8;
     const maxCachedVariants = Number.isFinite(requestedLimit) ? Math.max(2, Math.floor(requestedLimit)) : 8;
     const measurePath = options.measurePath ?? ((path: SVGPathElement) => path.getTotalLength());
+    const appearanceTransitions = new Map<string, AppearanceTransition>();
+
+    const finishAppearanceTransition = (id: string) => {
+        const transition = appearanceTransitions.get(id);
+        if (!transition) return;
+        transition.overlay.remove();
+        appearanceTransitions.delete(id);
+    };
+    /** Keep the previous look on top of the new variant so both layers can fade past each other. */
+    const beginAppearanceTransition = (record: GroupRecord, start: number) => {
+        finishAppearanceTransition(record.id);
+        const parent = record.element.parentElement;
+        if (!parent) return;
+        const overlay = cloneForCrossFade(record.element);
+        overlay.setAttribute('pointer-events', 'none');
+        writeAttribute(overlay, 'opacity', '1');
+        parent.insertBefore(overlay, record.element);
+        appearanceTransitions.set(record.id, { overlay, owner: record.owner, start });
+    };
+    const updateAppearanceTransitions = (time: number, state: VideoFrameSceneState) => {
+        if (!appearanceTransitions.size) return;
+        for (const [id, transition] of appearanceTransitions) {
+            if (time < transition.start) {
+                // A backwards seek landed before this transition began; drop it so the
+                // pre-seek look cannot flash on top of the frame at the new time.
+                const staleRecord = groups.get(id);
+                if (staleRecord) writeAttribute(staleRecord.element, 'opacity', String(staleRecord.opacity));
+                finishAppearanceTransition(id);
+                continue;
+            }
+            const progress = Math.max(0, Math.min(1, (time - transition.start) / APPEARANCE_TRANSITION_SECONDS));
+            const visible = transition.owner.startsWith('line_')
+                ? state.visibleEdges.has(transition.owner as LineId)
+                : state.visibleNodes.has(transition.owner as NodeId);
+            writeAttribute(transition.overlay, 'display', visible ? null : 'none');
+            writeAttribute(transition.overlay, 'opacity', String(1 - progress));
+            const record = groups.get(id);
+            if (record) writeAttribute(record.element, 'opacity', String(progress));
+            if (progress >= 1) {
+                if (record) writeAttribute(record.element, 'opacity', String(record.opacity));
+                finishAppearanceTransition(id);
+            }
+        }
+    };
 
     const register = (id: string, owner: Id, element: SVGElement) => {
         const record: GroupRecord = {
@@ -238,11 +320,13 @@ export const createVideoFrameScene = (svg: SVGSVGElement, options: VideoFrameSce
 
     const applyEdge = (id: LineId, input: VideoSceneEdgeState) => {
         const progress = clamp01(input.progress);
+        const opacity = input.opacity === undefined ? undefined : clamp01(input.opacity);
         const state: VideoSceneEdgeState = {
             // Zero-length dashes still paint round caps, so hide every layer until drawing starts.
-            visible: input.visible && progress > 0,
+            visible: input.visible && (progress > 0 || opacity !== undefined),
             progress,
             reverse: !!input.reverse,
+            opacity,
         };
         const unchanged = !dirty.has(id) && sameEdgeState(edgeStates.get(id), state);
         // Only an animated edge checks its indexed paths for externally updated d attributes.
@@ -266,6 +350,21 @@ export const createVideoFrameScene = (svg: SVGSVGElement, options: VideoFrameSce
                     );
                 }
             });
+            if (opacity !== undefined) {
+                writeAttribute(record.element, 'opacity', String(record.opacity * opacity));
+                for (const target of record.opacityTargets) {
+                    writeAttribute(
+                        target.element,
+                        'opacity',
+                        String(target.isText ? opacity : target.opacity * opacity)
+                    );
+                }
+            } else if (edgeStates.get(id)?.opacity !== undefined) {
+                // Fade finished: restore the authored opacity from the baseline.
+                writeAttribute(record.element, 'opacity', record.opacity === 1 ? null : String(record.opacity));
+                for (const target of record.opacityTargets)
+                    writeAttribute(target.element, 'opacity', target.opacity === 1 ? null : String(target.opacity));
+            }
         }
         edgeStates.set(id, state);
         if (state.visible) visibleEdges.add(id);
@@ -286,7 +385,7 @@ export const createVideoFrameScene = (svg: SVGSVGElement, options: VideoFrameSce
     };
 
     /** Full group template. Matching nodes/paths retain their DOM identity as geometry changes. */
-    const replaceGroup = (id: string, variantKey: string, template?: SVGElement) => {
+    const replaceGroup = (id: string, variantKey: string, template?: SVGElement, transitionStart?: number) => {
         let record = groups.get(id);
         if (!record) {
             if (!template) throw new Error(`A template is required for new SVG group ${id}`);
@@ -310,6 +409,7 @@ export const createVideoFrameScene = (svg: SVGSVGElement, options: VideoFrameSce
         if (!variant) throw new Error(`SVG group variant ${variantKey} is not cached for ${id}`);
         touchVariant(record, variantKey);
         if (record.variantKey === variantKey && !changedTemplate) return record.element;
+        if (transitionStart !== undefined) beginAppearanceTransition(record, transitionStart);
         patchElement(record.element, variant.template);
         record.element.id = id;
         record.variantKey = variantKey;
@@ -357,8 +457,10 @@ export const createVideoFrameScene = (svg: SVGSVGElement, options: VideoFrameSce
                 visible: true,
                 progress: state.edgeProgress.get(id),
                 reverse: state.edgeDirections.get(id),
+                opacity: state.edgeOpacity?.get(id),
             });
         }
+        if (state.time !== undefined) updateAppearanceTransitions(state.time, state);
         if (state.viewBox !== undefined) {
             const value =
                 typeof state.viewBox === 'string'

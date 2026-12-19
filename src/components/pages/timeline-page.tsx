@@ -16,11 +16,12 @@ import {
     Tooltip,
     useColorModeValue,
     useDisclosure,
+    useToast,
 } from '@chakra-ui/react';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { MdCheck, MdPushPin } from 'react-icons/md';
-import { Id } from '../../constants/constants';
+import { Id, LineId } from '../../constants/constants';
 import {
     getTimelineSettings,
     isElementEntry,
@@ -38,6 +39,7 @@ import {
     replaceTimeline,
     setCursor,
     setSelected,
+    setSelectedTimelineId,
     setViewport,
     setAnnotationEditing,
     setFixedResourceEditing,
@@ -49,6 +51,9 @@ import {
     getTimelineCoverage,
     moveTimelineOverlayModule,
     setTimelineFixedResources,
+    updateElementEntryAppearance,
+    updateElementEntryPosition,
+    updateKeyframeAppearance,
     updateKeyframePosition,
 } from '../../util/timeline';
 import TimelinePreview from '../timeline/timeline-preview';
@@ -59,9 +64,11 @@ import { TimelinePlaybackTiming } from '../../util/timeline-playback';
 import { useTimelineAudioPlayback } from '../timeline/use-timeline-audio-playback';
 import { useSvgRenderContext } from '../svg-render-context';
 import { useTimelinePlaybackClock } from '../timeline/use-timeline-playback-clock';
+import { createVideoTimelinePlayback } from '../../util/video-export/video-export-timeline';
 import { createTimelinePreviewOptions } from '../timeline/timeline-preview-options';
 import TimelineOverlayPanel from '../timeline/timeline-overlay-panel';
 import TimelineFixedResourcesPreview from '../timeline/timeline-fixed-resources-preview';
+import TimelineDetailsEditor from '../timeline/timeline-details-editor';
 
 const TRACK_PANEL_BASE_HEIGHT = 324;
 const TRACK_PANEL_MIN_HEIGHT_RATIO = 0.3;
@@ -70,7 +77,9 @@ const MemoTimelineSvgWrapper = React.memo(TimelineSvgWrapper);
 
 export default function TimelinePage() {
     const { t } = useTranslation();
+    const toast = useToast();
     const dispatch = useTimelineDispatch();
+    const accountState = useTimelineSelector(state => state.account);
     const active = useTimelineSelector(state => state.project.active)!;
     const isSubscriber = useTimelineSelector(state => state.account.activeSubscriptions.RMP_CLOUD);
     const hasExportSubscription = useTimelineSelector(state => state.account.activeSubscriptions.RMP_EXPORT);
@@ -96,6 +105,9 @@ export default function TimelinePage() {
     const svgHandleRef = React.useRef<TimelineSvgHandle>(null);
     const selectedId = selected.size === 1 ? [...selected][0] : undefined;
     const [selectedEntryId, setSelectedEntryId] = React.useState<string | undefined>(undefined);
+    const [editingAppearance, setEditingAppearance] = React.useState<
+        { entryId: string; refId: Id; time: number } | undefined
+    >();
     const [showMissingHighlight, setShowMissingHighlight] = React.useState(false);
     const [timing, setTiming] = React.useState<TimelinePlaybackTiming>();
     const [playbackTime, setPlaybackTime] = React.useState(0);
@@ -115,6 +127,31 @@ export default function TimelinePage() {
         () => createTimelinePreviewOptions(settings),
         [settings.cameraZoom, settings.speedMultiplier, settings.autoChangeStationType]
     );
+    // The scheduler is synchronous, so the track/labels can use the real time
+    // axis immediately after an import instead of waiting for preview preparation.
+    const provisionalTiming = React.useMemo(() => {
+        if (timing) return undefined;
+        const playback = createVideoTimelinePlayback(
+            graph,
+            timeline,
+            new Map(
+                graph.edges().map(id => {
+                    const [source, target] = graph.extremities(id);
+                    const from = graph.getNodeAttributes(source);
+                    const to = graph.getNodeAttributes(target);
+                    return [id, Math.hypot(to.x - from.x, to.y - from.y)] as const;
+                })
+            ) as Map<LineId, number>,
+            new Map(),
+            {
+                fps: previewOptions.fps,
+                drawingSpeed: 100 * settings.speedMultiplier,
+                nodeSeconds: 0.4 / settings.speedMultiplier,
+            }
+        );
+        return { duration: playback.duration, cursorTimes: playback.cursorTimes };
+    }, [timing, graph, timeline, previewOptions, settings.speedMultiplier]);
+    const displayTiming = timing ?? provisionalTiming;
     const handleTimingChange = React.useCallback((next: TimelinePlaybackTiming | undefined) => {
         setTiming(next);
         setIsPlaying(false);
@@ -130,20 +167,22 @@ export default function TimelinePage() {
     });
     const handleSeek = React.useCallback(
         (time: number) => {
+            if (editingAppearance) return;
             setIsPlaying(false);
             if (!timing) return;
             const next = Math.max(0, Math.min(timing.duration, time));
             setPlaybackTime(next);
         },
-        [timing]
+        [editingAppearance, timing]
     );
     const handleTogglePlayback = React.useCallback(() => {
+        if (editingAppearance) return;
         if (!timing?.duration) return;
         if (!isPlaying && playbackTimeRef.current >= timing.duration) {
             setPlaybackTime(0);
         }
         setIsPlaying(value => !value);
-    }, [timing, isPlaying]);
+    }, [editingAppearance, timing, isPlaying]);
     const savedViewport = useTimelineSelector(state => state.runtime.viewport);
     const viewport = React.useMemo(
         () =>
@@ -233,11 +272,34 @@ export default function TimelinePage() {
         setResizedTrackHeight(clampTrackHeight(nextHeight));
     };
 
+    // Selection is independent of the insertion cursor: the entry is looked up by id.
     const editableKeyframe = React.useMemo((): TimelineKeyframeEntry | undefined => {
         if (!selectedEntryId) return undefined;
-        const entry = timeline.track[timelineCursor];
-        return entry?.id === selectedEntryId && isKeyframeEntry(entry) ? entry : undefined;
-    }, [selectedEntryId, timeline.track, timelineCursor]);
+        const entry = timeline.track.find(item => item.id === selectedEntryId);
+        if (!entry) return undefined;
+        if (isKeyframeEntry(entry) && graph.hasNode(entry.refId)) return entry;
+        // Enter blocks are drag-editable like keyframes: the element first appears here.
+        if (isElementEntry(entry) && entry.kind === 'node' && entry.phase === 'enter' && graph.hasNode(entry.refId)) {
+            return {
+                id: entry.id,
+                kind: 'keyframe',
+                refId: entry.refId,
+                x: entry.x ?? graph.getNodeAttribute(entry.refId, 'x'),
+                y: entry.y ?? graph.getNodeAttribute(entry.refId, 'y'),
+            };
+        }
+        return undefined;
+    }, [selectedEntryId, timeline.track, graph]);
+    // Edge keyframes are appearance-only, so they get a hint but no preview drag.
+    const editableEdgeKeyframe = React.useMemo((): TimelineKeyframeEntry | undefined => {
+        if (!selectedEntryId) return undefined;
+        const entry = timeline.track.find(item => item.id === selectedEntryId);
+        return entry && isKeyframeEntry(entry) && graph.hasEdge(entry.refId) ? entry : undefined;
+    }, [selectedEntryId, timeline.track, graph]);
+
+    // While the appearance panel is open the preview is pinned to the keyframe's own
+    // frame, so every property edit is visible immediately at the state it produces.
+    const previewTime = editingAppearance ? editingAppearance.time : playbackTime;
 
     const handleTimelineChange = React.useCallback(
         (nextDocument: typeof timeline) => {
@@ -246,30 +308,95 @@ export default function TimelinePage() {
         [dispatch]
     );
 
+    const timelineRef = React.useRef(timeline);
+    timelineRef.current = timeline;
+    const pendingAppearanceRef = React.useRef<
+        | {
+              entryId: string;
+              appearance: Parameters<typeof updateKeyframeAppearance>[2];
+          }
+        | undefined
+    >(undefined);
+    const appearanceTimerRef = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+    const flushAppearance = React.useCallback(() => {
+        if (appearanceTimerRef.current !== undefined) {
+            clearTimeout(appearanceTimerRef.current);
+            appearanceTimerRef.current = undefined;
+        }
+        const pending = pendingAppearanceRef.current;
+        if (!pending) return;
+        pendingAppearanceRef.current = undefined;
+        const entry = timelineRef.current.track.find(item => item.id === pending.entryId);
+        const update = entry && isElementEntry(entry) ? updateElementEntryAppearance : updateKeyframeAppearance;
+        handleTimelineChange(update(timelineRef.current, pending.entryId, pending.appearance));
+    }, [handleTimelineChange]);
+    const handleAppearanceChange = React.useCallback(
+        (appearance: Parameters<typeof updateKeyframeAppearance>[2]) => {
+            if (!editingAppearance) return;
+            pendingAppearanceRef.current = { entryId: editingAppearance.entryId, appearance };
+            if (appearanceTimerRef.current !== undefined) clearTimeout(appearanceTimerRef.current);
+            appearanceTimerRef.current = setTimeout(() => {
+                appearanceTimerRef.current = undefined;
+                flushAppearance();
+            }, 150);
+        },
+        [editingAppearance, flushAppearance]
+    );
+    React.useEffect(
+        () => () => {
+            flushAppearance();
+        },
+        [editingAppearance?.entryId, flushAppearance]
+    );
+
     const handleCursorChange = React.useCallback(
         (nextCursor: number) => {
             setIsPlaying(false);
             pendingCursorRef.current = nextCursor;
             if (timing) setPlaybackTime(timing.cursorTimes[nextCursor] ?? timing.duration);
             setSelectedEntryId(undefined);
+            setEditingAppearance(undefined);
             dispatch(setCursor(nextCursor));
         },
         [dispatch, timing]
     );
 
+    // Selecting an entry previews its moment without moving the insertion cursor.
+    const pinPreviewTime = React.useCallback(
+        (index: number) => {
+            const entryTime = timing?.cursorTimes[index];
+            const pinnedTime =
+                typeof entryTime === 'number'
+                    ? Math.max(0, Math.min(timing!.duration, entryTime))
+                    : playbackTimeRef.current;
+            setPlaybackTime(pinnedTime);
+            return pinnedTime;
+        },
+        [timing]
+    );
+
     const handleSelectEntry = React.useCallback(
         (entry: TimelineEntry) => {
             const index = timeline.track.findIndex(trackEntry => trackEntry.id === entry.id);
-            if (index >= 0) handleCursorChange(index);
+            setIsPlaying(false);
+            if (index >= 0) pinPreviewTime(index);
             if (editingLocked) return;
 
+            // Selecting only reveals the element for dragging; the inline appearance editor
+            // opens by clicking the same element in the right preview.
+            setEditingAppearance(undefined);
             setSelectedEntryId(entry.id);
+            dispatch(setSelectedTimelineId(entry.id));
             if (isElementEntry(entry)) {
+                dispatch(setSelected(new Set<Id>([entry.refId])));
+                svgHandleRef.current?.focusElement(entry.refId);
+            } else if (isKeyframeEntry(entry) && (graph.hasNode(entry.refId) || graph.hasEdge(entry.refId))) {
+                // Reveal the keyframed element so the user can drag it on the canvas.
                 dispatch(setSelected(new Set<Id>([entry.refId])));
                 svgHandleRef.current?.focusElement(entry.refId);
             }
         },
-        [dispatch, handleCursorChange, timeline.track, editingLocked]
+        [dispatch, timeline.track, editingLocked, graph, pinPreviewTime]
     );
 
     const handleCanvasSelect = React.useCallback(
@@ -285,23 +412,76 @@ export default function TimelinePage() {
                 }
                 return;
             }
+            // The floating details editor was replaced by inline style controls opened from the
+            // right preview. A left-canvas click now only selects the element for dragging.
+            setEditingAppearance(undefined);
             if (id) {
                 const index = timeline.track.findIndex(entry => isElementEntry(entry) && entry.refId === id);
-                if (index >= 0) handleCursorChange(index);
+                if (index >= 0) {
+                    setIsPlaying(false);
+                    pinPreviewTime(index);
+                }
             }
             setSelectedEntryId(undefined);
+            dispatch(setSelectedTimelineId(undefined));
             if (id) dispatch(setSelected(new Set<Id>([id])));
             else dispatch(setSelected(new Set()));
         },
-        [dispatch, handleCursorChange, timeline.track, fixedResourceEditing]
+        [dispatch, timeline.track, fixedResourceEditing, pinPreviewTime]
+    );
+
+    // Clicking a rendered element in the right preview opens the inline appearance editor,
+    // but only when a keyframe (or enter block) for that element is selected — i.e. after a
+    // keyframe has been created. This mirrors the "click in preview to edit" annotation flow.
+    const handlePreviewSelect = React.useCallback(
+        (id: Id) => {
+            if (editingLocked || fixedResourceEditing) return;
+            const entry = selectedEntryId ? timeline.track.find(item => item.id === selectedEntryId) : undefined;
+            if (
+                !entry ||
+                !(isKeyframeEntry(entry) || (isElementEntry(entry) && entry.phase === 'enter')) ||
+                entry.refId !== id
+            )
+                return;
+            const index = timeline.track.indexOf(entry);
+            setIsPlaying(false);
+            const pinnedTime = pinPreviewTime(index);
+            setSelectedEntryId(entry.id);
+            setEditingAppearance({ entryId: entry.id, refId: id, time: pinnedTime });
+        },
+        [editingLocked, fixedResourceEditing, timeline.track, selectedEntryId, pinPreviewTime]
     );
 
     const handleKeyframeMove = React.useCallback(
         (entryId: string, x: number, y: number) => {
             if (editingLocked) return;
-            handleTimelineChange(updateKeyframePosition(timeline, entryId, x, y));
+            const entry = timeline.track.find(item => item.id === entryId);
+            handleTimelineChange(
+                entry && isElementEntry(entry)
+                    ? updateElementEntryPosition(timeline, entryId, x, y)
+                    : updateKeyframePosition(timeline, entryId, x, y)
+            );
         },
         [handleTimelineChange, timeline, editingLocked]
+    );
+
+    // Dragging the keyframed element in the editor canvas moves the keyframe by the dragged delta;
+    // a plain click (no movement) still opens the appearance editor.
+    const handleCanvasDragEnd = React.useCallback(
+        (id: Id, dx: number, dy: number) => {
+            if (editingLocked || !editableKeyframe || editableKeyframe.refId !== id) return;
+            handleKeyframeMove(editableKeyframe.id, editableKeyframe.x + dx, editableKeyframe.y + dy);
+        },
+        [editableKeyframe, handleKeyframeMove, editingLocked]
+    );
+    // The editor canvas shows the keyframed element at its captured position, so the drag result
+    // stays visible after commit and matches the preview.
+    const keyframePositionOverride = React.useMemo(
+        () =>
+            editingLocked || !editableKeyframe
+                ? undefined
+                : { id: editableKeyframe.refId, x: editableKeyframe.x, y: editableKeyframe.y },
+        [editableKeyframe, editingLocked]
     );
 
     const handleOverlayModulesChange = (modules: TimelineOverlayModule[]) =>
@@ -310,6 +490,7 @@ export default function TimelinePage() {
         setPreviewOverlayModules(undefined);
         setIsPlaying(false);
         setSelectedEntryId(undefined);
+        setEditingAppearance(undefined);
         setSelectedOverlayModuleId(undefined);
         setAddOverlayRegion(undefined);
         dispatch(setSelected(new Set()));
@@ -324,6 +505,7 @@ export default function TimelinePage() {
     const startFixedResourceEditing = () => {
         setIsPlaying(false);
         setSelectedEntryId(undefined);
+        setEditingAppearance(undefined);
         setShowMissingHighlight(false);
         setFixedResourceSelection(new Set(timeline.fixedResources ?? []));
         dispatch(setSelected(new Set()));
@@ -337,6 +519,26 @@ export default function TimelinePage() {
         setPlaybackTime(0);
         fixedResourceNotice.onOpen();
     };
+    const handleAddAllMissingToFixedResources = React.useCallback(() => {
+        if (editingLocked || coverage.isComplete) return;
+        const next = setTimelineFixedResources(timeline, [...(timeline.fixedResources ?? []), ...coverage.missingIds]);
+        handleTimelineChange(next);
+        setSelectedEntryId(undefined);
+        dispatch(setSelected(new Set()));
+        setIsPlaying(false);
+    }, [coverage, dispatch, editingLocked, handleTimelineChange, timeline]);
+
+    const selectedTimelineId = useTimelineSelector(state => state.runtime.selectedTimelineId);
+    React.useEffect(() => {
+        if (
+            selectedTimelineId &&
+            !timeline.track.some(entry => entry.id === selectedTimelineId) &&
+            !timeline.audioTrack?.some(entry => entry.id === selectedTimelineId) &&
+            !timeline.labelTrack?.some(entry => entry.id === selectedTimelineId)
+        ) {
+            dispatch(setSelectedTimelineId(undefined));
+        }
+    }, [selectedTimelineId, timeline.track, timeline.audioTrack, timeline.labelTrack, dispatch]);
 
     React.useEffect(() => {
         if (selectedId && !graph.hasNode(selectedId) && !graph.hasEdge(selectedId)) {
@@ -345,7 +547,10 @@ export default function TimelinePage() {
         if (selectedEntryId && !timeline.track.some(entry => entry.id === selectedEntryId)) {
             setSelectedEntryId(undefined);
         }
-    }, [graph, selectedId, selectedEntryId, timeline.track, dispatch]);
+        if (editingAppearance && !timeline.track.some(entry => entry.id === editingAppearance.entryId)) {
+            setEditingAppearance(undefined);
+        }
+    }, [graph, selectedId, selectedEntryId, editingAppearance, timeline.track, dispatch]);
 
     React.useEffect(
         () => () => {
@@ -369,8 +574,43 @@ export default function TimelinePage() {
         pointerEvents: 'none' as const,
     };
 
+    const appearanceEditorEntry = editingAppearance
+        ? timeline.track.find(entry => entry.id === editingAppearance.entryId)
+        : undefined;
+    const appearanceEditor =
+        editingAppearance &&
+        appearanceEditorEntry &&
+        (isKeyframeEntry(appearanceEditorEntry) ||
+            (isElementEntry(appearanceEditorEntry) && appearanceEditorEntry.phase === 'enter')) &&
+        (graph.hasNode(editingAppearance.refId) || graph.hasEdge(editingAppearance.refId)) ? (
+            <TimelineDetailsEditor
+                key={`${editingAppearance.entryId}:${editingAppearance.refId}`}
+                graph={graph}
+                refId={editingAppearance.refId}
+                appearance={appearanceEditorEntry.appearance}
+                position={editableKeyframe ? { x: editableKeyframe.x, y: editableKeyframe.y } : undefined}
+                accountState={accountState}
+                mapEnabled={mapEnabled}
+                onChange={handleAppearanceChange}
+                onPositionChange={(x, y) => {
+                    if (editingAppearance) handleKeyframeMove(editingAppearance.entryId, x, y);
+                }}
+                onClose={() => {
+                    flushAppearance();
+                    setEditingAppearance(undefined);
+                }}
+                onStructuralChangeIgnored={() =>
+                    toast({
+                        title: t('header.timelinePage.appearanceEditor.structuralChangeIgnored'),
+                        status: 'warning',
+                        isClosable: true,
+                    })
+                }
+            />
+        ) : undefined;
+
     return (
-        <Flex ref={pageRef} direction="column" height="100%" overflow="hidden">
+        <Flex ref={pageRef} direction="column" height="100%" overflow="hidden" sx={{ position: 'relative' }}>
             <Flex flex="1" minH="0">
                 <Flex flex="1" minW="0" minH="0" position="relative" direction="column">
                     <Badge {...paneLabelProps}>{t('header.timelinePage.editorPane')}</Badge>
@@ -456,6 +696,9 @@ export default function TimelinePage() {
                             selectedIds={fixedResourceEditing ? fixedResourceSelection : undefined}
                             highlightedIds={highlightedIds}
                             onSelect={handleCanvasSelect}
+                            draggableId={editingLocked ? undefined : editableKeyframe?.refId}
+                            onDragEnd={handleCanvasDragEnd}
+                            positionOverride={keyframePositionOverride}
                             viewport={viewport}
                             onViewportChange={handleViewportChange}
                             graph={graph}
@@ -481,6 +724,7 @@ export default function TimelinePage() {
                             onDone={finishOverlayEditing}
                         />
                     )}
+                    {appearanceEditor}
                 </Flex>
                 <Divider orientation="vertical" borderColor={borderColor} />
                 <Box flex="1" minW="0" position="relative">
@@ -502,7 +746,7 @@ export default function TimelinePage() {
                     ) : (
                         <TimelinePreview
                             document={timeline}
-                            time={playbackTime}
+                            time={previewTime}
                             options={previewOptions}
                             languages={languages}
                             svgViewBoxMin={svgViewBoxMin}
@@ -511,6 +755,7 @@ export default function TimelinePage() {
                             getImage={getImage}
                             editableKeyframe={editingLocked ? undefined : editableKeyframe}
                             onKeyframeMove={handleKeyframeMove}
+                            onSelectElement={handlePreviewSelect}
                             graph={graph}
                             mapEnabled={mapEnabled}
                             mapStyle={mapStyle}
@@ -564,6 +809,23 @@ export default function TimelinePage() {
                             {t('header.timelinePage.keyframeHint')}
                         </Badge>
                     )}
+                    {editableEdgeKeyframe && !editingLocked && (
+                        <Badge
+                            position="absolute"
+                            bottom={2}
+                            left="50%"
+                            transform="translateX(-50%)"
+                            zIndex={1}
+                            colorScheme="purple"
+                            variant="solid"
+                            pointerEvents="none"
+                            textTransform="none"
+                            px={2}
+                            py={1}
+                        >
+                            {t('header.timelinePage.keyframeHintEdge')}
+                        </Badge>
+                    )}
                 </Box>
             </Flex>
             <Flex direction="column" height={`${trackPanelHeight}px`} flexShrink={0} minH="30vh">
@@ -607,17 +869,20 @@ export default function TimelinePage() {
                         isCoverageComplete={coverage.isComplete}
                         isMissingHighlightShown={showMissingHighlight}
                         onToggleMissingHighlight={() => setShowMissingHighlight(value => !value)}
+                        onAddAllMissingToFixedResources={handleAddAllMissingToFixedResources}
                         onSelectEntry={handleSelectEntry}
+                        onSelectAudioEntry={id => dispatch(setSelectedTimelineId(id))}
                         onCursorChange={handleCursorChange}
                         onDocumentChange={handleTimelineChange}
-                        timing={timing}
-                        playbackTime={playbackTime}
+                        timing={displayTiming}
+                        playbackTime={previewTime}
                         isPlaying={isPlaying}
                         onSeek={handleSeek}
                         onTogglePlayback={handleTogglePlayback}
                         graph={graph}
                         insertionIndex={timelineCursor}
                         readOnly={editingLocked}
+                        previewLocked={!!editingAppearance}
                         onEditOverlayModules={startOverlayEditing}
                         onEditFixedResources={startFixedResourceEditing}
                     />
