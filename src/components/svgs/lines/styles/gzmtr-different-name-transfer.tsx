@@ -21,6 +21,7 @@ import {
     GZMTR_2024_SCALE,
     transferJunction,
     transferRibbon,
+    transferVisiblePath,
 } from './gzmtr-transfer-geometry';
 
 type Props = LineStyleComponentProps<LineStyleAttributes>;
@@ -30,7 +31,9 @@ function absentStationRules(id: string) {
     const value = id.replace(/[^\w-]/gu, c => `\\${c.codePointAt(0)!.toString(16)} `);
     const svg = `svg:not(:has(g[id="${value}"]))`;
     return `${svg} [data-transfer-clip="${value}"] { clip-path: none }
-            ${svg} [data-transfer-mouth="${value}"] { display: none }`;
+            ${svg} [data-transfer-mouth="${value}"] { display: none }
+            ${svg} [data-transfer-full~="${value}"] { display: inline }
+            ${svg} [data-transfer-baked~="${value}"] { display: none }`;
 }
 
 /** Locate the badges and out-of-station interchange marker relative to the station anchor for the contour calculation. */
@@ -143,23 +146,30 @@ function useTransfer(id: LineId, input: Path, preview: boolean) {
     return transferView(graph, id, drag?.input === input ? drag.path : input, context.graphRefresh);
 }
 
-/** End both strokes flush with the path and clip the band and its hit target where a station junction takes over. */
+/** Draw the band as an explicit visible span so export does not depend on cross-browser clip-path evaluation. */
 function TransferBand({ id, path: input, newLine, handlePointerDown }: Props) {
-    const scope = React.useId();
+    const scope = React.useId().replace(/[^a-zA-Z0-9_-]/g, '_');
     const { path, junctions } = useTransfer(id, input, newLine);
     const band = transferRibbon(path);
     if (!band) return null;
     const clipped = junctions.length > 0;
-    let body = (
-        <g fill="none" strokeLinecap="butt" strokeLinejoin="round" mask={clipped ? `url(#${scope})` : undefined}>
+    const ids = junctions.map(end => end.id).join(' ');
+    // Bake the centreline span that survives every junction clip. WebKit used to
+    // evaluate the long composite clip-path differently and leave a grey stub.
+    const keep = band.points.map((_, i) => junctions.every(end => !end.visible.length || end.visible[i]));
+    const visible = transferVisiblePath(band.points, keep);
+    // Keep the original clipped band as a fallback for timeline exports that omit a
+    // station, where the full band must be restored instead of the baked span.
+    let full = (
+        <g fill="none" strokeLinecap="butt" strokeLinejoin="round" data-transfer-full={ids || undefined}>
             <path d={path.d} stroke="#aaa" strokeWidth={BAND_WIDTH} />
             <path d={path.d} stroke="white" strokeWidth={CHANNEL_WIDTH} />
         </g>
     );
     for (const end of junctions)
-        body = (
+        full = (
             <g data-transfer-clip={end.id} clipPath={`url(#${scope}-${end.id})`}>
-                {body}
+                {full}
             </g>
         );
     return (
@@ -168,26 +178,19 @@ function TransferBand({ id, path: input, newLine, handlePointerDown }: Props) {
             pointerEvents={newLine ? 'none' : undefined}
             cursor="pointer"
         >
-            {body}
+            {clipped && full}
+            <g fill="none" strokeLinecap="butt" strokeLinejoin="round" data-transfer-baked={ids || undefined}>
+                <path d={visible} stroke="#aaa" strokeWidth={BAND_WIDTH} />
+                <path d={visible} stroke="white" strokeWidth={CHANNEL_WIDTH} />
+            </g>
             {clipped && (
                 <defs>
-                    <style>{junctions.map(end => absentStationRules(end.id)).join('\n')}</style>
+                    <style>{`[data-transfer-full] { display: none }\n${junctions.map(end => absentStationRules(end.id)).join('\n')}`}</style>
                     {junctions.map(end => (
                         <clipPath id={`${scope}-${end.id}`} key={end.id}>
                             <path d={end.clip} clipRule="evenodd" />
                         </clipPath>
                     ))}
-                    {/* Composite the strokes before antialiasing their common cut at each mouth. */}
-                    <mask
-                        id={scope}
-                        maskUnits="userSpaceOnUse"
-                        x={band.bounds.left - 1}
-                        y={band.bounds.top - 1}
-                        width={band.bounds.right - band.bounds.left + 2}
-                        height={band.bounds.bottom - band.bounds.top + 2}
-                    >
-                        <path d={band.frame} fill="white" />
-                    </mask>
                 </defs>
             )}
         </g>
