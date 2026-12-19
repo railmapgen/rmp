@@ -1,83 +1,33 @@
 import { createHash, blobToBase64 } from '../util/binary';
 import { MAP_BUNDLE_SIDES, MAP_COMMON_ZOOM, MAP_TILE_SIZE } from './map-config';
-import { MAP_LABEL_KINDS, normalizeLocalMapReference } from './map-style';
+import { normalizeLocalMapReference } from './map-style';
 import { MAP_ROUTING, MapRouting } from './map-routing';
 import { hasAvailableTile, parseAvailability, parseBundle } from './tile-format';
 export { normalizeLocalMapReference } from './map-style';
 
-// Semantic SVG profile shared with RMW; keep imported markup inert before mounting it.
-const AREA_KINDS = [
-    'landuse-residential',
-    'landuse-commercial',
-    'landuse-industrial',
-    'landuse-education',
-    'landuse-healthcare',
-    'area-farmland',
-    'area-forest',
-    'area-grass',
-    'area-park',
-    'area-cemetery',
-    'area-water',
-];
-const LINE_KINDS = ['road-path', 'road-local', 'road-collector', 'road-arterial', 'rail-metro', 'rail-national'];
-const LABEL_KINDS = MAP_LABEL_KINDS;
+// Semantic SVG v2 profile shared with RMW; keep imported markup inert before mounting it.
 type Tile = { x: number; y: number };
 
 const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
 const allowedElements = new Set(['g', 'path', 'text', 'tspan']);
-const classes = new Set<string>([
-    ...AREA_KINDS,
-    ...LINE_KINDS,
-    'building',
-    'road-area',
-    'road',
-    'rail',
-    'casing',
-    'detail',
-    'labels',
-    ...LABEL_KINDS.map(kind => `label-${kind}`),
-]);
-const number = '[+-]?(?:(?:\\d+\\.?\\d*)|(?:\\.\\d+))(?:[eE][+-]?\\d+)?';
-const numberList = new RegExp(`^\\s*${number}(?:[\\s,]+${number})*\\s*$`);
-const pathData = /^[MmLlHhVvCcSsQqTtAaZz0-9eE+.,\s-]*$/;
+const semanticClassToken = /^[a-z][a-z0-9-]*$/;
+const numberPattern = '[+-]?(?:(?:\\d+\\.?\\d*)|(?:\\.\\d+))(?:[eE][+-]?\\d+)?';
+const numberToken = new RegExp(numberPattern, 'g');
+const numberList = new RegExp(`^\\s*${numberPattern}(?:[\\s,]+${numberPattern})*\\s*$`);
+const pathData = /^\s*[Mm][MmLlHhVvCcSsQqTtAaZz0-9eE+.,\s-]*$/;
 const transforms = new RegExp(
-    `(?:matrix|translate|scale|rotate|skewX|skewY)\\(\\s*${number}(?:[\\s,]+${number})*\\s*\\)`,
+    `(?:matrix|translate|scale|rotate|skewX|skewY)\\(\\s*${numberPattern}(?:[\\s,]+${numberPattern})*\\s*\\)`,
     'g'
 );
-const pathToken = new RegExp(`[MmLlHhVvCcSsQqTtAaZz]|${number}`, 'g');
-const pathArity: Record<string, number> = { M: 2, L: 2, H: 1, V: 1, C: 6, S: 4, Q: 4, T: 2, A: 7, Z: 0 };
+
+const allNumbersFinite = (value: string) =>
+    (value.match(numberToken) ?? []).every(token => Number.isFinite(Number(token)));
+
 function validatePathData(value: string) {
-    if (!value.trim() || !pathData.test(value) || value.replace(pathToken, '').replace(/[\s,]+/g, ''))
-        throw new Error('Invalid SVG path data');
-    const tokens = value.match(pathToken) ?? [];
-    if (!tokens.length || !/^[Mm]$/.test(tokens[0] ?? '')) throw new Error('SVG paths must start with moveto');
-    let cursor = 0;
-    while (cursor < tokens.length) {
-        const command = tokens[cursor++];
-        if (!/^[MmLlHhVvCcSsQqTtAaZz]$/.test(command)) throw new Error('Invalid SVG path command');
-        const numbers: number[] = [];
-        while (cursor < tokens.length && !/^[MmLlHhVvCcSsQqTtAaZz]$/.test(tokens[cursor]))
-            numbers.push(Number(tokens[cursor++]));
-        const arity = pathArity[command.toUpperCase()];
-        if (
-            numbers.some(value => !Number.isFinite(value)) ||
-            (arity ? numbers.length < arity || numbers.length % arity !== 0 : numbers.length > 0)
-        )
-            throw new Error('Invalid SVG path arguments');
-        if (command.toUpperCase() === 'A')
-            for (let i = 0; i < numbers.length; i += 7) {
-                if (
-                    numbers[i] < 0 ||
-                    numbers[i + 1] < 0 ||
-                    ![0, 1].includes(numbers[i + 3]) ||
-                    ![0, 1].includes(numbers[i + 4])
-                )
-                    throw new Error('Invalid SVG arc arguments');
-            }
-    }
+    if (!pathData.test(value) || !allNumbersFinite(value)) throw new Error('Invalid SVG path data');
 }
 
-/** Strict profile validation before any imported SVG reaches a live document. */
+/** Strict rmp-svg-tile-v2 profile validation before any imported SVG reaches a live document. */
 export function validateSvg(svg: string, tile: Tile): void {
     if (!svg || svg.charCodeAt(0) === 0xfeff || /<!DOCTYPE|<!ENTITY|<\?/i.test(svg))
         throw new Error('SVG declarations are prohibited');
@@ -103,14 +53,9 @@ export function validateSvg(svg: string, tile: Tile): void {
                 value = attr.value;
             if (isRoot && ['xmlns', 'viewBox', 'data-z', 'data-x', 'data-y'].includes(name)) continue;
             if (name === 'class') {
-                if (
-                    !value.trim() ||
-                    value
-                        .trim()
-                        .split(/\s+/)
-                        .some(token => !classes.has(token))
-                )
-                    throw new Error('Unknown SVG semantic class');
+                const tokens = value.trim().split(/\s+/);
+                if (!value.trim() || tokens.some(token => !semanticClassToken.test(token)))
+                    throw new Error('Invalid SVG semantic class');
             } else if (name === 'd' && element.tagName === 'path') {
                 validatePathData(value);
             } else if (
@@ -118,24 +63,11 @@ export function validateSvg(svg: string, tile: Tile): void {
                 (element.tagName === 'text' || element.tagName === 'tspan')
             ) {
                 const positioned = name === 'dx' || name === 'dy' ? value.replace(/em(?=\s|,|$)/g, '') : value;
-                if (
-                    !numberList.test(positioned) ||
-                    positioned
-                        .trim()
-                        .split(/[\s,]+/)
-                        .some(v => !Number.isFinite(Number(v)))
-                )
+                if (!numberList.test(positioned) || !allNumbersFinite(positioned))
                     throw new Error('Invalid SVG text positioning');
             } else if (name === 'transform') {
                 const remaining = value.replace(transforms, '').replace(/[\s,]+/g, '');
-                if (
-                    !value.trim() ||
-                    remaining ||
-                    (value.match(/[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?/g) ?? []).some(
-                        v => !Number.isFinite(Number(v))
-                    )
-                )
-                    throw new Error('Invalid SVG transform');
+                if (!value.trim() || remaining || !allNumbersFinite(value)) throw new Error('Invalid SVG transform');
             } else if (
                 name === 'xml:space' &&
                 (element.tagName === 'text' || element.tagName === 'tspan') &&
@@ -346,8 +278,8 @@ export async function readLocalMapPackage(
         );
         assert(
             metadata.coordinateProfile === 'rmp-webmercator-z13-v1' &&
-                metadata.svgProfile === 'rmp-svg-tile-v1' &&
-                metadata.styleProfile === 'rmp-semantic-z13-v1',
+                metadata.svgProfile === 'rmp-svg-tile-v2' &&
+                metadata.styleProfile === 'rmp-semantic-z13-v2',
             'Unsupported map profiles'
         );
         assert(typeof metadata.mapId === 'string' && UUID.test(metadata.mapId), 'Invalid package map UUID');
@@ -504,42 +436,6 @@ export async function readLocalMapPackage(
             thumbnail = resources.get(metadata.thumbnail as string);
             assert(thumbnail && ['image/webp', 'image/png'].includes(thumbnail.type), 'Unsupported map thumbnail');
             validateMapThumbnail(thumbnailBytes, thumbnail.type);
-        }
-        // Editor source is not executed or persisted as a render resource. Legacy bundles may include it.
-        if (metadata.editor !== undefined) {
-            const editor = object(metadata.editor);
-            assert(
-                editor.app === 'rmw' && editor.formatVersion === 1 && editor.project === 'project/rmw.json',
-                'Unsupported editor extension'
-            );
-            const source = await json('project/rmw.json');
-            assert(
-                source.format === 'rmw-project' &&
-                    source.formatVersion === 1 &&
-                    source.mapId === metadata.mapId &&
-                    source.revision === metadata.revision &&
-                    source.name === metadata.name,
-                'Editable source and package metadata disagree'
-            );
-            assert(
-                source.description === (metadata.description ?? '') && source.author === (metadata.author ?? ''),
-                'Editable source and package author metadata disagree'
-            );
-            assert(
-                Array.isArray(source.tiles) && source.tiles.length === covered.size,
-                'Editable source and published coverage disagree'
-            );
-            const sourceTiles = new Set<string>();
-            for (const value of source.tiles) {
-                const tile = object(value);
-                assert(
-                    Number.isInteger(tile.x) && Number.isInteger(tile.y) && covered.has(`13/${tile.x}/${tile.y}`),
-                    'Editable source and published coverage disagree'
-                );
-                sourceTiles.add(`13/${tile.x}/${tile.y}`);
-            }
-            assert(sourceTiles.size === covered.size, 'Duplicate editable source tile');
-            resources.delete('project/rmw.json');
         }
         const sha256 = await createHash(await archive.arrayBuffer());
         const record: LocalMapRecord = {

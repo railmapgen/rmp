@@ -2,7 +2,7 @@ import { Blob as NodeBlob } from 'node:buffer';
 import { webcrypto } from 'node:crypto';
 import { TextReader, Uint8ArrayReader, Uint8ArrayWriter, ZipWriter } from '@zip.js/zip.js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { localMapStore, readLocalMapPackage, resolveMapSource } from './local-map';
+import { localMapStore, readLocalMapPackage, resolveMapSource, validateSvg } from './local-map';
 import { MAP_COMMON_ZOOM, MAP_TILE_SIZE, MAP_ZOOMED_SWITCH_THRESHOLD, worldPixelToGraph } from './map-config';
 import { MapTileController, renderMapLayerForExport } from './map-tile-controller';
 import type { BundleFormat } from './tile-format';
@@ -58,8 +58,8 @@ const makeMapPackage = async (bundleFormat: BundleFormat, side: number, encodedF
         revision: 1,
         name: 'Local publication',
         coordinateProfile: 'rmp-webmercator-z13-v1',
-        svgProfile: 'rmp-svg-tile-v1',
-        styleProfile: 'rmp-semantic-z13-v1',
+        svgProfile: 'rmp-svg-tile-v2',
+        styleProfile: 'rmp-semantic-z13-v2',
         manifest: 'manifest.json',
         bounds: [121.46484375, 31.203404950917392, 121.5087890625, 31.240985378021307],
         defaultView: { center: [121.48681640625, 31.22219703210318], zoom: 14 },
@@ -143,5 +143,17 @@ describe('RMW map packages', () => {
     ] as const)('rejects a %s manifest containing a %s bundle', async (bundleFormat, encodedFormat) => {
         const archive = await makeMapPackage(bundleFormat, 8, encodedFormat);
         await expect(readLocalMapPackage(archive)).rejects.toThrow(/bundle format/i);
+    });
+
+    it('validates v2 semantic classes while still rejecting unsafe SVG payloads', () => {
+        const wrap = (body: string) =>
+            `<svg xmlns="${SVG_NAMESPACE}" viewBox="0 0 256 256" data-z="${zoom}" data-x="${tile.x}" data-y="${tile.y}">${body}</svg>`;
+        expect(() =>
+            validateSvg(wrap('<path class="road road-motorway casing" d="M0 0 L10 10"/>'), tile)
+        ).not.toThrow();
+        expect(() => validateSvg(wrap('<script>alert(1)</script>'), tile)).toThrow();
+        expect(() => validateSvg(wrap('<path class="road" d="M0 0" style="stroke:red"/>'), tile)).toThrow();
+        expect(() => validateSvg(wrap('<path class="BadClass" d="M0 0"/>'), tile)).toThrow();
+        expect(() => validateSvg(wrap('<path class="area-water" d="M1e999 0"/>'), tile)).toThrow();
     });
 });
