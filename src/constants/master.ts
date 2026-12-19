@@ -1,14 +1,36 @@
 import { MonoColour } from '@railmapgen/rmg-palette-resources';
 
+export type MasterConditionOperand =
+    | MasterAttrBinding
+    | { source: 'literal'; value: string | number | boolean | object | unknown[] }
+    | { source: 'variable'; componentId: string; path?: string };
+
 export type MasterCondition =
     | boolean
     | string
     | MasterAttrBinding
     | { expression: string }
     | {
-          left: MasterAttrBinding;
-          operator: '===' | '==' | '!==' | '!=' | '>' | '>=' | '<' | '<=';
-          right: MasterAttrBinding;
+          left: MasterConditionOperand;
+          operator:
+              | '==='
+              | '=='
+              | '!=='
+              | '!='
+              | '>'
+              | '>='
+              | '<'
+              | '<='
+              | 'eq'
+              | 'ne'
+              | 'gt'
+              | 'gte'
+              | 'lt'
+              | 'lte'
+              | 'contains'
+              | 'empty'
+              | 'notEmpty';
+          right?: MasterConditionOperand;
       }
     | { operator: 'and' | 'or'; conditions: MasterCondition[] }
     | { operator: 'not'; condition: MasterCondition };
@@ -26,6 +48,7 @@ export interface MasterSvgsElem {
     attrs?: Record<string, string>;
     attrBindings?: Record<string, MasterAttrBinding>;
     children?: MasterSvgsElem[];
+    compositePresetId?: string;
 }
 
 export interface MasterComponent {

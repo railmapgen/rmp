@@ -397,6 +397,118 @@ describe('MasterNode rendering', () => {
         expect(rect?.getAttribute('stroke')).toBe(secondTheme[2]);
         expect(rect?.getAttribute('color')).toBe(secondTheme[3]);
     });
+
+    it('renders v4 station-name composite with multiline TextCh (grow up) and TextEn (grow down) via MultilineText', () => {
+        const yCond = (top: number, bottom: number, middle: number) => ({
+            kind: 'conditional' as const,
+            if: {
+                left: { source: 'variable' as const, componentId: 'component_nameOffsetY' },
+                operator: 'eq' as const,
+                right: { source: 'literal' as const, value: 'top' },
+            },
+            then: { kind: 'literal' as const, value: top },
+            else: {
+                kind: 'conditional' as const,
+                if: {
+                    left: { source: 'variable' as const, componentId: 'component_nameOffsetY' },
+                    operator: 'eq' as const,
+                    right: { source: 'literal' as const, value: 'bottom' },
+                },
+                then: { kind: 'literal' as const, value: bottom },
+                else: { kind: 'literal' as const, value: middle },
+            },
+        });
+        const makeStationAttrs = (offsetY: 'top' | 'middle' | 'bottom'): MasterAttributes => ({
+            randomId: 'v4-station-name',
+            version: 4,
+            transform: defaultMasterTransform,
+            nodeType: 'Station',
+            components: [
+                {
+                    id: 'component_nameOffsetY',
+                    label: 'nameOffsetY',
+                    type: 'option',
+                    defaultValue: 'top',
+                    value: offsetY,
+                    constraints: { options: ['top', 'middle', 'bottom'] },
+                },
+                {
+                    id: 'component_TextCh',
+                    label: 'TextCh',
+                    type: 'textarea',
+                    defaultValue: '车站',
+                    value: '上海\n虹桥',
+                },
+                {
+                    id: 'component_TextEn',
+                    label: 'TextEn',
+                    type: 'textarea',
+                    defaultValue: 'Station',
+                    value: 'Shanghai\nHongqiao',
+                },
+            ],
+            svgs: [
+                {
+                    id: 'id_station_name',
+                    type: 'g',
+                    compositePresetId: 'station-name',
+                    attrBindings: {},
+                    children: [
+                        {
+                            id: 'id_text_ch',
+                            type: 'text',
+                            attrBindings: {
+                                _rmp_children_text: { kind: 'variable', componentId: 'component_TextCh' },
+                                x: { kind: 'literal', value: 10 },
+                                y: yCond(-22, 14, -4),
+                                'dominant-baseline': { kind: 'literal', value: 'central' },
+                                'font-size': { kind: 'literal', value: 12 },
+                                className: { kind: 'literal', value: 'rmp-name__zh' },
+                            },
+                        },
+                        {
+                            id: 'id_text_en',
+                            type: 'text',
+                            attrBindings: {
+                                _rmp_children_text: { kind: 'variable', componentId: 'component_TextEn' },
+                                x: { kind: 'literal', value: 10 },
+                                y: yCond(-11.25, 24.75, 6.75),
+                                'dominant-baseline': { kind: 'literal', value: 'central' },
+                                'font-size': { kind: 'literal', value: 6.5 },
+                                className: { kind: 'literal', value: 'rmp-name__en' },
+                            },
+                        },
+                    ],
+                },
+            ],
+        });
+
+        const { container, rerender } = render(
+            <svg>
+                <MasterNodeComponent {...baseProps} attrs={makeStationAttrs('top')} />
+            </svg>
+        );
+
+        const zhTexts = Array.from(container.querySelectorAll('text.rmp-name__zh'));
+        const enTexts = Array.from(container.querySelectorAll('text.rmp-name__en'));
+
+        expect(zhTexts.map(el => el.textContent)).toEqual(['虹桥', '上海']);
+        expect(Number(zhTexts[1].getAttribute('dy'))).toBeCloseTo(-13.8, 2);
+        expect(enTexts.map(el => el.textContent)).toEqual(['Shanghai', 'Hongqiao']);
+        expect(Number(enTexts[1].getAttribute('dy'))).toBeCloseTo(7.47, 2);
+
+        const compositeGroup = enTexts[0].closest('g')?.parentElement?.parentElement?.parentElement;
+        expect(compositeGroup?.getAttribute('transform')).toBe('translate(0, -7.47)');
+
+        rerender(
+            <svg>
+                <MasterNodeComponent {...baseProps} attrs={makeStationAttrs('bottom')} />
+            </svg>
+        );
+        const bottomCompositeGroup = container.querySelector('text.rmp-name__zh')?.closest('g')?.parentElement
+            ?.parentElement?.parentElement;
+        expect(bottomCompositeGroup?.getAttribute('transform')).toBe('translate(0, 13.8)');
+    });
 });
 
 describe('scopeMasterCss', () => {
