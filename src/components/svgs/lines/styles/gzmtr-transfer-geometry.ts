@@ -100,7 +100,7 @@ export function transferVisiblePath(points: readonly PathPoint[], keep: readonly
     if (run.length) runs.push(run);
     return runs
         .filter(segment => segment.length > 1)
-        .map(segment => `M${segment.map(p => `${formatNumber(p.x)} ${formatNumber(p.y)}`).join(' L')}`)
+        .map(segment => `M ${segment.map(p => `${formatNumber(p.x)} ${formatNumber(p.y)}`).join(' L ')}`)
         .join(' ');
 }
 
