@@ -1,7 +1,13 @@
 import { Parser } from 'expr-eval';
 import { MonoColour } from '@railmapgen/rmg-palette-resources';
 import { CityCode, Theme } from '../constants/constants';
-import { MasterAttrBinding, MasterComponent, MasterCondition, MasterSvgsElem } from '../constants/master';
+import {
+    MasterAttrBinding,
+    MasterComponent,
+    MasterCondition,
+    MasterConditionOperand,
+    MasterSvgsElem,
+} from '../constants/master';
 
 interface EvaluateResult<T> {
     value?: T;
@@ -252,24 +258,59 @@ const toBoolean = (value: unknown) => {
     return !!value;
 };
 
+const compareNumbers = (left: unknown, right: unknown, compare: (l: number, r: number) => boolean) => {
+    const leftNumber = Number(left);
+    const rightNumber = Number(right);
+    if (Number.isNaN(leftNumber) || Number.isNaN(rightNumber)) return false;
+    return compare(leftNumber, rightNumber);
+};
+
+const evaluateConditionOperand = (
+    operand: MasterConditionOperand,
+    components: MasterComponent[]
+): EvaluateResult<unknown> => {
+    if ('source' in operand) {
+        if (operand.source === 'literal') {
+            return { value: operand.value };
+        }
+        if (operand.source === 'variable') {
+            return resolveVariable(components, operand.componentId, operand.path);
+        }
+        return { error: 'Unsupported condition operand.' };
+    }
+    return evaluateBinding(operand, components);
+};
+
 const compareValues = (left: unknown, operator: string, right: unknown) => {
     switch (operator) {
         case '===':
+        case 'eq':
             return Object.is(left, right);
         case '==':
             return Object.is(left, right) || String(left) === String(right);
         case '!==':
+        case 'ne':
             return !Object.is(left, right);
         case '!=':
             return !(Object.is(left, right) || String(left) === String(right));
         case '>':
-            return Number(left) > Number(right);
+        case 'gt':
+            return compareNumbers(left, right, (l, r) => l > r);
         case '>=':
-            return Number(left) >= Number(right);
+        case 'gte':
+            return compareNumbers(left, right, (l, r) => l >= r);
         case '<':
-            return Number(left) < Number(right);
+        case 'lt':
+            return compareNumbers(left, right, (l, r) => l < r);
         case '<=':
-            return Number(left) <= Number(right);
+        case 'lte':
+            return compareNumbers(left, right, (l, r) => l <= r);
+        case 'contains':
+            return String(left ?? '').includes(String(right ?? ''));
+        case 'empty':
+            return left === undefined || left === null || left === '';
+        case 'notEmpty':
+            return !(left === undefined || left === null || left === '');
         default:
             return false;
     }
@@ -291,10 +332,16 @@ const evaluateCondition = (condition: MasterCondition, components: MasterCompone
         const result = evaluateFormula(condition.expression, components);
         return result.error ? { error: result.error } : { value: toBoolean(result.value) };
     }
-    if ('left' in condition && 'operator' in condition && 'right' in condition) {
-        const left = evaluateBinding(condition.left, components);
+    if ('left' in condition && 'operator' in condition) {
+        const left = evaluateConditionOperand(condition.left, components);
         if (left.error) return { error: left.error };
-        const right = evaluateBinding(condition.right, components);
+        if (condition.operator === 'empty' || condition.operator === 'notEmpty') {
+            return { value: compareValues(left.value, condition.operator, undefined) };
+        }
+        if (!('right' in condition) || condition.right === undefined) {
+            return { error: `Condition operator "${condition.operator}" requires a right operand.` };
+        }
+        const right = evaluateConditionOperand(condition.right, components);
         if (right.error) return { error: right.error };
         return { value: compareValues(left.value, condition.operator, right.value) };
     }

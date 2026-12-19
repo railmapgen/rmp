@@ -145,4 +145,69 @@ describe('evaluateMasterSvgAttrs', () => {
         expect(result[0]).toContain('parent.fill');
         expect(result[1]).toContain('child.x');
     });
+
+    it('evaluates rmp-designer source-based conditional operands and named operators', () => {
+        const optionComponents: MasterComponent[] = [
+            ...components,
+            {
+                id: 'component_nameOffsetX',
+                label: 'nameOffsetX',
+                type: 'option',
+                defaultValue: 'right',
+                value: 'left',
+                constraints: { options: ['left', 'middle', 'right'] },
+            },
+            {
+                id: 'component_empty',
+                label: 'empty_text',
+                type: 'textarea',
+                defaultValue: '',
+            },
+        ];
+
+        const svg: MasterSvgsElem = {
+            id: 'text_ch',
+            type: 'text',
+            attrBindings: {
+                x: {
+                    kind: 'conditional',
+                    if: {
+                        left: { source: 'variable', componentId: 'component_nameOffsetX' },
+                        operator: 'eq',
+                        right: { source: 'literal', value: 'left' },
+                    },
+                    then: { kind: 'literal', value: -10 },
+                    else: { kind: 'literal', value: 10 },
+                },
+                opacity: {
+                    kind: 'conditional',
+                    if: {
+                        left: { source: 'variable', componentId: 'component_empty' },
+                        operator: 'empty',
+                    },
+                    then: { kind: 'literal', value: 0 },
+                    else: { kind: 'literal', value: 1 },
+                },
+                width: {
+                    kind: 'conditional',
+                    if: {
+                        left: { source: 'variable', componentId: 'component_width' },
+                        operator: 'gte',
+                        right: { source: 'literal', value: 8 },
+                    },
+                    then: { kind: 'literal', value: 100 },
+                    else: { kind: 'literal', value: 50 },
+                },
+            },
+        };
+
+        const result = evaluateMasterSvgAttrs(svg, optionComponents);
+
+        expect(result.error).toBeUndefined();
+        expect(result.attrs).toEqual({
+            x: -10,
+            opacity: 0,
+            width: 100,
+        });
+    });
 });
