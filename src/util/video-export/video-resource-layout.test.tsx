@@ -202,21 +202,6 @@ describe('video resource layout preparation', () => {
         expect(document.body.children).toHaveLength(bodyChildren);
     });
 
-    it('measures system-font resources without requesting downloadable resource fonts', async () => {
-        const ready = vi.fn(() => Promise.resolve());
-        Object.defineProperty(fontSet, 'ready', { configurable: true, get: ready });
-        const layout = createLayout({ isSystemFontsOnly: true });
-        const graph = makeGraph('東京品川新宿池袋', '北京地铁自适应文字线路');
-        const markup = await layout.prepare(graph, getNodes(graph));
-
-        expect(waitForFonts).toHaveBeenCalledOnce();
-        expect(vi.mocked(waitForFonts).mock.calls[0][0]).toEqual([]);
-        expect(vi.mocked(waitForFonts).mock.calls[0][1]?.aborted).toBe(false);
-        expect(ready).not.toHaveBeenCalled();
-        expect(dimensions(markup, 'stn_jr')).toEqual({ width: 87, height: 11 });
-        expect(dimensions(markup, 'misc_node_bj').width).toBe(81);
-    });
-
     it('isolates duplicate resource IDs from the visible editor DOM', async () => {
         const editor = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
         editor.innerHTML = '<g id="stn_jr"><rect width="999" height="999" /></g>';

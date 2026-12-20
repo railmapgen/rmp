@@ -105,10 +105,7 @@ interface RuntimeState {
     cursor: number;
     selected: Set<Id>;
     viewport?: { x: number; y: number; zoom: number };
-    videoOptions?: Pick<
-        VideoExportOptions,
-        'format' | 'resolution' | 'fps' | 'isTransparent' | 'isSystemFontsOnly' | 'hideWatermark'
-    >;
+    videoOptions?: Pick<VideoExportOptions, 'format' | 'resolution' | 'fps' | 'isTransparent' | 'hideWatermark'>;
 }
 const runtimeSlice = createSlice({
     name: 'timelineRuntime',

@@ -18,7 +18,6 @@ interface LayoutOptions {
     languages?: TextLanguage[];
     mapEnabled?: boolean;
     isSubscriber?: boolean;
-    isSystemFontsOnly?: boolean;
     signal?: AbortSignal;
     maxEntries?: number;
     maxBytes?: number;
@@ -180,10 +179,7 @@ export const createVideoResourceLayout = (options: LayoutOptions = {}) => {
     const measure = async (graph: RenderGraph, elements: RenderElement[]) => {
         throwIfVideoExportAborted(signal);
         await waitForVideoExportOperation(
-            waitForFonts(
-                options.isSystemFontsOnly ? [] : getVideoResourceLanguages(elements, options.languages),
-                signal
-            ),
+            waitForFonts(getVideoResourceLanguages(elements, options.languages), signal),
             signal
         );
         throwIfVideoExportAborted(signal);
@@ -259,12 +255,10 @@ export const createVideoResourceLayout = (options: LayoutOptions = {}) => {
                         )
                     );
                     registry.seal();
-                    if (!options.isSystemFontsOnly) {
-                        // Force layout so the browser triggers on-demand subset downloads for mounted text,
-                        // and wait until they settle before preview/export measures getBBox() or embeds CSS.
-                        host.getBoundingClientRect();
-                        await waitForVideoExportOperation(Promise.resolve(document.fonts?.ready), signal);
-                    }
+                    // Force layout so the browser triggers on-demand subset downloads for mounted text,
+                    // and wait until they settle before preview/export measures getBBox() or embeds CSS.
+                    host.getBoundingClientRect();
+                    await waitForVideoExportOperation(Promise.resolve(document.fonts?.ready), signal);
                     await waitForVideoExportOperation(registry.ready, signal);
                     throwIfVideoExportAborted(signal);
                     const content = shadow.querySelector<SVGGElement>('[data-layout-content]');

@@ -82,7 +82,6 @@ export interface VideoExportOptions extends VideoEncodingOptions {
     speedMultiplier: number;
     resolution: VideoExportResolution;
     autoChangeStationType: boolean;
-    isSystemFontsOnly: boolean;
     hideWatermark: boolean;
 }
 
@@ -328,7 +327,6 @@ const measureRenderedEdgeLengths = async (
     graph: MultiDirectedGraph<NodeAttributes, EdgeAttributes, GraphAttributes>,
     edgeIds: LineId[],
     resourceLayout: ReturnType<typeof createVideoResourceLayout>,
-    isSystemFontsOnly: boolean,
     languages: TextLanguage[],
     renderGeometry = false,
     sourceCanvas?: SVGSVGElement,
@@ -346,7 +344,7 @@ const measureRenderedEdgeLengths = async (
         graph,
         mapEnabled && !deferMap,
         true,
-        isSystemFontsOnly,
+        'embed',
         languages,
         false,
         2,
@@ -869,7 +867,6 @@ const createPreparedVideoRenderer = async (
 ) => {
     const layout = createVideoResourceLayout({
         languages,
-        isSystemFontsOnly: options.isSystemFontsOnly,
         mapEnabled: environment.mapEnabled,
         isSubscriber: environment.isSubscriber,
         signal: exportRuntime?.signal ?? previewSignal,
@@ -912,7 +909,7 @@ const prepareVideoRenderer = async (
     background = '#fff'
 ) => {
     languages = getVideoResourceLanguages(getNodes(graph), languages);
-    const { fps, speedMultiplier, resolution, autoChangeStationType, isSystemFontsOnly, hideWatermark } = {
+    const { fps, speedMultiplier, resolution, autoChangeStationType, hideWatermark } = {
         ...options,
         ...timeline.settings,
     };
@@ -999,7 +996,6 @@ const prepareVideoRenderer = async (
         graph,
         [...new Set([...sequence.edges, ...fixedEdges])],
         resourceLayout,
-        isSystemFontsOnly,
         languages,
         renderGeometry,
         source.canvas,
@@ -1973,7 +1969,6 @@ export const videoPreviewDefaultOptions: VideoExportOptions = {
     speedMultiplier: 1,
     autoChangeStationType: true,
     resolution: '720p',
-    isSystemFontsOnly: false,
     hideWatermark: false,
 };
 

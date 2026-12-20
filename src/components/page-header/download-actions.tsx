@@ -33,7 +33,13 @@ import { Events } from '../../constants/constants';
 import { GlobalAlertId } from '../../constants/global-alerts';
 import { useRootDispatch, useRootSelector } from '../../redux';
 import { setGlobalAlert } from '../../redux/runtime/runtime-slice';
-import { downloadAs, downloadBlobAs, makeRenderReadySVGElement, shouldForceRmpInfo } from '../../util/download';
+import {
+    downloadAs,
+    downloadBlobAs,
+    makeRenderReadySVGElement,
+    shouldForceRmpInfo,
+    SvgFontMode,
+} from '../../util/download';
 import { ExportCanvasSize, getExportCanvasSize, testExportCanvasSize } from '../../util/export-canvas';
 import { isSafari } from '../../util/fonts';
 import { calculateCanvasSize } from '../../util/helpers';
@@ -81,6 +87,16 @@ export default function DownloadActions() {
         svg: t('header.download.svg'),
     };
     const [svgVersion, setSvgVersion] = React.useState(2 as 1.1 | 2);
+    const [svgFontMode, setSvgFontMode] = React.useState<SvgFontMode>('embed');
+    // SVG 1.1 targets Adobe Illustrator, which does not support embedded WOFF2 @font-face rules.
+    // Derive the effective mode instead of mutating svgFontMode so switching 2 -> 1.1 -> 2 restores the SVG 2 choice.
+    const effectiveSvgFontMode: SvgFontMode = svgVersion === 1.1 && svgFontMode === 'embed' ? 'none' : svgFontMode;
+    const svgFontHelper =
+        svgVersion === 1.1 && effectiveSvgFontMode === 'none'
+            ? t('header.download.svgFontHelpers.svg11')
+            : effectiveSvgFontMode === 'embed'
+              ? t('header.download.svgFontHelpers.embed')
+              : t('header.download.svgFontHelpers.none');
     const [scale, setScale] = React.useState(param.present.mapEnabled ? 400 : 200);
     const scaleOptions: { [k: number]: string } = Object.fromEntries(PNG_EXPORT_SCALES.map(v => [v, `${v}%`]));
     const [isCanvasSizeSupported, setIsCanvasSizeSupported] = React.useState<boolean>();
@@ -104,10 +120,21 @@ export default function DownloadActions() {
             label: t('header.download.svgVersion'),
             value: svgVersion,
             options: { 1.1: t('header.download.svg1.1'), 2: t('header.download.svg2') },
-            onChange: value => {
-                setSvgVersion(value as 1.1 | 2);
-                if (value === 1.1) setIsSystemFontsOnly(true);
+            onChange: value => setSvgVersion(value as 1.1 | 2),
+            minW: 'full',
+        },
+        {
+            type: 'select',
+            label: t('header.download.svgFonts'),
+            value: effectiveSvgFontMode,
+            options: {
+                embed: t('header.download.svgFontOptions.embed'),
+                none: t('header.download.svgFontOptions.none'),
             },
+            disabledOptions: svgVersion === 1.1 ? ['embed'] : [],
+            helper: svgFontHelper,
+            onChange: value => setSvgFontMode(value === 'none' ? 'none' : 'embed'),
+            minW: 'full',
         },
     ];
     const pngFields: RmgFieldsField[] = [
@@ -130,7 +157,6 @@ export default function DownloadActions() {
     ];
     const [isDownloadModalOpen, setIsDownloadModalOpen] = React.useState(false);
     const [isTermsAndConditionsModalOpen, setIsTermsAndConditionsModalOpen] = React.useState(false);
-    const [isSystemFontsOnly, setIsSystemFontsOnly] = React.useState(false);
     const [isAttachSelected, setIsAttachSelected] = React.useState(false);
     const [isTermsAndConditionsSelected, setIsTermsAndConditionsSelected] = React.useState(false);
     const [isDownloadRunning, setIsDownloadRunning] = React.useState(false);
@@ -214,14 +240,16 @@ export default function DownloadActions() {
                 exportCanvasSize = getExportCanvasSize(xMax - xMin, yMax - yMin, scale);
             }
 
+            const exportFontMode: SvgFontMode = format === 'svg' ? effectiveSvgFontMode : 'embed';
+            const exportSvgVersion: 1.1 | 2 = format === 'svg' ? svgVersion : 2;
             const { elem } = await makeRenderReadySVGElement(
                 graph.current,
                 param.present.mapEnabled,
                 isAttachSelected,
-                isSystemFontsOnly,
+                exportFontMode,
                 languages,
                 isRmpInfoForced,
-                svgVersion
+                exportSvgVersion
             );
             // white spaces will be converted to &nbsp; and will fail the canvas render process
             // in fact other named characters might also break such as `& -> &amp;`, let's fix if someone reports
@@ -236,12 +264,13 @@ export default function DownloadActions() {
             // always use resvg as mac has saving issues with downloadAs tauri-apps/tauri#4633
             if (isTauri) {
                 // note mtr fonts are replaced in Tauri/resvg
+                // Keep passing isSystemFontsOnly: false for backwards compatibility with Tauri's render_image command signature.
                 // @ts-expect-error
                 await window.parent.__TAURI__.core.invoke('render_image', {
                     svgString,
                     scale,
                     isTransparent,
-                    isSystemFontsOnly,
+                    isSystemFontsOnly: false,
                 });
                 return;
             }
@@ -355,13 +384,6 @@ export default function DownloadActions() {
                         {format === 'svg' && <RmgFields fields={svgFields} />}
                         {format === 'png' && <RmgFields fields={pngFields} />}
                         <br />
-                        <Checkbox
-                            isChecked={isSystemFontsOnly}
-                            isDisabled={format === 'svg' && svgVersion === 1.1}
-                            onChange={e => setIsSystemFontsOnly(e.target.checked)}
-                        >
-                            <Text>{t('header.download.isSystemFontsOnly')}</Text>
-                        </Checkbox>
                         <HStack>
                             <Checkbox
                                 id="share_info"
