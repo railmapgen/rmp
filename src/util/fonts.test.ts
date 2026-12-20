@@ -140,13 +140,14 @@ describe('font preparation', () => {
     });
 
     it('registers shared families from the manifest without downloading their subsets', async () => {
-        for (const language of [TextLanguage.zh, TextLanguage.en, TextLanguage.taipei]) {
+        for (const language of [TextLanguage.zh, TextLanguage.en, TextLanguage.jreast_en, TextLanguage.taipei]) {
             await fonts.loadFont(language);
         }
 
         expect(runtime.loadFont.mock.calls).toEqual([
             ['Noto Sans CJK SC', undefined],
-            ['Inter', undefined],
+            ['RMG Sans', undefined],
+            ['RMG Sans', undefined],
             ['Taipei Sans TC Beta', undefined],
         ]);
         for (const font of Object.values(loadedFonts)) expect(font.configs[0].font.load).not.toHaveBeenCalled();
@@ -157,9 +158,14 @@ describe('font preparation', () => {
             '@font-face { src: url("data:font/woff2;base64,Zm9udA=="); unicode-range: U+0-FF; font-weight: 400; }';
         runtime.getFontCSS.mockResolvedValue(css);
 
-        const style = await fonts.makeBase64EncodedFontsStyle([TextLanguage.jreast_ja, TextLanguage.tokyo_ja]);
-        expect(style.textContent).toBe(css);
+        const style = await fonts.makeBase64EncodedFontsStyle([
+            TextLanguage.jreast_ja,
+            TextLanguage.tokyo_ja,
+            TextLanguage.en,
+            TextLanguage.jreast_en,
+        ]);
+        expect(style.textContent).toBe(`${css}\n${css}`);
         expect(runtime.loadFont).not.toHaveBeenCalled();
-        expect(runtime.getFontCSS.mock.calls).toEqual([['M PLUS 2']]);
+        expect(runtime.getFontCSS.mock.calls).toEqual([['M PLUS 2'], ['RMG Sans']]);
     });
 });

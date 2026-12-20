@@ -311,11 +311,13 @@ const generateRmpInfo = async (x: number, y: number) => {
     const svg = temp.querySelector('svg')!;
     const logo = document.createElement('g');
     logo.setAttribute('transform', `scale(0.1)`);
-    logo.setAttribute('font-family', 'Arial, sans-serif');
+    logo.setAttribute('font-family', "'RMG Sans', sans-serif");
     logo.innerHTML = svg.innerHTML;
+    // Keep public/logo.svg standalone with Arial, but render the inlined export watermark in RMG Sans.
+    logo.querySelectorAll('text').forEach(text => text.setAttribute('font-family', "'RMG Sans', sans-serif"));
 
     const rmp = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-    rmp.setAttribute('font-family', 'Arial, sans-serif');
+    rmp.setAttribute('font-family', "'RMG Sans', 'Noto Sans CJK SC', sans-serif");
     rmp.setAttribute('font-size', '32');
     rmp.setAttribute('x', '60');
     rmp.setAttribute('y', '25');
@@ -323,7 +325,7 @@ const generateRmpInfo = async (x: number, y: number) => {
     rmp.appendChild(document.createTextNode(appName));
 
     const link = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-    link.setAttribute('font-family', 'Arial, sans-serif');
+    link.setAttribute('font-family', "'RMG Sans', sans-serif");
     link.setAttribute('font-size', '20');
     link.setAttribute('x', '60');
     link.setAttribute('y', '50');
