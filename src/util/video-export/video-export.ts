@@ -558,7 +558,7 @@ const createVideoWatermarkElement = (
     title.setAttribute('text-anchor', 'middle');
     title.setAttribute('textLength', '240');
     title.setAttribute('lengthAdjust', 'spacingAndGlyphs');
-    title.setAttribute('font-family', 'Arial, sans-serif');
+    title.setAttribute('font-family', "'RMG Sans', 'Noto Sans CJK SC', sans-serif");
     title.setAttribute('font-size', '22');
     title.setAttribute('font-weight', 'bold');
     title.setAttribute('fill', '#20252b');
@@ -576,7 +576,7 @@ const createVideoWatermarkElement = (
     link.setAttribute('text-anchor', 'middle');
     link.setAttribute('textLength', '240');
     link.setAttribute('lengthAdjust', 'spacingAndGlyphs');
-    link.setAttribute('font-family', 'Arial, sans-serif');
+    link.setAttribute('font-family', "'RMG Sans', sans-serif");
     link.setAttribute('font-size', '14');
     link.setAttribute('font-weight', 'bold');
     link.setAttribute('fill', '#20252b');

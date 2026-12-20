@@ -46,7 +46,7 @@ export const Node2Font: {
     [StationType.LondonRiverServicesInt]: [TextLanguage.tube],
     [MiscNodeType.BerlinSBahnLineBadge]: [TextLanguage.berlin],
     [MiscNodeType.BerlinUBahnLineBadge]: [TextLanguage.berlin],
-    [MiscNodeType.JREastLineBadge]: [TextLanguage.jreast_ja],
+    [MiscNodeType.JREastLineBadge]: [TextLanguage.jreast_ja, TextLanguage.jreast_en],
     [MiscNodeType.MRTDestinationNumbers]: [TextLanguage.mrt],
     [MiscNodeType.MRTLineBadge]: [TextLanguage.mrt],
     [MiscNodeType.TaiPeiMetroLineBadege]: [TextLanguage.taipei],
@@ -98,7 +98,7 @@ const LANG_STYLE: Record<TextLanguage, FontStyle> = {
         fontSynthesis: 'none',
     },
     en: {
-        fontFamily: 'Inter, sans-serif',
+        fontFamily: "'RMG Sans', sans-serif",
     },
     berlin: {
         fontFamily: 'Roboto, sans-serif',
@@ -118,7 +118,7 @@ const LANG_STYLE: Record<TextLanguage, FontStyle> = {
         fontSynthesis: 'none',
     },
     jreast_en: {
-        fontFamily: 'helvetica, Arial, sans-serif',
+        fontFamily: "'RMG Sans', sans-serif",
     },
     /*
      * IdentityFont comes from https://github.com/jglim/IdentityFont
@@ -192,7 +192,8 @@ const Railway: FontFaceConfig = { source: getBundledFontSource('Railway-PlyE.otf
 
 const FONTS: Partial<Record<TextLanguage, { config: FontFaceConfig | undefined; name: string }>> = {
     zh: { config: undefined, name: 'Noto Sans CJK SC' },
-    en: { config: undefined, name: 'Inter' },
+    en: { config: undefined, name: 'RMG Sans' },
+    jreast_en: { config: undefined, name: 'RMG Sans' },
     mtr_zh: { config: undefined, name: 'GenYoMinTW-SB' },
     mtr_en: { config: undefined, name: 'Vegur-Bold' },
     mrt: { config: LTAIdentity, name: 'LTAIdentity' },

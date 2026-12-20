@@ -30,7 +30,7 @@ const SECONDARY_ZH_FONT_SIZE = 4.7;
 const SECONDARY_EN_FONT_SIZE = 2.67;
 const SECONDARY_ZH_LINE_HEIGHT = 5;
 const SECONDARY_EN_LINE_HEIGHT = 3.4;
-// Align the bundled Taipei/Arial glyph bounds with one 8-unit Chinese station-name row.
+// Align the bundled Taipei/RMG Sans glyph bounds with one 8-unit Chinese station-name row.
 // Hanging baselines add internal leading, so a negative offset still leaves a visible language gap.
 const SECONDARY_LANGUAGE_GAP = -0.024;
 const SECONDARY_TEXT_TOP_INSET = 0.787;
