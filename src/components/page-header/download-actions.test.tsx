@@ -140,6 +140,10 @@ describe('DownloadActions', () => {
         // PNG mode hides the SVG-only font dropdown and legacy system-font checkbox.
         expect(screen.queryByRole('group', { name: 'Fonts' })).toBeNull();
         expect(screen.queryByText(/Use system font only/i)).toBeNull();
+        expect(screen.getByRole('group', { name: 'Scale' })).toHaveClass('mw-full');
+        const transparencyGroup = screen.getByRole('group', { name: 'Transparency' });
+        expect(transparencyGroup).toHaveClass('mw-full');
+        expect(transparencyGroup).toHaveClass('rmg-label__one-line');
 
         fireEvent.click(document.querySelector<HTMLInputElement>('#agree_terms')!);
 

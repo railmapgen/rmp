@@ -147,12 +147,15 @@ export default function DownloadActions() {
                 setScale(Number(value));
                 setIsCanvasSizeSupported(undefined);
             },
+            minW: 'full',
         },
         {
             type: 'switch',
             label: t('header.download.transparent'),
             isChecked: isTransparent,
             onChange: setIsTransparent,
+            minW: 'full',
+            oneLine: true,
         },
     ];
     const [isDownloadModalOpen, setIsDownloadModalOpen] = React.useState(false);
