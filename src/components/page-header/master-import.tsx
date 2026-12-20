@@ -255,18 +255,19 @@ export const MasterImport = (props: {
                             />
                         </RmgLabel>
                         <RmgLabel label={t('header.settings.procedures.masterManager.importOther')}>
-                            <Flex direction="row" width="100%">
-                                <Button m={1} width="100%" onClick={handleDesigner}>
+                            <Flex direction="column" gap={2} mt={2} width="100%">
+                                <Button width="100%" onClick={handleDesigner}>
                                     {t('RMP Designer')}
                                 </Button>
-                                <Button m={1} width="100%" onClick={handleGallery}>
+                                <Button width="100%" onClick={handleGallery}>
                                     {t('RMP Gallery')}
                                 </Button>
+                                <Button width="100%" onClick={() => setUseTextarea(true)}>
+                                    {t('header.settings.procedures.masterManager.importParam')}
+                                </Button>
                             </Flex>
-                            <Button m={1} onClick={() => setUseTextarea(true)}>
-                                {t('header.settings.procedures.masterManager.importParam')}
-                            </Button>
                             <Textarea
+                                mt={2}
                                 width="100%"
                                 placeholder="qwq"
                                 fontSize="sm"

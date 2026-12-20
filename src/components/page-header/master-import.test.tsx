@@ -9,13 +9,17 @@ import { MiscNodeType } from '../../constants/nodes';
 const toastMock = vi.fn();
 
 vi.mock('@chakra-ui/react', () => ({
-    Button: ({ children, onClick, isDisabled }: any) => (
-        <button onClick={onClick} disabled={isDisabled}>
+    Button: ({ children, onClick, isDisabled, width }: any) => (
+        <button onClick={onClick} disabled={isDisabled} data-width={width}>
             {children}
         </button>
     ),
     CloseButton: ({ onClick }: any) => <button aria-label="close-clip" onClick={onClick} />,
-    Flex: ({ children }: React.PropsWithChildren) => <div>{children}</div>,
+    Flex: ({ children, direction, width }: any) => (
+        <div data-testid="flex" data-direction={direction} data-width={width}>
+            {children}
+        </div>
+    ),
     Modal: ({ isOpen, children }: React.PropsWithChildren<{ isOpen: boolean }>) =>
         isOpen ? <div>{children}</div> : null,
     ModalBody: ({ children }: React.PropsWithChildren) => <div>{children}</div>,
@@ -169,5 +173,22 @@ describe('MasterImport component behavior', () => {
         rerender(<MasterImport isOpen={false} onClose={onClose} onSubmit={submitNodeB} />);
         expect(container.querySelector('iframe')).toBeNull();
         sender.close();
+    });
+
+    it('renders the three Import new style buttons stacked one per row', async () => {
+        const { MasterImport } = await import('./master-import');
+        render(<MasterImport isOpen={true} onClose={vi.fn()} onSubmit={vi.fn()} />);
+
+        const flex = screen.getByTestId('flex');
+        expect(flex.getAttribute('data-direction')).toBe('column');
+        expect(flex.getAttribute('data-width')).toBe('100%');
+
+        const buttons = Array.from(flex.querySelectorAll('button'));
+        expect(buttons.map(button => button.textContent)).toEqual([
+            'RMP Designer',
+            'RMP Gallery',
+            'header.settings.procedures.masterManager.importParam',
+        ]);
+        expect(buttons.every(button => button.getAttribute('data-width') === '100%')).toBe(true);
     });
 });
