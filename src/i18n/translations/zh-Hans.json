@@ -1223,12 +1223,21 @@
             "svgVersion": "版本",
             "svg1.1": "1.1（适用于Adobe Illustrator）",
             "svg2": "2（适用于现代浏览器）",
+            "svgFonts": "字体",
+            "svgFontOptions": {
+                "embed": "嵌入字体",
+                "none": "不携带字体数据"
+            },
+            "svgFontHelpers": {
+                "embed": "将所需字体数据打包进 SVG，在现代浏览器中显示一致，但文件较大。",
+                "none": "不携带字体数据，文件更小；未安装对应字体的设备会回退到系统字体，显示可能不一致。",
+                "svg11": "SVG 1.1（Adobe Illustrator）不支持嵌入字体，已自动切换为不携带字体数据。"
+            },
             "transparent": "透明背景",
             "scale": "缩放比例",
             "disabledScaleOptions": "图像对于此浏览器来说太大。",
             "disabledScaleOptionsSolution": "<link1>订阅「$t(RMP_EXPORT)」</link1>并<link2>下载</link2>我们的桌面应用程序以渲染大型图像。",
             "imageTooBig": "图像太大，无法在您的浏览器中生成！",
-            "isSystemFontsOnly": "仅用系统字体（字体显示可能不一致）。 ",
             "shareInfo1": "当我分享此图片时我会附上",
             "shareInfo2": "和它的链接。",
             "termsAndConditions": "条款及细则",

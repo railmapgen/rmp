@@ -1223,12 +1223,21 @@
             "svgVersion": "버전",
             "svg1.1": "1.1 (Adobe Illustrator 호환)",
             "svg2": "2 (현대 브라우저 호환)",
+            "svgFonts": "글꼴",
+            "svgFontOptions": {
+                "embed": "글꼴 포함",
+                "none": "글꼴 데이터 포함 안 함"
+            },
+            "svgFontHelpers": {
+                "embed": "필요한 글꼴 데이터를 SVG에 포함하여 현대 브라우저에서 일관되게 표시되지만 파일 크기가 커집니다.",
+                "none": "글꼴 데이터를 제외하여 파일 크기가 작아지지만, 해당 글꼴이 설치되지 않은 기기에서는 시스템 글꼴로 대체되어 표시가 달라질 수 있습니다.",
+                "svg11": "SVG 1.1 (Adobe Illustrator)은 글꼴 포함을 지원하지 않아 글꼴 데이터를 포함하지 않는 설정으로 자동 전환되었습니다."
+            },
             "transparent": "투명 배경",
             "scale": "크기 비율",
             "disabledScaleOptions": "이미지가 이 브라우저에는 너무 큽니다.",
             "disabledScaleOptionsSolution": "\"$t(RMP_EXPORT)\"을 <link1>구독</link1>하고 데스크톱 앱을 <link2>다운로드</link2>하여 큰 이미지를 렌더링하세요.",
             "imageTooBig": "이미지가 너무 크기 때문에 브라우저에서 생성할 수 없습니다!",
-            "isSystemFontsOnly": "시스템 글꼴만 사용하십시오 (글꼴 표시가 다를 수 있습니다).",
             "shareInfo1": "이 이미지를 공유할 때 ",
             "shareInfo2": " 및 해당 링크를 첨부합니다.",
             "termsAndConditions": "이용 약관",

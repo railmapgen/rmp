@@ -1223,12 +1223,21 @@
             "svgVersion": "Version",
             "svg1.1": "1.1 (compatible with Adobe Illustrator)",
             "svg2": "2 (compatible with modern browsers)",
+            "svgFonts": "Fonts",
+            "svgFontOptions": {
+                "embed": "Embed fonts",
+                "none": "Do not include font data"
+            },
+            "svgFontHelpers": {
+                "embed": "Packages font data into the SVG for consistent display in modern browsers, with a larger file size.",
+                "none": "Omits font data for a smaller file. Devices without these fonts installed will fall back to system fonts, so display may vary.",
+                "svg11": "SVG 1.1 (Adobe Illustrator) does not support embedded fonts, so font data is omitted."
+            },
             "transparent": "Transparency",
             "scale": "Scale",
             "disabledScaleOptions": "Image too large for this browser.",
             "disabledScaleOptionsSolution": "<link1>Subscribe to $t(RMP_EXPORT)</link1> and <link2>download</link2> our desktop app to render large images.",
             "imageTooBig": "The image is too big for your browser to generate!",
-            "isSystemFontsOnly": "Use system font only (font display may vary).",
             "shareInfo1": "I will attach ",
             "shareInfo2": " and its link when I share this image.",
             "termsAndConditions": "Terms and conditions",

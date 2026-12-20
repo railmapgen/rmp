@@ -1225,12 +1225,21 @@
             "svgVersion": "版",
             "svg1.1": "1.1（Adobe Illustratorと互換性あり）",
             "svg2": "2（現代の閲覧器に対応）",
+            "svgFonts": "書体",
+            "svgFontOptions": {
+                "embed": "書体を埋め込む",
+                "none": "書体資料を含めない"
+            },
+            "svgFontHelpers": {
+                "embed": "必要な書体資料を SVG に同梱します。現代の閲覧器で一貫して表示されますが、容量が大きくなります。",
+                "none": "書体資料を含めないため容量を抑えられますが、該当書体がない端末では端末標準書体に代替され表示が異なる場合があります。",
+                "svg11": "SVG 1.1（Adobe Illustrator）は書体の埋め込みに対応していないため、書体資料を含めない設定に自動的に切り替わります。"
+            },
             "transparent": "透明性",
             "scale": "拡縮率",
             "disabledScaleOptions": "画像がこの閲覧器には大きすぎます。",
             "disabledScaleOptionsSolution": "<link1>「$t(RMP_EXPORT)」を定期契約</link1>し、卓上版応用工具を<link2>取得</link2>すると、大きな画像を描画できます。",
             "imageTooBig": "画像が大きすぎて閲覧器で生成できません！",
-            "isSystemFontsOnly": "端末標準書体のみを使用します（書体表示が異なる場合があります）。",
             "shareInfo1": "この画像を共有する際、",
             "shareInfo2": " とその接続先を添付します。",
             "termsAndConditions": "利用規約",

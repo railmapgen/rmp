@@ -10,6 +10,13 @@ import { makeBase64EncodedFontsStyle, TextLanguage } from './fonts';
 import { findNodesExist } from './graph';
 import { calculateCanvasSize, transformedBoundingBox } from './helpers';
 
+/**
+ * Font packaging strategy for SVG exports.
+ * Modeled as a union instead of a boolean so future modes (such as converting text to outlines)
+ * can be added without changing the export function signature.
+ */
+export type SvgFontMode = 'embed' | 'none';
+
 export const downloadAs = (filename: string, type: string, data: any) => rmgRuntime.downloadAs(filename, type, data);
 
 export const downloadBlobAs = (filename: string, blob: Blob) => rmgRuntime.downloadBlobAs(filename, blob);
@@ -20,7 +27,7 @@ export const downloadBlobAs = (filename: string, blob: Blob) => rmgRuntime.downl
  * @param graph The graph.
  * @param mapEnabled Whether the geographic map layer is included.
  * @param isShareInfoAttached Whether the user confirmed they will attach RMP info when sharing the image.
- * @param isSystemFontsOnly Whether to add font-family to elements with fonts classes.
+ * @param fontMode Whether to embed loaded fonts into the SVG or omit font data.
  * @param forceRMPInfo Whether RMP info must be embedded regardless of the user's confirmation.
  * @param renderGraph Optionally render a frame's graph into the detached clone before export cleanup.
  * @param sourceCanvas Optional export source when the editor canvas is not mounted.
@@ -30,7 +37,7 @@ export const makeRenderReadySVGElement = async (
     graph: MultiDirectedGraph<NodeAttributes, EdgeAttributes, GraphAttributes>,
     mapEnabled: boolean,
     isShareInfoAttached: boolean,
-    isSystemFontsOnly: boolean,
+    fontMode: SvgFontMode,
     languages: TextLanguage[],
     forceRMPInfo: boolean,
     svgVersion: 1.1 | 2,
@@ -123,7 +130,7 @@ export const makeRenderReadySVGElement = async (
         positionMapAttributionForExport(elem, { xMin, yMax });
     }
 
-    if (!isSystemFontsOnly) {
+    if (fontMode === 'embed') {
         // add additional fonts data to the final svg in encoded base64 format
         try {
             elem.prepend(await makeBase64EncodedFontsStyle(languages));

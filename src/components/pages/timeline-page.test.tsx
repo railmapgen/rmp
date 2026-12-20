@@ -234,7 +234,6 @@ const renderPage = (track: TimelineEntry[] = []) => {
             fps: 60,
             resolution: '4k',
             isTransparent: true,
-            isSystemFontsOnly: true,
             hideWatermark: false,
         })
     );
@@ -366,7 +365,6 @@ describe('TimelinePage preview and export isolation', () => {
                     fps: 30,
                     resolution: '1080p',
                     isTransparent: false,
-                    isSystemFontsOnly: false,
                     hideWatermark: true,
                 })
             )
@@ -384,7 +382,6 @@ describe('TimelinePage preview and export isolation', () => {
                     fps: 60,
                     resolution: '4k',
                     isTransparent: true,
-                    isSystemFontsOnly: true,
                     hideWatermark: false,
                 })
             )
