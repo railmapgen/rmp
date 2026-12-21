@@ -117,11 +117,17 @@ describe('Timeline project import and sync', () => {
                 opacity: 1,
             },
         } as NodeAttributes);
+        const legacyRoads = structuredClone(DEFAULT_MAP_STYLE.roads) as Partial<typeof DEFAULT_MAP_STYLE.roads>;
+        delete legacyRoads.trunk;
+        delete legacyRoads.motorway;
         const parsed = await parseRmpTimelineSource(
             makeRmpSave(graph, {
                 version: 84,
                 mapEnabled: true,
-                mapStyle: { roads: {}, rails: {}, labels: { enabled: true, categories: {} } },
+                mapStyle: {
+                    ...structuredClone(DEFAULT_MAP_STYLE),
+                    roads: legacyRoads,
+                },
                 svgViewBoxZoom: 175,
                 svgViewBoxMin: { x: 12, y: 34 },
                 images: [{ id: 'img-l_fixture', base64: 'data:text/plain;base64,aW1hZ2U=' }],
@@ -131,6 +137,8 @@ describe('Timeline project import and sync', () => {
         expect(parsed.revision.mapEnabled).toBe(true);
         expect(parsed.revision.svgViewBoxZoom).toBe(175);
         expect(parsed.revision.svgViewBoxMin).toEqual({ x: 12, y: 34 });
+        expect(parsed.revision.mapStyle.roads.trunk).toEqual(DEFAULT_MAP_STYLE.roads.trunk);
+        expect(parsed.revision.mapStyle.roads.motorway).toEqual(DEFAULT_MAP_STYLE.roads.motorway);
         expect(parsed.revision.mapStyle.labels.categories['place-major']).toEqual(
             DEFAULT_MAP_STYLE.labels.categories['place-major']
         );

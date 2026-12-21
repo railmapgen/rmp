@@ -39,7 +39,7 @@ import {
 import { LinePathType, LineStyleType } from '../constants/lines';
 import { MiscNodeType } from '../constants/nodes';
 import { StationType } from '../constants/stations';
-import { DEFAULT_MAP_STYLE, normalizeMapStyle } from '../map/map-style';
+import { DEFAULT_MAP_STYLE } from '../map/map-style';
 import { ParamState, ProjectSnapshot } from '../redux/param/param-slice';
 import { TextLanguage } from './fonts';
 import { reconcileLineDefinitions } from './line-definitions';
@@ -1126,13 +1126,24 @@ export const UPGRADE_COLLECTION: { [version: number]: (param: string) => string 
         return JSON.stringify({ ...save, version: 84, graph: graph.export() });
     },
     84: param => {
-        // Normalize persisted mapStyle into the v85 schema (including trunk/motorway roads
-        // introduced in #1671) so consumers can rely on a complete MapStyle without runtime fallbacks.
-        const save = JSON.parse(param) as RMPSave;
+        // Add trunk and motorway road styles introduced in #1671.
+        // Sets explicit v85 literal defaults instead of calling a generic normalizer
+        // so each version bump records its exact schema delta.
+        const save = JSON.parse(param) as Partial<RMPSave>;
+        if (!save.mapStyle) {
+            return JSON.stringify({ ...save, version: 85 });
+        }
         return JSON.stringify({
             ...save,
             version: 85,
-            mapStyle: normalizeMapStyle(save.mapStyle),
+            mapStyle: {
+                ...save.mapStyle,
+                roads: {
+                    ...save.mapStyle.roads,
+                    trunk: { enabled: true, casingColor: '#d97c60', color: '#f9b29c', widthScale: 1 },
+                    motorway: { enabled: true, casingColor: '#c25c70', color: '#e892a2', widthScale: 1 },
+                },
+            },
         });
     },
 };
