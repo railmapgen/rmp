@@ -41,7 +41,7 @@ import { MiscNodeType } from '../constants/nodes';
 import { StationType } from '../constants/stations';
 import { DEFAULT_MAP_STYLE } from '../map/map-style';
 import { ParamState, ProjectSnapshot } from '../redux/param/param-slice';
-import { TextLanguage } from './fonts';
+import { TextFont } from './fonts';
 import { reconcileLineDefinitions } from './line-definitions';
 
 /**
@@ -56,7 +56,7 @@ export interface RMPSave extends ProjectSnapshot {
     images?: { id: string; base64: string }[];
 }
 
-export const CURRENT_VERSION = 84;
+export const CURRENT_VERSION = 85;
 
 /**
  * Temporary load-time repair for legacy saves where node `x`/`y` may be serialized as `null`.
@@ -807,7 +807,7 @@ export const UPGRADE_COLLECTION: { [version: number]: (param: string) => string 
         return JSON.stringify({ ...p, version: 54, graph: graph.export() });
     },
     54: param => {
-        // Bump save version to update TextLanguage in Text (mtr__zh -> mtr_zh, mtr__en -> mtr_en).
+        // Bump save version to update TextFont in Text (mtr__zh -> mtr_zh, mtr__en -> mtr_en).
         const p = JSON.parse(param);
         const graph = new MultiDirectedGraph() as MultiDirectedGraph<NodeAttributes, EdgeAttributes, GraphAttributes>;
         graph.import(p?.graph);
@@ -816,8 +816,8 @@ export const UPGRADE_COLLECTION: { [version: number]: (param: string) => string 
             .forEach(node => {
                 graph.getNodeAttribute(node, 'type');
                 const attr = graph.getNodeAttribute(node, MiscNodeType.Text) as TextAttributes;
-                if ((attr.language as string) === 'mtr__zh') attr.language = TextLanguage.mtr_zh;
-                else if ((attr.language as string) === 'mtr__en') attr.language = TextLanguage.mtr_en;
+                if ((attr.language as string) === 'mtr__zh') attr.language = TextFont.mtr_zh;
+                else if ((attr.language as string) === 'mtr__en') attr.language = TextFont.mtr_en;
                 graph.mergeNodeAttributes(node, { [MiscNodeType.Text]: attr });
             });
         return JSON.stringify({ ...p, version: 55, graph: graph.export() });
@@ -1125,4 +1125,7 @@ export const UPGRADE_COLLECTION: { [version: number]: (param: string) => string 
         });
         return JSON.stringify({ ...save, version: 84, graph: graph.export() });
     },
+    84: param =>
+        // Support en_zh TextFont preset in Text nodes and mixed line badges.
+        JSON.stringify({ ...JSON.parse(param), version: 85 }),
 };

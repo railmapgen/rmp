@@ -873,7 +873,7 @@ describe('Unit tests for param upgrade function', () => {
     });
 
     it('54 -> 55', () => {
-        // Bump save version to update TextLanguage in Text (mtr__zh -> mtr_zh, mtr__en -> mtr_en).
+        // Bump save version to update TextFont in Text (mtr__zh -> mtr_zh, mtr__en -> mtr_en).
         const oldParam =
             '{"svgViewBoxZoom":40,"svgViewBoxMin":{"x":0,"y":0},"graph":{"options":{"type":"directed","multi":true,"allowSelfLoops":true},"attributes":{},"nodes":[{"key":"misc_node_klNPHzAh5Q","attributes":{"visible":true,"zIndex":0,"x":595,"y":320,"type":"text","text":{"content":"Enter your text here","fontSize":16,"lineHeight":16,"textAnchor":"middle","dominantBaseline":"middle","language":"en","color":["shanghai","jsr","#000000","#fff"],"rotate":0,"italic":"normal","bold":"normal","outline":0}}},{"key":"misc_node_x78cK21yLo","attributes":{"visible":true,"zIndex":0,"x":595,"y":370,"type":"text","text":{"content":"車站","fontSize":16,"lineHeight":16,"textAnchor":"middle","dominantBaseline":"middle","language":"mtr__zh","color":["shanghai","jsr","#000000","#fff"],"rotate":0,"italic":"normal","bold":"normal","outline":0}}}],"edges":[]},"version":54}';
         const newParam = UPGRADE_COLLECTION[54](oldParam);
@@ -1282,6 +1282,18 @@ describe('Unit tests for param upgrade function', () => {
         expect(() => graph.import(JSON.parse(newParam).graph)).not.toThrow();
         const expectParam =
             '{"graph":{"options":{"type":"directed","multi":true,"allowSelfLoops":true},"attributes":{},"nodes":[{"key":"stn_gd_ir","attributes":{"visible":true,"zIndex":0,"x":100,"y":100,"type":"guangdong-intercity-rwy","guangdong-intercity-rwy":{"names":["番禺","Panyu"],"nameOffsetX":"right","nameOffsetY":"top","secondaryNames":["",""],"interchange":false,"color":"blue"}}},{"key":"stn_gd_ir_gray","attributes":{"visible":true,"zIndex":0,"x":200,"y":100,"type":"guangdong-intercity-rwy","guangdong-intercity-rwy":{"names":["花都","Huadu"],"nameOffsetX":"left","nameOffsetY":"bottom","secondaryNames":["广州北站","Guangzhoubei Railway Station"],"interchange":true,"color":"gray"}}},{"key":"stn_basic","attributes":{"visible":true,"zIndex":0,"x":300,"y":100,"type":"shmetro-basic","shmetro-basic":{"names":["普通站"],"nameOffsetX":"right","nameOffsetY":"top","color":["shanghai","sh1","#E4002B","#fff"]}}}],"edges":[]},"svgViewBoxZoom":100,"svgViewBoxMin":{"x":0,"y":0},"version":84}';
+        expect(newParam).toEqual(expectParam);
+    });
+
+    it('84 -> 85', () => {
+        // Support en_zh TextFont preset in Text nodes and mixed line badges.
+        const oldParam =
+            '{"graph":{"options":{"type":"directed","multi":true,"allowSelfLoops":true},"attributes":{},"nodes":[],"edges":[]},"svgViewBoxZoom":100,"svgViewBoxMin":{"x":0,"y":0},"version":84}';
+        const newParam = UPGRADE_COLLECTION[84](oldParam);
+        const graph = new MultiDirectedGraph() as MultiDirectedGraph<NodeAttributes, EdgeAttributes, GraphAttributes>;
+        expect(() => graph.import(JSON.parse(newParam))).not.toThrow();
+        const expectParam =
+            '{"graph":{"options":{"type":"directed","multi":true,"allowSelfLoops":true},"attributes":{},"nodes":[],"edges":[]},"svgViewBoxZoom":100,"svgViewBoxMin":{"x":0,"y":0},"version":85}';
         expect(newParam).toEqual(expectParam);
     });
 });

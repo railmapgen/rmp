@@ -10,12 +10,12 @@ import { RenderGraph, SvgRenderProvider } from '../../components/svg-render-cont
 import { Id } from '../../constants/constants';
 import { MiscNodeType } from '../../constants/nodes';
 import i18n from '../../i18n/config';
-import { DEFAULT_LANGUAGES, Node2Font, TextLanguage, waitForFonts } from '../fonts';
+import { DEFAULT_FONTS, Node2Font, TextFont, waitForFonts } from '../fonts';
 import { Element as RenderElement } from '../process-elements';
 import { throwIfVideoExportAborted, waitForVideoExportOperation } from './video-export-control';
 
 interface LayoutOptions {
-    languages?: TextLanguage[];
+    fonts?: TextFont[];
     mapEnabled?: boolean;
     isSubscriber?: boolean;
     signal?: AbortSignal;
@@ -62,19 +62,19 @@ const resourceTree = (graph: RenderGraph, elements: RenderElement[], options: La
 export const renderStaticVideoElements = (graph: RenderGraph, elements: RenderElement[], options: LayoutOptions) =>
     renderToStaticMarkup(resourceTree(graph, elements, options));
 
-export const getVideoResourceLanguages = (elements: RenderElement[], initial: TextLanguage[] = []) => {
+export const getVideoResourceFonts = (elements: RenderElement[], initial: TextFont[] = []) => {
     // Seed default shared fonts so station and text labels always have their web fonts registered.
-    const languages = new Set([...DEFAULT_LANGUAGES, ...initial]);
+    const fonts = new Set([...DEFAULT_FONTS, ...initial]);
     for (const element of elements) {
         const attrs = element.station ?? element.miscNode;
         if (!attrs) continue;
-        for (const language of Node2Font[attrs.type] ?? []) languages.add(language);
+        for (const font of Node2Font[attrs.type] ?? []) fonts.add(font);
         if (attrs.type === MiscNodeType.Text || attrs.type === MiscNodeType.I18nText) {
-            const language = attrs[attrs.type]?.language;
-            if (language) languages.add(language);
+            const font = attrs[attrs.type]?.language;
+            if (font) fonts.add(font);
         }
     }
-    return [...languages];
+    return [...fonts];
 };
 
 const validateGeometry = (root: SVGElement) => {
@@ -178,10 +178,7 @@ export const createVideoResourceLayout = (options: LayoutOptions = {}) => {
 
     const measure = async (graph: RenderGraph, elements: RenderElement[]) => {
         throwIfVideoExportAborted(signal);
-        await waitForVideoExportOperation(
-            waitForFonts(getVideoResourceLanguages(elements, options.languages), signal),
-            signal
-        );
+        await waitForVideoExportOperation(waitForFonts(getVideoResourceFonts(elements, options.fonts), signal), signal);
         throwIfVideoExportAborted(signal);
         const epoch = fontEpoch;
         const language = i18n.language;

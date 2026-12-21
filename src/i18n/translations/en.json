@@ -274,6 +274,7 @@
                     "language": "Font family in which language",
                     "zh": "Chinese",
                     "en": "English",
+                    "en_zh": "English & Chinese",
                     "mtr_zh": "Hong Kong MTR Chinese",
                     "mtr_en": "Hong Kong MTR English",
                     "berlin": "Berlin S/U-Bahn",

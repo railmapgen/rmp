@@ -28,7 +28,7 @@ import {
     reconcileLineDefinitions,
 } from './line-definitions';
 import { autoPopulateTransfer, autoUpdateStationType, changeNodesColorInBatch } from './change-types';
-import { TextLanguage } from './fonts';
+import { TextFont } from './fonts';
 import { getEndPoint, getStartPoint, isOpenPath } from './path';
 
 const ScalingFactor = 0.3125;
@@ -1204,7 +1204,7 @@ const createTextTag = (
         lineHeight: 30 * (textOp.size || 1) * globalFontBase * 1.2 * ScalingFactor,
         textAnchor: anchorX === 0 ? 'middle' : anchorX === 1 ? 'start' : 'end',
         dominantBaseline: anchorY === 0 ? 'central' : anchorY === 1 ? 'hanging' : 'text-before-edge',
-        language: TextLanguage.en,
+        language: TextFont.en,
         rotate: 0,
         italic: textOp.i || textOp.style === 'italic' ? 'italic' : 'normal',
         bold: textOp.b || textOp.weight === 'bold' || Number(textOp.weight) >= 600 ? 'bold' : 'normal',

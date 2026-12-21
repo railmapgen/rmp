@@ -73,7 +73,7 @@ export default function DownloadActions() {
     const {
         telemetry: { project: isAllowProjectTelemetry },
     } = useRootSelector(state => state.app);
-    const { languages } = useRootSelector(state => state.fonts);
+    const { fonts } = useRootSelector(state => state.fonts);
     const param = useRootSelector(state => state.param);
     const { existsNodeTypes } = useRootSelector(state => state.runtime);
     const isAllowAppTelemetry = rmgRuntime.isAllowAnalytics();
@@ -250,7 +250,7 @@ export default function DownloadActions() {
                 param.present.mapEnabled,
                 isAttachSelected,
                 exportFontMode,
-                languages,
+                fonts,
                 isRmpInfoForced,
                 exportSvgVersion
             );

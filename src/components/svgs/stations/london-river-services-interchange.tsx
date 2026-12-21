@@ -12,7 +12,7 @@ import {
     StationComponentProps,
     StationType,
 } from '../../../constants/stations';
-import { getLangStyle, TextLanguage } from '../../../util/fonts';
+import { getFontStyle, TextFont } from '../../../util/fonts';
 import {
     NameLayout,
     getPreciseNameOffsetsSelectState,
@@ -111,7 +111,7 @@ const LondonRiverServicesIntStation = (props: StationComponentProps) => {
                     dominantBaseline={dominantBaseline}
                     grow={nameOffsetY === 'top' ? 'up' : nameOffsetY === 'bottom' ? 'down' : 'bidirectional'}
                     baseOffset={1}
-                    {...getLangStyle(TextLanguage.tube)}
+                    {...getFontStyle(TextFont.tube)}
                 />
             </g>
         </g>

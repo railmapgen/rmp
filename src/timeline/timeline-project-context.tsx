@@ -3,7 +3,7 @@ import { MultiDirectedGraph } from 'graphology';
 import { EdgeAttributes, GraphAttributes, NodeAttributes } from '../constants/constants';
 import { MiscNodeType } from '../constants/nodes';
 import { blobToBase64 } from '../util/binary';
-import { DEFAULT_LANGUAGES, loadFont, Node2Font, TextLanguage } from '../util/fonts';
+import { DEFAULT_FONTS, loadFont, Node2Font, TextFont } from '../util/fonts';
 import { SvgRenderProvider } from '../components/svg-render-context';
 import { timelineProjectDB } from './timeline-project-db';
 
@@ -12,7 +12,7 @@ export type TimelineGraph = MultiDirectedGraph<NodeAttributes, EdgeAttributes, G
 interface TimelineProjectContextValue {
     projectId: string;
     graph: TimelineGraph;
-    languages: TextLanguage[];
+    fonts: TextFont[];
     getAudio: (id: string) => Promise<Blob | undefined>;
     saveAudio: (id: string, blob: Blob, name?: string) => Promise<void>;
 }
@@ -27,20 +27,20 @@ export const useTimelineProjectContext = () => {
 
 export const useOptionalTimelineProjectContext = () => React.useContext(TimelineProjectContext);
 
-const getGraphLanguages = (graph: TimelineGraph) => {
-    // Always include default shared fonts alongside node-specific languages.
-    const languages = new Set(DEFAULT_LANGUAGES);
+const getGraphFonts = (graph: TimelineGraph) => {
+    // Always include default shared fonts alongside node-specific font presets.
+    const fonts = new Set(DEFAULT_FONTS);
 
     graph.forEachNode((_id, attributes) => {
-        for (const language of Node2Font[attributes.type] ?? []) languages.add(language);
+        for (const font of Node2Font[attributes.type] ?? []) fonts.add(font);
 
         if (attributes.type === MiscNodeType.Text || attributes.type === MiscNodeType.I18nText) {
-            const language = attributes[attributes.type]?.language;
-            if (language) languages.add(language);
+            const font = attributes[attributes.type]?.language;
+            if (font) fonts.add(font);
         }
     });
 
-    return [...languages];
+    return [...fonts];
 };
 
 export function TimelineProjectProvider({
@@ -50,12 +50,9 @@ export function TimelineProjectProvider({
     children,
 }: React.PropsWithChildren<{ projectId: string; graph: TimelineGraph; revision: unknown }>) {
     const imageCache = React.useRef(new Map<string, string>());
-    const graphLanguages = React.useMemo(() => getGraphLanguages(graph), [graph]);
-    const [requestedLanguages, setRequestedLanguages] = React.useState<TextLanguage[]>([]);
-    const languages = React.useMemo(
-        () => [...new Set([...graphLanguages, ...requestedLanguages])],
-        [graphLanguages, requestedLanguages]
-    );
+    const graphFonts = React.useMemo(() => getGraphFonts(graph), [graph]);
+    const [requestedFonts, setRequestedFonts] = React.useState<TextFont[]>([]);
+    const fonts = React.useMemo(() => [...new Set([...graphFonts, ...requestedFonts])], [graphFonts, requestedFonts]);
     const [fontRevision, setFontRevision] = React.useState(0);
     const getImage = React.useCallback(
         async (id: string) => {
@@ -69,8 +66,8 @@ export function TimelineProjectProvider({
         },
         [projectId]
     );
-    const ensureFont = React.useCallback((language: TextLanguage) => {
-        setRequestedLanguages(current => (current.includes(language) ? current : [...current, language]));
+    const ensureFont = React.useCallback((font: TextFont) => {
+        setRequestedFonts(current => (current.includes(font) ? current : [...current, font]));
     }, []);
     React.useEffect(() => {
         let cancelled = false;
@@ -80,7 +77,7 @@ export function TimelineProjectProvider({
         // Lazy Unicode-range shards may finish downloading after mount; bump fontRevision so stations re-measure.
         document.fonts?.addEventListener?.('loadingdone', refreshFonts);
 
-        void Promise.allSettled(languages.map(language => loadFont(language)))
+        void Promise.allSettled(fonts.map(font => loadFont(font)))
             .then(() => document.fonts?.ready)
             .then(refreshFonts);
 
@@ -88,7 +85,7 @@ export function TimelineProjectProvider({
             cancelled = true;
             document.fonts?.removeEventListener?.('loadingdone', refreshFonts);
         };
-    }, [languages]);
+    }, [fonts]);
     const getAudio = React.useCallback(
         async (id: string) => (await timelineProjectDB.getAsset(projectId, 'audio', id))?.blob,
         [projectId]
@@ -99,8 +96,8 @@ export function TimelineProjectProvider({
     );
 
     const projectValue = React.useMemo(
-        () => ({ projectId, graph, languages, getAudio, saveAudio }),
-        [projectId, graph, languages, getAudio, saveAudio]
+        () => ({ projectId, graph, fonts, getAudio, saveAudio }),
+        [projectId, graph, fonts, getAudio, saveAudio]
     );
     const renderValue = React.useMemo(
         () => ({ graph, graphRefresh: revision, imageRefresh: revision, getImage, ensureFont, fontRevision }),

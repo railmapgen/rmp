@@ -15,7 +15,7 @@ import {
     StationComponentProps,
     StationType,
 } from '../../../constants/stations';
-import { getLangStyle, TextLanguage } from '../../../util/fonts';
+import { getFontStyle, TextFont } from '../../../util/fonts';
 import {
     NameLayout,
     getPreciseNameOffsetsSelectState,
@@ -180,7 +180,7 @@ const ChongqingRTBasicStation2021 = (props: StationComponentProps) => {
                     fontSize={LINE_HEIGHT.zh}
                     lineHeight={LINE_HEIGHT.zh}
                     grow="up"
-                    {...getLangStyle(TextLanguage.zh)}
+                    {...getFontStyle(TextFont.zh)}
                     baseOffset={1}
                     ref={zhRef}
                 />
@@ -189,7 +189,7 @@ const ChongqingRTBasicStation2021 = (props: StationComponentProps) => {
                     fontSize={LINE_HEIGHT.en}
                     lineHeight={LINE_HEIGHT.en}
                     grow="down"
-                    {...getLangStyle(TextLanguage.en)}
+                    {...getFontStyle(TextFont.en)}
                     baseOffset={1}
                     ref={elRef}
                     transform={`translate(${nameOffsetX == 'right' ? elOffset : -elOffset}, 0)`}
@@ -200,7 +200,7 @@ const ChongqingRTBasicStation2021 = (props: StationComponentProps) => {
                             dy={names[1].split('\n').length * LINE_HEIGHT.en + 2}
                             fontSize={LINE_HEIGHT.en}
                             dominantBaseline="hanging"
-                            {...getLangStyle(TextLanguage.zh)}
+                            {...getFontStyle(TextFont.zh)}
                         >
                             (暂缓开通)
                         </text>

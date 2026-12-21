@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { SameStyleLineEndpointOverlay } from '../common/same-style-line-endpoint-overlay';
 import { AttrsProps, CanvasType, CategoriesType, CityCode } from '../../../constants/constants';
 import { defaultStationAttributes, Station, StationComponentProps, StationType } from '../../../constants/stations';
-import { getLangStyle, TextLanguage } from '../../../util/fonts';
+import { getFontStyle, TextFont } from '../../../util/fonts';
 import {
     NameLayout,
     getPreciseNameOffsetsSelectState,
@@ -85,7 +85,7 @@ const OsakaMetroStationIcon = (
             fill="currentColor"
         />
         <text
-            {...getLangStyle(TextLanguage.berlin)}
+            {...getFontStyle(TextFont.berlin)}
             x="12"
             y="12"
             transform={`translate(0, ${LAYOUT_CONSTANTS.STATION.FONT_SIZE * LAYOUT_CONSTANTS.ICON_RATIO * 0.4})`}
@@ -114,7 +114,7 @@ const OsakaMetroSvg = (props: { interchangeInfo: InterchangeInfo; stationType: O
                 fill={bgColor}
             />
             <text
-                {...getLangStyle(TextLanguage.berlin)}
+                {...getFontStyle(TextFont.berlin)}
                 y={(LAYOUT_CONSTANTS.STATION.HEIGHT - LAYOUT_CONSTANTS.STATION.FONT_SIZE) / 2}
                 textAnchor="middle"
                 fontSize={LAYOUT_CONSTANTS.STATION.FONT_SIZE}
@@ -136,7 +136,7 @@ const OsakaMetroSvg = (props: { interchangeInfo: InterchangeInfo; stationType: O
             />
             {lineCode.length === 1 ? (
                 <text
-                    {...getLangStyle(TextLanguage.berlin)}
+                    {...getFontStyle(TextFont.berlin)}
                     y={(LAYOUT_CONSTANTS.STATION.HEIGHT - LAYOUT_CONSTANTS.STATION.FONT_SIZE) / 2 - 0.5}
                     textAnchor="middle"
                     fontSize={LAYOUT_CONSTANTS.STATION.FONT_SIZE - 2}
@@ -148,7 +148,7 @@ const OsakaMetroSvg = (props: { interchangeInfo: InterchangeInfo; stationType: O
             ) : (
                 <>
                     <text
-                        {...getLangStyle(TextLanguage.berlin)}
+                        {...getFontStyle(TextFont.berlin)}
                         textAnchor="middle"
                         fontSize={LAYOUT_CONSTANTS.STATION.FONT_SIZE - 2}
                         fontWeight={LAYOUT_CONSTANTS.STATION.FONT_WEIGHT}
@@ -157,7 +157,7 @@ const OsakaMetroSvg = (props: { interchangeInfo: InterchangeInfo; stationType: O
                         {lineCode.toUpperCase()}
                     </text>
                     <text
-                        {...getLangStyle(TextLanguage.berlin)}
+                        {...getFontStyle(TextFont.berlin)}
                         y={LAYOUT_CONSTANTS.STATION.FONT_SIZE - 2.75}
                         textAnchor="middle"
                         fontSize={LAYOUT_CONSTANTS.STATION.FONT_SIZE - 2}
@@ -550,7 +550,7 @@ const OsakaMetroStation = (props: StationComponentProps) => {
                         baseOffset={1}
                         fontWeight="bold"
                         stroke="none"
-                        {...getLangStyle(TextLanguage.tokyo_ja)}
+                        {...getFontStyle(TextFont.tokyo_ja)}
                     />
                     {hasOldName && (
                         <MultilineText
@@ -561,7 +561,7 @@ const OsakaMetroStation = (props: StationComponentProps) => {
                             grow="bidirectional"
                             baseOffset={1}
                             fontWeight="bold"
-                            {...getLangStyle(TextLanguage.tokyo_ja)}
+                            {...getFontStyle(TextFont.tokyo_ja)}
                         />
                     )}
                     <MultilineText
@@ -572,7 +572,7 @@ const OsakaMetroStation = (props: StationComponentProps) => {
                         grow="down"
                         baseOffset={1}
                         fontWeight="bold"
-                        {...getLangStyle(TextLanguage.tokyo_ja)}
+                        {...getFontStyle(TextFont.tokyo_ja)}
                     />
                 </g>
             ) : (
@@ -593,7 +593,7 @@ const OsakaMetroStation = (props: StationComponentProps) => {
                         grow="right"
                         baseOffset={1}
                         fontWeight="bold"
-                        {...getLangStyle(TextLanguage.tokyo_ja)}
+                        {...getFontStyle(TextFont.tokyo_ja)}
                     />
                     {hasOldName && (
                         <MultilineTextVertical
@@ -604,7 +604,7 @@ const OsakaMetroStation = (props: StationComponentProps) => {
                             grow="bidirectional"
                             baseOffset={1}
                             fontWeight="bold"
-                            {...getLangStyle(TextLanguage.tokyo_ja)}
+                            {...getFontStyle(TextFont.tokyo_ja)}
                         />
                     )}
                     <MultilineTextVertical
@@ -615,7 +615,7 @@ const OsakaMetroStation = (props: StationComponentProps) => {
                         grow="left"
                         baseOffset={1}
                         fontWeight="bold"
-                        {...getLangStyle(TextLanguage.tokyo_ja)}
+                        {...getFontStyle(TextFont.tokyo_ja)}
                     />
                 </g>
             )}

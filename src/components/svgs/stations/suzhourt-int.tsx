@@ -15,7 +15,7 @@ import {
     StationComponentProps,
     StationType,
 } from '../../../constants/stations';
-import { getLangStyle, TextLanguage } from '../../../util/fonts';
+import { getFontStyle, TextFont } from '../../../util/fonts';
 import {
     NameLayout,
     getPreciseNameOffsetsSelectState,
@@ -155,7 +155,7 @@ const SuzhouRTIntStation = (props: StationComponentProps) => {
                     lineHeight={NAME_SZ_BASIC.zh.size}
                     grow="up"
                     baseOffset={NAME_SZ_BASIC.zh.baseOffset}
-                    {...getLangStyle(TextLanguage.zh)}
+                    {...getFontStyle(TextFont.zh)}
                 />
                 <MultilineText
                     text={names[1].split('\n')}
@@ -163,7 +163,7 @@ const SuzhouRTIntStation = (props: StationComponentProps) => {
                     lineHeight={NAME_SZ_BASIC.en.size}
                     grow="down"
                     baseOffset={NAME_SZ_BASIC.en.baseOffset}
-                    {...getLangStyle(TextLanguage.en)}
+                    {...getFontStyle(TextFont.en)}
                     fill="gray"
                 />
             </g>

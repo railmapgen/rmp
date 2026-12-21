@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { SameStyleLineEndpointOverlay } from '../common/same-style-line-endpoint-overlay';
 import { AttrsProps, CityCode } from '../../../constants/constants';
 import { MiscNodeType, Node, NodeComponentProps } from '../../../constants/nodes';
-import { getLangStyle, TextLanguage } from '../../../util/fonts';
+import { getFontStyle, TextFont } from '../../../util/fonts';
 import { ColorAttribute, ColorField } from '../../panels/details/color-field';
 import { MultilineText } from '../common/multiline-text';
 
@@ -41,7 +41,7 @@ const ChengduRTLineBadge = (props: NodeComponentProps<ChengduRTLineBadgeAttribut
                     <>
                         <rect fill={color[2]} x="0" width="25" height="25" rx="12.5" ry="12.5" />
                         <text
-                            {...getLangStyle(TextLanguage.zh)}
+                            {...getFontStyle(TextFont.en_zh)}
                             textAnchor="middle"
                             x="12.5"
                             y="12.5"
@@ -67,7 +67,7 @@ const ChengduRTLineBadge = (props: NodeComponentProps<ChengduRTLineBadgeAttribut
                         <rect fill={color[2]} x={19 + widthOffset / 2} y="10" width="6" height="5" rx="0" ry="0" />
                         <rect fill={color[2]} x={19 + widthOffset / 2} y="20" width="6" height="5" rx="0" ry="0" />
                         <text
-                            {...getLangStyle(TextLanguage.zh)}
+                            {...getFontStyle(TextFont.en_zh)}
                             textAnchor="start"
                             x={-widthOffset / 2}
                             y="12.5"
@@ -83,6 +83,7 @@ const ChengduRTLineBadge = (props: NodeComponentProps<ChengduRTLineBadgeAttribut
                         <rect fill={color[2]} x="-1.25" y="0" width="27.5" height="7.5" rx="0" ry="0" />
                         <rect fill={color[2]} x="7.5" y="0" width="10" height="25" rx="0" ry="0" />
                         <MultilineText
+                            {...getFontStyle(TextFont.en_zh)}
                             text={content.toString().split('')}
                             lineHeight={10.5}
                             x={12.5}

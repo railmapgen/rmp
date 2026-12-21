@@ -18,7 +18,7 @@ import {
     StationType,
     defaultStationAttributes,
 } from '../../../constants/stations';
-import { TextLanguage, getLangStyle } from '../../../util/fonts';
+import { TextFont, getFontStyle } from '../../../util/fonts';
 import {
     NameLayout,
     getPreciseNameOffsetsSelectState,
@@ -159,7 +159,7 @@ const GzmtrInt2024Station = (props: StationComponentProps) => {
                 <InterchangeStation2024
                     ref={ref}
                     stations={stations}
-                    textProps={{ ...getLangStyle(TextLanguage.en) }}
+                    textProps={{ ...getFontStyle(TextFont.en) }}
                     columns={columns}
                     topHeavy={topHeavy}
                     anchorAt={anchorAt >= 0 ? anchorAt : undefined}
@@ -198,14 +198,14 @@ const GzmtrInt2024Station = (props: StationComponentProps) => {
                     fontSize={13.13}
                     lineHeight={13.13}
                     grow="up"
-                    {...getLangStyle(TextLanguage.zh)}
+                    {...getFontStyle(TextFont.zh)}
                 />
                 <MultilineText
                     text={names[1].split('\n')}
                     fontSize={6.56}
                     lineHeight={6.56}
                     grow="down"
-                    {...getLangStyle(TextLanguage.en)}
+                    {...getFontStyle(TextFont.en)}
                 />
             </g>
             {secondaryNames.join('') !== '' && (
@@ -215,7 +215,7 @@ const GzmtrInt2024Station = (props: StationComponentProps) => {
                         dx={-(secondaryTextWidth + 5) / 2}
                         textAnchor="end"
                         dominantBaseline="middle"
-                        {...getLangStyle(TextLanguage.zh)}
+                        {...getFontStyle(TextFont.zh)}
                     >
                         （
                     </text>
@@ -224,7 +224,7 @@ const GzmtrInt2024Station = (props: StationComponentProps) => {
                         dx={(secondaryTextWidth + 5) / 2}
                         textAnchor="start"
                         dominantBaseline="middle"
-                        {...getLangStyle(TextLanguage.zh)}
+                        {...getFontStyle(TextFont.zh)}
                     >
                         ）
                     </text>
@@ -236,10 +236,10 @@ const GzmtrInt2024Station = (props: StationComponentProps) => {
                     transform={`translate(${textX + underConstructionDx}, ${textY})`}
                     textAnchor={underConstructionTextAnchor}
                 >
-                    <text fontSize="6.04" dy="-2" dominantBaseline="auto" {...getLangStyle(TextLanguage.zh)}>
+                    <text fontSize="6.04" dy="-2" dominantBaseline="auto" {...getFontStyle(TextFont.zh)}>
                         （未开通）
                     </text>
-                    <text fontSize="3.6" dy="4" dominantBaseline="hanging" {...getLangStyle(TextLanguage.en)}>
+                    <text fontSize="3.6" dy="4" dominantBaseline="hanging" {...getFontStyle(TextFont.en)}>
                         (Under Construction)
                     </text>
                 </g>
@@ -482,7 +482,7 @@ const gzmtrInt2024StationIcon = (
                     stnNum: '05',
                 },
             ]}
-            textProps={{ ...getLangStyle(TextLanguage.en) }}
+            textProps={{ ...getFontStyle(TextFont.en) }}
             columns={1}
             transform="translate(12,12)scale(0.3)"
         />

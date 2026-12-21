@@ -7,7 +7,7 @@ import { useSvgLayoutEffect } from '../../svg-layout';
 import { SameStyleLineEndpointOverlay } from '../common/same-style-line-endpoint-overlay';
 import { AttrsProps, CityCode } from '../../../constants/constants';
 import { MiscNodeType, Node, NodeComponentProps } from '../../../constants/nodes';
-import { getLangStyle, TextLanguage } from '../../../util/fonts';
+import { getFontStyle, TextFont } from '../../../util/fonts';
 import { ColorAttribute, ColorField } from '../../panels/details/color-field';
 
 const GzmtrLineBadge = (props: NodeComponentProps<GzmtrLineBadgeAttributes>) => {
@@ -46,9 +46,9 @@ const GzmtrLineBadge = (props: NodeComponentProps<GzmtrLineBadgeAttributes>) => 
                 zhName={names.at(0) ?? ''}
                 enName={names.at(1) ?? ''}
                 textProps={{
-                    digits: { ...getLangStyle(TextLanguage.en) },
-                    zh: { ...getLangStyle(TextLanguage.zh) },
-                    en: { ...getLangStyle(TextLanguage.en) },
+                    digits: { ...getFontStyle(TextFont.en) },
+                    zh: { ...getFontStyle(TextFont.zh) },
+                    en: { ...getFontStyle(TextFont.en) },
                 }}
                 foregroundColour={color[3]}
                 backgroundColour={color[2]}

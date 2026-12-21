@@ -4,7 +4,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { AttrsProps, CityCode } from '../../../constants/constants';
 import { MiscNodeType, Node, NodeComponentProps } from '../../../constants/nodes';
-import { getLangStyle, TextLanguage } from '../../../util/fonts';
+import { getFontStyle, TextFont } from '../../../util/fonts';
 import { ColorAttribute, ColorField } from '../../panels/details/color-field';
 
 const BADGE_SIZE = 8.3;
@@ -23,7 +23,7 @@ const TaipeiLightRailLineBadge = (props: NodeComponentProps<TaipeiLightRailLineB
         >
             <rect x={-width / 2} y={-BADGE_SIZE / 2} width={width} height={BADGE_SIZE} rx="1.7" fill={color[2]} />
             <text
-                {...getLangStyle(TextLanguage.en)}
+                {...getFontStyle(TextFont.en)}
                 textAnchor="middle"
                 dominantBaseline="central"
                 fontSize="5.7"
