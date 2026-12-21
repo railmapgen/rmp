@@ -114,7 +114,10 @@ const stringOr = (value: unknown, fallback: string) => (typeof value === 'string
 const numberOr = (value: unknown, fallback: number) =>
     typeof value === 'number' && Number.isFinite(value) ? value : fallback;
 
-/** Completes partial or branch-era persisted styles without trusting malformed leaf values. */
+/**
+ * Migration helper used by save/project version upgrades to complete partial or
+ * branch-era persisted styles without trusting malformed leaf values.
+ */
 export const normalizeMapStyle = (value: unknown): MapStyle => {
     const style = isRecord(value) ? value : {};
     const roads = isRecord(style.roads) ? style.roads : {};
@@ -315,9 +318,11 @@ const compileLabelStyleCss = (labels: MapStyle['labels']) =>
  * Produces the single stylesheet used by live tiles and exported SVG snapshots.
  * Selectors are scoped to the map layer so editor elements with generic class names
  * such as `labels` cannot be affected.
+ *
+ * Assumes `style` has already been migrated through the save/project upgrade pipeline
+ * so schema mismatches surface instead of being hidden only on the map canvas.
  */
 export const compileMapStyleCss = (style: MapStyle) => {
-    style = normalizeMapStyle(style);
     const { path, local, collector, arterial, trunk, motorway } = style.roads;
     const display = (enabled: boolean) => (enabled ? 'inline' : 'none');
     const labelDisplay = style.labels.enabled ? 'inline' : 'none';

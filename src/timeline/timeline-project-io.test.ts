@@ -86,7 +86,7 @@ describe('Timeline project import and sync', () => {
         const createSpy = vi.spyOn(timelineProjectDB, 'createProject').mockResolvedValue(undefined);
         try {
             const record = await importTimelineProjectFile(JSON.stringify(file));
-            expect(record.version).toBe(2);
+            expect(record.version).toBe(3);
             expect(record.revision.timeline.version).toBe(2);
             expect(record.revision.timeline.labelTrack).toEqual(labelTrack);
             expect(record.revision.timeline.overlayModules?.map(module => module.type)).toEqual([
@@ -119,6 +119,7 @@ describe('Timeline project import and sync', () => {
         } as NodeAttributes);
         const parsed = await parseRmpTimelineSource(
             makeRmpSave(graph, {
+                version: 84,
                 mapEnabled: true,
                 mapStyle: { roads: {}, rails: {}, labels: { enabled: true, categories: {} } },
                 svgViewBoxZoom: 175,
@@ -355,7 +356,7 @@ describe('Timeline project import and sync', () => {
         const original: TimelineProjectRecord = {
             id: 'original-local-id',
             name: 'Round trip',
-            version: 2,
+            version: 3,
             createdAt: 1,
             updatedAt: 1,
             revision: {

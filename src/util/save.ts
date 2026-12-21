@@ -39,7 +39,7 @@ import {
 import { LinePathType, LineStyleType } from '../constants/lines';
 import { MiscNodeType } from '../constants/nodes';
 import { StationType } from '../constants/stations';
-import { DEFAULT_MAP_STYLE } from '../map/map-style';
+import { DEFAULT_MAP_STYLE, normalizeMapStyle } from '../map/map-style';
 import { ParamState, ProjectSnapshot } from '../redux/param/param-slice';
 import { TextLanguage } from './fonts';
 import { reconcileLineDefinitions } from './line-definitions';
@@ -56,7 +56,7 @@ export interface RMPSave extends ProjectSnapshot {
     images?: { id: string; base64: string }[];
 }
 
-export const CURRENT_VERSION = 84;
+export const CURRENT_VERSION = 85;
 
 /**
  * Temporary load-time repair for legacy saves where node `x`/`y` may be serialized as `null`.
@@ -1124,5 +1124,15 @@ export const UPGRADE_COLLECTION: { [version: number]: (param: string) => string 
             graph.setNodeAttribute(node, StationType.GuangdongIntercityRailway, { ...station, color: 'blue' });
         });
         return JSON.stringify({ ...save, version: 84, graph: graph.export() });
+    },
+    84: param => {
+        // Normalize persisted mapStyle into the v85 schema (including trunk/motorway roads
+        // introduced in #1671) so consumers can rely on a complete MapStyle without runtime fallbacks.
+        const save = JSON.parse(param) as RMPSave;
+        return JSON.stringify({
+            ...save,
+            version: 85,
+            mapStyle: normalizeMapStyle(save.mapStyle),
+        });
     },
 };

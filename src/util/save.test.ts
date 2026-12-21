@@ -1284,4 +1284,36 @@ describe('Unit tests for param upgrade function', () => {
             '{"graph":{"options":{"type":"directed","multi":true,"allowSelfLoops":true},"attributes":{},"nodes":[{"key":"stn_gd_ir","attributes":{"visible":true,"zIndex":0,"x":100,"y":100,"type":"guangdong-intercity-rwy","guangdong-intercity-rwy":{"names":["番禺","Panyu"],"nameOffsetX":"right","nameOffsetY":"top","secondaryNames":["",""],"interchange":false,"color":"blue"}}},{"key":"stn_gd_ir_gray","attributes":{"visible":true,"zIndex":0,"x":200,"y":100,"type":"guangdong-intercity-rwy","guangdong-intercity-rwy":{"names":["花都","Huadu"],"nameOffsetX":"left","nameOffsetY":"bottom","secondaryNames":["广州北站","Guangzhoubei Railway Station"],"interchange":true,"color":"gray"}}},{"key":"stn_basic","attributes":{"visible":true,"zIndex":0,"x":300,"y":100,"type":"shmetro-basic","shmetro-basic":{"names":["普通站"],"nameOffsetX":"right","nameOffsetY":"top","color":["shanghai","sh1","#E4002B","#fff"]}}}],"edges":[]},"svgViewBoxZoom":100,"svgViewBoxMin":{"x":0,"y":0},"version":84}';
         expect(newParam).toEqual(expectParam);
     });
+
+    it('84 -> 85 migrates legacy mapStyle missing trunk/motorway and preserves existing customizations', () => {
+        const legacyMapStyle = structuredClone(DEFAULT_MAP_STYLE);
+        legacyMapStyle.roads.arterial.color = '#123456';
+        const { trunk: _trunk, motorway: _motorway, ...legacyRoads } = legacyMapStyle.roads;
+        const legacySave = {
+            graph: new MultiDirectedGraph<NodeAttributes, EdgeAttributes, GraphAttributes>().export(),
+            svgViewBoxZoom: 100,
+            svgViewBoxMin: { x: 0, y: 0 },
+            mapEnabled: true,
+            mapStyle: { ...legacyMapStyle, roads: legacyRoads },
+            version: 84,
+        };
+
+        const upgradedLegacy = JSON.parse(UPGRADE_COLLECTION[84](JSON.stringify(legacySave)));
+        expect(upgradedLegacy.version).toBe(85);
+        expect(upgradedLegacy.mapStyle.roads.arterial.color).toBe('#123456');
+        expect(upgradedLegacy.mapStyle.roads.trunk).toEqual(DEFAULT_MAP_STYLE.roads.trunk);
+        expect(upgradedLegacy.mapStyle.roads.motorway).toEqual(DEFAULT_MAP_STYLE.roads.motorway);
+
+        const customizedMapStyle = structuredClone(DEFAULT_MAP_STYLE);
+        customizedMapStyle.roads.trunk.enabled = false;
+        customizedMapStyle.roads.motorway.color = '#abcdef';
+        const modernV84Save = {
+            ...legacySave,
+            mapStyle: customizedMapStyle,
+        };
+
+        const upgradedModern = JSON.parse(UPGRADE_COLLECTION[84](JSON.stringify(modernV84Save)));
+        expect(upgradedModern.version).toBe(85);
+        expect(upgradedModern.mapStyle).toEqual(customizedMapStyle);
+    });
 });

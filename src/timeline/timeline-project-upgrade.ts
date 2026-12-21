@@ -1,3 +1,4 @@
+import { normalizeMapStyle } from '../map/map-style';
 import { normalizeTimelineDocument, type TimelineDocumentLike } from '../util/timeline';
 import { TIMELINE_PROJECT_VERSION } from './timeline-project';
 
@@ -12,6 +13,16 @@ export const TIMELINE_PROJECT_UPGRADE_COLLECTION: Record<number, (project: RawTi
             revision: {
                 ...project.revision,
                 timeline: normalizeTimelineDocument(project.revision.timeline as TimelineDocumentLike | undefined),
+            },
+        }),
+        2: project => ({
+            ...project,
+            version: 3,
+            revision: {
+                ...project.revision,
+                // Migrate persisted revision.mapStyle (e.g. adding trunk/motorway roads)
+                // during project upgrade so IndexedDB records and imported files share one contract.
+                mapStyle: normalizeMapStyle(project.revision.mapStyle),
             },
         }),
     };

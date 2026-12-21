@@ -29,7 +29,7 @@ import {
 const makeProject = (): TimelineProjectRecord => ({
     id: 'history',
     name: 'History',
-    version: 2,
+    version: 3,
     createdAt: 1,
     updatedAt: 1,
     revision: {
@@ -112,7 +112,7 @@ describe('Timeline session history', () => {
         const before = structuredClone(legacy);
         store.dispatch(openProject(legacy as unknown as TimelineProjectRecord));
         const active = store.getState().project.active!;
-        expect(active.version).toBe(2);
+        expect(active.version).toBe(3);
         expect(active.revision.timeline.version).toBe(2);
         expect(active.revision.timeline.overlayModules?.map(module => module.type)).toEqual(['date', 'timed-text']);
         expect(legacy).toEqual(before);
