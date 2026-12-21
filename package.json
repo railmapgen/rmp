@@ -82,5 +82,5 @@
         "lint:fix": "eslint ./src --fix",
         "preview": "vite preview"
     },
-    "version": "6.1.28"
+    "version": "6.1.29"
 }
