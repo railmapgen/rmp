@@ -145,15 +145,20 @@ describe('RMW map packages', () => {
         await expect(readLocalMapPackage(archive)).rejects.toThrow(/bundle format/i);
     });
 
-    it('validates v2 semantic classes while still rejecting unsafe SVG payloads', () => {
+    it('enforces the explicit v2 semantic class allowlist and rejects unsafe SVG payloads', () => {
         const wrap = (body: string) =>
             `<svg xmlns="${SVG_NAMESPACE}" viewBox="0 0 256 256" data-z="${zoom}" data-x="${tile.x}" data-y="${tile.y}">${body}</svg>`;
         expect(() =>
-            validateSvg(wrap('<path class="road road-motorway casing" d="M0 0 L10 10"/>'), tile)
+            validateSvg(
+                wrap(
+                    '<path class="road road-trunk casing" d="M0 0 L10 0"/><path class="road road-motorway detail" d="M0 5 L10 5"/>'
+                ),
+                tile
+            )
         ).not.toThrow();
         expect(() => validateSvg(wrap('<script>alert(1)</script>'), tile)).toThrow();
         expect(() => validateSvg(wrap('<path class="road" d="M0 0" style="stroke:red"/>'), tile)).toThrow();
-        expect(() => validateSvg(wrap('<path class="BadClass" d="M0 0"/>'), tile)).toThrow();
+        expect(() => validateSvg(wrap('<path class="unknown" d="M0 0"/>'), tile)).toThrow();
         expect(() => validateSvg(wrap('<path class="area-water" d="M1e999 0"/>'), tile)).toThrow();
     });
 });
