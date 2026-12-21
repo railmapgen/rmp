@@ -80,7 +80,7 @@ describe('map export attribution', () => {
                 graph,
                 false,
                 true,
-                false,
+                'embed',
                 [fonts.TextLanguage.tube],
                 false,
                 2,
@@ -118,6 +118,30 @@ describe('map export attribution', () => {
         }
     });
 
+    it('omits embedded font styles when fontMode is none', async () => {
+        const canvas = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        canvas.id = 'canvas';
+        canvas.innerHTML = '<g data-editor-layer><text>Station</text></g>';
+        document.body.append(canvas);
+        const loadFonts = vi.spyOn(fonts, 'makeBase64EncodedFontsStyle');
+        try {
+            const { elem } = await makeRenderReadySVGElement(
+                new MultiDirectedGraph(),
+                false,
+                true,
+                'none',
+                [fonts.TextLanguage.zh, fonts.TextLanguage.en],
+                false,
+                2
+            );
+            expect(loadFonts).not.toHaveBeenCalled();
+            expect(elem.querySelector('style')).toBeNull();
+        } finally {
+            loadFonts.mockRestore();
+            canvas.remove();
+        }
+    });
+
     it('prepares frame geometry in the detached clone before removing editor-only content', async () => {
         const canvas = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
         canvas.id = 'canvas';
@@ -128,7 +152,7 @@ describe('map export attribution', () => {
                 new MultiDirectedGraph(),
                 false,
                 true,
-                true,
+                'none',
                 [],
                 false,
                 2,
@@ -191,7 +215,15 @@ describe('map export attribution', () => {
         document.body.append(canvas);
 
         try {
-            const { elem } = await makeRenderReadySVGElement(new MultiDirectedGraph(), false, true, true, [], false, 2);
+            const { elem } = await makeRenderReadySVGElement(
+                new MultiDirectedGraph(),
+                false,
+                true,
+                'none',
+                [],
+                false,
+                2
+            );
 
             expect(elem.querySelector('[data-map-style]')?.textContent).toContain('#123456');
         } finally {
@@ -206,7 +238,7 @@ describe('map export attribution', () => {
 
         try {
             await expect(
-                makeRenderReadySVGElement(new MultiDirectedGraph(), true, true, true, [], false, 2)
+                makeRenderReadySVGElement(new MultiDirectedGraph(), true, true, 'none', [], false, 2)
             ).rejects.toThrow('Map layer is missing during export');
         } finally {
             canvas.remove();

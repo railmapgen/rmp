@@ -82,7 +82,6 @@ export interface VideoExportOptions extends VideoEncodingOptions {
     speedMultiplier: number;
     resolution: VideoExportResolution;
     autoChangeStationType: boolean;
-    isSystemFontsOnly: boolean;
     hideWatermark: boolean;
 }
 
@@ -328,7 +327,6 @@ const measureRenderedEdgeLengths = async (
     graph: MultiDirectedGraph<NodeAttributes, EdgeAttributes, GraphAttributes>,
     edgeIds: LineId[],
     resourceLayout: ReturnType<typeof createVideoResourceLayout>,
-    isSystemFontsOnly: boolean,
     languages: TextLanguage[],
     renderGeometry = false,
     sourceCanvas?: SVGSVGElement,
@@ -346,7 +344,7 @@ const measureRenderedEdgeLengths = async (
         graph,
         mapEnabled && !deferMap,
         true,
-        isSystemFontsOnly,
+        'embed',
         languages,
         false,
         2,
@@ -558,7 +556,7 @@ const createVideoWatermarkElement = (
     title.setAttribute('text-anchor', 'middle');
     title.setAttribute('textLength', '240');
     title.setAttribute('lengthAdjust', 'spacingAndGlyphs');
-    title.setAttribute('font-family', 'Arial, sans-serif');
+    title.setAttribute('font-family', "'RMG Sans', 'Noto Sans CJK SC', sans-serif");
     title.setAttribute('font-size', '22');
     title.setAttribute('font-weight', 'bold');
     title.setAttribute('fill', '#20252b');
@@ -576,7 +574,7 @@ const createVideoWatermarkElement = (
     link.setAttribute('text-anchor', 'middle');
     link.setAttribute('textLength', '240');
     link.setAttribute('lengthAdjust', 'spacingAndGlyphs');
-    link.setAttribute('font-family', 'Arial, sans-serif');
+    link.setAttribute('font-family', "'RMG Sans', sans-serif");
     link.setAttribute('font-size', '14');
     link.setAttribute('font-weight', 'bold');
     link.setAttribute('fill', '#20252b');
@@ -869,7 +867,6 @@ const createPreparedVideoRenderer = async (
 ) => {
     const layout = createVideoResourceLayout({
         languages,
-        isSystemFontsOnly: options.isSystemFontsOnly,
         mapEnabled: environment.mapEnabled,
         isSubscriber: environment.isSubscriber,
         signal: exportRuntime?.signal ?? previewSignal,
@@ -912,7 +909,7 @@ const prepareVideoRenderer = async (
     background = '#fff'
 ) => {
     languages = getVideoResourceLanguages(getNodes(graph), languages);
-    const { fps, speedMultiplier, resolution, autoChangeStationType, isSystemFontsOnly, hideWatermark } = {
+    const { fps, speedMultiplier, resolution, autoChangeStationType, hideWatermark } = {
         ...options,
         ...timeline.settings,
     };
@@ -999,7 +996,6 @@ const prepareVideoRenderer = async (
         graph,
         [...new Set([...sequence.edges, ...fixedEdges])],
         resourceLayout,
-        isSystemFontsOnly,
         languages,
         renderGeometry,
         source.canvas,
@@ -1973,7 +1969,6 @@ export const videoPreviewDefaultOptions: VideoExportOptions = {
     speedMultiplier: 1,
     autoChangeStationType: true,
     resolution: '720p',
-    isSystemFontsOnly: false,
     hideWatermark: false,
 };
 

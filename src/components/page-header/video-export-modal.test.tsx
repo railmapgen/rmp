@@ -124,7 +124,6 @@ describe('VideoExportModal Timeline settings', () => {
                 resolution: '720p',
                 fps: 30,
                 isTransparent: true,
-                isSystemFontsOnly: true,
                 hideWatermark: false,
             })
         );
@@ -146,6 +145,7 @@ describe('VideoExportModal Timeline settings', () => {
         expect(screen.queryByText('Viewport settings')).not.toBeInTheDocument();
         expect(screen.queryByRole('combobox', { name: 'Zoom' })).not.toBeInTheDocument();
         expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+        expect(screen.queryByText(/Use system font only/i)).not.toBeInTheDocument();
         expect(screen.getAllByRole('slider')).toHaveLength(1);
         fireEvent.change(screen.getByRole('combobox', { name: 'Frames per second (FPS)' }), {
             target: { value: '60' },
@@ -174,7 +174,6 @@ describe('VideoExportModal Timeline settings', () => {
         expect(store.getState().runtime.videoOptions).not.toHaveProperty('cameraZoom');
         expect(options.resolution).toBe('1080p');
         expect(options.fps).toBe(60);
-        expect(options.isSystemFontsOnly).toBe(true);
         expect(options.format).toBe('mp4');
         expect(options.isTransparent).toBe(false);
         expect(options.hideWatermark).toBe(false);
@@ -358,7 +357,6 @@ describe('VideoExportModal output limits', () => {
         fps: 60,
         hideWatermark: true,
         isTransparent: true,
-        isSystemFontsOnly: true,
     };
 
     it.each([

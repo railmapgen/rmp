@@ -45,6 +45,7 @@ import type { TaipeiMetroBasicStationAttributes } from '../components/svgs/stati
 import type { TaipeiMetroIntStationAttributes } from '../components/svgs/stations/taipei-metro-int';
 import type { TaipeiLightRailStationAttributes } from '../components/svgs/stations/taipei-light-rail';
 import type { TaipeiMaokongGondolaStationAttributes } from '../components/svgs/stations/taipei-maokong-gondola';
+import type { TaipeiTaiwanRailwayStationAttributes } from '../components/svgs/stations/taipei-taiwan-railway';
 
 export enum StationType {
     ShmetroBasic = 'shmetro-basic',
@@ -91,6 +92,7 @@ export enum StationType {
     TaipeiMetroInt = 'taipei-metro-int',
     TaipeiLightRail = 'taipei-light-rail',
     TaipeiMaokongGondola = 'taipei-maokong-gondola',
+    TaipeiTaiwanRailway = 'taipei-taiwan-railway',
 }
 
 export interface ExternalStationAttributes {
@@ -138,6 +140,7 @@ export interface ExternalStationAttributes {
     [StationType.TaipeiMetroInt]?: TaipeiMetroIntStationAttributes;
     [StationType.TaipeiLightRail]?: TaipeiLightRailStationAttributes;
     [StationType.TaipeiMaokongGondola]?: TaipeiMaokongGondolaStationAttributes;
+    [StationType.TaipeiTaiwanRailway]?: TaipeiTaiwanRailwayStationAttributes;
 }
 
 /* ----- Below are core types for all stations, DO NOT TOUCH. ----- */

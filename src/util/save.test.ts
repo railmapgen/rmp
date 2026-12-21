@@ -1228,7 +1228,8 @@ describe('Unit tests for param upgrade function', () => {
         });
     });
 
-    it('converts legacy Taipei tram badges from version 80 to light rail badges in version 81', async () => {
+    it('80 -> 81', () => {
+        // Convert legacy Taipei tram badges to light rail badges and preserve existing metro dimensions.
         const graph = new MultiDirectedGraph();
         const common = { visible: false, zIndex: 3, x: 120, y: 80 };
         const color = ['taipei', 'custom', '#123456', '#fff'];
@@ -1260,9 +1261,14 @@ describe('Unit tests for param upgrade function', () => {
             images: [{ id: 'image', base64: 'data:image/png;base64,example' }],
         };
 
-        const upgradedString = await upgrade(JSON.stringify(oldSave));
-        const upgraded = JSON.parse(upgradedString);
-        expect(upgraded).toEqual({
+        const newParam = UPGRADE_COLLECTION[80](JSON.stringify(oldSave));
+        const upgradedGraph = new MultiDirectedGraph() as MultiDirectedGraph<
+            NodeAttributes,
+            EdgeAttributes,
+            GraphAttributes
+        >;
+        expect(() => upgradedGraph.import(JSON.parse(newParam).graph)).not.toThrow();
+        expect(JSON.parse(newParam)).toEqual({
             ...oldSave,
             version: 81,
             graph: {
@@ -1279,6 +1285,41 @@ describe('Unit tests for param upgrade function', () => {
                 ],
             },
         });
-        expect(await upgrade(upgradedString)).toBe(upgradedString);
+    });
+
+    it('81 -> 82', () => {
+        // Add Taiwan Railway (Taipei) station and Taipei style improvements.
+        const oldParam =
+            '{"graph":{"options":{"type":"directed","multi":true,"allowSelfLoops":true},"attributes":{},"nodes":[],"edges":[]},"svgViewBoxZoom":100,"svgViewBoxMin":{"x":0,"y":0},"version":81}';
+        const newParam = UPGRADE_COLLECTION[81](oldParam);
+        const graph = new MultiDirectedGraph() as MultiDirectedGraph<NodeAttributes, EdgeAttributes, GraphAttributes>;
+        expect(() => graph.import(JSON.parse(newParam))).not.toThrow();
+        const expectParam =
+            '{"graph":{"options":{"type":"directed","multi":true,"allowSelfLoops":true},"attributes":{},"nodes":[],"edges":[]},"svgViewBoxZoom":100,"svgViewBoxMin":{"x":0,"y":0},"version":82}';
+        expect(newParam).toEqual(expectParam);
+    });
+
+    it('82 -> 83', () => {
+        // Support Guangzhou different-name transfer edges.
+        const oldParam =
+            '{"graph":{"options":{"type":"directed","multi":true,"allowSelfLoops":true},"attributes":{},"nodes":[],"edges":[]},"svgViewBoxZoom":100,"svgViewBoxMin":{"x":0,"y":0},"version":82}';
+        const newParam = UPGRADE_COLLECTION[82](oldParam);
+        const graph = new MultiDirectedGraph() as MultiDirectedGraph<NodeAttributes, EdgeAttributes, GraphAttributes>;
+        expect(() => graph.import(JSON.parse(newParam))).not.toThrow();
+        const expectParam =
+            '{"graph":{"options":{"type":"directed","multi":true,"allowSelfLoops":true},"attributes":{},"nodes":[],"edges":[]},"svgViewBoxZoom":100,"svgViewBoxMin":{"x":0,"y":0},"version":83}';
+        expect(newParam).toEqual(expectParam);
+    });
+
+    it('83 -> 84', () => {
+        // Add blue/gray colour option to Guangdong Intercity Railway stations.
+        const oldParam =
+            '{"graph":{"options":{"type":"directed","multi":true,"allowSelfLoops":true},"attributes":{},"nodes":[{"key":"stn_gd_ir","attributes":{"visible":true,"zIndex":0,"x":100,"y":100,"type":"guangdong-intercity-rwy","guangdong-intercity-rwy":{"names":["番禺","Panyu"],"nameOffsetX":"right","nameOffsetY":"top","secondaryNames":["",""],"interchange":false}}},{"key":"stn_gd_ir_gray","attributes":{"visible":true,"zIndex":0,"x":200,"y":100,"type":"guangdong-intercity-rwy","guangdong-intercity-rwy":{"names":["花都","Huadu"],"nameOffsetX":"left","nameOffsetY":"bottom","secondaryNames":["广州北站","Guangzhoubei Railway Station"],"interchange":true,"color":"gray"}}},{"key":"stn_basic","attributes":{"visible":true,"zIndex":0,"x":300,"y":100,"type":"shmetro-basic","shmetro-basic":{"names":["普通站"],"nameOffsetX":"right","nameOffsetY":"top","color":["shanghai","sh1","#E4002B","#fff"]}}}],"edges":[]},"svgViewBoxZoom":100,"svgViewBoxMin":{"x":0,"y":0},"version":83}';
+        const newParam = UPGRADE_COLLECTION[83](oldParam);
+        const graph = new MultiDirectedGraph() as MultiDirectedGraph<NodeAttributes, EdgeAttributes, GraphAttributes>;
+        expect(() => graph.import(JSON.parse(newParam).graph)).not.toThrow();
+        const expectParam =
+            '{"graph":{"options":{"type":"directed","multi":true,"allowSelfLoops":true},"attributes":{},"nodes":[{"key":"stn_gd_ir","attributes":{"visible":true,"zIndex":0,"x":100,"y":100,"type":"guangdong-intercity-rwy","guangdong-intercity-rwy":{"names":["番禺","Panyu"],"nameOffsetX":"right","nameOffsetY":"top","secondaryNames":["",""],"interchange":false,"color":"blue"}}},{"key":"stn_gd_ir_gray","attributes":{"visible":true,"zIndex":0,"x":200,"y":100,"type":"guangdong-intercity-rwy","guangdong-intercity-rwy":{"names":["花都","Huadu"],"nameOffsetX":"left","nameOffsetY":"bottom","secondaryNames":["广州北站","Guangzhoubei Railway Station"],"interchange":true,"color":"gray"}}},{"key":"stn_basic","attributes":{"visible":true,"zIndex":0,"x":300,"y":100,"type":"shmetro-basic","shmetro-basic":{"names":["普通站"],"nameOffsetX":"right","nameOffsetY":"top","color":["shanghai","sh1","#E4002B","#fff"]}}}],"edges":[]},"svgViewBoxZoom":100,"svgViewBoxMin":{"x":0,"y":0},"version":84}';
+        expect(newParam).toEqual(expectParam);
     });
 });

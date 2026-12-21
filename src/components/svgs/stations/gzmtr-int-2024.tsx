@@ -98,7 +98,7 @@ const GzmtrInt2024Station = (props: StationComponentProps) => {
     // Also see SvgAssetsContextProvider in src/components/svg-wrapper.tsx
     const { update } = React.useContext(utils.SvgAssetsContext);
     useSvgLayoutEffect(async () => {
-        await document.fonts?.load('12px Arial', 'ABCDEFG123456');
+        await document.fonts?.load('12px "RMG Sans"', 'ABCDEFG123456');
         update();
     }, []);
 

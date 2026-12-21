@@ -1,4 +1,4 @@
-import { logger } from '@railmapgen/rmg-runtime';
+import rmgRuntime, { logger } from '@railmapgen/rmg-runtime';
 import { createAsyncThunk } from '@reduxjs/toolkit';
 import { MultiDirectedGraph } from 'graphology';
 import { extension } from 'mime-types';
@@ -95,16 +95,7 @@ export const downloadBase64Image = (base64: string, filename: string) => {
     }
 
     const blob = new Blob([u8arr], { type: mime });
-    const url = URL.createObjectURL(blob);
-
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    a.style.display = 'none';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+    void rmgRuntime.downloadBlobAs(filename, blob);
 };
 
 export const getExtFromBase64 = (base64: string): string | undefined => {

@@ -6,9 +6,9 @@ import { EdgeAttributes, GraphAttributes, NodeAttributes } from '../../constants
 import { MiscNodeType } from '../../constants/nodes';
 import { StationType } from '../../constants/stations';
 import i18n from '../../i18n/config';
-import { waitForFonts } from '../fonts';
+import { TextLanguage, waitForFonts } from '../fonts';
 import { getNodes } from '../process-elements';
-import { createVideoResourceLayout } from './video-resource-layout';
+import { createVideoResourceLayout, getVideoResourceLanguages } from './video-resource-layout';
 
 vi.mock('../fonts', async importOriginal => ({
     ...(await importOriginal<typeof import('../fonts')>()),
@@ -120,6 +120,27 @@ describe('video resource layout preparation', () => {
         expect(document.body.children).toHaveLength(bodyChildren);
     });
 
+    it('collects default fonts for resources without a special font mapping', () => {
+        const graph = makeGraph();
+        graph.dropNode('stn_jr');
+
+        expect(getVideoResourceLanguages(getNodes(graph))).toEqual([TextLanguage.zh, TextLanguage.en]);
+    });
+
+    it('preserves initial and special languages without duplicating default fonts', () => {
+        const graph = makeGraph();
+
+        expect(
+            getVideoResourceLanguages(getNodes(graph), [TextLanguage.en, TextLanguage.taipei, TextLanguage.taipei])
+        ).toEqual([
+            TextLanguage.zh,
+            TextLanguage.en,
+            TextLanguage.taipei,
+            TextLanguage.jreast_ja,
+            TextLanguage.jreast_en,
+        ]);
+    });
+
     it('handles vertical JR text and permits zero-width empty text', async () => {
         const layout = createLayout();
         const verticalGraph = makeGraph('東京品川新宿池袋', '', true);
@@ -142,22 +163,43 @@ describe('video resource layout preparation', () => {
         const preparation = layout.prepare(graph, getNodes(graph));
 
         await vi.waitFor(() => expect(waitForFonts).toHaveBeenCalled());
+        expect(vi.mocked(waitForFonts).mock.calls[0][0]).toEqual([
+            TextLanguage.zh,
+            TextLanguage.en,
+            TextLanguage.jreast_ja,
+            TextLanguage.jreast_en,
+        ]);
         expect(getBBox).not.toHaveBeenCalled();
         fonts.resolve();
         await preparation;
         expect(getBBox).toHaveBeenCalled();
     });
 
-    it('measures system-font resources without requesting downloadable resource fonts', async () => {
-        const layout = createLayout({ isSystemFontsOnly: true });
-        const graph = makeGraph('東京品川新宿池袋', '北京地铁自适应文字线路');
-        const markup = await layout.prepare(graph, getNodes(graph));
+    it('waits for browser font downloads triggered by mounted text before delivering layout', async () => {
+        const download = deferred();
+        const ready = vi.fn(() => {
+            const host = document.querySelector('[data-video-layout]');
+            const content = host?.shadowRoot?.querySelector('[data-layout-content]');
+            expect(content?.isConnected).toBe(true);
+            expect(content?.textContent).toContain('東京𠮷');
+            return download.promise;
+        });
+        Object.defineProperty(fontSet, 'ready', { configurable: true, get: ready });
+        const layout = createLayout();
+        const graph = makeGraph('東京𠮷');
+        let delivered = false;
+        const preparation = layout.prepare(graph, getNodes(graph)).then(markup => {
+            delivered = true;
+            return markup;
+        });
 
-        expect(waitForFonts).toHaveBeenCalledOnce();
-        expect(vi.mocked(waitForFonts).mock.calls[0][0]).toEqual([]);
-        expect(vi.mocked(waitForFonts).mock.calls[0][1]?.aborted).toBe(false);
-        expect(dimensions(markup, 'stn_jr')).toEqual({ width: 87, height: 11 });
-        expect(dimensions(markup, 'misc_node_bj').width).toBe(81);
+        await vi.waitFor(() => expect(ready).toHaveBeenCalled());
+        expect(delivered).toBe(false);
+        download.resolve();
+
+        const markup = await preparation;
+        expect(dimensions(markup, 'stn_jr')).toEqual({ width: 37, height: 11 });
+        expect(document.body.children).toHaveLength(bodyChildren);
     });
 
     it('isolates duplicate resource IDs from the visible editor DOM', async () => {
@@ -386,5 +428,62 @@ describe('video resource layout preparation', () => {
         expect(getBBox).not.toHaveBeenCalled();
         expect(document.body.children).toHaveLength(bodyChildren);
         await expect(layout.prepare(graph, getNodes(graph))).rejects.toThrow();
+    });
+
+    it('stabilizes sub-millipixel float32 getBBox oscillation across layout passes', async () => {
+        const layout = createLayout();
+        const graph = makeGraph();
+        graph.addNode('misc_node_gd', {
+            visible: true,
+            zIndex: 0,
+            x: 200,
+            y: 0,
+            type: MiscNodeType.GuangdongIntercityRailwayLineBadge,
+            [MiscNodeType.GuangdongIntercityRailwayLineBadge]: {
+                ...structuredClone(miscNodes[MiscNodeType.GuangdongIntercityRailwayLineBadge].defaultAttrs),
+                names: ['长岛站', 'Cheung Dou Station'],
+            },
+        });
+        const widthA = 31.833335876464844;
+        const widthB = 31.83333396911621;
+        getBBox.mockImplementation(function (this: SVGElement) {
+            if (this.closest('#misc_node_gd')) {
+                const textX = Number(this.querySelector('text')?.getAttribute('x') ?? 0);
+                const width = Math.abs(textX - (widthA + 7) / 2) < 1e-6 ? widthB : widthA;
+                return { x: 0, y: 0, width, height: 15 } as DOMRect;
+            }
+            return measureText(this);
+        });
+
+        const markup = await layout.prepare(graph, getNodes(graph));
+        expect(dimensions(markup, 'misc_node_gd').width).toBeCloseTo(widthA + 7, 6);
+    });
+
+    it('still converges to genuine multi-pass layout changes larger than the stability threshold', async () => {
+        const layout = createLayout();
+        const graph = makeGraph();
+        graph.addNode('misc_node_gd', {
+            visible: true,
+            zIndex: 0,
+            x: 200,
+            y: 0,
+            type: MiscNodeType.GuangdongIntercityRailwayLineBadge,
+            [MiscNodeType.GuangdongIntercityRailwayLineBadge]: {
+                ...structuredClone(miscNodes[MiscNodeType.GuangdongIntercityRailwayLineBadge].defaultAttrs),
+                names: ['长岛站', 'Cheung Dou Station'],
+            },
+        });
+        let gdCalls = 0;
+        getBBox.mockImplementation(function (this: SVGElement) {
+            if (this.closest('#misc_node_gd')) {
+                gdCalls++;
+                const width = gdCalls === 1 ? 25 : 35;
+                return { x: 0, y: 0, width, height: 15 } as DOMRect;
+            }
+            return measureText(this);
+        });
+
+        const markup = await layout.prepare(graph, getNodes(graph));
+        expect(dimensions(markup, 'misc_node_gd').width).toBe(42);
     });
 });

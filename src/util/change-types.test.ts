@@ -13,9 +13,11 @@ import {
     changeLinePathType,
     changeLinesColorInBatch,
     changeLineStyleType,
+    changeNodesColorInBatch,
     changeStationType,
     checkAndChangeStationIntType,
 } from './change-types';
+import { findThemes } from './color';
 
 const makeLineGraph = () => {
     const graph = new MultiDirectedGraph<NodeAttributes, EdgeAttributes, GraphAttributes>();
@@ -766,5 +768,118 @@ describe('Bezier endpoint alignment after line type changes', () => {
             sourceOffset: { x: 41, y: 42 },
             targetOffset: { x: 7, y: 8 },
         });
+    });
+});
+
+describe('Master v4 batch color extraction and replacement', () => {
+    const RED: Theme = [CityCode.Shanghai, 'sh1', '#E4002B', MonoColour.white];
+    const BLUE: Theme = [CityCode.Shanghai, 'sh2', '#97D700', MonoColour.black];
+    const GREEN: Theme = [CityCode.Beijing, 'bj1', '#008000', MonoColour.white];
+
+    it('extracts colors from v4 master components only and skips non-v4 master nodes in findThemes', () => {
+        const graph = new MultiDirectedGraph<NodeAttributes, EdgeAttributes, GraphAttributes>();
+        graph.addNode('misc_node_v4', {
+            x: 0,
+            y: 0,
+            type: MiscNodeType.Master,
+            visible: true,
+            zIndex: 0,
+            [MiscNodeType.Master]: {
+                randomId: 'v4',
+                version: 4,
+                nodeType: 'MiscNode',
+                transform: { translateX: 0, translateY: 0, scale: 1, rotate: 0 },
+                svgs: [],
+                components: [
+                    { id: 'c1', label: 'c1', type: 'color', defaultValue: RED },
+                    { id: 'c2', label: 'c2', type: 'color', defaultValue: RED, value: BLUE },
+                    { id: 't1', label: 't1', type: 'text', defaultValue: 'hello' },
+                ],
+            },
+        });
+        graph.addNode('misc_node_v3', {
+            x: 50,
+            y: 0,
+            type: MiscNodeType.Master,
+            visible: true,
+            zIndex: 0,
+            [MiscNodeType.Master]: {
+                randomId: 'v3',
+                version: 3,
+                nodeType: 'MiscNode',
+                transform: { translateX: 0, translateY: 0, scale: 1, rotate: 0 },
+                svgs: [],
+                components: [],
+                color: { id: 'color', label: 'color', type: 'color', defaultValue: GREEN, value: GREEN },
+            },
+        });
+
+        const themes = findThemes(graph, ['misc_node_v4', 'misc_node_v3'], []);
+        expect(themes).toEqual([RED, BLUE]);
+    });
+
+    it('replaces matching v4 master color components immutably and skips non-v4 master nodes', () => {
+        const graph = new MultiDirectedGraph<NodeAttributes, EdgeAttributes, GraphAttributes>();
+        graph.addNode('misc_node_v4_1', {
+            x: 0,
+            y: 0,
+            type: MiscNodeType.Master,
+            visible: true,
+            zIndex: 0,
+            [MiscNodeType.Master]: {
+                randomId: 'v4',
+                version: 4,
+                nodeType: 'MiscNode',
+                transform: { translateX: 0, translateY: 0, scale: 1, rotate: 0 },
+                svgs: [],
+                components: [
+                    { id: 'c1', label: 'c1', type: 'color', defaultValue: RED },
+                    { id: 'c2', label: 'c2', type: 'color', defaultValue: BLUE, value: BLUE },
+                ],
+            },
+        });
+        graph.addNode('misc_node_v4_2', {
+            x: 50,
+            y: 0,
+            type: MiscNodeType.Master,
+            visible: true,
+            zIndex: 0,
+            [MiscNodeType.Master]: {
+                randomId: 'v4',
+                version: 4,
+                nodeType: 'MiscNode',
+                transform: { translateX: 0, translateY: 0, scale: 1, rotate: 0 },
+                svgs: [],
+                components: [{ id: 'c1', label: 'c1', type: 'color', defaultValue: RED, value: RED }],
+            },
+        });
+        graph.addNode('misc_node_v3', {
+            x: 100,
+            y: 0,
+            type: MiscNodeType.Master,
+            visible: true,
+            zIndex: 0,
+            [MiscNodeType.Master]: {
+                randomId: 'v3',
+                version: 3,
+                nodeType: 'MiscNode',
+                transform: { translateX: 0, translateY: 0, scale: 1, rotate: 0 },
+                svgs: [],
+                components: [],
+                color: { id: 'color', label: 'color', type: 'color', defaultValue: RED, value: RED },
+            },
+        });
+
+        changeNodesColorInBatch(graph, RED, GREEN, [], ['misc_node_v4_1', 'misc_node_v4_2', 'misc_node_v3']);
+
+        const v4One = graph.getNodeAttribute('misc_node_v4_1', MiscNodeType.Master)!;
+        const v4Two = graph.getNodeAttribute('misc_node_v4_2', MiscNodeType.Master)!;
+        const v3 = graph.getNodeAttribute('misc_node_v3', MiscNodeType.Master)!;
+
+        expect(v4One.components[0].value).toEqual(GREEN);
+        expect(v4One.components[1].value).toEqual(BLUE);
+        expect(v4Two.components[0].value).toEqual(GREEN);
+        expect(v4One.components[0].value).not.toBe(v4Two.components[0].value);
+        expect(v3.color!.value).toEqual(RED);
     });
 });
