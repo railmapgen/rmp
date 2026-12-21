@@ -1525,7 +1525,7 @@
         "rmwMap": "RMW maps",
         "noMapHint": "No background map is displayed.",
         "realMapHint": "Use a real geographic map as the background.",
-        "hint": "Imported maps are stored in this browser. Importing only adds a map to the library; choose Use to change the current basemap.",
+        "hint": "Imported maps are saved in this browser. Choose Use to switch the basemap.",
         "imported": "Map added to library",
         "importFile": "Import map package",
         "fromRmw": "Import from RMW",

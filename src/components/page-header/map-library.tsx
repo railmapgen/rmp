@@ -253,48 +253,64 @@ export function MapLibraryModal({ isOpen, onClose }: { isOpen: boolean; onClose:
                                         />
                                     )}
                                     {!records.length && <Text color="gray.500">{t('mapLibrary.empty')}</Text>}
-                                    {records.map(record => (
-                                        <Box key={record.sha256} borderWidth="1px" borderRadius="md" p="3">
-                                            <HStack align="start">
-                                                <Thumbnail blob={record.thumbnail} />
-                                                <Box flex="1" minWidth="0">
-                                                    <Text fontWeight="bold" overflowWrap="anywhere">
-                                                        {record.name}
-                                                    </Text>
-                                                    <Text fontSize="sm">
-                                                        {t('mapLibrary.revision', { revision: record.revision })} ·{' '}
-                                                        {record.sha256.slice(0, 8)}
-                                                    </Text>
-                                                    {mapEnabled && mapSource?.sha256 === record.sha256 && (
-                                                        <Badge>{t('mapLibrary.current')}</Badge>
-                                                    )}
-                                                </Box>
-                                            </HStack>
-                                            <HStack mt="2" flexWrap="wrap">
-                                                <Button
-                                                    size="sm"
-                                                    onClick={() => useMap(record)}
-                                                    isDisabled={
-                                                        busy || (mapEnabled && record.sha256 === mapSource?.sha256)
-                                                    }
-                                                >
-                                                    {t('mapLibrary.use')}
-                                                </Button>
-                                                <Button size="sm" onClick={() => locate(record)} isDisabled={busy}>
-                                                    {t('mapLibrary.locate')}
-                                                </Button>
-                                                <Button
-                                                    size="sm"
-                                                    colorScheme="red"
-                                                    variant="ghost"
-                                                    onClick={() => void remove(record)}
-                                                    isDisabled={busy || record.sha256 === mapSource?.sha256}
-                                                >
-                                                    {t('remove')}
-                                                </Button>
-                                            </HStack>
-                                        </Box>
-                                    ))}
+                                    {records.map(record => {
+                                        const isCurrent = mapEnabled && mapSource?.sha256 === record.sha256;
+                                        return (
+                                            <Box
+                                                key={record.sha256}
+                                                borderWidth="1px"
+                                                borderColor={isCurrent ? 'blue.400' : undefined}
+                                                boxShadow={
+                                                    isCurrent ? '0 0 0 1px var(--chakra-colors-blue-400)' : undefined
+                                                }
+                                                _dark={
+                                                    isCurrent
+                                                        ? {
+                                                              borderColor: 'blue.300',
+                                                              boxShadow: '0 0 0 1px var(--chakra-colors-blue-300)',
+                                                          }
+                                                        : undefined
+                                                }
+                                                borderRadius="md"
+                                                p="3"
+                                            >
+                                                <HStack align="start">
+                                                    <Thumbnail blob={record.thumbnail} />
+                                                    <Box flex="1" minWidth="0">
+                                                        <Text fontWeight="bold" overflowWrap="anywhere">
+                                                            {record.name}
+                                                        </Text>
+                                                        {isCurrent && (
+                                                            <Badge colorScheme="blue" mt="1">
+                                                                {t('mapLibrary.current')}
+                                                            </Badge>
+                                                        )}
+                                                    </Box>
+                                                </HStack>
+                                                <HStack mt="2" flexWrap="wrap">
+                                                    <Button
+                                                        size="sm"
+                                                        onClick={() => useMap(record)}
+                                                        isDisabled={busy || isCurrent}
+                                                    >
+                                                        {t('mapLibrary.use')}
+                                                    </Button>
+                                                    <Button size="sm" onClick={() => locate(record)} isDisabled={busy}>
+                                                        {t('mapLibrary.locate')}
+                                                    </Button>
+                                                    <Button
+                                                        size="sm"
+                                                        colorScheme="red"
+                                                        variant="ghost"
+                                                        onClick={() => void remove(record)}
+                                                        isDisabled={busy || record.sha256 === mapSource?.sha256}
+                                                    >
+                                                        {t('remove')}
+                                                    </Button>
+                                                </HStack>
+                                            </Box>
+                                        );
+                                    })}
                                 </Stack>
                             </TabPanel>
                         </TabPanels>
