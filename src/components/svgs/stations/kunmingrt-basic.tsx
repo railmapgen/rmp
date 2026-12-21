@@ -14,7 +14,7 @@ import {
     StationComponentProps,
     StationType,
 } from '../../../constants/stations';
-import { getLangStyle, TextLanguage } from '../../../util/fonts';
+import { getFontStyle, TextFont } from '../../../util/fonts';
 import {
     NameLayout,
     getPreciseNameOffsetsSelectState,
@@ -103,7 +103,7 @@ const KunmingRTBasicStation = (props: StationComponentProps) => {
                     lineHeight={12.67}
                     grow="up"
                     baseOffset={1}
-                    {...getLangStyle(TextLanguage.zh)}
+                    {...getFontStyle(TextFont.zh)}
                 />
                 <MultilineText
                     text={names[1].split('\n')}
@@ -112,7 +112,7 @@ const KunmingRTBasicStation = (props: StationComponentProps) => {
                     lineHeight={6.67}
                     grow="down"
                     baseOffset={1.5}
-                    {...getLangStyle(TextLanguage.en)}
+                    {...getFontStyle(TextFont.en)}
                 />
             </g>
         </g>

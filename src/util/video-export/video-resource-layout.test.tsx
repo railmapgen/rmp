@@ -6,9 +6,9 @@ import { EdgeAttributes, GraphAttributes, NodeAttributes } from '../../constants
 import { MiscNodeType } from '../../constants/nodes';
 import { StationType } from '../../constants/stations';
 import i18n from '../../i18n/config';
-import { TextLanguage, waitForFonts } from '../fonts';
+import { TextFont, waitForFonts } from '../fonts';
 import { getNodes } from '../process-elements';
-import { createVideoResourceLayout, getVideoResourceLanguages } from './video-resource-layout';
+import { createVideoResourceLayout, getVideoResourceFonts } from './video-resource-layout';
 
 vi.mock('../fonts', async importOriginal => ({
     ...(await importOriginal<typeof import('../fonts')>()),
@@ -124,20 +124,18 @@ describe('video resource layout preparation', () => {
         const graph = makeGraph();
         graph.dropNode('stn_jr');
 
-        expect(getVideoResourceLanguages(getNodes(graph))).toEqual([TextLanguage.zh, TextLanguage.en]);
+        expect(getVideoResourceFonts(getNodes(graph))).toEqual([TextFont.zh, TextFont.en]);
     });
 
-    it('preserves initial and special languages without duplicating default fonts', () => {
+    it('preserves initial and special fonts without duplicating default fonts', () => {
         const graph = makeGraph();
 
-        expect(
-            getVideoResourceLanguages(getNodes(graph), [TextLanguage.en, TextLanguage.taipei, TextLanguage.taipei])
-        ).toEqual([
-            TextLanguage.zh,
-            TextLanguage.en,
-            TextLanguage.taipei,
-            TextLanguage.jreast_ja,
-            TextLanguage.jreast_en,
+        expect(getVideoResourceFonts(getNodes(graph), [TextFont.en, TextFont.taipei, TextFont.taipei])).toEqual([
+            TextFont.zh,
+            TextFont.en,
+            TextFont.taipei,
+            TextFont.jreast_ja,
+            TextFont.jreast_en,
         ]);
     });
 
@@ -164,10 +162,10 @@ describe('video resource layout preparation', () => {
 
         await vi.waitFor(() => expect(waitForFonts).toHaveBeenCalled());
         expect(vi.mocked(waitForFonts).mock.calls[0][0]).toEqual([
-            TextLanguage.zh,
-            TextLanguage.en,
-            TextLanguage.jreast_ja,
-            TextLanguage.jreast_en,
+            TextFont.zh,
+            TextFont.en,
+            TextFont.jreast_ja,
+            TextFont.jreast_en,
         ]);
         expect(getBBox).not.toHaveBeenCalled();
         fonts.resolve();

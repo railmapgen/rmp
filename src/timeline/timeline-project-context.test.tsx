@@ -5,7 +5,7 @@ import { EdgeAttributes, GraphAttributes, NodeAttributes } from '../constants/co
 import { MiscNodeType } from '../constants/nodes';
 import { StationType } from '../constants/stations';
 import { useSvgRenderContext } from '../components/svg-render-context';
-import { TextLanguage, loadFont } from '../util/fonts';
+import { TextFont, loadFont } from '../util/fonts';
 import { TimelineProjectProvider, useTimelineProjectContext } from './timeline-project-context';
 
 vi.mock('../util/fonts', async importOriginal => ({
@@ -14,11 +14,11 @@ vi.mock('../util/fonts', async importOriginal => ({
 }));
 
 const LanguageProbe = () => {
-    const { languages } = useTimelineProjectContext();
+    const { fonts } = useTimelineProjectContext();
     const { fontRevision } = useSvgRenderContext();
     return (
         <>
-            <div>{languages.join(',')}</div>
+            <div>{fonts.join(',')}</div>
             <div data-testid="font-revision">{fontRevision}</div>
         </>
     );
@@ -58,7 +58,7 @@ describe('TimelineProjectProvider fonts', () => {
             x: 0,
             y: 0,
             type: MiscNodeType.Text,
-            [MiscNodeType.Text]: { language: TextLanguage.taipei },
+            [MiscNodeType.Text]: { language: TextFont.taipei },
         } as NodeAttributes);
 
         render(
@@ -73,14 +73,14 @@ describe('TimelineProjectProvider fonts', () => {
             expect(screen.getByTestId('font-revision').textContent).toBe('1');
         });
         expect(vi.mocked(loadFont).mock.calls.map(([language]) => language)).toEqual([
-            TextLanguage.zh,
-            TextLanguage.en,
-            TextLanguage.mtr_zh,
-            TextLanguage.mtr_en,
-            TextLanguage.tokyo_ja,
-            TextLanguage.tokyo_en,
-            TextLanguage.tube,
-            TextLanguage.taipei,
+            TextFont.zh,
+            TextFont.en,
+            TextFont.mtr_zh,
+            TextFont.mtr_en,
+            TextFont.tokyo_ja,
+            TextFont.tokyo_en,
+            TextFont.tube,
+            TextFont.taipei,
         ]);
     });
 

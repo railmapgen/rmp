@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useSvgLayoutEffect } from '../../svg-layout';
 import { AttrsProps, CityCode } from '../../../constants/constants';
 import { MiscNodeType, Node, NodeComponentProps } from '../../../constants/nodes';
-import { getLangStyle, TextLanguage } from '../../../util/fonts';
+import { getFontStyle, TextFont } from '../../../util/fonts';
 import { ColorAttribute, ColorField } from '../../panels/details/color-field';
 
 const BADGE_HEIGHT = 12;
@@ -61,7 +61,7 @@ const WuhanRTLineBadge = (props: NodeComponentProps<WuhanRTLineBadgeAttributes>)
             <rect fill={color[2]} width={width} height={BADGE_HEIGHT} rx={BADGE_RADIUS} ry={BADGE_RADIUS} />
             <text
                 ref={textEl}
-                {...getLangStyle(TextLanguage.zh)}
+                {...getFontStyle(TextFont.en_zh)}
                 textAnchor="middle"
                 x={width / 2}
                 y={BADGE_TEXT_Y}

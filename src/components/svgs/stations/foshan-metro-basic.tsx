@@ -16,7 +16,7 @@ import {
     StationComponentProps,
     StationType,
 } from '../../../constants/stations';
-import { getLangStyle, TextLanguage } from '../../../util/fonts';
+import { getFontStyle, TextFont } from '../../../util/fonts';
 import {
     NameLayout,
     getPreciseNameOffsetsSelectState,
@@ -141,7 +141,7 @@ const FoshanMetroBasicStation = (props: StationComponentProps) => {
                     strokeColour={color[2]}
                     lineNum={lineCode === '' ? undefined : lineCode}
                     stnNum={stationCode === '' ? undefined : stationCode}
-                    textProps={{ ...getLangStyle(TextLanguage.en) }}
+                    textProps={{ ...getFontStyle(TextFont.en) }}
                     ref={iconEl}
                 />
                 {/* Below is an overlay element that has all event hooks but can not be seen. */}
@@ -173,14 +173,14 @@ const FoshanMetroBasicStation = (props: StationComponentProps) => {
                     fontSize={FONT_SIZE.zh}
                     lineHeight={FONT_SIZE.zh}
                     grow="up"
-                    {...getLangStyle(TextLanguage.zh)}
+                    {...getFontStyle(TextFont.zh)}
                 />
                 <MultilineText
                     text={names[1].split('\n')}
                     fontSize={FONT_SIZE.en}
                     lineHeight={FONT_SIZE.en}
                     grow="down"
-                    {...getLangStyle(TextLanguage.en)}
+                    {...getFontStyle(TextFont.en)}
                 />
             </g>
             {secondaryNames.join('') !== '' && (
@@ -190,7 +190,7 @@ const FoshanMetroBasicStation = (props: StationComponentProps) => {
                         dx={-(secondaryTextWidth + 5) / 2}
                         textAnchor="end"
                         dominantBaseline="middle"
-                        {...getLangStyle(TextLanguage.zh)}
+                        {...getFontStyle(TextFont.zh)}
                     >
                         （
                     </text>
@@ -199,15 +199,15 @@ const FoshanMetroBasicStation = (props: StationComponentProps) => {
                         dx={(secondaryTextWidth + 5) / 2}
                         textAnchor="start"
                         dominantBaseline="middle"
-                        {...getLangStyle(TextLanguage.zh)}
+                        {...getFontStyle(TextFont.zh)}
                     >
                         ）
                     </text>
                     <g ref={secondaryTextRef}>
-                        <text fontSize="10" dy="-2" dominantBaseline="auto" {...getLangStyle(TextLanguage.zh)}>
+                        <text fontSize="10" dy="-2" dominantBaseline="auto" {...getFontStyle(TextFont.zh)}>
                             {secondaryNames[0]}
                         </text>
-                        <text fontSize="5.42" dy="2" dominantBaseline="hanging" {...getLangStyle(TextLanguage.en)}>
+                        <text fontSize="5.42" dy="2" dominantBaseline="hanging" {...getFontStyle(TextFont.en)}>
                             {secondaryNames[1]}
                         </text>
                     </g>
@@ -218,10 +218,10 @@ const FoshanMetroBasicStation = (props: StationComponentProps) => {
                     transform={`translate(${textX + underConstructionDx}, ${textY})`}
                     textAnchor={nameOffsetX === 'middle' ? 'start' : textAnchor}
                 >
-                    <text fontSize="6.04" dy="-2" dominantBaseline="auto" {...getLangStyle(TextLanguage.zh)}>
+                    <text fontSize="6.04" dy="-2" dominantBaseline="auto" {...getFontStyle(TextFont.zh)}>
                         （未开通）
                     </text>
-                    <text fontSize="3.6" dy="4" dominantBaseline="hanging" {...getLangStyle(TextLanguage.en)}>
+                    <text fontSize="3.6" dy="4" dominantBaseline="hanging" {...getFontStyle(TextFont.en)}>
                         (Under Construction)
                     </text>
                 </g>

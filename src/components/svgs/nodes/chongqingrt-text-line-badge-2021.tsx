@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { SameStyleLineEndpointOverlay } from '../common/same-style-line-endpoint-overlay';
 import { AttrsProps, CityCode } from '../../../constants/constants';
 import { MiscNodeType, Node, NodeComponentProps } from '../../../constants/nodes';
-import { getLangStyle, TextLanguage } from '../../../util/fonts';
+import { getFontStyle, TextFont } from '../../../util/fonts';
 import { ColorAttribute, ColorField } from '../../panels/details/color-field';
 import { MultilineText } from '../common/multiline-text';
 
@@ -51,7 +51,7 @@ const ChongqingRTTextLineBadge2021 = (props: NodeComponentProps<ChongqingRTTextL
                     ry="2"
                 />
                 <text
-                    {...getLangStyle(TextLanguage.zh)}
+                    {...getFontStyle(TextFont.zh)}
                     textAnchor="middle"
                     x={width / 2}
                     y={height / 2 + 0.5}
@@ -64,7 +64,7 @@ const ChongqingRTTextLineBadge2021 = (props: NodeComponentProps<ChongqingRTTextL
                 <MultilineText
                     ref={textLineEl}
                     text={names[1].split('\n')}
-                    {...getLangStyle(TextLanguage.en)}
+                    {...getFontStyle(TextFont.en)}
                     textAnchor="middle"
                     x={width / 2}
                     y={height / 2 - Number(!isRapid) * 0.75}
@@ -173,7 +173,7 @@ const chongqingRTTextLineBadge2021Icon = (
             ry="2"
         />
         <text
-            {...getLangStyle(TextLanguage.zh)}
+            {...getFontStyle(TextFont.zh)}
             textAnchor="middle"
             x="10.5"
             y="11"
@@ -184,7 +184,7 @@ const chongqingRTTextLineBadge2021Icon = (
             空港线
         </text>
         <text
-            {...getLangStyle(TextLanguage.en)}
+            {...getFontStyle(TextFont.en)}
             textAnchor="middle"
             x="10.5"
             y="13.75"

@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { SameStyleLineEndpointOverlay } from '../common/same-style-line-endpoint-overlay';
 import { AttrsProps, CityCode } from '../../../constants/constants';
 import { MiscNodeType, Node, NodeComponentProps } from '../../../constants/nodes';
-import { getLangStyle, TextLanguage } from '../../../util/fonts';
+import { getFontStyle, TextFont } from '../../../util/fonts';
 import { ColorAttribute, ColorField } from '../../panels/details/color-field';
 
 const ChongqingRTNumLineBadge2021 = (props: NodeComponentProps<ChongqingRTNumLineBadge2021Attributes>) => {
@@ -49,7 +49,7 @@ const ChongqingRTNumLineBadge2021 = (props: NodeComponentProps<ChongqingRTNumLin
                     ry="2"
                 />
                 <text
-                    {...getLangStyle(TextLanguage.zh)}
+                    {...getFontStyle(TextFont.en_zh)}
                     textAnchor="middle"
                     x={sX}
                     y="10.5"

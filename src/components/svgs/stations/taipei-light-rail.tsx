@@ -4,7 +4,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { AttrsProps, CanvasType, CategoriesType, CityCode } from '../../../constants/constants';
 import { Station, StationComponentProps, StationType } from '../../../constants/stations';
-import { getLangStyle, TextLanguage } from '../../../util/fonts';
+import { getFontStyle, TextFont } from '../../../util/fonts';
 import {
     getTaipeiOpacityMode,
     getTaipeiOpacityOptions,
@@ -72,13 +72,7 @@ export const TaipeiLightRailBadge = ({
                 strokeWidth={1.15}
                 opacity={opacity}
             />
-            <g
-                {...getLangStyle(TextLanguage.en)}
-                fill="black"
-                fontWeight="bold"
-                textAnchor="middle"
-                opacity={textOpacity}
-            >
+            <g {...getFontStyle(TextFont.en)} fill="black" fontWeight="bold" textAnchor="middle" opacity={textOpacity}>
                 {codeLayout === 'stacked' ? (
                     <>
                         <text y={-0.45} fontSize={stackedLineFontSize}>

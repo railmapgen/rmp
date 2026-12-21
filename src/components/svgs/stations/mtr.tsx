@@ -13,7 +13,7 @@ import {
     StationComponentProps,
     StationType,
 } from '../../../constants/stations';
-import { getLangStyle, TextLanguage } from '../../../util/fonts';
+import { getFontStyle, TextFont } from '../../../util/fonts';
 import {
     NameLayout,
     getPreciseNameOffsetsSelectState,
@@ -162,7 +162,7 @@ const MTRStation = (props: StationComponentProps) => {
                     grow="up"
                     baseOffset={1}
                     fill="#001f50"
-                    {...getLangStyle(TextLanguage.mtr_zh)}
+                    {...getFontStyle(TextFont.mtr_zh)}
                 />
                 <MultilineText
                     text={names[1].split('\n')}
@@ -171,7 +171,7 @@ const MTRStation = (props: StationComponentProps) => {
                     grow="down"
                     baseOffset={1}
                     fill="#001f50"
-                    {...getLangStyle(TextLanguage.mtr_en)}
+                    {...getFontStyle(TextFont.mtr_en)}
                 />
             </g>
         </g>

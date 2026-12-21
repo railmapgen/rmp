@@ -1,5 +1,5 @@
 import React from 'react';
-import { getLangStyle, TextLanguage } from '../../../util/fonts';
+import { getFontStyle, TextFont } from '../../../util/fonts';
 
 interface SecondaryNameTextProps {
     names: [string, string];
@@ -12,10 +12,10 @@ export const SecondaryNameText = React.forwardRef((props: SecondaryNameTextProps
     if (zhName !== '' && enName !== '') {
         return (
             <g ref={ref}>
-                <text fontSize="10" dy="-2" dominantBaseline="auto" {...getLangStyle(TextLanguage.zh)}>
+                <text fontSize="10" dy="-2" dominantBaseline="auto" {...getFontStyle(TextFont.zh)}>
                     {zhName}
                 </text>
-                <text fontSize="5.42" dy="2" dominantBaseline="hanging" {...getLangStyle(TextLanguage.en)}>
+                <text fontSize="5.42" dy="2" dominantBaseline="hanging" {...getFontStyle(TextFont.en)}>
                     {enName}
                 </text>
             </g>
@@ -25,7 +25,7 @@ export const SecondaryNameText = React.forwardRef((props: SecondaryNameTextProps
     if (zhName !== '') {
         return (
             <g ref={ref}>
-                <text fontSize="13.13" dominantBaseline="middle" {...getLangStyle(TextLanguage.zh)}>
+                <text fontSize="13.13" dominantBaseline="middle" {...getFontStyle(TextFont.zh)}>
                     {zhName}
                 </text>
             </g>
@@ -34,7 +34,7 @@ export const SecondaryNameText = React.forwardRef((props: SecondaryNameTextProps
 
     return (
         <g ref={ref}>
-            <text fontSize="11" dy="-0.5" dominantBaseline="middle" {...getLangStyle(TextLanguage.en)}>
+            <text fontSize="11" dy="-0.5" dominantBaseline="middle" {...getFontStyle(TextFont.en)}>
                 {enName}
             </text>
         </g>

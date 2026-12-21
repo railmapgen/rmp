@@ -197,7 +197,7 @@ beforeEach(() => {
     projectContext.current = {
         projectId: 'preview-options',
         graph,
-        languages: [],
+        fonts: [],
         getAudio: vi.fn().mockResolvedValue(undefined),
         saveAudio: vi.fn().mockResolvedValue(undefined),
     };

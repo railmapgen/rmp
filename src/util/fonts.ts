@@ -7,9 +7,23 @@ export const isSafari = () => {
     return navigator.userAgent.includes('Safari') && !navigator.userAgent.includes('Chrome');
 };
 
-export enum TextLanguage {
+/**
+ * Text font presets used across SVG nodes, stations, and exports.
+ *
+ * Design rationale:
+ * - Font resources (`FONT_RESOURCES`) and style presets (`FONT_PRESETS`) are separated so a single
+ *   preset can declare a multi-family fallback stack (e.g. `en_zh`) without duplicating font-face
+ *   registrations, and loaders/exporters can deduplicate by concrete font family.
+ * - `en_zh` is kept separate from `zh` because `RMG Sans` defines half-width middle dot `·` (U+00B7
+ *   at 0.333em) whereas `Noto Sans CJK SC` renders it full-width (1.0em); prepending `RMG Sans` to
+ *   global `zh` would regress Chinese station names.
+ * - Existing string enum values (and the serialized `TextAttributes.language` key) are preserved
+ *   for backwards compatibility with saved projects and gallery works.
+ */
+export enum TextFont {
     zh = 'zh',
     en = 'en',
+    en_zh = 'en_zh',
     mtr_zh = 'mtr_zh',
     mtr_en = 'mtr_en',
     berlin = 'berlin',
@@ -23,36 +37,36 @@ export enum TextLanguage {
 }
 
 // Default shared Chinese and English web fonts registered across editor, timeline, and video export.
-export const DEFAULT_LANGUAGES: TextLanguage[] = [TextLanguage.zh, TextLanguage.en];
+export const DEFAULT_FONTS: TextFont[] = [TextFont.zh, TextFont.en];
 
 export const Node2Font: {
-    [k in NodeType]?: TextLanguage[];
+    [k in NodeType]?: TextFont[];
 } = {
-    [StationType.MTR]: [TextLanguage.mtr_zh, TextLanguage.mtr_en],
-    [StationType.MRTBasic]: [TextLanguage.mrt],
-    [StationType.MRTInt]: [TextLanguage.mrt],
-    [StationType.JREastBasic]: [TextLanguage.jreast_ja, TextLanguage.jreast_en],
-    [StationType.JREastImportant]: [TextLanguage.jreast_ja, TextLanguage.jreast_en],
-    [StationType.TokyoMetroBasic]: [TextLanguage.tokyo_ja, TextLanguage.tokyo_en],
-    [StationType.TokyoMetroInt]: [TextLanguage.tokyo_ja, TextLanguage.tokyo_en],
-    [StationType.TaipeiMetroBasic]: [TextLanguage.taipei],
-    [StationType.TaipeiMetroInt]: [TextLanguage.taipei],
-    [StationType.TaipeiLightRail]: [TextLanguage.taipei],
-    [StationType.TaipeiMaokongGondola]: [TextLanguage.taipei],
-    [StationType.TaipeiTaiwanRailway]: [TextLanguage.taipei],
-    [StationType.OsakaMetro]: [TextLanguage.tokyo_ja, TextLanguage.berlin],
-    [StationType.LondonTubeBasic]: [TextLanguage.tube],
-    [StationType.LondonTubeInt]: [TextLanguage.tube],
-    [StationType.LondonRiverServicesInt]: [TextLanguage.tube],
-    [MiscNodeType.BerlinSBahnLineBadge]: [TextLanguage.berlin],
-    [MiscNodeType.BerlinUBahnLineBadge]: [TextLanguage.berlin],
-    [MiscNodeType.JREastLineBadge]: [TextLanguage.jreast_ja, TextLanguage.jreast_en],
-    [MiscNodeType.MRTDestinationNumbers]: [TextLanguage.mrt],
-    [MiscNodeType.MRTLineBadge]: [TextLanguage.mrt],
-    [MiscNodeType.TaiPeiMetroLineBadege]: [TextLanguage.taipei],
-    [MiscNodeType.TaipeiLightRailLineBadge]: [TextLanguage.taipei],
-    [MiscNodeType.TaipeiMaokongGondolaBadge]: [TextLanguage.taipei],
-    [MiscNodeType.LondonTubeLineBadge]: [TextLanguage.tube],
+    [StationType.MTR]: [TextFont.mtr_zh, TextFont.mtr_en],
+    [StationType.MRTBasic]: [TextFont.mrt],
+    [StationType.MRTInt]: [TextFont.mrt],
+    [StationType.JREastBasic]: [TextFont.jreast_ja, TextFont.jreast_en],
+    [StationType.JREastImportant]: [TextFont.jreast_ja, TextFont.jreast_en],
+    [StationType.TokyoMetroBasic]: [TextFont.tokyo_ja, TextFont.tokyo_en],
+    [StationType.TokyoMetroInt]: [TextFont.tokyo_ja, TextFont.tokyo_en],
+    [StationType.TaipeiMetroBasic]: [TextFont.taipei],
+    [StationType.TaipeiMetroInt]: [TextFont.taipei],
+    [StationType.TaipeiLightRail]: [TextFont.taipei],
+    [StationType.TaipeiMaokongGondola]: [TextFont.taipei],
+    [StationType.TaipeiTaiwanRailway]: [TextFont.taipei],
+    [StationType.OsakaMetro]: [TextFont.tokyo_ja, TextFont.berlin],
+    [StationType.LondonTubeBasic]: [TextFont.tube],
+    [StationType.LondonTubeInt]: [TextFont.tube],
+    [StationType.LondonRiverServicesInt]: [TextFont.tube],
+    [MiscNodeType.BerlinSBahnLineBadge]: [TextFont.berlin],
+    [MiscNodeType.BerlinUBahnLineBadge]: [TextFont.berlin],
+    [MiscNodeType.JREastLineBadge]: [TextFont.jreast_ja, TextFont.jreast_en],
+    [MiscNodeType.MRTDestinationNumbers]: [TextFont.mrt],
+    [MiscNodeType.MRTLineBadge]: [TextFont.mrt],
+    [MiscNodeType.TaiPeiMetroLineBadege]: [TextFont.taipei],
+    [MiscNodeType.TaipeiLightRailLineBadge]: [TextFont.taipei],
+    [MiscNodeType.TaipeiMaokongGondolaBadge]: [TextFont.taipei],
+    [MiscNodeType.LondonTubeLineBadge]: [TextFont.tube],
 };
 
 /**
@@ -78,100 +92,24 @@ type FontStyle = Pick<
 type FontProps = Exclude<FontStyle, 'fontSynthesis'> & { style?: Pick<React.CSSProperties, 'fontSynthesis'> };
 
 /**
- * Matches the TextLanguage to a specific font style.
- * Text elements may use this to set the font style based on the language.
+ * Layer 1: Concrete font resources that can be loaded via rmg-runtime or bundled locally.
  */
-export const getLangStyle = (lang: TextLanguage) => {
-    const props = structuredClone(LANG_STYLE[lang]) as FontProps;
-    for (const key in props) {
-        if (key === 'fontSynthesis') {
-            // fontSynthesis is not a valid SVG presentation attribute, so we need to wrap it in a style tag.
-            props.style = { fontSynthesis: props[key] };
-            delete props[key];
-        }
-    }
-    return props;
-};
-const LANG_STYLE: Record<TextLanguage, FontStyle> = {
-    zh: {
-        fontFamily: "'Noto Sans CJK SC', sans-serif",
-        fontSynthesis: 'none',
-    },
-    en: {
-        fontFamily: "'RMG Sans', sans-serif",
-    },
-    berlin: {
-        fontFamily: 'Roboto, sans-serif',
-    },
-    /*
-     * Special thanks to these blogs for recommending M+ as an alternative to 新ゴ.
-     * https://google-sensei.com/it/font-shinmgo/
-     * https://mocotan-e.hatenablog.com/entry/2023/01/10/003337
-     * Although there are some discussion on the difference, it is still the closest and free.
-     * http://fumomit.blogstation.jp/archives/4112965.html
-     *
-     * https://github.com/coz-m/MPLUS_FONTS
-     * This is a free font with SIL OPEN FONT LICENSE.
-     */
-    jreast_ja: {
-        fontFamily: "a-otf-ud-shin-go-pr6n, 'M PLUS 2', sans-serif",
-        fontSynthesis: 'none',
-    },
-    jreast_en: {
-        fontFamily: "'RMG Sans', sans-serif",
-    },
-    /*
-     * IdentityFont comes from https://github.com/jglim/IdentityFont
-     * Special thanks to @jglim :)
-     * For licensing, see discussion at https://github.com/jglim/IdentityFont/pull/2
-     * We believe an open Internet but if the project changes its license or there
-     * is a direct request from LTA, we need to pull this down from out site.
-     */
-    mrt: {
-        fontFamily: 'LTAIdentity, sans-serif',
-    },
-    mtr_zh: {
-        fontFamily: 'GenYoMinTW-SB, Vegur-Bold, serif',
-        fontSynthesis: 'none',
-    },
-    mtr_en: {
-        fontFamily: 'MyriadPro-Semibold, Vegur-Bold, sans-serif',
-    },
-    /*
-     * Taipei Sans TC Beta
-     * from 翰字鑄造 JT Foundry
-     * https://sites.google.com/view/jtfoundry/zh-tw/downloads
-     */
-    taipei: {
-        fontFamily: "'Taipei Sans TC Beta', sans-serif",
-        fontSynthesis: 'none',
-    },
-    tokyo_ja: {
-        // same as jreast_ja
-        fontFamily: "a-otf-ud-shin-go-pr6n, 'M PLUS 2', sans-serif",
-        fontSynthesis: 'none',
-    },
-    tokyo_en: {
-        fontFamily: 'MontaguSlab, sans-serif',
-    },
-    /*
-     * Railway comes from https://www.fontspace.com/railway-font-f20426
-     * Special thanks to @Greg Fleming for bringing this amazing font to the public :)
-     * This font is licensed under SIL Open Font License (OFL). https://openfontlicense.org/
-     */
-    tube: {
-        fontFamily: 'Johnston, Railway, sans-serif',
-    },
-};
-
-/**
- * Below are the additional font data needs to be loaded separately.
- */
-
 type FontFaceConfig = {
     source: string;
     descriptors?: FontFaceDescriptors;
 };
+
+type FontFamily =
+    | 'Noto Sans CJK SC'
+    | 'RMG Sans'
+    | 'GenYoMinTW-SB'
+    | 'Vegur-Bold'
+    | 'LTAIdentity'
+    | 'M PLUS 2'
+    | 'MontaguSlab'
+    | 'Roboto'
+    | 'Railway'
+    | 'Taipei Sans TC Beta';
 
 const getBundledFontSource = (fileName: string) => `url("${import.meta.env.BASE_URL}fonts/${fileName}")`;
 
@@ -190,36 +128,175 @@ const MontaguSlab: FontFaceConfig = {
 };
 const Railway: FontFaceConfig = { source: getBundledFontSource('Railway-PlyE.otf'), descriptors: { display: 'swap' } };
 
-const FONTS: Partial<Record<TextLanguage, { config: FontFaceConfig | undefined; name: string }>> = {
-    zh: { config: undefined, name: 'Noto Sans CJK SC' },
-    en: { config: undefined, name: 'RMG Sans' },
-    jreast_en: { config: undefined, name: 'RMG Sans' },
-    mtr_zh: { config: undefined, name: 'GenYoMinTW-SB' },
-    mtr_en: { config: undefined, name: 'Vegur-Bold' },
-    mrt: { config: LTAIdentity, name: 'LTAIdentity' },
-    jreast_ja: { config: MPLUS2, name: 'M PLUS 2' },
-    tokyo_ja: { config: MPLUS2, name: 'M PLUS 2' },
-    tokyo_en: { config: MontaguSlab, name: 'MontaguSlab' },
-    berlin: { config: Roboto, name: 'Roboto' },
-    tube: { config: Railway, name: 'Railway' },
-    taipei: { config: undefined, name: 'Taipei Sans TC Beta' },
+const FONT_RESOURCES: Record<FontFamily, FontFaceConfig | undefined> = {
+    'Noto Sans CJK SC': undefined,
+    'RMG Sans': undefined,
+    'GenYoMinTW-SB': undefined,
+    'Vegur-Bold': undefined,
+    LTAIdentity,
+    'M PLUS 2': MPLUS2,
+    MontaguSlab,
+    Roboto,
+    Railway,
+    'Taipei Sans TC Beta': undefined,
 };
+
+/**
+ * Layer 2: Text font presets combining SVG style rules with their loadable font families.
+ */
+const FONT_PRESETS: Record<TextFont, { style: FontStyle; families: FontFamily[] }> = {
+    zh: {
+        style: {
+            fontFamily: "'Noto Sans CJK SC', sans-serif",
+            fontSynthesis: 'none',
+        },
+        families: ['Noto Sans CJK SC'],
+    },
+    en: {
+        style: {
+            fontFamily: "'RMG Sans', sans-serif",
+        },
+        families: ['RMG Sans'],
+    },
+    en_zh: {
+        style: {
+            fontFamily: "'RMG Sans', 'Noto Sans CJK SC', sans-serif",
+            fontSynthesis: 'none',
+        },
+        families: ['RMG Sans', 'Noto Sans CJK SC'],
+    },
+    berlin: {
+        style: {
+            fontFamily: 'Roboto, sans-serif',
+        },
+        families: ['Roboto'],
+    },
+    /*
+     * Special thanks to these blogs for recommending M+ as an alternative to 新ゴ.
+     * https://google-sensei.com/it/font-shinmgo/
+     * https://mocotan-e.hatenablog.com/entry/2023/01/10/003337
+     * Although there are some discussion on the difference, it is still the closest and free.
+     * http://fumomit.blogstation.jp/archives/4112965.html
+     *
+     * https://github.com/coz-m/MPLUS_FONTS
+     * This is a free font with SIL OPEN FONT LICENSE.
+     */
+    jreast_ja: {
+        style: {
+            fontFamily: "a-otf-ud-shin-go-pr6n, 'M PLUS 2', sans-serif",
+            fontSynthesis: 'none',
+        },
+        families: ['M PLUS 2'],
+    },
+    jreast_en: {
+        style: {
+            fontFamily: "'RMG Sans', sans-serif",
+        },
+        families: ['RMG Sans'],
+    },
+    /*
+     * IdentityFont comes from https://github.com/jglim/IdentityFont
+     * Special thanks to @jglim :)
+     * For licensing, see discussion at https://github.com/jglim/IdentityFont/pull/2
+     * We believe an open Internet but if the project changes its license or there
+     * is a direct request from LTA, we need to pull this down from out site.
+     */
+    mrt: {
+        style: {
+            fontFamily: 'LTAIdentity, sans-serif',
+        },
+        families: ['LTAIdentity'],
+    },
+    mtr_zh: {
+        style: {
+            fontFamily: 'GenYoMinTW-SB, Vegur-Bold, serif',
+            fontSynthesis: 'none',
+        },
+        families: ['GenYoMinTW-SB'],
+    },
+    mtr_en: {
+        style: {
+            fontFamily: 'MyriadPro-Semibold, Vegur-Bold, sans-serif',
+        },
+        families: ['Vegur-Bold'],
+    },
+    /*
+     * Taipei Sans TC Beta
+     * from 翰字鑄造 JT Foundry
+     * https://sites.google.com/view/jtfoundry/zh-tw/downloads
+     */
+    taipei: {
+        style: {
+            fontFamily: "'Taipei Sans TC Beta', sans-serif",
+            fontSynthesis: 'none',
+        },
+        families: ['Taipei Sans TC Beta'],
+    },
+    tokyo_ja: {
+        // same as jreast_ja
+        style: {
+            fontFamily: "a-otf-ud-shin-go-pr6n, 'M PLUS 2', sans-serif",
+            fontSynthesis: 'none',
+        },
+        families: ['M PLUS 2'],
+    },
+    tokyo_en: {
+        style: {
+            fontFamily: 'MontaguSlab, sans-serif',
+        },
+        families: ['MontaguSlab'],
+    },
+    /*
+     * Railway comes from https://www.fontspace.com/railway-font-f20426
+     * Special thanks to @Greg Fleming for bringing this amazing font to the public :)
+     * This font is licensed under SIL Open Font License (OFL). https://openfontlicense.org/
+     */
+    tube: {
+        style: {
+            fontFamily: 'Johnston, Railway, sans-serif',
+        },
+        families: ['Railway'],
+    },
+};
+
+/**
+ * Matches a TextFont preset to SVG font style attributes.
+ */
+export const getFontStyle = (font: TextFont) => {
+    const props = structuredClone(FONT_PRESETS[font].style) as FontProps;
+    for (const key in props) {
+        if (key === 'fontSynthesis') {
+            // fontSynthesis is not a valid SVG presentation attribute, so we need to wrap it in a style tag.
+            props.style = { fontSynthesis: props[key] };
+            delete props[key];
+        }
+    }
+    return props;
+};
+
+const resolveFontFamilies = (fonts: TextFont[]): FontFamily[] => [
+    ...new Set(fonts.flatMap(font => FONT_PRESETS[font]?.families ?? [])),
+];
 
 // Register font faces with rmg-runtime without eagerly calling font.load() so browsers
 // download Unicode-range shards on demand. Concurrent load deduplication lives in rmg-runtime.
-export const loadFont = async (lang: TextLanguage): Promise<void> => {
-    const fontObj = FONTS[lang];
-    if (!fontObj) return;
+const loadFontFamily = async (family: FontFamily): Promise<void> => {
+    const config = FONT_RESOURCES[family];
+    const loadedFont = await rmgRuntime.loadFont(family, config && { configs: [config] });
+    if (!loadedFont?.configs.length) throw new Error(`Unable to load font ${family}`);
+};
 
-    const { config, name } = fontObj;
-    const loadedFont = await rmgRuntime.loadFont(name, config && { configs: [config] });
-    if (!loadedFont?.configs.length) throw new Error(`Unable to load font ${name}`);
+export const loadFont = async (font: TextFont): Promise<void> => {
+    const preset = FONT_PRESETS[font];
+    if (!preset) return;
+
+    await Promise.all(preset.families.map(loadFontFamily));
 };
 
 /** Wait for font registration and browser layout without cancelling shared work. */
-export const waitForFonts = async (languages: TextLanguage[], signal?: AbortSignal): Promise<void> => {
+export const waitForFonts = async (fonts: TextFont[], signal?: AbortSignal): Promise<void> => {
     signal?.throwIfAborted();
-    const preparation = Promise.all([...new Set(languages)].map(loadFont)).then(async () => {
+    const preparation = Promise.all(resolveFontFamilies(fonts).map(loadFontFamily)).then(async () => {
         await document.fonts?.ready;
     });
     if (!signal) return preparation;
@@ -243,12 +320,11 @@ export const waitForFonts = async (languages: TextLanguage[], signal?: AbortSign
     });
 };
 
-export const makeBase64EncodedFontsStyle = async (languages: TextLanguage[]) => {
+export const makeBase64EncodedFontsStyle = async (fonts: TextFont[]) => {
     const s = document.createElement('style');
 
-    // Deduplicate by resolved family name (e.g. jreast_ja and tokyo_ja share M PLUS 2).
-    const families = new Set(languages.filter(lang => lang in FONTS).map(lang => FONTS[lang]!.name));
-    const cssPromises = await Promise.allSettled([...families].map(family => rmgRuntime.getFontCSS(family)));
+    const families = resolveFontFamilies(fonts);
+    const cssPromises = await Promise.allSettled(families.map(family => rmgRuntime.getFontCSS(family)));
     const cssTexts = cssPromises
         .filter((promise): promise is PromiseFulfilledResult<string> => promise.status === 'fulfilled')
         .map(promise => promise.value);

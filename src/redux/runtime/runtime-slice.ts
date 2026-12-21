@@ -179,8 +179,8 @@ export const refreshNodesThunk = createAsyncThunk('runtime/refreshNodes', async 
     const existsNodeTypes = Object.keys(existsNodeTypesCount) as NodeType[];
     dispatch(setExistsNodeTypes(new Set<NodeType>(existsNodeTypes)));
 
-    const languages = existsNodeTypes.filter(t => t in Node2Font).flatMap(t => Node2Font[t]!);
-    dispatch(loadFonts([...new Set(languages)]));
+    const fonts = existsNodeTypes.filter(t => t in Node2Font).flatMap(t => Node2Font[t]!);
+    dispatch(loadFonts([...new Set(fonts)]));
 });
 
 /**
