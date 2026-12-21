@@ -13,7 +13,7 @@ export const isSafari = () => {
  * Design rationale:
  * - Font resources (`FONT_RESOURCES`) and style presets (`FONT_PRESETS`) are separated so a single
  *   preset can declare a multi-family fallback stack (e.g. `en_zh`) without duplicating font-face
- *   registrations, and loaders/exporters can deduplicate by concrete font family.
+ *   registrations, and loaders/exporters can deduplicate by concrete font resource.
  * - `en_zh` is kept separate from `zh` because `RMG Sans` defines half-width middle dot `·` (U+00B7
  *   at 0.333em) whereas `Noto Sans CJK SC` renders it full-width (1.0em); prepending `RMG Sans` to
  *   global `zh` would regress Chinese station names.
@@ -99,7 +99,7 @@ type FontFaceConfig = {
     descriptors?: FontFaceDescriptors;
 };
 
-type FontFamily =
+type FontResource =
     | 'Noto Sans CJK SC'
     | 'RMG Sans'
     | 'GenYoMinTW-SB'
@@ -128,7 +128,9 @@ const MontaguSlab: FontFaceConfig = {
 };
 const Railway: FontFaceConfig = { source: getBundledFontSource('Railway-PlyE.otf'), descriptors: { display: 'swap' } };
 
-const FONT_RESOURCES: Record<FontFamily, FontFaceConfig | undefined> = {
+// undefined means the font faces are hosted by railmapgen.github.io and resolved by rmg-runtime via /fonts/config.json;
+// defined configs load bundled font files from public/fonts/.
+const FONT_RESOURCES: Record<FontResource, FontFaceConfig | undefined> = {
     'Noto Sans CJK SC': undefined,
     'RMG Sans': undefined,
     'GenYoMinTW-SB': undefined,
@@ -142,34 +144,34 @@ const FONT_RESOURCES: Record<FontFamily, FontFaceConfig | undefined> = {
 };
 
 /**
- * Layer 2: Text font presets combining SVG style rules with their loadable font families.
+ * Layer 2: Text font presets combining SVG style rules with their loadable font resources.
  */
-const FONT_PRESETS: Record<TextFont, { style: FontStyle; families: FontFamily[] }> = {
+const FONT_PRESETS: Record<TextFont, { style: FontStyle; resources: FontResource[] }> = {
     zh: {
         style: {
             fontFamily: "'Noto Sans CJK SC', sans-serif",
             fontSynthesis: 'none',
         },
-        families: ['Noto Sans CJK SC'],
+        resources: ['Noto Sans CJK SC'],
     },
     en: {
         style: {
             fontFamily: "'RMG Sans', sans-serif",
         },
-        families: ['RMG Sans'],
+        resources: ['RMG Sans'],
     },
     en_zh: {
         style: {
             fontFamily: "'RMG Sans', 'Noto Sans CJK SC', sans-serif",
             fontSynthesis: 'none',
         },
-        families: ['RMG Sans', 'Noto Sans CJK SC'],
+        resources: ['RMG Sans', 'Noto Sans CJK SC'],
     },
     berlin: {
         style: {
             fontFamily: 'Roboto, sans-serif',
         },
-        families: ['Roboto'],
+        resources: ['Roboto'],
     },
     /*
      * Special thanks to these blogs for recommending M+ as an alternative to 新ゴ.
@@ -186,13 +188,13 @@ const FONT_PRESETS: Record<TextFont, { style: FontStyle; families: FontFamily[] 
             fontFamily: "a-otf-ud-shin-go-pr6n, 'M PLUS 2', sans-serif",
             fontSynthesis: 'none',
         },
-        families: ['M PLUS 2'],
+        resources: ['M PLUS 2'],
     },
     jreast_en: {
         style: {
             fontFamily: "'RMG Sans', sans-serif",
         },
-        families: ['RMG Sans'],
+        resources: ['RMG Sans'],
     },
     /*
      * IdentityFont comes from https://github.com/jglim/IdentityFont
@@ -205,20 +207,20 @@ const FONT_PRESETS: Record<TextFont, { style: FontStyle; families: FontFamily[] 
         style: {
             fontFamily: 'LTAIdentity, sans-serif',
         },
-        families: ['LTAIdentity'],
+        resources: ['LTAIdentity'],
     },
     mtr_zh: {
         style: {
             fontFamily: 'GenYoMinTW-SB, Vegur-Bold, serif',
             fontSynthesis: 'none',
         },
-        families: ['GenYoMinTW-SB'],
+        resources: ['GenYoMinTW-SB'],
     },
     mtr_en: {
         style: {
             fontFamily: 'MyriadPro-Semibold, Vegur-Bold, sans-serif',
         },
-        families: ['Vegur-Bold'],
+        resources: ['Vegur-Bold'],
     },
     /*
      * Taipei Sans TC Beta
@@ -230,7 +232,7 @@ const FONT_PRESETS: Record<TextFont, { style: FontStyle; families: FontFamily[] 
             fontFamily: "'Taipei Sans TC Beta', sans-serif",
             fontSynthesis: 'none',
         },
-        families: ['Taipei Sans TC Beta'],
+        resources: ['Taipei Sans TC Beta'],
     },
     tokyo_ja: {
         // same as jreast_ja
@@ -238,13 +240,13 @@ const FONT_PRESETS: Record<TextFont, { style: FontStyle; families: FontFamily[] 
             fontFamily: "a-otf-ud-shin-go-pr6n, 'M PLUS 2', sans-serif",
             fontSynthesis: 'none',
         },
-        families: ['M PLUS 2'],
+        resources: ['M PLUS 2'],
     },
     tokyo_en: {
         style: {
             fontFamily: 'MontaguSlab, sans-serif',
         },
-        families: ['MontaguSlab'],
+        resources: ['MontaguSlab'],
     },
     /*
      * Railway comes from https://www.fontspace.com/railway-font-f20426
@@ -255,7 +257,7 @@ const FONT_PRESETS: Record<TextFont, { style: FontStyle; families: FontFamily[] 
         style: {
             fontFamily: 'Johnston, Railway, sans-serif',
         },
-        families: ['Railway'],
+        resources: ['Railway'],
     },
 };
 
@@ -274,29 +276,29 @@ export const getFontStyle = (font: TextFont) => {
     return props;
 };
 
-const resolveFontFamilies = (fonts: TextFont[]): FontFamily[] => [
-    ...new Set(fonts.flatMap(font => FONT_PRESETS[font]?.families ?? [])),
+const resolveFontResources = (fonts: TextFont[]): FontResource[] => [
+    ...new Set(fonts.flatMap(font => FONT_PRESETS[font]?.resources ?? [])),
 ];
 
 // Register font faces with rmg-runtime without eagerly calling font.load() so browsers
 // download Unicode-range shards on demand. Concurrent load deduplication lives in rmg-runtime.
-const loadFontFamily = async (family: FontFamily): Promise<void> => {
-    const config = FONT_RESOURCES[family];
-    const loadedFont = await rmgRuntime.loadFont(family, config && { configs: [config] });
-    if (!loadedFont?.configs.length) throw new Error(`Unable to load font ${family}`);
+const loadFontResource = async (resource: FontResource): Promise<void> => {
+    const config = FONT_RESOURCES[resource];
+    const loadedFont = await rmgRuntime.loadFont(resource, config && { configs: [config] });
+    if (!loadedFont?.configs.length) throw new Error(`Unable to load font ${resource}`);
 };
 
 export const loadFont = async (font: TextFont): Promise<void> => {
     const preset = FONT_PRESETS[font];
     if (!preset) return;
 
-    await Promise.all(preset.families.map(loadFontFamily));
+    await Promise.all(preset.resources.map(loadFontResource));
 };
 
 /** Wait for font registration and browser layout without cancelling shared work. */
 export const waitForFonts = async (fonts: TextFont[], signal?: AbortSignal): Promise<void> => {
     signal?.throwIfAborted();
-    const preparation = Promise.all(resolveFontFamilies(fonts).map(loadFontFamily)).then(async () => {
+    const preparation = Promise.all(resolveFontResources(fonts).map(loadFontResource)).then(async () => {
         await document.fonts?.ready;
     });
     if (!signal) return preparation;
@@ -323,8 +325,8 @@ export const waitForFonts = async (fonts: TextFont[], signal?: AbortSignal): Pro
 export const makeBase64EncodedFontsStyle = async (fonts: TextFont[]) => {
     const s = document.createElement('style');
 
-    const families = resolveFontFamilies(fonts);
-    const cssPromises = await Promise.allSettled(families.map(family => rmgRuntime.getFontCSS(family)));
+    const resources = resolveFontResources(fonts);
+    const cssPromises = await Promise.allSettled(resources.map(resource => rmgRuntime.getFontCSS(resource)));
     const cssTexts = cssPromises
         .filter((promise): promise is PromiseFulfilledResult<string> => promise.status === 'fulfilled')
         .map(promise => promise.value);
