@@ -56,7 +56,7 @@ export interface RMPSave extends ProjectSnapshot {
     images?: { id: string; base64: string }[];
 }
 
-export const CURRENT_VERSION = 84;
+export const CURRENT_VERSION = 85;
 
 /**
  * Temporary load-time repair for legacy saves where node `x`/`y` may be serialized as `null`.
@@ -1124,5 +1124,26 @@ export const UPGRADE_COLLECTION: { [version: number]: (param: string) => string 
             graph.setNodeAttribute(node, StationType.GuangdongIntercityRailway, { ...station, color: 'blue' });
         });
         return JSON.stringify({ ...save, version: 84, graph: graph.export() });
+    },
+    84: param => {
+        // Add trunk and motorway road styles introduced in #1671.
+        // Sets explicit v85 literal defaults instead of calling a generic normalizer
+        // so each version bump records its exact schema delta.
+        const save = JSON.parse(param) as Partial<RMPSave>;
+        if (!save.mapStyle) {
+            return JSON.stringify({ ...save, version: 85 });
+        }
+        return JSON.stringify({
+            ...save,
+            version: 85,
+            mapStyle: {
+                ...save.mapStyle,
+                roads: {
+                    ...save.mapStyle.roads,
+                    trunk: { enabled: true, casingColor: '#d97c60', color: '#f9b29c', widthScale: 1 },
+                    motorway: { enabled: true, casingColor: '#c25c70', color: '#e892a2', widthScale: 1 },
+                },
+            },
+        });
     },
 };

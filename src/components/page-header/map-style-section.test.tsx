@@ -1,10 +1,14 @@
 import { RmgThemeProvider } from '@railmapgen/rmg-components';
 import { fireEvent, screen, within } from '@testing-library/react';
+import { MultiDirectedGraph } from 'graphology';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { EdgeAttributes, GraphAttributes, NodeAttributes } from '../../constants/constants';
 import { DEFAULT_MAP_STYLE } from '../../map/map-style';
 import { createStore } from '../../redux';
 import { setActiveSubscriptions } from '../../redux/account/account-slice';
+import { initializeProject } from '../../redux/param/param-slice';
 import { render } from '../../test-utils';
+import { RMPSave, upgrade } from '../../util/save';
 import { MapStyleSection } from './map-style-section';
 
 vi.mock('@railmapgen/rmg-components', async importOriginal => {
@@ -172,5 +176,41 @@ describe('MapStyleSection', () => {
 
         fireEvent.click(resetButton);
         expect(store.getState().param.present.mapStyle).toEqual(DEFAULT_MAP_STYLE);
+    });
+
+    it('renders and edits trunk/motorway rows after upgrading a legacy v84 save', async () => {
+        const legacyMapStyle = structuredClone(DEFAULT_MAP_STYLE);
+        legacyMapStyle.roads.arterial.color = '#123456';
+        const { trunk: _trunk, motorway: _motorway, ...legacyRoads } = legacyMapStyle.roads;
+        const legacySave = JSON.stringify({
+            version: 84,
+            graph: new MultiDirectedGraph<NodeAttributes, EdgeAttributes, GraphAttributes>().export(),
+            svgViewBoxZoom: 100,
+            svgViewBoxMin: { x: 0, y: 0 },
+            mapEnabled: true,
+            mapStyle: { ...legacyMapStyle, roads: legacyRoads },
+        });
+
+        const { version: _version, images: _images, ...project } = JSON.parse(await upgrade(legacySave)) as RMPSave;
+        const store = createStore();
+        store.dispatch(setActiveSubscriptions({ RMP_CLOUD: true, RMP_EXPORT: false }));
+        store.dispatch(initializeProject(project));
+
+        render(
+            <RmgThemeProvider>
+                <MapStyleSection />
+            </RmgThemeProvider>,
+            { store }
+        );
+
+        expect(store.getState().param.present.mapStyle.roads.arterial.color).toBe('#123456');
+        const trunkRow = within(screen.getByTestId('map-style-road-trunk'));
+        const motorwayRow = within(screen.getByTestId('map-style-road-motorway'));
+        expect(motorwayRow.getByRole('checkbox', { name: 'Motorway Show' })).toBeChecked();
+
+        const trunkSwitch = trunkRow.getByRole('checkbox', { name: 'Trunk Show' });
+        expect(trunkSwitch).toBeChecked();
+        fireEvent.click(trunkSwitch);
+        expect(store.getState().param.present.mapStyle.roads.trunk.enabled).toBe(false);
     });
 });
