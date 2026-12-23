@@ -5,6 +5,7 @@ import { LineDefinition } from '../constants/line-definitions';
 import { MiscNodeType } from '../constants/nodes';
 import { image_endpoint } from '../constants/server';
 import { createEmptyTimelineDocument, TimelineDocument } from '../constants/timeline';
+import { embedMapPackages, restoreMapPackages } from '../map/local-map';
 import { blobToBase64 } from '../util/binary';
 import { reconcileLineDefinitions } from '../util/line-definitions';
 import { yieldLineCalculation } from '../util/line-export';
@@ -106,6 +107,7 @@ export const parseRmpTimelineSource = async (
     await yieldLineCalculation();
     const upgraded = await upgradeWithoutBackup(source);
     const save = JSON.parse(upgraded) as RMPSave;
+    await restoreMapPackages(save.mapStyle?.mapSource, save.mapPackages);
     const graph = new MultiDirectedGraph<NodeAttributes, EdgeAttributes, GraphAttributes>();
     // Before its first line-information request, a painter save may have no IDs.
     // Reuse the imported ownership when syncing such a source so Timeline labels
@@ -203,6 +205,7 @@ const normalizeTimelineProjectFile = (raw: unknown): TimelineProjectFile => {
             graph: graph.export(),
             timeline: normalizeTimelineDocument(validRevision.timeline),
         },
+        mapPackages: file.mapPackages,
         assets: file.assets.filter(
             asset =>
                 asset &&
@@ -215,6 +218,7 @@ const normalizeTimelineProjectFile = (raw: unknown): TimelineProjectFile => {
 
 export const importTimelineProjectFile = async (source: string): Promise<TimelineProjectRecord> => {
     const file = normalizeTimelineProjectFile(JSON.parse(source));
+    await restoreMapPackages(file.revision.mapStyle?.mapSource, file.mapPackages);
     const assets = await Promise.all(
         file.assets.map(async asset => ({
             id: asset.id,
@@ -246,6 +250,7 @@ export const exportTimelineProjectFile = async (record: TimelineProjectRecord): 
             ...structuredClone(record.revision),
             timeline: normalizeTimelineDocument(record.revision.timeline),
         },
+        mapPackages: await embedMapPackages(record.revision.mapStyle?.mapSource),
         assets: await Promise.all(
             assets.map(async asset => ({
                 kind: asset.kind,

@@ -68,4 +68,9 @@ describe('map style', () => {
         expect(css).toContain('.labels { display: none; }');
         expect(css).toContain('.labels.label-transport-metro {\n    display: none;');
     });
+
+    it('ignores mapSource metadata when compiling map style CSS', () => {
+        const mapSource = { mapId: '11111111-1111-4111-8111-111111111111', revision: 2, sha256: 'a'.repeat(64) };
+        expect(compileMapStyleCss({ ...DEFAULT_MAP_STYLE, mapSource })).toBe(compileMapStyleCss(DEFAULT_MAP_STYLE));
+    });
 });

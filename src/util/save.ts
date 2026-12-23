@@ -40,6 +40,7 @@ import { LinePathType, LineStyleType } from '../constants/lines';
 import { MiscNodeType } from '../constants/nodes';
 import { StationType } from '../constants/stations';
 import { DEFAULT_MAP_STYLE } from '../map/map-style';
+import type { EmbeddedMapPackage } from '../map/local-map';
 import { ParamState, ProjectSnapshot } from '../redux/param/param-slice';
 import { TextLanguage } from './fonts';
 import { reconcileLineDefinitions } from './line-definitions';
@@ -54,9 +55,10 @@ export interface RMPSave extends ProjectSnapshot {
      */
     version: number;
     images?: { id: string; base64: string }[];
+    mapPackages?: EmbeddedMapPackage[];
 }
 
-export const CURRENT_VERSION = 85;
+export const CURRENT_VERSION = 86;
 
 /**
  * Temporary load-time repair for legacy saves where node `x`/`y` may be serialized as `null`.
@@ -186,11 +188,21 @@ export const upgrade: (originalParam: string | null) => Promise<string> = async 
 
 /**
  * Returns a save containing only the current project snapshot, never its undo
- * and redo stacks. Images are attached only when supplied by an export flow.
+ * and redo stacks. Images and embedded map packages are attached only when supplied by an export flow.
  */
-export const stringifyParam = (paramState: ParamState & Pick<RMPSave, 'images'>, images = paramState.images) => {
-    const save: RMPSave = { ...paramState.present, version: CURRENT_VERSION };
+export const stringifyParam = (
+    paramState: ParamState & Pick<RMPSave, 'images'>,
+    images = paramState.images,
+    mapPackages?: EmbeddedMapPackage[]
+) => {
+    const {
+        mapPackages: _mapPackages,
+        images: _images,
+        ...project
+    } = paramState.present as ProjectSnapshot & Pick<RMPSave, 'mapPackages' | 'images'>;
+    const save: RMPSave = { ...project, version: CURRENT_VERSION };
     if (images) save.images = images;
+    if (mapPackages) save.mapPackages = mapPackages;
     return JSON.stringify(save);
 };
 
@@ -1146,4 +1158,7 @@ export const UPGRADE_COLLECTION: { [version: number]: (param: string) => string 
             },
         });
     },
+    85: param =>
+        // Support optional local map source references in mapStyle and embedded map packages in exported saves.
+        JSON.stringify({ ...JSON.parse(param), version: 86 }),
 };

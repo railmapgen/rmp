@@ -39,6 +39,11 @@ export const TIMELINE_PROJECT_UPGRADE_COLLECTION: Record<number, (project: RawTi
                 },
             };
         },
+        3: project => ({
+            // Support optional local map source references in revision.mapStyle and embedded map packages in portable files.
+            ...project,
+            version: 4,
+        }),
     };
 
 export const upgradeTimelineProject = (source: unknown): RawTimelineProject => {

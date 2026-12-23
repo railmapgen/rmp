@@ -9,6 +9,25 @@ import { createTestLineGraph } from '../test-utils';
 import { CURRENT_VERSION, stringifyParam, UPGRADE_COLLECTION, upgrade } from './save';
 
 describe('Unit tests for param upgrade function', () => {
+    it('persists immutable map references without portable package bodies in autosaves', () => {
+        const mapSource = { mapId: '11111111-1111-4111-8111-111111111111', revision: 2, sha256: 'a'.repeat(64) };
+        const mapPackages = [{ sha256: mapSource.sha256, data: 'large body' }];
+        const param = createStore().getState().param;
+        const present = {
+            ...param.present,
+            mapStyle: { ...param.present.mapStyle, mapSource },
+            mapPackages,
+        };
+        const saved = JSON.parse(stringifyParam({ ...param, present }));
+        expect(saved.mapStyle.mapSource).toEqual(mapSource);
+        expect(saved.mapPackages).toBeUndefined();
+        expect(saved.version).toBe(CURRENT_VERSION);
+
+        const exported = JSON.parse(stringifyParam({ ...param, present }, undefined, mapPackages));
+        expect(exported.mapStyle.mapSource).toEqual(mapSource);
+        expect(exported.mapPackages).toEqual(mapPackages);
+    });
+
     it('serializes mapEnabled without a top-level project type', () => {
         const mapStyle = structuredClone(DEFAULT_MAP_STYLE);
         mapStyle.roads.arterial.color = '#123456';
@@ -1303,5 +1322,18 @@ describe('Unit tests for param upgrade function', () => {
         expect(upgradedLegacy.mapStyle.roads.arterial.color).toBe('#123456');
         expect(upgradedLegacy.mapStyle.roads.trunk).toEqual(DEFAULT_MAP_STYLE.roads.trunk);
         expect(upgradedLegacy.mapStyle.roads.motorway).toEqual(DEFAULT_MAP_STYLE.roads.motorway);
+    });
+
+    it('85 -> 86 preserves existing map styles while bumping version for local map sources', () => {
+        const save = {
+            graph: new MultiDirectedGraph<NodeAttributes, EdgeAttributes, GraphAttributes>().export(),
+            svgViewBoxZoom: 100,
+            svgViewBoxMin: { x: 0, y: 0 },
+            mapEnabled: true,
+            mapStyle: structuredClone(DEFAULT_MAP_STYLE),
+            version: 85,
+        };
+        const upgraded = JSON.parse(UPGRADE_COLLECTION[85](JSON.stringify(save)));
+        expect(upgraded).toEqual({ ...save, version: 86 });
     });
 });

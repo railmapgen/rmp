@@ -1,3 +1,5 @@
+import type { LocalMapReference } from './local-map';
+
 export type MapRoadKind = 'path' | 'local' | 'collector' | 'arterial' | 'trunk' | 'motorway';
 export type MapRailKind = 'metro' | 'national';
 export const MAP_LABEL_GROUPS = [
@@ -56,6 +58,8 @@ export interface MapLabelStyle {
  * here rather than existing only as transient UI state.
  */
 export interface MapStyle {
+    /** Local basemap identity travels with the existing map settings. */
+    mapSource?: LocalMapReference;
     roads: Record<MapRoadKind, MapRoadStyle>;
     rails: Record<MapRailKind, MapRailStyle>;
     labels: {

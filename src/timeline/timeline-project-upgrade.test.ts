@@ -59,7 +59,7 @@ describe('Timeline project save upgrades', () => {
         const original = legacyFile();
         const before = structuredClone(original);
         const upgraded = upgradeTimelineProject(original);
-        expect(upgraded.version).toBe(3);
+        expect(upgraded.version).toBe(4);
         expect(upgraded.revision.timeline).toMatchObject({
             version: 2,
             settings: createEmptyTimelineDocument().settings,
@@ -93,7 +93,7 @@ describe('Timeline project save upgrades', () => {
         expect(() => upgradeTimelineProject(futureDocument)).toThrow('Unsupported Timeline document version');
     });
 
-    it('upgrades v2 projects missing trunk and motorway road styles to v3', () => {
+    it('upgrades v2 projects missing trunk and motorway road styles to v4', () => {
         const legacyMapStyle = structuredClone(DEFAULT_MAP_STYLE);
         legacyMapStyle.roads.arterial.color = '#123456';
         const { trunk: _trunk, motorway: _motorway, ...legacyRoads } = legacyMapStyle.roads;
@@ -108,7 +108,7 @@ describe('Timeline project save upgrades', () => {
         };
 
         const upgraded = upgradeTimelineProject(v2Project);
-        expect(upgraded.version).toBe(3);
+        expect(upgraded.version).toBe(4);
         expect(upgraded.revision.mapStyle).toEqual({
             ...DEFAULT_MAP_STYLE,
             roads: {
@@ -116,5 +116,20 @@ describe('Timeline project save upgrades', () => {
                 arterial: { ...DEFAULT_MAP_STYLE.roads.arterial, color: '#123456' },
             },
         });
+    });
+
+    it('upgrades v3 projects to v4 while preserving mapStyle', () => {
+        const v3Project = {
+            ...legacyFile(),
+            version: 3,
+            revision: {
+                ...legacyFile().revision,
+                timeline: createEmptyTimelineDocument(),
+            },
+        };
+
+        const upgraded = upgradeTimelineProject(v3Project);
+        expect(upgraded.version).toBe(4);
+        expect(upgraded.revision.mapStyle).toEqual(v3Project.revision.mapStyle);
     });
 });

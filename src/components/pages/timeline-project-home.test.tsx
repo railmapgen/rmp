@@ -44,7 +44,7 @@ describe('TimelineProjectHome', () => {
             await i18n.changeLanguage('en');
             const store = createTimelineStore();
             store.dispatch(
-                setProjects([{ id: 'future', name: 'Saved project', version: 3, createdAt: 1, updatedAt: 1 }])
+                setProjects([{ id: 'future', name: 'Saved project', version: 4, createdAt: 1, updatedAt: 1 }])
             );
             store.dispatch(setLastProjectId('previous'));
             const getSpy = vi.spyOn(timelineProjectDB, 'getProject').mockRejectedValue(new Error(message));
@@ -157,7 +157,7 @@ describe('TimelineProjectHome', () => {
                 {
                     id: 'project-1',
                     name: 'Test project',
-                    version: 3,
+                    version: 4,
                     createdAt: 1,
                     updatedAt: 1,
                 },
@@ -204,7 +204,7 @@ describe('TimelineProjectHome', () => {
                 {
                     id: 'p1',
                     name: 'Project 1',
-                    version: 3,
+                    version: 4,
                     createdAt: 1,
                     updatedAt: 1,
                 },
