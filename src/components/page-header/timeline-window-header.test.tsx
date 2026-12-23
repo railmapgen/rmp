@@ -61,7 +61,7 @@ afterEach(() => {
 const makeProject = (): TimelineProjectRecord => ({
     id: 'header-project',
     name: 'Header project',
-    version: 2,
+    version: 4,
     createdAt: 1,
     updatedAt: 1,
     revision: {

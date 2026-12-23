@@ -50,24 +50,6 @@ const makeRmpSave = (graph: Graph, overrides: Record<string, unknown> = {}) =>
     });
 
 describe('Timeline project import and sync', () => {
-    it('accepts current painter saves with no map settings and applies the existing defaults', async () => {
-        localStorage.setItem(
-            LocalStorageKey.PARAM,
-            JSON.stringify({
-                version: CURRENT_VERSION,
-                graph: new MultiDirectedGraph().export(),
-            })
-        );
-        try {
-            const parsed = await parseRmpTimelineSource(await getOpenRmpProjectSource());
-            expect(parsed.revision.mapStyle).toEqual(DEFAULT_MAP_STYLE);
-            expect(parsed.revision.mapEnabled).toBe(false);
-            expect(parsed.revision.mapStyle.mapSource).toBeUndefined();
-        } finally {
-            localStorage.removeItem(LocalStorageKey.PARAM);
-        }
-    });
-
     it('retains an immutable map reference and carries its package only in portable files', async () => {
         const mapSource = { mapId: '11111111-1111-4111-8111-111111111111', revision: 2, sha256: 'a'.repeat(64) };
         const mapPackages = [{ sha256: mapSource.sha256, data: 'data:application/octet-stream;base64,bWFw' }];
@@ -84,7 +66,7 @@ describe('Timeline project import and sync', () => {
             const record: TimelineProjectRecord = {
                 id: 'map-project',
                 name: 'Map project',
-                version: 2,
+                version: 4,
                 createdAt: 1,
                 updatedAt: 1,
                 revision: parsed.revision,
@@ -113,7 +95,7 @@ describe('Timeline project import and sync', () => {
                 importTimelineProjectFile(
                     JSON.stringify({
                         app: 'rmp-timeline',
-                        version: 2,
+                        version: 4,
                         name: 'Broken map',
                         revision: parsed.revision,
                         assets: [],
@@ -165,7 +147,7 @@ describe('Timeline project import and sync', () => {
         const createSpy = vi.spyOn(timelineProjectDB, 'createProject').mockResolvedValue(undefined);
         try {
             const record = await importTimelineProjectFile(JSON.stringify(file));
-            expect(record.version).toBe(2);
+            expect(record.version).toBe(4);
             expect(record.revision.timeline.version).toBe(2);
             expect(record.revision.timeline.labelTrack).toEqual(labelTrack);
             expect(record.revision.timeline.overlayModules?.map(module => module.type)).toEqual([
@@ -196,10 +178,17 @@ describe('Timeline project import and sync', () => {
                 opacity: 1,
             },
         } as NodeAttributes);
+        const legacyRoads = structuredClone(DEFAULT_MAP_STYLE.roads) as Partial<typeof DEFAULT_MAP_STYLE.roads>;
+        delete legacyRoads.trunk;
+        delete legacyRoads.motorway;
         const parsed = await parseRmpTimelineSource(
             makeRmpSave(graph, {
+                version: 84,
                 mapEnabled: true,
-                mapStyle: { roads: {}, rails: {}, labels: { enabled: true, categories: {} } },
+                mapStyle: {
+                    ...structuredClone(DEFAULT_MAP_STYLE),
+                    roads: legacyRoads,
+                },
                 svgViewBoxZoom: 175,
                 svgViewBoxMin: { x: 12, y: 34 },
                 images: [{ id: 'img-l_fixture', base64: 'data:text/plain;base64,aW1hZ2U=' }],
@@ -209,6 +198,8 @@ describe('Timeline project import and sync', () => {
         expect(parsed.revision.mapEnabled).toBe(true);
         expect(parsed.revision.svgViewBoxZoom).toBe(175);
         expect(parsed.revision.svgViewBoxMin).toEqual({ x: 12, y: 34 });
+        expect(parsed.revision.mapStyle.roads.trunk).toEqual(DEFAULT_MAP_STYLE.roads.trunk);
+        expect(parsed.revision.mapStyle.roads.motorway).toEqual(DEFAULT_MAP_STYLE.roads.motorway);
         expect(parsed.revision.mapStyle.labels.categories['place-major']).toEqual(
             DEFAULT_MAP_STYLE.labels.categories['place-major']
         );
@@ -434,7 +425,7 @@ describe('Timeline project import and sync', () => {
         const original: TimelineProjectRecord = {
             id: 'original-local-id',
             name: 'Round trip',
-            version: 2,
+            version: 4,
             createdAt: 1,
             updatedAt: 1,
             revision: {

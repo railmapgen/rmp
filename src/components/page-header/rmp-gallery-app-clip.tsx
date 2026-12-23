@@ -54,7 +54,7 @@ export default function RmpGalleryAppClip(props: RmpGalleryAppClipProps) {
     const handleOpenWork = async (rmpSave: RMPSave) => {
         // works may be obsolete and require upgrades
         const { version, images, mapPackages, ...save } = JSON.parse(await upgrade(JSON.stringify(rmpSave))) as RMPSave;
-        await restoreMapPackages(save.mapStyle.mapSource, mapPackages);
+        await restoreMapPackages(save.mapStyle?.mapSource, mapPackages);
 
         const nextGraph = new MultiDirectedGraph<NodeAttributes, EdgeAttributes, GraphAttributes>();
         nextGraph.import(save.graph);

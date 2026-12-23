@@ -1,9 +1,8 @@
 import { createHash, blobToBase64 } from '../util/binary';
 import { MAP_BUNDLE_SIDES, MAP_COMMON_ZOOM, MAP_TILE_SIZE } from './map-config';
-import { MAP_LABEL_KINDS, normalizeLocalMapReference } from './map-style';
+import { MAP_LABEL_KINDS } from './map-style';
 import { MAP_ROUTING, MapRouting } from './map-routing';
 import { hasAvailableTile, parseAvailability, parseBundle } from './tile-format';
-export { normalizeLocalMapReference } from './map-style';
 
 // Semantic SVG v2 profile shared with RMW; keep imported markup inert before mounting it.
 const AREA_KINDS = [
@@ -216,6 +215,7 @@ export interface LocalMapRecord extends LocalMapReference {
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const SHA256 = /^[0-9a-f]{64}$/i;
 const MAX_ENTRY_BYTES = 128 * 1024 * 1024;
 const MAX_ARCHIVE_BYTES = 512 * 1024 * 1024;
 const MANIFEST = 'manifest.json';
@@ -228,6 +228,17 @@ const finite = (value: unknown): value is number => typeof value === 'number' &&
 const object = (value: unknown): Record<string, unknown> => {
     if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Expected an object');
     return value as Record<string, unknown>;
+};
+
+/** Validate a local source reference without loading package resources. */
+export const normalizeLocalMapReference = (value: unknown): LocalMapReference | undefined => {
+    if (value === undefined || value === null) return undefined;
+    const ref = object(value);
+    if (typeof ref.mapId !== 'string' || !UUID.test(ref.mapId)) throw new Error('Invalid local map UUID');
+    if (!Number.isSafeInteger(ref.revision) || (ref.revision as number) <= 0)
+        throw new Error('Invalid local map revision');
+    if (typeof ref.sha256 !== 'string' || !SHA256.test(ref.sha256)) throw new Error('Invalid local map SHA-256');
+    return { mapId: ref.mapId, revision: ref.revision as number, sha256: ref.sha256.toLowerCase() };
 };
 function assert(condition: unknown, message: string): asserts condition {
     if (!condition) throw new Error(message);

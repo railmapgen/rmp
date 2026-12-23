@@ -1535,7 +1535,6 @@
         "current": "目前使用",
         "use": "使用",
         "empty": "尚未匯入本機地圖。",
-        "revision": "修訂 {{revision}}",
         "deleteConfirm": "從目前瀏覽器刪除「{{name}}」？參照此地圖的其他專案需要重新匯入地圖套件。",
         "locate": "使用並定位",
         "missing": "本機地圖遺失或無法使用，請重新匯入對應的 .rmpmap 地圖套件。"

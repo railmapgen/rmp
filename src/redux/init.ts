@@ -109,7 +109,7 @@ export const initStore = async (store: RootStore) => {
     const param = await upgrade(paramState);
 
     const { version, images: _images, mapPackages, ...project } = JSON.parse(param) as RMPSave;
-    await restoreMapPackages(project.mapStyle.mapSource, mapPackages);
+    await restoreMapPackages(project.mapStyle?.mapSource, mapPackages);
     window.graph = MultiDirectedGraph.from(project.graph);
     store.dispatch(initializeProject(project));
     // TODO(graph-mutation-pipeline): Route initialization through one explicit

@@ -4,7 +4,7 @@ import type { TimelineDocument } from '../constants/timeline';
 import type { MapStyle } from '../map/map-style';
 import type { EmbeddedMapPackage } from '../map/local-map';
 
-export const TIMELINE_PROJECT_VERSION = 2 as const;
+export const TIMELINE_PROJECT_VERSION = 4 as const;
 export const TIMELINE_PROJECT_APP = 'rmp-timeline' as const;
 
 export type TimelineProjectGraph = SerializedGraph<NodeAttributes, EdgeAttributes, GraphAttributes>;

@@ -12,7 +12,7 @@ const makeDB = () => new TimelineProjectDB(`RmpTimelineDB-test-${Date.now()}-${M
 const makeProject = (id: string, zoom = 100): TimelineProjectRecord => ({
     id,
     name: `Project ${id}`,
-    version: 2,
+    version: 4,
     createdAt: 1,
     updatedAt: zoom,
     revision: {
@@ -43,7 +43,7 @@ describe('TimelineProjectDB', () => {
         };
         await db.createProject(legacy as unknown as TimelineProjectRecord, []);
         const upgraded = (await db.getProject('legacy'))!;
-        expect(upgraded.version).toBe(2);
+        expect(upgraded.version).toBe(4);
         expect(upgraded.revision.timeline.version).toBe(2);
         expect(upgraded.revision.timeline.overlayModules?.map(module => module.type)).toEqual([
             'date',

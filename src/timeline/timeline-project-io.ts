@@ -5,7 +5,6 @@ import { LineDefinition } from '../constants/line-definitions';
 import { MiscNodeType } from '../constants/nodes';
 import { image_endpoint } from '../constants/server';
 import { createEmptyTimelineDocument, TimelineDocument } from '../constants/timeline';
-import { DEFAULT_MAP_STYLE, normalizeMapStyle } from '../map/map-style';
 import { embedMapPackages, restoreMapPackages } from '../map/local-map';
 import { blobToBase64 } from '../util/binary';
 import { reconcileLineDefinitions } from '../util/line-definitions';
@@ -88,8 +87,7 @@ export const getOpenRmpProjectSource = async (): Promise<string> => {
     const graph = new MultiDirectedGraph<NodeAttributes, EdgeAttributes, GraphAttributes>();
     graph.import(save.graph);
     const localImageIds = [...new Set(getImageReferences(graph).filter(id => id.startsWith('img-l')))];
-    const mapPackages = await embedMapPackages(save.mapStyle?.mapSource);
-    if (localImageIds.length === 0) return JSON.stringify({ ...save, ...(mapPackages ? { mapPackages } : {}) });
+    if (localImageIds.length === 0) return JSON.stringify(save);
 
     const { imageStoreIndexedDB } = await import('../util/image-store-indexed-db');
     const images = await Promise.all(
@@ -99,7 +97,7 @@ export const getOpenRmpProjectSource = async (): Promise<string> => {
             return { id, base64 };
         })
     );
-    return JSON.stringify({ ...save, images, ...(mapPackages ? { mapPackages } : {}) });
+    return JSON.stringify({ ...save, images });
 };
 
 export const parseRmpTimelineSource = async (
@@ -132,7 +130,7 @@ export const parseRmpTimelineSource = async (
             rmpVersion: save.version,
             graph: graph.export(),
             mapEnabled: !!save.mapEnabled,
-            mapStyle: normalizeMapStyle(save.mapStyle ?? DEFAULT_MAP_STYLE),
+            mapStyle: save.mapStyle,
             svgViewBoxZoom: typeof save.svgViewBoxZoom === 'number' ? save.svgViewBoxZoom : 100,
             svgViewBoxMin:
                 typeof save.svgViewBoxMin?.x === 'number' && typeof save.svgViewBoxMin?.y === 'number'
@@ -205,7 +203,6 @@ const normalizeTimelineProjectFile = (raw: unknown): TimelineProjectFile => {
         revision: {
             ...structuredClone(validRevision),
             graph: graph.export(),
-            mapStyle: normalizeMapStyle(validRevision.mapStyle),
             timeline: normalizeTimelineDocument(validRevision.timeline),
         },
         mapPackages: file.mapPackages,
@@ -221,7 +218,7 @@ const normalizeTimelineProjectFile = (raw: unknown): TimelineProjectFile => {
 
 export const importTimelineProjectFile = async (source: string): Promise<TimelineProjectRecord> => {
     const file = normalizeTimelineProjectFile(JSON.parse(source));
-    await restoreMapPackages(file.revision.mapStyle.mapSource, file.mapPackages);
+    await restoreMapPackages(file.revision.mapStyle?.mapSource, file.mapPackages);
     const assets = await Promise.all(
         file.assets.map(async asset => ({
             id: asset.id,
@@ -253,7 +250,7 @@ export const exportTimelineProjectFile = async (record: TimelineProjectRecord): 
             ...structuredClone(record.revision),
             timeline: normalizeTimelineDocument(record.revision.timeline),
         },
-        mapPackages: await embedMapPackages(record.revision.mapStyle.mapSource),
+        mapPackages: await embedMapPackages(record.revision.mapStyle?.mapSource),
         assets: await Promise.all(
             assets.map(async asset => ({
                 kind: asset.kind,

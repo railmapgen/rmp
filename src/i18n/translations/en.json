@@ -1535,7 +1535,6 @@
         "current": "Current",
         "use": "Use",
         "empty": "No local maps yet.",
-        "revision": "Revision {{revision}}",
         "deleteConfirm": "Delete “{{name}}” from this browser? Other projects referring to this map will need it imported again.",
         "locate": "Use and locate",
         "missing": "The local map is missing or unavailable. Reimport its .rmpmap package."

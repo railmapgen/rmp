@@ -39,7 +39,7 @@ import {
 import { LinePathType, LineStyleType } from '../constants/lines';
 import { MiscNodeType } from '../constants/nodes';
 import { StationType } from '../constants/stations';
-import { DEFAULT_MAP_STYLE, normalizeMapStyle } from '../map/map-style';
+import { DEFAULT_MAP_STYLE } from '../map/map-style';
 import type { EmbeddedMapPackage } from '../map/local-map';
 import { ParamState, ProjectSnapshot } from '../redux/param/param-slice';
 import { TextLanguage } from './fonts';
@@ -58,7 +58,7 @@ export interface RMPSave extends ProjectSnapshot {
     mapPackages?: EmbeddedMapPackage[];
 }
 
-export const CURRENT_VERSION = 84;
+export const CURRENT_VERSION = 86;
 
 /**
  * Temporary load-time repair for legacy saves where node `x`/`y` may be serialized as `null`.
@@ -134,10 +134,7 @@ const upgradeSaveString = (originalParam: string): string => {
         save = UPGRADE_COLLECTION[version](save);
         version = Number(JSON.parse(save).version);
     }
-    const repaired = repairNodeXYNullCoordinates(save);
-    const upgraded = JSON.parse(repaired) as RMPSave;
-    upgraded.mapStyle = normalizeMapStyle(upgraded.mapStyle);
-    return JSON.stringify(upgraded);
+    return repairNodeXYNullCoordinates(save);
 };
 
 /** Upgrade an explicitly supplied save without reading or writing RMP LocalStorage. */
@@ -191,9 +188,13 @@ export const upgrade: (originalParam: string | null) => Promise<string> = async 
 
 /**
  * Returns a save containing only the current project snapshot, never its undo
- * and redo stacks. Images are attached only when supplied by an export flow.
+ * and redo stacks. Images and embedded map packages are attached only when supplied by an export flow.
  */
-export const stringifyParam = (paramState: ParamState & Pick<RMPSave, 'images'>, images = paramState.images) => {
+export const stringifyParam = (
+    paramState: ParamState & Pick<RMPSave, 'images'>,
+    images = paramState.images,
+    mapPackages?: EmbeddedMapPackage[]
+) => {
     const {
         mapPackages: _mapPackages,
         images: _images,
@@ -201,6 +202,7 @@ export const stringifyParam = (paramState: ParamState & Pick<RMPSave, 'images'>,
     } = paramState.present as ProjectSnapshot & Pick<RMPSave, 'mapPackages' | 'images'>;
     const save: RMPSave = { ...project, version: CURRENT_VERSION };
     if (images) save.images = images;
+    if (mapPackages) save.mapPackages = mapPackages;
     return JSON.stringify(save);
 };
 
@@ -1135,4 +1137,28 @@ export const UPGRADE_COLLECTION: { [version: number]: (param: string) => string 
         });
         return JSON.stringify({ ...save, version: 84, graph: graph.export() });
     },
+    84: param => {
+        // Add trunk and motorway road styles introduced in #1671.
+        // Sets explicit v85 literal defaults instead of calling a generic normalizer
+        // so each version bump records its exact schema delta.
+        const save = JSON.parse(param) as Partial<RMPSave>;
+        if (!save.mapStyle) {
+            return JSON.stringify({ ...save, version: 85 });
+        }
+        return JSON.stringify({
+            ...save,
+            version: 85,
+            mapStyle: {
+                ...save.mapStyle,
+                roads: {
+                    ...save.mapStyle.roads,
+                    trunk: { enabled: true, casingColor: '#d97c60', color: '#f9b29c', widthScale: 1 },
+                    motorway: { enabled: true, casingColor: '#c25c70', color: '#e892a2', widthScale: 1 },
+                },
+            },
+        });
+    },
+    85: param =>
+        // Support optional local map source references in mapStyle and embedded map packages in exported saves.
+        JSON.stringify({ ...JSON.parse(param), version: 86 }),
 };

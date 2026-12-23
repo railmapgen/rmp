@@ -2,7 +2,13 @@ import { Blob as NodeBlob } from 'node:buffer';
 import { webcrypto } from 'node:crypto';
 import { TextReader, Uint8ArrayReader, Uint8ArrayWriter, ZipWriter } from '@zip.js/zip.js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { localMapStore, readLocalMapPackage, resolveMapSource, validateSvg } from './local-map';
+import {
+    localMapStore,
+    normalizeLocalMapReference,
+    readLocalMapPackage,
+    resolveMapSource,
+    validateSvg,
+} from './local-map';
 import { MAP_COMMON_ZOOM, MAP_TILE_SIZE, MAP_ZOOMED_SWITCH_THRESHOLD, worldPixelToGraph } from './map-config';
 import { MapTileController, renderMapLayerForExport } from './map-tile-controller';
 import type { BundleFormat } from './tile-format';
@@ -160,5 +166,15 @@ describe('RMW map packages', () => {
         expect(() => validateSvg(wrap('<path class="road" d="M0 0" style="stroke:red"/>'), tile)).toThrow();
         expect(() => validateSvg(wrap('<path class="unknown" d="M0 0"/>'), tile)).toThrow();
         expect(() => validateSvg(wrap('<path class="area-water" d="M1e999 0"/>'), tile)).toThrow();
+    });
+
+    it('normalizes valid local map references and rejects malformed ones', () => {
+        const mapSource = { mapId: '11111111-1111-4111-8111-111111111111', revision: 2, sha256: 'A'.repeat(64) };
+        expect(normalizeLocalMapReference(mapSource)).toEqual({ ...mapSource, sha256: 'a'.repeat(64) });
+        expect(normalizeLocalMapReference(undefined)).toBeUndefined();
+        expect(normalizeLocalMapReference(null)).toBeUndefined();
+        expect(() => normalizeLocalMapReference({ ...mapSource, mapId: 'not-a-uuid' })).toThrow('UUID');
+        expect(() => normalizeLocalMapReference({ ...mapSource, revision: 0 })).toThrow('revision');
+        expect(() => normalizeLocalMapReference({ ...mapSource, sha256: 'short' })).toThrow('SHA-256');
     });
 });

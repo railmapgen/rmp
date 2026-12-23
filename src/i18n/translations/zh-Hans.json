@@ -1535,7 +1535,6 @@
         "current": "当前使用",
         "use": "使用",
         "empty": "尚未导入本地地图。",
-        "revision": "修订 {{revision}}",
         "deleteConfirm": "从当前浏览器删除“{{name}}”？引用此地图的其他工程需要重新导入地图包。",
         "locate": "使用并定位",
         "missing": "本地地图缺失或不可用，请重新导入对应的 .rmpmap 地图包。"

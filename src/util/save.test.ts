@@ -3,48 +3,29 @@ import { describe, expect, it } from 'vitest';
 import { EdgeAttributes, GraphAttributes, LocalStorageKey, NodeAttributes } from '../constants/constants';
 import { MiscNodeType } from '../constants/nodes';
 import { createEmptyTimelineDocument } from '../constants/timeline';
-import { compileMapStyleCss, DEFAULT_MAP_STYLE, normalizeMapStyle } from '../map/map-style';
+import { DEFAULT_MAP_STYLE } from '../map/map-style';
 import { createStore } from '../redux';
 import { createTestLineGraph } from '../test-utils';
 import { CURRENT_VERSION, stringifyParam, UPGRADE_COLLECTION, upgrade } from './save';
 
 describe('Unit tests for param upgrade function', () => {
-    it('adapts legacy styles on import for the unchanged settings panel', async () => {
-        const project = createStore().getState().param.present;
-        const source = {
-            ...project,
-            version: CURRENT_VERSION,
-            mapEnabled: true,
-            mapStyle: { roads: { path: { enabled: true, color: '#123456' } }, labels: { enabled: true } },
-        };
-        const imported = JSON.parse(await upgrade(JSON.stringify(source)));
-        expect(imported.mapStyle.roads.path.color).toBe('#123456');
-        expect(imported.mapStyle.roads.path.widthScale).toBe(DEFAULT_MAP_STYLE.roads.path.widthScale);
-        expect(imported.mapStyle.labels.categories).toEqual(DEFAULT_MAP_STYLE.labels.categories);
-        expect(imported.graph).toEqual(project.graph);
-        expect(imported.mapEnabled).toBe(true);
-    });
-
-    it('normalizes the stored map selection without changing rendering styles', () => {
-        const mapSource = { mapId: '11111111-1111-4111-8111-111111111111', revision: 2, sha256: 'A'.repeat(64) };
-        const mapStyle = normalizeMapStyle({ ...DEFAULT_MAP_STYLE, mapSource });
-        expect(mapStyle.mapSource).toEqual({ ...mapSource, sha256: 'a'.repeat(64) });
-        expect(compileMapStyleCss(mapStyle)).toBe(compileMapStyleCss(DEFAULT_MAP_STYLE));
-        expect(normalizeMapStyle(DEFAULT_MAP_STYLE)).not.toHaveProperty('mapSource');
-    });
-
     it('persists immutable map references without portable package bodies in autosaves', () => {
         const mapSource = { mapId: '11111111-1111-4111-8111-111111111111', revision: 2, sha256: 'a'.repeat(64) };
+        const mapPackages = [{ sha256: mapSource.sha256, data: 'large body' }];
         const param = createStore().getState().param;
         const present = {
             ...param.present,
             mapStyle: { ...param.present.mapStyle, mapSource },
-            mapPackages: [{ sha256: mapSource.sha256, data: 'large body' }],
+            mapPackages,
         };
         const saved = JSON.parse(stringifyParam({ ...param, present }));
         expect(saved.mapStyle.mapSource).toEqual(mapSource);
         expect(saved.mapPackages).toBeUndefined();
         expect(saved.version).toBe(CURRENT_VERSION);
+
+        const exported = JSON.parse(stringifyParam({ ...param, present }, undefined, mapPackages));
+        expect(exported.mapStyle.mapSource).toEqual(mapSource);
+        expect(exported.mapPackages).toEqual(mapPackages);
     });
 
     it('serializes mapEnabled without a top-level project type', () => {
@@ -1321,5 +1302,38 @@ describe('Unit tests for param upgrade function', () => {
         const expectParam =
             '{"graph":{"options":{"type":"directed","multi":true,"allowSelfLoops":true},"attributes":{},"nodes":[{"key":"stn_gd_ir","attributes":{"visible":true,"zIndex":0,"x":100,"y":100,"type":"guangdong-intercity-rwy","guangdong-intercity-rwy":{"names":["番禺","Panyu"],"nameOffsetX":"right","nameOffsetY":"top","secondaryNames":["",""],"interchange":false,"color":"blue"}}},{"key":"stn_gd_ir_gray","attributes":{"visible":true,"zIndex":0,"x":200,"y":100,"type":"guangdong-intercity-rwy","guangdong-intercity-rwy":{"names":["花都","Huadu"],"nameOffsetX":"left","nameOffsetY":"bottom","secondaryNames":["广州北站","Guangzhoubei Railway Station"],"interchange":true,"color":"gray"}}},{"key":"stn_basic","attributes":{"visible":true,"zIndex":0,"x":300,"y":100,"type":"shmetro-basic","shmetro-basic":{"names":["普通站"],"nameOffsetX":"right","nameOffsetY":"top","color":["shanghai","sh1","#E4002B","#fff"]}}}],"edges":[]},"svgViewBoxZoom":100,"svgViewBoxMin":{"x":0,"y":0},"version":84}';
         expect(newParam).toEqual(expectParam);
+    });
+
+    it('84 -> 85 adds trunk and motorway road styles while preserving other road customizations', () => {
+        const legacyMapStyle = structuredClone(DEFAULT_MAP_STYLE);
+        legacyMapStyle.roads.arterial.color = '#123456';
+        const { trunk: _trunk, motorway: _motorway, ...legacyRoads } = legacyMapStyle.roads;
+        const legacySave = {
+            graph: new MultiDirectedGraph<NodeAttributes, EdgeAttributes, GraphAttributes>().export(),
+            svgViewBoxZoom: 100,
+            svgViewBoxMin: { x: 0, y: 0 },
+            mapEnabled: true,
+            mapStyle: { ...legacyMapStyle, roads: legacyRoads },
+            version: 84,
+        };
+
+        const upgradedLegacy = JSON.parse(UPGRADE_COLLECTION[84](JSON.stringify(legacySave)));
+        expect(upgradedLegacy.version).toBe(85);
+        expect(upgradedLegacy.mapStyle.roads.arterial.color).toBe('#123456');
+        expect(upgradedLegacy.mapStyle.roads.trunk).toEqual(DEFAULT_MAP_STYLE.roads.trunk);
+        expect(upgradedLegacy.mapStyle.roads.motorway).toEqual(DEFAULT_MAP_STYLE.roads.motorway);
+    });
+
+    it('85 -> 86 preserves existing map styles while bumping version for local map sources', () => {
+        const save = {
+            graph: new MultiDirectedGraph<NodeAttributes, EdgeAttributes, GraphAttributes>().export(),
+            svgViewBoxZoom: 100,
+            svgViewBoxMin: { x: 0, y: 0 },
+            mapEnabled: true,
+            mapStyle: structuredClone(DEFAULT_MAP_STYLE),
+            version: 85,
+        };
+        const upgraded = JSON.parse(UPGRADE_COLLECTION[85](JSON.stringify(save)));
+        expect(upgraded).toEqual({ ...save, version: 86 });
     });
 });

@@ -218,12 +218,7 @@ export default function DownloadActions() {
             }
         }
         const mapPackages = await embedMapPackages(param.present.mapStyle.mapSource);
-        const save = JSON.parse(stringifyParam(param, images));
-        downloadAs(
-            `RMP_${new Date().valueOf()}.json`,
-            'application/json',
-            JSON.stringify({ ...save, ...(mapPackages ? { mapPackages } : {}) })
-        );
+        downloadAs(`RMP_${new Date().valueOf()}.json`, 'application/json', stringifyParam(param, images, mapPackages));
     };
     // thanks to this article that includes all steps to convert a svg to a png
     // https://levelup.gitconnected.com/draw-an-svg-to-canvas-and-download-it-as-image-in-javascript-f7f7713cf81f

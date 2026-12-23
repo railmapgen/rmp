@@ -55,7 +55,7 @@ export default function OpenActions() {
     const loadParam = async (paramStr: string) => {
         // templates may be obsolete and require upgrades
         const { version, images, mapPackages, ...save } = JSON.parse(await upgrade(paramStr)) as RMPSave;
-        await restoreMapPackages(save.mapStyle.mapSource, mapPackages);
+        await restoreMapPackages(save.mapStyle?.mapSource, mapPackages);
 
         const nextGraph = new MultiDirectedGraph<NodeAttributes, EdgeAttributes, GraphAttributes>();
         nextGraph.import(save.graph);

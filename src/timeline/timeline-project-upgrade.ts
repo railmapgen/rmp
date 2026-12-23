@@ -1,3 +1,4 @@
+import type { MapStyle } from '../map/map-style';
 import { normalizeTimelineDocument, type TimelineDocumentLike } from '../util/timeline';
 import { TIMELINE_PROJECT_VERSION } from './timeline-project';
 
@@ -13,6 +14,35 @@ export const TIMELINE_PROJECT_UPGRADE_COLLECTION: Record<number, (project: RawTi
                 ...project.revision,
                 timeline: normalizeTimelineDocument(project.revision.timeline as TimelineDocumentLike | undefined),
             },
+        }),
+        2: project => {
+            // Add trunk and motorway road styles introduced in #1671.
+            // Sets explicit v3 literal defaults instead of calling a generic normalizer
+            // so each version bump records its exact schema delta.
+            const mapStyle = project.revision.mapStyle as MapStyle | undefined;
+            if (!mapStyle) {
+                return { ...project, version: 3 };
+            }
+            return {
+                ...project,
+                version: 3,
+                revision: {
+                    ...project.revision,
+                    mapStyle: {
+                        ...mapStyle,
+                        roads: {
+                            ...mapStyle.roads,
+                            trunk: { enabled: true, casingColor: '#d97c60', color: '#f9b29c', widthScale: 1 },
+                            motorway: { enabled: true, casingColor: '#c25c70', color: '#e892a2', widthScale: 1 },
+                        },
+                    },
+                },
+            };
+        },
+        3: project => ({
+            // Support optional local map source references in revision.mapStyle and embedded map packages in portable files.
+            ...project,
+            version: 4,
         }),
     };
 
