@@ -255,7 +255,7 @@
                     "airport_wuhan": "Аэропорт Уханя",
                     "airport_taipei": "Аэропорт (Тайбэй)",
                     "hsr_taipei": "Высокоскоростная ж/д (Тайбэй)",
-                    "railway_taipei": "Taiwan Railway (Тайбэй)",
+                    "railway_taipei": "Железная дорога Тайваня (Тайбэй)",
                     "taoyuan_airport_mrt": "MRT аэропорта Таоюань (Тайбэй)",
                     "hot_spring_taipei": "Горячие источники (Тайбэй)"
                 },
@@ -915,7 +915,7 @@
         "undo": "Отменить",
         "redo": "Повторить",
         "timelinePage": {
-            "open": "Открыть $t(Rail Map Chronicle)",
+            "open": "Открыть «$t(Rail Map Chronicle)»",
             "trackTitle": "Дорожка шкалы времени",
             "resizeTrack": "Изменить высоту дорожки шкалы времени",
             "cardScale": "Размер карточек",
@@ -990,7 +990,7 @@
             "nextFrame": "Следующий кадр",
             "playbackControls": "Управление воспроизведением",
             "onboarding": {
-                "title": "Быстрый старт в $t(Rail Map Chronicle)",
+                "title": "Быстрый старт: $t(Rail Map Chronicle)",
                 "stepCount": "Шаг {{current}} из {{total}}",
                 "previous": "Предыдущий",
                 "next": "Далее",
@@ -1402,10 +1402,10 @@
         "about": {
             "title": "О приложении",
             "rmp": "Редактор схем линий",
-            "railmapgen": "Проект «Набор для схем линий»",
+            "railmapgen": "Проект Набора для схем линий",
             "desc": "Создавайте собственные схемы линий, свободно перетаскивая станции разных городов и соединяя их сегментами со скруглением 90 или 135 градусов!",
             "content1": "В память о всей свободе и равенстве, которые у нас когда-то были.",
-            "content2": "06/01/2022 в Шанхае",
+            "content2": "01.06.2022, Шанхай",
             "contributors": "Участники",
             "coreContributors": "Основные участники",
             "styleContributors": "Авторы стилей",

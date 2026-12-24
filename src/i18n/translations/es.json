@@ -255,7 +255,7 @@
                     "airport_wuhan": "Aeropuerto de Wuhan",
                     "airport_taipei": "Aeropuerto (Taipéi)",
                     "hsr_taipei": "Alta velocidad (Taipéi)",
-                    "railway_taipei": "Taiwan Railway (Taipéi)",
+                    "railway_taipei": "Ferrocarril de Taiwán (Taipéi)",
                     "taoyuan_airport_mrt": "MRT Aeropuerto de Taoyuan (Taipéi)",
                     "hot_spring_taipei": "Aguas termales (Taipéi)"
                 },
@@ -1405,7 +1405,7 @@
             "railmapgen": "Un proyecto del Kit de planos ferroviarios",
             "desc": "¡Diseña tu propio plano ferroviario arrastrando libremente estaciones de distintas ciudades y conectándolas con segmentos redondeados de 90 o 135 grados!",
             "content1": "En memoria de toda la libertad e igualdad que alguna vez tuvimos.",
-            "content2": "06/01/2022 en Shanghái",
+            "content2": "01/06/2022 en Shanghái",
             "contributors": "Colaboradores",
             "coreContributors": "Colaboradores principales",
             "styleContributors": "Colaboradores de estilos",
