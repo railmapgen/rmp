@@ -1,0 +1,1537 @@
+{
+    "color": "Цвет",
+    "warning": "Предупреждение",
+    "error": "Ошибка",
+    "cancel": "Отмена",
+    "apply": "Применить",
+    "copy": "Копировать",
+    "copyAttrs": "Копировать уникальные атрибуты",
+    "pasteAttrs": "Вставить уникальные атрибуты",
+    "remove": "Удалить",
+    "close": "Закрыть",
+    "noShowAgain": "Больше не показывать",
+    "rmtPromotion": "Универсальный набор инструментов, который вы точно не захотите пропустить!",
+    "panel": {
+        "tools": {
+            "showLess": "Свернуть",
+            "showOnlyFavorites": "Показывать только избранное",
+            "section": {
+                "lineDrawing": "Рисование сегментов",
+                "lineStyles": "Стиль сегмента",
+                "stations": "Станция",
+                "miscellaneousNodes": "Прочий узел"
+            },
+            "select": "Выбрать",
+            "learnHowToAdd": {
+                "station": "Узнайте, как добавить свои станции!",
+                "misc-node": "Узнайте, как добавить свои узлы!",
+                "line-styles": "Узнайте, как добавить свои стили сегментов!"
+            }
+        },
+        "details": {
+            "header": "Подробности",
+            "info": {
+                "title": "Основная информация",
+                "id": "Идентификатор",
+                "zIndex": "Глубина",
+                "stationType": "Тип станции",
+                "linePathType": "Путь сегмента",
+                "lineStyleType": "Стиль сегмента",
+                "type": "Тип",
+                "visible": "Видимо при экспорте",
+                "parallel": "Параллельный сегмент",
+                "parallelIndex": "Индекс параллельного сегмента",
+                "reconcile": "Объединённый сегмент",
+                "reconcileId": "Уникальный идентификатор объединённого сегмента",
+                "reconcileAssign": "Назначить",
+                "reconcileMembers": "Участники объединённого сегмента"
+            },
+            "multipleSelection": {
+                "title": "Множественный выбор",
+                "change": "Изменить выбранные атрибуты",
+                "selected": "Выбранные объекты:",
+                "show": "Показать",
+                "station": "Станция",
+                "miscNode": "Прочий узел",
+                "edge": "Сегмент",
+                "showingFirst500": "Показаны первые 500 элементов."
+            },
+            "changeStationTypeContent": "Изменение типа станции уберёт все уникальные атрибуты, кроме названий.",
+            "changeLineTypeContent": "Изменение типа сегмента уберёт все уникальные атрибуты.",
+            "changeType": "Изменить тип",
+            "nodePosition": {
+                "title": "Позиция узла",
+                "pos": {
+                    "x": "Координата X",
+                    "y": "Координата Y"
+                }
+            },
+            "lineExtremities": {
+                "title": "Концы сегмента",
+                "source": "Начальная точка",
+                "target": "Конечная точка",
+                "sourceName": "Название начала",
+                "targetName": "Название конца"
+            },
+            "specificAttrsTitle": "Уникальные атрибуты",
+            "unknown": {
+                "error": "Упс :( Не удалось распознать этот {{category}}. Возможно, он создан в более новой версии.",
+                "node": "узел",
+                "linePath": "путь сегмента",
+                "lineStyle": "стиль сегмента"
+            },
+            "nodes": {
+                "common": {
+                    "nameZh": "Название линии на китайском",
+                    "nameEn": "Название линии на английском",
+                    "nameJa": "Название линии на японском",
+                    "num": "Номер линии"
+                },
+                "virtual": {
+                    "displayName": "Виртуальный узел"
+                },
+                "shmetroNumLineBadge": {
+                    "displayName": "Цифровое обозначение линии Шанхайского метро"
+                },
+                "shmetroTextLineBadge": {
+                    "displayName": "Текстовое обозначение линии Шанхайского метро"
+                },
+                "gzmtrLineBadge": {
+                    "displayName": "Обозначение линии метро Гуанчжоу",
+                    "tram": "Трамвай",
+                    "span": "Цифры в несколько строк"
+                },
+                "bjsubwayNumLineBadge": {
+                    "displayName": "Цифровое обозначение линии Пекинского метро"
+                },
+                "bjsubwayTextLineBadge": {
+                    "displayName": "Текстовое обозначение линии Пекинского метро"
+                },
+                "berlinSBahnLineBadge": {
+                    "displayName": "Обозначение линии S-Bahn Берлина"
+                },
+                "berlinUBahnLineBadge": {
+                    "displayName": "Обозначение линии U-Bahn Берлина"
+                },
+                "suzhouRTNumLineBadge": {
+                    "displayName": "Цифровое обозначение линии метро Сучжоу",
+                    "branch": "Ответвление"
+                },
+                "chongqingRTNumLineBadge": {
+                    "displayName": "Цифровое обозначение линии метро Чунцина"
+                },
+                "chongqingRTTextLineBadge": {
+                    "displayName": "Текстовое обозначение линии метро Чунцина"
+                },
+                "chongqingRTNumLineBadge2021": {
+                    "displayName": "Цифровое обозначение линии метро Чунцина (2021)"
+                },
+                "chongqingRTTextLineBadge2021": {
+                    "displayName": "Текстовое обозначение линии метро Чунцина (2021)",
+                    "isRapid": "Обозначение скоростного или экспресс-поезда"
+                },
+                "shenzhenMetroNumLineBadge": {
+                    "displayName": "Цифровое обозначение линии метро Шэньчжэня",
+                    "branch": "Ответвление"
+                },
+                "mrtDestinationNumbers": {
+                    "displayName": "Номера направлений MRT Сингапура"
+                },
+                "mrtLineBadge": {
+                    "displayName": "Обозначение линии MRT Сингапура",
+                    "isTram": "Обозначение линии LRT"
+                },
+                "jrEastLineBadge": {
+                    "displayName": "Обозначение линии JR East",
+                    "crosshatchPatternFill": "Заливка штриховым узором"
+                },
+                "qingdaoMetroNumLineBadge": {
+                    "displayName": "Цифровое обозначение линии метро Циндао",
+                    "numEn": "Номер линии на английском",
+                    "showText": "Показать текст"
+                },
+                "guangdongIntercityRailwayLineBadge": {
+                    "displayName": "Обозначение линии междугородной железной дороги Гуандуна"
+                },
+                "londonArrow": {
+                    "displayName": "Лондонская стрелка",
+                    "type": "Тип",
+                    "continuation": "Продолжение",
+                    "sandwich": "Сэндвич",
+                    "tube": "Метро"
+                },
+                "londonTubeLineBadge": {
+                    "displayName": "Обозначение линии лондонского метро",
+                    "lineName": "Название линии",
+                    "walking": "Пешком",
+                    "walkingTarget": "Цель перехода пешком",
+                    "distance": "Расстояние",
+                    "addItem": "Добавить обозначение",
+                    "noItems": "Нет обозначений"
+                },
+                "chengduRTLineBadge": {
+                    "displayName": "Обозначение линии метро Чэнду",
+                    "badgeType": {
+                        "displayName": "Тип",
+                        "normal": "Стандартный",
+                        "suburban": "Пригородная железная дорога",
+                        "tram": "Трамвай"
+                    }
+                },
+                "taipeiMetroLineBadge": {
+                    "displayName": "Обозначение линии метро Тайбэя",
+                    "size": "Размер"
+                },
+                "wuhanRTLineBadge": {
+                    "displayName": "Обозначение линии метро Уханя"
+                },
+                "image": {
+                    "displayName": "Изображение",
+                    "label": "Метка",
+                    "scale": "Масштаб",
+                    "rotate": "Поворот",
+                    "opacity": "Непрозрачность",
+                    "preview": "Предпросмотр"
+                },
+                "master": {
+                    "displayName": "Мастер-узел",
+                    "type": "Тип мастер-узла",
+                    "undefined": "Не задано",
+                    "attrBindingError": "Ошибка привязки атрибута мастер-узла"
+                },
+                "facilities": {
+                    "displayName": "Объекты",
+                    "type": "Тип",
+                    "airport": "Аэропорт",
+                    "airport_2024": "Аэропорт 2024",
+                    "maglev": "Маглев",
+                    "disney": "Диснейленд",
+                    "railway": "Железнодорожный вокзал",
+                    "railway_2024": "Железнодорожный вокзал 2024",
+                    "hsr": "Высокоскоростная железная дорога",
+                    "airport_hk": "Аэропорт Гонконга",
+                    "disney_hk": "Гонконгский Диснейленд",
+                    "ngong_ping_360": "Нгонг-Пинг 360",
+                    "tiananmen": "Тяньаньмэнь",
+                    "airport_bj": "Аэропорт Пекина",
+                    "bus_terminal_suzhou": "Автовокзал Сучжоу",
+                    "railway_suzhou": "Железнодорожный вокзал Сучжоу",
+                    "bus_interchange": "Автобусная пересадка",
+                    "airport_sg": "Аэропорт Чанги",
+                    "cruise_centre": "Круизный центр",
+                    "sentosa_express": "Сентоса Экспресс",
+                    "cable_car": "Канатная дорога",
+                    "merlion": "Мерлион",
+                    "marina_bay_sands": "Marina Bay Sands",
+                    "gardens_by_the_bay": "Сады у залива",
+                    "singapore_flyer": "Singapore Flyer",
+                    "esplanade": "Эспланада",
+                    "airport_qingdao": "Аэропорт Циндао",
+                    "railway_qingdao": "Железнодорожный вокзал Циндао",
+                    "coach_station_qingdao": "Автовокзал Циндао",
+                    "cruise_terminal_qingdao": "Круизный терминал Циндао",
+                    "tram_qingdao": "Трамвай Циндао",
+                    "airport_guangzhou": "Аэропорт Гуанчжоу",
+                    "railway_guangzhou": "Железнодорожный вокзал Гуанчжоу",
+                    "intercity_guangzhou": "Междугородная ж/д Гуанчжоу",
+                    "river_craft": "Пересадка на речной транспорт",
+                    "airport_london": "Аэропорт Лондона",
+                    "coach_station_london": "Автовокзал Виктория",
+                    "airport_chongqing": "Аэропорт Чунцина",
+                    "railway_chongqing": "Железнодорожный вокзал Чунцина",
+                    "coach_station_chongqing": "Междугородний автовокзал Чунцина",
+                    "bus_station_chongqing": "Автобусная станция Чунцина",
+                    "shipping_station_chongqing": "Речной вокзал Чунцина",
+                    "airport_chengdu": "Аэропорт Чэнду",
+                    "railway_chengdu": "Железнодорожный вокзал Чэнду",
+                    "railway_taiwan": "Железная дорога Тайваня",
+                    "hsr_taiwan": "Высокоскоростная ж/д Тайваня",
+                    "railway_shenzhen": "Железнодорожный вокзал Шэньчжэня",
+                    "intercity_shenzhen": "Междугородная ж/д Шэньчжэня",
+                    "ferry_shenzhen": "Паром Шэньчжэня",
+                    "tram_shenzhen": "Трамвай Шэньчжэня",
+                    "airport_shenzhen": "Аэропорт Шэньчжэня",
+                    "railway_wuhan": "Железнодорожный вокзал Уханя",
+                    "airport_wuhan": "Аэропорт Уханя",
+                    "airport_taipei": "Аэропорт (Тайбэй)",
+                    "hsr_taipei": "Высокоскоростная ж/д (Тайбэй)",
+                    "railway_taipei": "Taiwan Railway (Тайбэй)",
+                    "taoyuan_airport_mrt": "MRT аэропорта Таоюань (Тайбэй)",
+                    "hot_spring_taipei": "Горячие источники (Тайбэй)"
+                },
+                "text": {
+                    "displayName": "Произвольный текст",
+                    "content": "Содержимое",
+                    "fontSize": "Размер шрифта",
+                    "lineHeight": "Межстрочный интервал",
+                    "textAnchor": "Привязка текста",
+                    "start": "Начало текста",
+                    "middle": "Середина",
+                    "end": "Конец текста",
+                    "auto": "Авто",
+                    "hanging": "Висячий",
+                    "dominantBaseline": "Доминирующая базовая линия",
+                    "language": "Семейство шрифтов по языку",
+                    "zh": "Китайский",
+                    "en": "Английский",
+                    "mtr_zh": "MTR Гонконга (китайский)",
+                    "mtr_en": "MTR Гонконга (английский)",
+                    "berlin": "Берлин S/U-Bahn",
+                    "mrt": "MRT Сингапура",
+                    "jreast_ja": "JR East (японский)",
+                    "jreast_en": "JR East (английский)",
+                    "tokyo_en": "Токийское метро (английский)",
+                    "tube": "Лондонское метро",
+                    "taipei": "Метро Тайбэя",
+                    "fontSynthesisWarning": "Полужирное и курсивное начертания доступны только при поддержке шрифтом.",
+                    "rotate": "Поворот",
+                    "italic": "Курсив",
+                    "bold": "Полужирный",
+                    "outline": "Обводка"
+                },
+                "fill": {
+                    "displayName": "Область заливки",
+                    "opacity": "Непрозрачность заливки",
+                    "patterns": "Узоры",
+                    "logo": "Фирменный знак",
+                    "trees": "Деревья",
+                    "water": "Водоём",
+                    "noClosedPath": "Нет замкнутого пути",
+                    "createSquare": "Создать квадрат",
+                    "createTriangle": "Создать треугольник",
+                    "createCircle": "Создать круг"
+                },
+                "taipeiLightRailLineBadge": {
+                    "displayName": "Обозначение линии лёгкого метро Тайбэя"
+                },
+                "taipeiMaokongGondolaBadge": {
+                    "displayName": "Обозначение канатной дороги Маокун в Тайбэе"
+                },
+                "taiwanRailwayArrow": {
+                    "displayName": "Концевые стрелки Taiwan Railway",
+                    "outlined": "Чёрная рамка"
+                }
+            },
+            "stations": {
+                "common": {
+                    "nameZh": "Название на китайском",
+                    "nameEn": "Название на английском",
+                    "nameJa": "Название на японском",
+                    "nameOffsetX": "Смещение названия по X",
+                    "nameOffsetY": "Смещение названия по Y",
+                    "rotate": "Поворот значка",
+                    "lineCode": "Код линии",
+                    "stationCode": "Код станции",
+                    "left": "Слева",
+                    "middle": "Середина",
+                    "right": "Справа",
+                    "top": "Сверху",
+                    "bottom": "Снизу",
+                    "custom": "Пользовательский",
+                    "translateName": "Перевести название станции на английский",
+                    "translateNameEmpty": "Сначала введите название на китайском.",
+                    "translateNameNotSubscribed": "Для смыслового перевода требуется подписка «$t(RMP_CLOUD)».",
+                    "translateNameFailed": "Не удалось перевести название станции."
+                },
+                "interchange": {
+                    "title": "Пересадка",
+                    "within": "Пересадка внутри станции",
+                    "outStation": "Пересадка с выходом из станции",
+                    "outSystem": "Пересадка вне системы",
+                    "addGroup": "Добавить группу пересадок",
+                    "noInterchanges": "Без пересадок",
+                    "add": "Добавить пересадку",
+                    "up": "Переместить пересадку вверх",
+                    "down": "Переместить пересадку вниз",
+                    "remove": "Удалить пересадку"
+                },
+                "shmetroBasic": {
+                    "displayName": "Базовая станция Шанхайского метро"
+                },
+                "shmetroBasic2020": {
+                    "displayName": "Базовая станция Шанхайского метро (2020)"
+                },
+                "shmetroInt": {
+                    "displayName": "Пересадочная станция Шанхайского метро",
+                    "height": "Высота значка",
+                    "width": "Ширина значка"
+                },
+                "shmetroOsysi": {
+                    "displayName": "Станция пересадки вне системы Шанхайского метро"
+                },
+                "shanghaiSuburbanRailway": {
+                    "displayName": "Станция пригородной ж/д Шанхая"
+                },
+                "gzmtrBasic": {
+                    "displayName": "Базовая станция метро Гуанчжоу",
+                    "open": "Действует",
+                    "secondaryNameZh": "Дополнительное название на китайском",
+                    "secondaryNameEn": "Дополнительное название на английском",
+                    "tram": "Трамвай"
+                },
+                "gzmtrInt": {
+                    "displayName": "Пересадочная станция метро Гуанчжоу",
+                    "open": "Действует",
+                    "secondaryNameZh": "Дополнительное название на китайском",
+                    "secondaryNameEn": "Дополнительное название на английском",
+                    "foshan": "Фошань"
+                },
+                "gzmtrInt2024": {
+                    "displayName": "Пересадочная станция метро Гуанчжоу (2024)",
+                    "columns": "Число столбцов станций",
+                    "topHeavy": "Больше станций в верхнем ряду",
+                    "anchorAt": "Привязка к",
+                    "anchorAtNone": "Центр",
+                    "osiPosition": "Пересадка с выходом из станции",
+                    "osiPositionNone": "Нет",
+                    "osiPositionLeft": "Слева",
+                    "osiPositionRight": "Справа"
+                },
+                "bjsubwayBasic": {
+                    "displayName": "Базовая станция Пекинского метро",
+                    "open": "Действует",
+                    "construction": "Строится",
+                    "scale": "Горизонтальный масштаб названий"
+                },
+                "bjsubwayInt": {
+                    "displayName": "Пересадочная станция Пекинского метро",
+                    "outOfStation": "Пересадка с выходом из станции",
+                    "scale": "Горизонтальный масштаб названий"
+                },
+                "mtr": {
+                    "displayName": "Станция MTR Гонконга"
+                },
+                "suzhouRTBasic": {
+                    "displayName": "Базовая станция метро Сучжоу",
+                    "textVertical": "Вертикальные названия"
+                },
+                "suzhouRTInt": {
+                    "displayName": "Пересадочная станция метро Сучжоу"
+                },
+                "kunmingRTBasic": {
+                    "displayName": "Базовая станция метро Куньмина"
+                },
+                "kunmingRTInt": {
+                    "displayName": "Пересадочная станция метро Куньмина"
+                },
+                "MRTBasic": {
+                    "displayName": "Базовая станция MRT Сингапура",
+                    "isTram": "Станция LRT"
+                },
+                "MRTInt": {
+                    "displayName": "Пересадочная станция MRT Сингапура"
+                },
+                "jrEastBasic": {
+                    "displayName": "Базовая станция JR East",
+                    "nameOffset": "Смещение названия",
+                    "textOneLine": "Названия в одну строку",
+                    "textVertical": "Вертикальные названия",
+                    "important": "Важная станция",
+                    "lines": "Смещение линий пересадки"
+                },
+                "jrEastImportant": {
+                    "displayName": "Важная станция JR East",
+                    "textVertical": "Вертикальные названия",
+                    "mostImportant": "Главнейшая станция",
+                    "minLength": "Минимальная длина станции"
+                },
+                "foshanMetroBasic": {
+                    "displayName": "Базовая станция метро Фошаня",
+                    "open": "Действует",
+                    "secondaryNameZh": "Дополнительное название на китайском",
+                    "secondaryNameEn": "Дополнительное название на английском",
+                    "tram": "Трамвай"
+                },
+                "qingdaoMetro": {
+                    "displayName": "Станция метро Циндао",
+                    "isInt": "Пересадочная станция"
+                },
+                "tokyoMetroBasic": {
+                    "displayName": "Базовая станция Токийского метро",
+                    "nameOffset": "Смещение названия",
+                    "textVertical": "Вертикальные названия"
+                },
+                "tokyoMetroInt": {
+                    "displayName": "Пересадочная станция Токийского метро",
+                    "mereOffset": {
+                        "displayName": "Небольшое смещение названия",
+                        "none": "Нет",
+                        "left1": "Влево (меньше)",
+                        "left2": "Влево (больше)",
+                        "right1": "Вправо (меньше)",
+                        "right2": "Вправо (больше)",
+                        "up": "Вверх",
+                        "down": "Вниз"
+                    },
+                    "importance": {
+                        "displayName": "Важность станции",
+                        "default": "По умолчанию",
+                        "middle": "Средняя",
+                        "high": "Высокая"
+                    },
+                    "align": {
+                        "displayName": "Выравнивание значков",
+                        "horizontal": "Горизонтально",
+                        "vertical": "Вертикально"
+                    }
+                },
+                "londonTubeCommon": {
+                    "stepFreeAccess": "Безбарьерный доступ",
+                    "stepFreeAccessNone": "Нет",
+                    "stepFreeAccessTrain": "С улицы до поезда",
+                    "stepFreeAccessPlatform": "С улицы до платформы"
+                },
+                "londonTubeBasic": {
+                    "displayName": "Базовая станция лондонского метро",
+                    "terminal": "Конечная станция",
+                    "terminalNameRotate": "Поворот названия конечной станции",
+                    "shareTracks": "Совмещённый участок",
+                    "noTrackShare": "Без совмещения путей",
+                    "shareTracksIndex": "Индекс совмещённого участка"
+                },
+                "londonTubeInt": {
+                    "displayName": "Пересадочная станция лондонского метро"
+                },
+                "londonRiverServicesInt": {
+                    "displayName": "Станция пересадки на речной транспорт Лондона"
+                },
+                "guangdongIntercityRailway": {
+                    "displayName": "Станция междугородной ж/д Гуандуна",
+                    "secondaryNameZh": "Дополнительное название на китайском",
+                    "secondaryNameEn": "Дополнительное название на английском",
+                    "color": "Цвет",
+                    "blue": "Синий",
+                    "gray": "Серый"
+                },
+                "chongqingRTBasic": {
+                    "displayName": "Базовая станция метро Чунцина",
+                    "isLoop": "Станция кольцевой линии"
+                },
+                "chongqingRTInt": {
+                    "displayName": "Пересадочная станция метро Чунцина",
+                    "textDistance": {
+                        "x": "Расстояние текста по X",
+                        "y": "Расстояние текста по Y",
+                        "near": "близко",
+                        "far": "далеко"
+                    }
+                },
+                "chongqingRTBasic2021": {
+                    "displayName": "Базовая станция метро Чунцина (2021)",
+                    "open": "Действует"
+                },
+                "chongqingRTInt2021": {
+                    "displayName": "Пересадочная станция метро Чунцина (2021)",
+                    "isRapid": "Станция скоростного или экспресс-поезда",
+                    "isWide": "Широкая станция",
+                    "wideDirection": {
+                        "displayName": "Направление",
+                        "vertical": "Вертикально",
+                        "horizontal": "Горизонтально"
+                    }
+                },
+                "chengduRTBasic": {
+                    "displayName": "Базовая станция метро Чэнду",
+                    "isVertical": "Вертикальная станция",
+                    "stationType": {
+                        "displayName": "Тип станции",
+                        "normal": "Обычная станция",
+                        "branchTerminal": "Конечная станция ответвления",
+                        "joint": "Совместная пересадочная станция",
+                        "tram": "Трамвайная станция"
+                    },
+                    "rotation": "Поворот"
+                },
+                "chengduRTInt": {
+                    "displayName": "Пересадочная станция метро Чэнду"
+                },
+                "osakaMetro": {
+                    "displayName": "Станция метро Осаки",
+                    "stationType": "Тип станции",
+                    "normalType": "Обычная станция",
+                    "throughType": "Сквозное движение",
+                    "oldName": "Старое название станции",
+                    "nameVertical": "Вертикальное отображение названия",
+                    "stationVertical": "Вертикальный макет станции",
+                    "nameOverallPosition": "Общая позиция названия",
+                    "nameOffsetPosition": "Смещённая позиция названия",
+                    "nameMaxWidth": "Длина японского названия",
+                    "oldNameMaxWidth": "Длина старого названия",
+                    "translationMaxWidth": "Длина английского названия",
+                    "up": "Вверх",
+                    "down": "Вниз"
+                },
+                "wuhanRTBasic": {
+                    "displayName": "Базовая станция метро Уханя"
+                },
+                "wuhanRTInt": {
+                    "displayName": "Пересадочная станция метро Уханя"
+                },
+                "csmetroBasic": {
+                    "displayName": "Базовая станция метро Чанши"
+                },
+                "csmetroInt": {
+                    "displayName": "Пересадочная станция метро Чанши",
+                    "flipColor": "Инвертировать цвет"
+                },
+                "hzmetroBasic": {
+                    "displayName": "Базовая станция метро Ханчжоу",
+                    "scale": "Горизонтальный масштаб названий"
+                },
+                "hzmetroInt": {
+                    "displayName": "Пересадочная станция метро Ханчжоу",
+                    "mirror": "Отражение значка",
+                    "scale": "Горизонтальный масштаб названий"
+                },
+                "taipeiMetroBasic": {
+                    "displayName": "Базовая станция метро Тайбэя"
+                },
+                "taipeiMetroInt": {
+                    "displayName": "Пересадочная станция метро Тайбэя"
+                },
+                "taipeiLightRail": {
+                    "displayName": "Станция лёгкого метро Тайбэя",
+                    "codeLayout": "Расположение кода",
+                    "codeInline": "В одну строку (V11)",
+                    "codeStacked": "В две строки (LB / 12)",
+                    "textOpacity": "Непрозрачность текста"
+                },
+                "taipeiMaokongGondola": {
+                    "displayName": "Станция канатной дороги Маокун в Тайбэе"
+                },
+                "taipeiTaiwanRailway": {
+                    "displayName": "Станция Taiwan Railway (Тайбэй)"
+                },
+                "taipeiCommon": {
+                    "nameOffset": "Позиция названия станции",
+                    "secondaryNameZh": "Дополнительное название на китайском",
+                    "secondaryNameEn": "Дополнительное название на английском",
+                    "secondaryNameOnNewLine": "Показывать дополнительное название с новой строки",
+                    "secondaryNameSameSize": "Того же размера, что и основное название",
+                    "filled": "Залитая табличка с номером",
+                    "align": "Расположение таблички с номером",
+                    "horizontal": "Горизонтально",
+                    "vertical": "Вертикально"
+                }
+            },
+            "lines": {
+                "common": {
+                    "offsetFrom": "Смещение начала",
+                    "offsetTo": "Смещение конца",
+                    "startFrom": "Начать с",
+                    "startAngle": "Начальный угол",
+                    "endAngle": "Конечный угол",
+                    "roundCornerFactor": "Коэффициент скругления",
+                    "from": "Начальная точка",
+                    "to": "Конечная точка",
+                    "parallelDisabled": "Некоторые атрибуты отключены, так как этот сегмент является параллельным.",
+                    "changeInBaseLine": "Измените их в базовом сегменте:",
+                    "reconcileDisabled": "Смещения отключены, так как этот сегмент входит в объединённую цепочку. Цепочка отображается как единый объединённый путь.",
+                    "reconcileStyleDisabled": "Атрибуты стиля отключены, так как этот сегмент входит в объединённую цепочку. Итоговый стиль задаётся базовым сегментом."
+                },
+                "simple": {
+                    "displayName": "Простой путь",
+                    "offset": "Смещение"
+                },
+                "diagonal": {
+                    "displayName": "Диагональный путь 135°"
+                },
+                "perpendicular": {
+                    "displayName": "Перпендикулярный путь 90°"
+                },
+                "rotatePerpendicular": {
+                    "displayName": "Повёрнутый перпендикулярный путь 90°"
+                },
+                "rayGuided": {
+                    "displayName": "Путь под произвольным углом"
+                },
+                "bezier": {
+                    "displayName": "Кривая Безье",
+                    "along": "Позиция вдоль пути",
+                    "normal": "Нормальное смещение",
+                    "sourceOffset": "Смещение начала",
+                    "targetOffset": "Смещение конца",
+                    "linkedOffset": "Связанное смещение концов",
+                    "sourceOffsetX": "Смещение X начала",
+                    "sourceOffsetY": "Смещение Y начала",
+                    "targetOffsetX": "Смещение X конца",
+                    "targetOffsetY": "Смещение Y конца"
+                },
+                "freeform": {
+                    "displayName": "Произвольный путь",
+                    "outlineSettingsUnavailable": "Настройки переменной ширины и формы концов пока недоступны.",
+                    "controlPointHint": "Перетащите синюю контрольную точку, чтобы изменить путь. Дважды щёлкните по пути, чтобы добавить контрольную точку, или нажмите правой кнопкой мыши по синей контрольной точке, чтобы убрать её.",
+                    "widthStops": "Точки ширины",
+                    "widthStopIndex": "#",
+                    "widthStopPosition": "Позиция (%)",
+                    "widthStopWidth": "Ширина (px)",
+                    "baseWidthHint": "5px — базовая ширина сегмента.",
+                    "smoothing": "Сглаживание",
+                    "startCap": "Начальный конец",
+                    "endCap": "Конечный конец",
+                    "round": "Закруглённый",
+                    "flat": "Плоский",
+                    "arrow": "Стрелка",
+                    "arrowLength": "Длина стрелки",
+                    "arrowWidth": "Ширина стрелки"
+                },
+                "singleColor": {
+                    "displayName": "Одноцветный стиль"
+                },
+                "shmetroVirtualInt": {
+                    "displayName": "Стиль пересадки с выходом из станции Шанхайского метро"
+                },
+                "shanghaiSuburbanRailway": {
+                    "displayName": "Стиль пригородной ж/д Шанхая",
+                    "isEnd": "Конечный участок"
+                },
+                "gzmtrVirtualInt": {
+                    "displayName": "Стиль пересадки с выходом из станции метро Гуанчжоу"
+                },
+                "gzmtrLoop": {
+                    "displayName": "Стиль кольцевой линии метро Гуанчжоу"
+                },
+                "chinaRailway": {
+                    "displayName": "Стиль China Railway"
+                },
+                "bjsubwaySingleColor": {
+                    "displayName": "Одноцветный стиль Пекинского метро"
+                },
+                "bjsubwayTram": {
+                    "displayName": "Трамвайный стиль Пекинского метро"
+                },
+                "bjsubwayDotted": {
+                    "displayName": "Пунктирный стиль Пекинского метро"
+                },
+                "dualColor": {
+                    "displayName": "Двухцветный стиль",
+                    "swap": "Поменять цвета",
+                    "colorA": "Цвет A",
+                    "colorB": "Цвет B"
+                },
+                "river": {
+                    "displayName": "Стиль реки",
+                    "width": "Ширина"
+                },
+                "mtrRaceDays": {
+                    "displayName": "Стиль дней скачек MTR Гонконга"
+                },
+                "mtrLightRail": {
+                    "displayName": "Стиль лёгкого метро MTR Гонконга"
+                },
+                "mtrUnpaidArea": {
+                    "displayName": "Стиль бесплатной зоны MTR Гонконга"
+                },
+                "mtrPaidArea": {
+                    "displayName": "Стиль платной зоны MTR Гонконга"
+                },
+                "mrtUnderConstruction": {
+                    "displayName": "Стиль строящейся линии MRT Сингапура"
+                },
+                "mrtSentosaExpress": {
+                    "displayName": "Стиль Сентоса Экспресс MRT Сингапура"
+                },
+                "gzmtrDifferentNameTransfer": {
+                    "displayName": "Разноимённая пересадка метро Гуанчжоу",
+                    "officialLayoutHint": "Чтобы воспроизвести официальный вид Taojin–Jianshe 6th Road, задайте горизонтальный интервал между двумя станциями 21,6, а смещение начала и конца сегмента — ±10,8."
+                },
+                "mrtTapeOut": {
+                    "displayName": "Стиль пересадки с выходом из станции MRT Сингапура"
+                },
+                "jrEastSingleColor": {
+                    "displayName": "Одноцветный стиль JR East",
+                    "decoration": {
+                        "displayName": "Оформление конца",
+                        "none": "Нет",
+                        "thinTail": "Другой участок линии",
+                        "blackBlock": "Конечная станция"
+                    },
+                    "decorationAt": {
+                        "displayName": "Позиция отображения",
+                        "from": "Начальная точка",
+                        "to": "Конечная точка"
+                    }
+                },
+                "jrEastSingleColorPattern": {
+                    "displayName": "Одноцветный стиль со штриховым узором JR East"
+                },
+                "lrtSingleColor": {
+                    "displayName": "Одноцветный стиль LRT Сингапура"
+                },
+                "londonTubeInternalInt": {
+                    "displayName": "Стиль внутренней пересадки лондонского метро"
+                },
+                "londonTube10MinWalk": {
+                    "displayName": "Стиль пешей пересадки до 10 мин лондонского метро"
+                },
+                "londonTubeTerminal": {
+                    "displayName": "Стиль конечной станции лондонского метро"
+                },
+                "londonRail": {
+                    "displayName": "Железнодорожный стиль Лондона",
+                    "limitedService": "Ограниченное движение / только часы пик",
+                    "colorBackground": "Цвет фона",
+                    "colorForeground": "Цвет переднего плана"
+                },
+                "londonSandwich": {
+                    "displayName": "Лондонский стиль «сэндвич»"
+                },
+                "londonLutonAirportDART": {
+                    "displayName": "Стиль London Luton Airport DART"
+                },
+                "londonIFSCloudCableCar": {
+                    "displayName": "Стиль канатной дороги IFS Cloud в Лондоне"
+                },
+                "guangdongIntercityRailway": {
+                    "displayName": "Стиль междугородной ж/д Гуандуна",
+                    "color": "Цвет",
+                    "blue": "Синий",
+                    "gray": "Серый"
+                },
+                "chongqingRTLineBadge": {
+                    "displayName": "Стиль соединителя обозначения метро Чунцина"
+                },
+                "chongqingRTLoop": {
+                    "displayName": "Стиль кольцевой линии метро Чунцина"
+                },
+                "chengduRTOutsideFareGates": {
+                    "displayName": "Стиль пересадки вне турникетов метро Чэнду"
+                },
+                "shinkansen": {
+                    "displayName": "Стиль Синкансэн"
+                },
+                "generic": {
+                    "displayName": "Универсальный стиль",
+                    "layers": "Слои сегмента",
+                    "layer": "Слой {{index}}",
+                    "width": "Ширина",
+                    "opacity": "Непрозрачность",
+                    "linecap": "Форма концов",
+                    "linecapButt": "Плоский",
+                    "linecapRound": "Закруглённый",
+                    "linecapSquare": "Квадратный",
+                    "dash": "Штрих",
+                    "gap": "Промежуток",
+                    "layerLimitWarning": "Оформите подписку «$t(RMP_CLOUD)», чтобы открыть дополнительные слои.",
+                    "addLayer": "Добавить слой",
+                    "copyLayer": "Копировать слой",
+                    "moveLayerUp": "Поднять слой",
+                    "moveLayerDown": "Опустить слой",
+                    "removeLayer": "Убрать слой"
+                },
+                "taipeiLightRail": {
+                    "displayName": "Лёгкое метро Тайбэя"
+                },
+                "taipeiMaokongGondola": {
+                    "displayName": "Канатная дорога Маокун в Тайбэе"
+                },
+                "taipeiMetroOutOfStation": {
+                    "displayName": "Пересадка с выходом из станции метро Тайбэя"
+                },
+                "taipeiTaiwanRailway": {
+                    "displayName": "Линия Taiwan Railway (Тайбэй)"
+                },
+                "taipeiMaokongGondolaTransfer": {
+                    "displayName": "Пешеходный переход канатной дороги Маокун",
+                    "showArrows": "Показать стрелки"
+                }
+            },
+            "edges": {},
+            "image": {
+                "importTitle": "Панель изображений",
+                "local": "Локальные изображения",
+                "server": "Изображения на сервере",
+                "add": "Загрузить изображение",
+                "error": "Не удалось загрузить это изображение!",
+                "loading": "Загрузка изображений..."
+            },
+            "footer": {
+                "duplicate": "Дублировать"
+            },
+            "taipeiOpacity": {
+                "preset": "Пресет",
+                "opaque": "Непрозрачный"
+            }
+        }
+    },
+    "header": {
+        "lineInfo": {
+            "calculating": "Расчёт информации о линии…",
+            "title": "Настройки информации о линии",
+            "help": "Изменения сохраняются автоматически. Нажмите «Настроить участок», чтобы разделить или продлить линию, или ×, чтобы перенести линию в нераспределённые участки.",
+            "lineNumber": "Номер линии",
+            "openingDate": "Дата открытия",
+            "operator": "Оператор",
+            "status": "Статус эксплуатации",
+            "notes": "Примечания",
+            "statuses": {
+                "planned": "Планируется",
+                "construction": "Строится",
+                "operating": "Действует",
+                "closed": "Закрыта"
+            },
+            "exportStart": "Начальная станция экспорта",
+            "removeLine": "Перенести в нераспределённые",
+            "assignmentTarget": "Назначить в",
+            "newLine": "Новая линия",
+            "unavailableLines": "Сложные линии",
+            "unassignedIntervals": "Нераспределённые участки",
+            "assignInterval": "Назначить",
+            "unassignedHelp": "Выберите новую или существующую линию и нажмите «Назначить». Станции и соединения останутся на холсте.",
+            "adjustInterval": "Настроить участок",
+            "intervalDiagram": "Участок линии и ответвления",
+            "editInterval": "Редактировать участок линии",
+            "intervalHelp": "Перетаскивайте концевые кольца для предпросмотра выбора или используйте клавиши со стрелками. Нажмите «Разделить» или «Продлить» для применения; «Отмена» оставит линию без изменений.",
+            "rangeStart": "Начальная точка",
+            "rangeEnd": "Конечная точка",
+            "referenceStation": "Опорная станция",
+            "pathStart": "Начало пути",
+            "pathEnd": "Конец пути",
+            "path": "Путь",
+            "branchHelp": "Показаны все ответвления. Выберите концы пути, чтобы развернуть ответвление в горизонтальную линию и настроить кольца. При разделении оставшиеся участки станут новыми линиями; при продлении сохраняются существующие ответвления вне выбранного пути.",
+            "junction": "Развилка",
+            "noPath": "Путь между станциями не найден. Выберите другие концы.",
+            "otherArc": "Выбрать другую дугу",
+            "selection": "Выбранный участок",
+            "splitPreview": "Линии после разделения",
+            "properInterval": "Выберите не менее двух станций и меньше, чем всю линию целиком.",
+            "extendHelp": "Пунктирные участки — это примыкающие нераспределённые участки того же цвета. Переместите на них кольца и нажмите «Продлить», чтобы добавить выбранный путь.",
+            "extendPreview": "Линии после продления",
+            "extendProperInterval": "Выберите более короткий участок или включите нераспределённый участок, сохранив выбранным хотя бы один участок текущей линии.",
+            "extend": "Продлить",
+            "split": "Разделить",
+            "invalidDate": "Введите корректную дату в формате ГГГГ-ММ-ДД.",
+            "insufficientStations": "Для экспорта этой линии требуется не менее двух станций.",
+            "unsupportedTopology": "Генератор схем линий не может представить эту топологию от выбранной начальной станции. Выберите другое начало или сначала разделите линию.",
+            "exportHelp": "Информация синхронизируется из настроек информации о линии. Нажмите на линию, чтобы скачать её файл конфигурации для Генератора схем линий.",
+            "downloadLine": "Скачать линию",
+            "unnamed": "Линия без названия",
+            "unnamedStation": "Станция без названия"
+        },
+        "popoverHeader": "Вы находитесь в среде <1>{{environment}}</1>!",
+        "popoverBody": "Сейчас мы тестируем последнюю версию Редактора схем линий. Если у вас есть предложения, сообщите о них на https://github.com/railmapgen/rmp/issues",
+        "search": "Поиск станций",
+        "edit": "Редактировать",
+        "undo": "Отменить",
+        "redo": "Повторить",
+        "timelinePage": {
+            "open": "Открыть $t(Rail Map Chronicle)",
+            "trackTitle": "Дорожка шкалы времени",
+            "resizeTrack": "Изменить высоту дорожки шкалы времени",
+            "cardScale": "Размер карточек",
+            "resetCardScale": "Сбросить размер",
+            "zoomIn": "Увеличить",
+            "zoomOut": "Уменьшить",
+            "selectHint": "Сначала выберите узел или сегмент выше, затем добавьте его на дорожку.",
+            "alreadyAdded": "Уже добавлено",
+            "addSelected": "Добавить выбранное",
+            "addPathByColor": "Добавить линию по цвету",
+            "homeDescription": "Создайте проект Хроники из открытого сейчас проекта Редактора схем линий или импортируйте существующий файл проекта Хроники.",
+            "continueEditing": "Продолжить редактирование",
+            "startFromCurrentRmp": "Начать с текущего проекта Редактора схем линий",
+            "importTimelineProject": "Импортировать проект Хроники",
+            "newProjectName": "Проект Хроники",
+            "recentProject": "Недавний проект",
+            "updatedAt": "Обновлено",
+            "openProject": "Открыть",
+            "deleteProject": "Удалить проект Хроники",
+            "deleteProjectConfirm": "Удалить проект Хроники «{{name}}»?",
+            "files": "Файлы",
+            "backToMainMenu": "Вернуться в главное меню",
+            "importRmpData": "Импортировать данные Редактора схем линий",
+            "importOpenPainterProject": "Проект, открытый в редакторе",
+            "importLocalConfig": "Локальный файл конфигурации",
+            "renameProject": "Переименовать проект",
+            "renameProjectPrompt": "Название проекта Хроники",
+            "downloadProject": "Скачать проект Хроники",
+            "exportVideo": "Экспорт видео",
+            "insert": "Вставить",
+            "insertKeyframe": "Ключевой кадр",
+            "insertExitAnimation": "Вставить анимацию выхода для выбранного элемента",
+            "insertFramePauseBefore": "Пауза перед кадром",
+            "insertFramePauseAfter": "Пауза после кадра",
+            "insertLabel": "Аннотация",
+            "editLabel": "Редактировать аннотацию",
+            "labelText": "Текст аннотации",
+            "saveLabel": "Сохранить",
+            "insertAudio": "Аудио",
+            "audioTrack": "Аудиодорожка",
+            "audioStart": "Время начала (секунды)",
+            "audioEnd": "Время окончания (секунды)",
+            "audioMissing": "Аудиоданные отсутствуют. Импортируйте этот файл повторно, чтобы восстановить их.",
+            "framePauseBefore": "Пауза перед кадром",
+            "framePauseAfter": "Пауза после кадра",
+            "pauseDuration": "Длительность паузы",
+            "seconds": "секунд",
+            "keyframe": "Ключевой кадр",
+            "enterPhase": "Появление",
+            "exitPhase": "Анимация выхода",
+            "showAnimation": "Показать анимацию",
+            "toggleAnimation": "Показать/скрыть анимацию",
+            "deleteEntry": "Удалить",
+            "invertSelection": "Обратить порядок выделения",
+            "editorPane": "Редактор",
+            "previewPane": "Предпросмотр",
+            "keyframeHint": "Перетащите станцию, чтобы задать её позицию в ключевом кадре",
+            "selectDestNode": "Выберите конечную станцию на холсте",
+            "noPathFound": "Путь между выбранными станциями по этой линии не найден.",
+            "pathAdded": "На дорожку успешно добавлено элементов: {{count}}.",
+            "pathAlreadyAdded": "Все элементы этого пути уже добавлены.",
+            "cursorBefore": "Вставить новое содержимое перед элементом {{position}}",
+            "cursorEnd": "Вставить новое содержимое в конец дорожки",
+            "empty": "Дорожка пуста. Выберите элемент выше, чтобы начать строить шкалу времени.",
+            "missingCoverage": "Не добавлено узлов: {{nodeCount}}; не добавлено сегментов: {{edgeCount}}.",
+            "highlightMissing": "Выделить пропущенные",
+            "clearMissingHighlight": "Снять выделение",
+            "coverageComplete": "Все узлы и сегменты добавлены на шкалу времени.",
+            "previousFrame": "Предыдущий кадр",
+            "playPreview": "Воспроизвести предпросмотр",
+            "pausePreview": "Приостановить предпросмотр",
+            "nextFrame": "Следующий кадр",
+            "playbackControls": "Управление воспроизведением",
+            "onboarding": {
+                "title": "Быстрый старт в $t(Rail Map Chronicle)",
+                "stepCount": "Шаг {{current}} из {{total}}",
+                "previous": "Предыдущий",
+                "next": "Далее",
+                "done": "Понятно",
+                "tipLabel": "Совет:",
+                "addLine": {
+                    "title": "Вставить целый участок линии",
+                    "description": "Выберите начальную и конечную станции, чтобы по порядку добавить весь путь между ними на шкалу времени.",
+                    "step1": "Выберите начальную станцию на холсте редактора выше.",
+                    "step2": "В разделе «Добавить линию по цвету» справа на панели дорожки нажмите на нужный цвет линии.",
+                    "step3": "Выберите конечную станцию на холсте. Весь путь будет вставлен в текущую позицию шкалы времени.",
+                    "tip": "Чтобы выбрать место вставки, сначала нажмите на точку вставки между двумя элементами на дорожке.",
+                    "imageAlt": "Иллюстрация из трёх шагов: выбор начальной станции, выбор цвета линии и выбор конечной станции для добавления маршрута на шкалу времени"
+                },
+                "exportVideo": {
+                    "title": "Экспортировать видео Хроники",
+                    "description": "Когда порядок и темп настроены, откройте экспорт видео в меню «Файлы».",
+                    "step1": "Нажмите «Файлы» в левом верхнем углу.",
+                    "step2": "Выберите «Экспорт видео».",
+                    "step3": "Настройте формат, разрешение и частоту кадров, затем запустите создание видео.",
+                    "tip": "Видео воспроизводит дорожку слева направо. Используйте кнопку воспроизведения для быстрого предпросмотра перед экспортом.",
+                    "imageAlt": "Иллюстрация с выделенным пунктом «Экспорт видео» в меню «Файлы»"
+                }
+            },
+            "settings": {
+                "title": "Настройки Хроники",
+                "playback": "Воспроизведение",
+                "overlays": "Аннотации видео",
+                "lineInformation": "Информация о линии",
+                "showLineLengthMapOnly": "Доступно только при включённой географической карте.",
+                "savedWithProject": "Сохраняется вместе с этим проектом Хроники",
+                "done": "Готово",
+                "cameraZoom": "Увеличение",
+                "cameraZoomFull": "Полный кадр",
+                "lineInformationHint": "Настройте названия линий, цвета и даты, отображаемые в аннотациях.",
+                "editPositionsHint": "Добавляйте, размещайте и настраивайте модули аннотаций в предпросмотре.",
+                "chooseFixedResources": "Выбрать закреплённые ресурсы",
+                "fixedResourcesHint": "Оставлять выбранные узлы и участки линий видимыми с первого кадра."
+            },
+            "lineLabels": {
+                "title": "Информация о метках линий",
+                "empty": "Информация о линиях отсутствует. Импортируйте проект Редактора схем линий с описаниями линий, чтобы настроить их метки для видео.",
+                "color": "Цвет метки",
+                "invalidColor": "Введите корректный шестнадцатеричный цвет, например #1677ff.",
+                "reset": "Использовать импортированную информацию о линии",
+                "resetHint": "Восстановить метки этой линии из импортированных данных Редактора схем линий."
+            },
+            "rmpImport": {
+                "title": "Импортировать данные Редактора схем линий",
+                "applyLineInfo": "Заполнить шкалу времени по информации о линиях",
+                "description": "Рисует линии по дате открытия от каждой заданной начальной станции к её концам. Линии без даты идут последними.",
+                "summary": "Линий: {{lines}} · узлов: {{nodes}} · сегментов: {{edges}}",
+                "unavailable": "Информация о линиях отсутствует. Вы всё равно можете импортировать схему и отредактировать шкалу времени вручную.",
+                "replaceTrack": "Это заменит визуальную дорожку. Аудиоклипы и настройки воспроизведения сохранятся.",
+                "syncSummary": "Изменения схемы: узлы +{{addedNodes}}/−{{removedNodes}}, сегменты +{{addedEdges}}/−{{removedEdges}}. Недействительных записей шкалы времени будет убрано: {{removedEntries}}."
+            },
+            "playbackPosition": "Позиция воспроизведения",
+            "preparingPreview": "Подготовка предпросмотра видео…",
+            "previewFailed": "Не удалось загрузить предпросмотр",
+            "audioDuration": "Длительность источника: {{duration}} с",
+            "audioTiming": "Редактировать тайминг аудио",
+            "retryPreview": "Перезагрузить предпросмотр",
+            "fixedResources": {
+                "title": "Закреплённые ресурсы",
+                "hint": "Нажмите на узел или участок линии один раз, чтобы добавить его; нажмите ещё раз, чтобы убрать.",
+                "selectedCount": "Выбрано: {{count}}",
+                "doneNoticeTitle": "Закреплённые ресурсы обновлены",
+                "doneNotice": "Закреплённые ресурсы остаются видимыми с первого кадра до конца видео. Их клипы появления и выхода убраны с дорожки. Снятие закрепления не восстанавливает старые клипы; элемент можно добавить на дорожку заново.",
+                "done": "Готово",
+                "previewLabel": "Предпросмотр закреплённых ресурсов"
+            },
+            "overlayEditor": {
+                "editPositions": "Изменить позиции элементов",
+                "title": "Макет аннотаций",
+                "hint": "Выберите модуль в предпросмотре, чтобы изменить его настройки. Используйте пунктирные кнопки + для добавления модулей и перетаскивайте их, чтобы изменить порядок или переместить в другой угол.",
+                "addToRegion": "Добавить в область «{{region}}»",
+                "closeCatalog": "Закрыть каталог модулей",
+                "addModule": "Добавить модуль",
+                "subscriberLocked": "Для этого угла требуется подписка «$t(RMP_EXPORT)». Существующие модули можно переместить в бесплатный угол.",
+                "subscriptionExport": "Для правого верхнего угла требуется подписка «$t(RMP_EXPORT)». Переместите его модули в другой угол или оформите подписку перед экспортом.",
+                "region": "Позиция",
+                "remove": "Убрать модуль",
+                "timedTextHint": "Текст и время показа управляются дорожкой аннотаций.",
+                "trackLocked": "Дорожки заблокированы во время настройки позиций аннотаций.",
+                "regions": {
+                    "top-left": "Сверху слева",
+                    "top-right": "Сверху справа",
+                    "bottom-left": "Снизу слева",
+                    "bottom-right": "Снизу справа"
+                }
+            },
+            "overlayModules": {
+                "names": {
+                    "date": "Дата",
+                    "lineIdentity": "Обозначение линии",
+                    "lineLength": "Длина линии",
+                    "minimap": "Миникарта",
+                    "timedText": "Текст шкалы времени"
+                },
+                "fields": {
+                    "showMonthDay": "Формат даты",
+                    "dateLayout": "Макет даты",
+                    "showAppearedLines": "Показывать ранее появившиеся линии ниже",
+                    "lengthScope": "Статистика длины",
+                    "unit": "Единица",
+                    "size": "Размер",
+                    "fontSize": "Размер шрифта",
+                    "alignment": "Выравнивание текста"
+                },
+                "options": {
+                    "yearOnly": "Только год",
+                    "yearMonthDay": "Год, месяц и день",
+                    "singleLine": "В одну строку",
+                    "doubleLine": "В две строки",
+                    "network": "Суммарно по всей сети",
+                    "currentLine": "Суммарно по текущей линии",
+                    "km": "км",
+                    "mi": "мили",
+                    "small": "Малый",
+                    "medium": "Средний",
+                    "large": "Крупный",
+                    "left": "По левому краю",
+                    "center": "По центру",
+                    "right": "По правому краю"
+                }
+            },
+            "labelCaption": "Аннотация: {{caption}}"
+        },
+        "mapToggle": {
+            "show": "Показать географическую карту",
+            "hide": "Скрыть географическую карту"
+        },
+        "open": {
+            "new": "Новый проект",
+            "config": "Импортировать проект",
+            "projectRMG": "Импортировать из проекта Генератора схем линий",
+            "invalidType": "Недопустимый тип файла! Принимаются только файлы формата JSON.",
+            "unknownError": "При разборе загруженного файла произошла неизвестная ошибка! Попробуйте ещё раз.",
+            "gallery": "Импортировать из галереи",
+            "tutorial": "Начать руководство",
+            "importOK": "Работа {{id}} импортирована.",
+            "importOKContent": "Недовольны изменением? Отмените его с помощью Ctrl + Z или кнопки отмены.",
+            "importFail": "Не удалось импортировать {{id}}.",
+            "importFailContent": "Файл не найден.",
+            "confirmOverwrite": {
+                "title": "Подтвердите перезапись",
+                "body": "Это действие перезапишет текущий проект. Все несохранённые изменения будут потеряны. Вы уверены, что хотите продолжить?",
+                "overwrite": "Перезаписать",
+                "newerVersion": "Предупреждение: этот файл сохранения создан в более новой версии ({{saveVersion}}), чем текущая ({{currentVersion}}). Его загрузка может вызвать ошибки или непредсказуемое поведение."
+            },
+            "otherPlatform": {
+                "title": "Импорт из других инструментов",
+                "desc": "Импортируйте станции и линии из других поддерживаемых инструментов.",
+                "step1": "Загрузить",
+                "step2": "Импорт",
+                "mode": {
+                    "desc": "Оформить станции в стиле этого города.",
+                    "beijing": "Пекин",
+                    "changsha": "Чанша",
+                    "chengdu": "Чэнду",
+                    "hangzhou": "Ханчжоу",
+                    "kunming": "Куньмин",
+                    "shanghai": "Шанхай",
+                    "suzhou": "Сучжоу",
+                    "wuhan": "Ухань"
+                },
+                "detected": "Обнаружен файл сохранения AARC. Узлов графа: {{x}}; соединений: {{y}}.",
+                "lineMetadata": "Железнодорожных линий/участков: {{x}}; участков с датой открытия: {{y}}.",
+                "error": "Отправленный файл сохранения не поддерживается.",
+                "next": "Далее",
+                "previous": "Предыдущий",
+                "confirm": "Очистить текущий и перезаписать"
+            }
+        },
+        "download": {
+            "config": "Экспортировать проект",
+            "image": "Экспорт изображения",
+            "video": "Экспорт видео",
+            "videoExport": {
+                "title": "Экспорт видео",
+                "groups": {
+                    "output": "Настройки вывода",
+                    "rendering": "Настройки рендеринга",
+                    "sharing": "Публикация и лицензия"
+                },
+                "fps": "Кадров в секунду (FPS)",
+                "speed": "Скорость рисования",
+                "resolution": "Разрешение видео",
+                "resolutions": {
+                    "720p": "720p (1280×720)",
+                    "1080p": "1080p (1920×1080)",
+                    "2k": "2K (2560×1440)",
+                    "4k": "4K (3840×2160)"
+                },
+                "quality": "Качество видео",
+                "autoChangeStationType": "Автоматически переключать базовую и пересадочную станции",
+                "generating": "Создание видео...",
+                "progress": "Прогресс: {{progress}}%",
+                "description": "Эта функция экспортирует анимированное видео с постепенным рисованием узлов и линий.",
+                "timelineGuide": "Станции и линии отображаются в порядке, заданном на шкале времени. Если шкала времени не настроена, используется порядок по умолчанию.",
+                "shareInfo1": "Я укажу ",
+                "shareInfo2": " и ссылку на него, когда буду делиться этим видео.",
+                "format": "Формат видео",
+                "formats": {
+                    "webm": "WebM",
+                    "mp4": "MP4"
+                },
+                "mp4Transparency": "MP4 не поддерживает прозрачный фон. Будет использован текущий цвет фона интерфейса.",
+                "error": "Не удалось экспортировать видео. Попробуйте ещё раз или снизьте разрешение либо частоту кадров.",
+                "unavailableLines": "Некоторые комбинации сегментов нельзя отобразить в текущем режиме карты или обычном режиме. Скорректируйте их перед экспортом."
+            },
+            "2rmg": {
+                "title": "Экспорт в проект Генератора схем линий",
+                "type": {
+                    "line": "Прямая",
+                    "loop": "Кольцевая линия",
+                    "branch": "Ответвление"
+                },
+                "placeholder": {
+                    "chinese": "Название линии на китайском",
+                    "english": "Название линии на английском",
+                    "lineCode": "Код линии"
+                },
+                "noline": "Доступные линии не найдены.",
+                "download": "Скачать"
+            },
+            "format": "Формат",
+            "png": "PNG",
+            "svg": "SVG",
+            "svgVersion": "Версия",
+            "svg1.1": "1.1 (совместимо с Adobe Illustrator)",
+            "svg2": "2 (совместимо с современными браузерами)",
+            "svgFonts": "Шрифты",
+            "svgFontOptions": {
+                "embed": "Встроить шрифты",
+                "none": "Не включать данные шрифтов"
+            },
+            "svgFontHelpers": {
+                "embed": "Включает данные шрифтов в SVG для одинакового отображения в современных браузерах, но увеличивает размер файла.",
+                "none": "Исключает данные шрифтов для уменьшения размера файла. На устройствах без этих шрифтов будут использованы системные шрифты, поэтому отображение может отличаться.",
+                "svg11": "SVG 1.1 (Adobe Illustrator) не поддерживает встроенные шрифты, поэтому данные шрифтов исключены."
+            },
+            "transparent": "Прозрачный фон",
+            "scale": "Масштаб",
+            "disabledScaleOptions": "Изображение слишком велико для этого браузера.",
+            "disabledScaleOptionsSolution": "<link1>Оформите подписку «$t(RMP_EXPORT)»</link1> и <link2>скачайте</link2> наше настольное приложение для рендеринга больших изображений.",
+            "imageTooBig": "Изображение слишком велико для создания в вашем браузере!",
+            "shareInfo1": "Я укажу ",
+            "shareInfo2": " и ссылку на него, когда буду делиться этим изображением.",
+            "termsAndConditions": "Условия использования",
+            "termsAndConditionsInfo": "Я принимаю ",
+            "period": ".",
+            "rmpInfoSpecificNodeExists": "Для некоторых узлов требуется отображение этой информации.",
+            "confirm": "Скачать"
+        },
+        "donation": {
+            "title": "Пожертвование",
+            "openCollective": "Open Collective",
+            "viaUSD": "Пожертвовать в USD через PayPal или карту Visa.",
+            "afdian": "Afdian",
+            "viaCNY": "Пожертвовать в CNY через Alipay или WeChat Pay."
+        },
+        "settings": {
+            "title": "Настройки",
+            "proLimitExceed": {
+                "master": "Количество мастер-узлов превышает бесплатный лимит.",
+                "parallel": "Количество параллельных сегментов превышает бесплатный лимит.",
+                "solution": "Уберите лишние элементы, чтобы скрыть это предупреждение, или оформите подписку «$t(RMP_CLOUD)», чтобы снять ограничение."
+            },
+            "status": {
+                "title": "Статус",
+                "count": {
+                    "stations": "Количество станций:",
+                    "miscNodes": "Количество прочих узлов:",
+                    "lines": "Количество линий:",
+                    "masters": "Количество мастер-узлов:",
+                    "parallel": "Количество параллельных сегментов:"
+                },
+                "subscription": {
+                    "content": "Подписка:",
+                    "logged-out": "Вы сейчас не вошли в систему.",
+                    "free": "Вход выполнен! Оформите подписку, чтобы открыть больше функций!",
+                    "subscriber": "Спасибо за подписку! Пользуйтесь всеми функциями!",
+                    "expired": "Сеанс истёк. Пожалуйста, выйдите и войдите снова."
+                }
+            },
+            "preference": {
+                "title": "Предпочтения",
+                "mapEnabled": "Показать слой географической карты",
+                "keepLastPath": "Продолжать рисовать сегменты до нажатия на фон",
+                "autoParallel": "Автоматически делать новые сегменты параллельными существующим",
+                "randomStationNames": {
+                    "title": "Названия станций при создании",
+                    "default": "По умолчанию",
+                    "empty": "Пусто",
+                    "shmetro": "Шанхай",
+                    "bjsubway": "Пекин"
+                },
+                "stationNameTranslationMode": {
+                    "title": "Перевод названий станций",
+                    "pinyinSpaced": "Пиньинь — каждое слово с заглавной, через пробел",
+                    "pinyinCompact": "Пиньинь — первая заглавная, без пробелов",
+                    "pinyinUppercase": "Пиньинь — все заглавные",
+                    "semantic": "Смысловой перевод"
+                },
+                "gridline": "Показать направляющие сетки",
+                "snapline": "Автопривязка к направляющим и точкам",
+                "predictNextNode": "Предсказывать следующий узел при выборе узла",
+                "autoChangeStationType": "Автоматически переключать базовую и пересадочную станции",
+                "disableMapPerformanceOptimization": "Отключить оптимизацию производительности карты",
+                "mapPerformanceOptimizationProgress": "Оптимизировано: {{optimized}}/{{total}}",
+                "disableWarningChangeType": "Отключить предупреждения при изменении типа станции или сегмента"
+            },
+            "shortcuts": {
+                "title": "Горячие клавиши",
+                "keys": "Клавиши",
+                "description": "Описание",
+                "f": "Использовать последний инструмент.",
+                "s": "Выделение рамкой.",
+                "c": "Включить или отключить привязку.",
+                "arrows": "Слегка переместить холст.",
+                "ijkl": "Слегка переместить выбранные станции.",
+                "rotate": "Повернуть выбранные узлы по часовой стрелке. Удерживайте Alt для шага 5°.",
+                "shift": "Множественный выбор",
+                "alt": "Удерживайте при перетаскивании, чтобы временно отключить привязку.",
+                "delete": "Удалить выбранные станции.",
+                "cut": "Вырезать",
+                "copy": "Копировать",
+                "paste": "Вставить",
+                "undo": "Отменить",
+                "redo": "Повторить"
+            },
+            "procedures": {
+                "title": "Операции",
+                "translate": {
+                    "title": "Сместить координаты узлов",
+                    "content": "Прибавить следующее смещение к координатам x и y всех узлов:",
+                    "x": "Ось X",
+                    "y": "Ось Y"
+                },
+                "scale": {
+                    "title": "Масштабировать координаты узлов",
+                    "content": "Умножить координаты x и y всех узлов на следующее значение:",
+                    "factor": "Коэффициент масштаба"
+                },
+                "changeType": {
+                    "title": "Изменить атрибуты всех объектов",
+                    "any": "Любой"
+                },
+                "changeZIndex": "Массово изменить глубину",
+                "changeStationType": {
+                    "title": "Массово изменить тип станций",
+                    "changeFrom": "Изменить все станции этого типа:",
+                    "changeTo": "На этот тип:"
+                },
+                "changeLineStyleType": {
+                    "title": "Массово изменить стиль сегментов",
+                    "changeFrom": "Изменить все сегменты этого стиля:",
+                    "changeTo": "На этот стиль:"
+                },
+                "changeLinePathType": {
+                    "title": "Массово изменить путь сегментов",
+                    "changeFrom": "Изменить все сегменты этого пути:",
+                    "changeTo": "На этот путь:"
+                },
+                "changeColor": {
+                    "title": "Массово изменить цвет",
+                    "changeFrom": "Изменить все объекты этого цвета:",
+                    "changeTo": "На этот цвет:"
+                },
+                "removeLines": {
+                    "title": "Убрать одноцветные сегменты",
+                    "content": "Убрать сегменты этого цвета: "
+                },
+                "updateColor": {
+                    "title": "Обновить цвета",
+                    "content": "Обновить все цвета до последних значений.",
+                    "success": "Все цвета успешно обновлены.",
+                    "error": "Ошибка при обновлении цветов: {{e}}."
+                },
+                "masterManager": {
+                    "title": "Управление всеми мастер-узлами",
+                    "id": "Идентификатор",
+                    "label": "Метка",
+                    "type": "Тип",
+                    "types": {
+                        "MiscNode": "Прочий узел",
+                        "Station": "Станция"
+                    },
+                    "importTitle": "Загрузить параметры мастер-узла",
+                    "importFrom": "Использовать импортированные стили",
+                    "importOther": "Импортировать новый стиль",
+                    "importParam": "Вставить конфигурацию",
+                    "deleteConfirmTitle": "Удалить мастер-узлы",
+                    "deleteConfirmContent": "Удалить с холста все {{count}} мастер-узлов «{{label}}»?"
+                }
+            },
+            "telemetry": {
+                "title": "Телеметрия",
+                "info": "Чтобы улучшать Редактор схем линий и мотивировать участников развивать проект, мы собираем анонимные данные об использовании через Google Analytics. Эти данные применяются исключительно для улучшения пользовательского опыта и оптимизации инструмента и никогда не передаются третьим лицам.",
+                "essential": "Базовый",
+                "essentialTooltip": "Измените этот глобальный параметр в Наборе для схем линий",
+                "essentialInfo": "Редактор схем линий собирает базовые данные об использовании, которые помогают нам понимать, как и когда пользователи взаимодействуют с инструментом. Будьте уверены: мы никогда не собираем персональные данные или данные ваших проектов.",
+                "essentialLink": "Нажмите на эту ссылку, чтобы посмотреть подробный список полей, которые может собирать Google Analytics.",
+                "additional": "Дополнительный",
+                "additionalInfo": "Редактор схем линий также собирает данные о действиях, таких как создание проекта или добавление станции. Эти дополнительные данные также анонимны и используются только для статистического анализа с целью улучшения инструмента."
+            }
+        },
+        "about": {
+            "title": "О приложении",
+            "rmp": "Редактор схем линий",
+            "railmapgen": "Проект «Набор для схем линий»",
+            "desc": "Создавайте собственные схемы линий, свободно перетаскивая станции разных городов и соединяя их сегментами со скруглением 90 или 135 градусов!",
+            "content1": "В память о всей свободе и равенстве, которые у нас когда-то были.",
+            "content2": "06/01/2022 в Шанхае",
+            "contributors": "Участники",
+            "coreContributors": "Основные участники",
+            "styleContributors": "Авторы стилей",
+            "203IhzElttil": "Особая благодарность за усердную работу по обеспечению соответствия станций Шанхайского метро оригинальному дизайну.",
+            "Swiftiecott": "Особая благодарность за усердную работу по обеспечению соответствия станций Пекинского метро оригинальному дизайну.",
+            "Minwtraft": "Особая благодарность за усердную работу по обеспечению соответствия станций метро Гуанчжоу оригинальному дизайну.",
+            "contactUs": "Связаться с нами",
+            "github": "Репозиторий проекта",
+            "githubContent": "Столкнулись с проблемой? Найдите решение или создайте задачу GitHub здесь!",
+            "zulip": "Сообщество Zulip",
+            "zulipContent": "Присоединяйтесь к нашему сообществу в Zulip!"
+        }
+    },
+    "contextMenu": {
+        "refresh": "Обновить",
+        "cut": "Вырезать",
+        "paste": "Вставить",
+        "delete": "Удалить",
+        "placeTop": "На передний план",
+        "placeBottom": "На задний план",
+        "placeDefault": "Сбросить позицию",
+        "placeUp": "Поднять на уровень",
+        "placeDown": "Опустить на уровень",
+        "rotateCW": "Повернуть +45°",
+        "rotateCCW": "Повернуть -45°",
+        "flipVertical": "Отразить по вертикали",
+        "flipHorizontal": "Отразить по горизонтали",
+        "flipDiagonal45": "Отразить по оси 45°",
+        "flipDiagonal135": "Отразить по оси 135°",
+        "reconcile": "Объединить сегменты"
+    },
+    "clipboard": {
+        "errors": {
+            "readText": "Не удалось прочитать буфер обмена. Проверьте разрешения браузера и повторите попытку.",
+            "invalidOrIncompatible": "Данные буфера обмена недопустимы или несовместимы с текущей версией.",
+            "cannotPasteSpecificAttrs": "Не удалось вставить уникальные атрибуты. Убедитесь, что выбраны совместимые объекты и буфер обмена содержит корректные данные уникальных атрибутов."
+        }
+    },
+    "localStorageQuotaExceeded": "Достигнут лимит локального хранилища. Невозможно сохранить новые изменения.",
+    "map": {
+        "loading": "Загрузка карты",
+        "loadError": "Не удалось загрузить подложку карты.",
+        "zoomInToEdit": "Увеличьте масштаб карты для редактирования.",
+        "style": {
+            "title": "Стиль карты",
+            "reset": "Сбросить",
+            "type": "Тип",
+            "enabled": "Показать",
+            "widthScale": "Масштаб ширины",
+            "roads": {
+                "title": "Дороги",
+                "casingColor": "Обводка",
+                "color": "Покрытие",
+                "path": "Пешеходная дорожка",
+                "local": "Местная дорога",
+                "collector": "Второстепенная дорога",
+                "arterial": "Магистральная улица",
+                "trunk": "Скоростная дорога",
+                "motorway": "Автомагистраль"
+            },
+            "rails": {
+                "title": "Железные дороги",
+                "metro": "Метро",
+                "national": "Национальная железная дорога"
+            },
+            "labels": {
+                "title": "Метки",
+                "enabled": "Показать все метки",
+                "sizeScale": "Масштаб размера",
+                "color": "Цвет текста",
+                "strokeColor": "Обводка",
+                "groups": {
+                    "places": "Места",
+                    "roads": "Дороги",
+                    "buildings": "Здания",
+                    "areas": "Области",
+                    "transport": "Транспорт"
+                },
+                "categories": {
+                    "place-major": "Крупные населённые пункты",
+                    "place-medium": "Средние населённые пункты",
+                    "place-minor": "Малые населённые пункты",
+                    "road-arterial": "Магистральные улицы",
+                    "road-collector": "Второстепенные дороги",
+                    "building": "Здания",
+                    "area-water": "Водоёмы",
+                    "area-park": "Парки",
+                    "area-grass": "Газоны",
+                    "area-forest": "Леса",
+                    "area-farmland": "Сельхозугодья",
+                    "area-cemetery": "Кладбища",
+                    "area-residential": "Жилые зоны",
+                    "area-commercial": "Коммерческие зоны",
+                    "area-industrial": "Промышленные зоны",
+                    "area-education": "Образование",
+                    "area-healthcare": "Здравоохранение",
+                    "transport-airport": "Аэропорты",
+                    "transport-rail": "Железнодорожные станции",
+                    "transport-metro": "Станции метро",
+                    "transport-platform": "Платформы",
+                    "transport-entrance": "Входы"
+                }
+            }
+        }
+    },
+    "subscription": {
+        "required": "Оформите подписку «{{subscription}}», чтобы разблокировать эту функцию.",
+        "included": "Эта функция включена в вашу подписку «{{subscription}}».",
+        "masterLimit": "Бесплатно доступно до {{count}} мастер-узлов. Оформите подписку «$t(RMP_CLOUD)» для снятия ограничения.",
+        "parallelLimit": "Бесплатно доступно до {{count}} параллельных сегментов. Оформите подписку «$t(RMP_CLOUD)» для снятия ограничения.",
+        "redeem": "Нажмите, чтобы активировать подписку.",
+        "redeemNamed": "Активировать {{subscription}}"
+    },
+    "Failed to load fonts. Fonts in the exported PNG will be missing.": "Не удалось загрузить шрифты. Шрифты в экспортированном PNG будут отсутствовать.",
+    "Help": "Справка",
+    "Menu": "Меню",
+    "Missing from current graph": "Отсутствует в текущем графе",
+    "New": "Новое",
+    "Unsupported configuration!": "Неподдерживаемая конфигурация!",
+    "Upload JSON file": "Загрузить файл JSON",
+    "Zoom": "Увеличение",
+    "Zoom in": "Увеличить",
+    "Zoom out": "Уменьшить",
+    "colorA": "Цвет A",
+    "colorB": "Цвет B",
+    "open details panel": "открыть панель подробностей",
+    "previous": "Предыдущий",
+    "upload": "Загрузить"
+}
