@@ -1,0 +1,1537 @@
+{
+    "color": "Color",
+    "warning": "Advertencia",
+    "error": "Error",
+    "cancel": "Cancelar",
+    "apply": "Aplicar",
+    "copy": "Copiar",
+    "copyAttrs": "Copiar atributos específicos",
+    "pasteAttrs": "Pegar atributos específicos",
+    "remove": "Eliminar",
+    "close": "Cerrar",
+    "noShowAgain": "No volver a mostrar",
+    "rmtPromotion": "¡El kit todo en uno que definitivamente no te quieres perder!",
+    "panel": {
+        "tools": {
+            "showLess": "Contraer",
+            "showOnlyFavorites": "Mostrar solo favoritos",
+            "section": {
+                "lineDrawing": "Dibujo de segmentos",
+                "lineStyles": "Estilo de segmento",
+                "stations": "Estación",
+                "miscellaneousNodes": "Nodo diverso"
+            },
+            "select": "Seleccionar",
+            "learnHowToAdd": {
+                "station": "¡Aprende cómo añadir tus estaciones!",
+                "misc-node": "¡Aprende cómo añadir tus nodos!",
+                "line-styles": "¡Aprende cómo añadir tus estilos de segmento!"
+            }
+        },
+        "details": {
+            "header": "Detalles",
+            "info": {
+                "title": "Información básica",
+                "id": "ID",
+                "zIndex": "Profundidad",
+                "stationType": "Tipo de estación",
+                "linePathType": "Ruta de segmento",
+                "lineStyleType": "Estilo de segmento",
+                "type": "Tipo",
+                "visible": "Visible al exportar",
+                "parallel": "Segmento paralelo",
+                "parallelIndex": "Índice paralelo",
+                "reconcile": "Segmento combinado",
+                "reconcileId": "Identificador único de segmento combinado",
+                "reconcileAssign": "Asignar",
+                "reconcileMembers": "Miembros del segmento combinado"
+            },
+            "multipleSelection": {
+                "title": "Selección múltiple",
+                "change": "Cambiar atributos seleccionados",
+                "selected": "Objetos seleccionados:",
+                "show": "Mostrar",
+                "station": "Estación",
+                "miscNode": "Nodo diverso",
+                "edge": "Segmento",
+                "showingFirst500": "Mostrando los primeros 500 elementos."
+            },
+            "changeStationTypeContent": "Cambiar el tipo de estación quitará todos los atributos específicos excepto los nombres.",
+            "changeLineTypeContent": "Cambiar el tipo de segmento quitará todos los atributos específicos.",
+            "changeType": "Cambiar tipo",
+            "nodePosition": {
+                "title": "Posición del nodo",
+                "pos": {
+                    "x": "Coordenada X",
+                    "y": "Coordenada Y"
+                }
+            },
+            "lineExtremities": {
+                "title": "Extremos del segmento",
+                "source": "Punto inicial",
+                "target": "Punto final",
+                "sourceName": "Nombre de origen",
+                "targetName": "Nombre de destino"
+            },
+            "specificAttrsTitle": "Atributos específicos",
+            "unknown": {
+                "error": "Vaya :( No podemos reconocer este {{category}}. Quizá se creó en una versión más reciente.",
+                "node": "nodo",
+                "linePath": "ruta de segmento",
+                "lineStyle": "estilo de segmento"
+            },
+            "nodes": {
+                "common": {
+                    "nameZh": "Nombre de línea en chino",
+                    "nameEn": "Nombre de línea en inglés",
+                    "nameJa": "Nombre de línea en japonés",
+                    "num": "Número de línea"
+                },
+                "virtual": {
+                    "displayName": "Nodo virtual"
+                },
+                "shmetroNumLineBadge": {
+                    "displayName": "Distintivo de línea numérico del metro de Shanghái"
+                },
+                "shmetroTextLineBadge": {
+                    "displayName": "Distintivo de línea de texto del metro de Shanghái"
+                },
+                "gzmtrLineBadge": {
+                    "displayName": "Distintivo de línea del metro de Cantón",
+                    "tram": "Tranvía",
+                    "span": "Dígitos en varias líneas"
+                },
+                "bjsubwayNumLineBadge": {
+                    "displayName": "Distintivo de línea numérico del metro de Pekín"
+                },
+                "bjsubwayTextLineBadge": {
+                    "displayName": "Distintivo de línea de texto del metro de Pekín"
+                },
+                "berlinSBahnLineBadge": {
+                    "displayName": "Distintivo de línea S-Bahn de Berlín"
+                },
+                "berlinUBahnLineBadge": {
+                    "displayName": "Distintivo de línea U-Bahn de Berlín"
+                },
+                "suzhouRTNumLineBadge": {
+                    "displayName": "Distintivo de línea numérico del metro de Suzhou",
+                    "branch": "Es un ramal"
+                },
+                "chongqingRTNumLineBadge": {
+                    "displayName": "Distintivo de línea numérico del metro de Chongqing"
+                },
+                "chongqingRTTextLineBadge": {
+                    "displayName": "Distintivo de línea de texto del metro de Chongqing"
+                },
+                "chongqingRTNumLineBadge2021": {
+                    "displayName": "Distintivo de línea numérico del metro de Chongqing (2021)"
+                },
+                "chongqingRTTextLineBadge2021": {
+                    "displayName": "Distintivo de línea de texto del metro de Chongqing (2021)",
+                    "isRapid": "Distintivo de tren rápido o expreso"
+                },
+                "shenzhenMetroNumLineBadge": {
+                    "displayName": "Distintivo de línea numérico del metro de Shenzhen",
+                    "branch": "Es un ramal"
+                },
+                "mrtDestinationNumbers": {
+                    "displayName": "Números de destino del MRT de Singapur"
+                },
+                "mrtLineBadge": {
+                    "displayName": "Distintivo de línea del MRT de Singapur",
+                    "isTram": "Es distintivo de línea LRT"
+                },
+                "jrEastLineBadge": {
+                    "displayName": "Distintivo de línea de JR East",
+                    "crosshatchPatternFill": "Rellenar con patrón tramado"
+                },
+                "qingdaoMetroNumLineBadge": {
+                    "displayName": "Distintivo de línea numérico del metro de Qingdao",
+                    "numEn": "Número de línea en inglés",
+                    "showText": "Mostrar texto"
+                },
+                "guangdongIntercityRailwayLineBadge": {
+                    "displayName": "Distintivo de línea del ferrocarril interurbano de Guangdong"
+                },
+                "londonArrow": {
+                    "displayName": "Flecha de Londres",
+                    "type": "Tipo",
+                    "continuation": "Continuación",
+                    "sandwich": "Sándwich",
+                    "tube": "Metro"
+                },
+                "londonTubeLineBadge": {
+                    "displayName": "Distintivo de línea del metro de Londres",
+                    "lineName": "Nombre de línea",
+                    "walking": "A pie",
+                    "walkingTarget": "Destino a pie",
+                    "distance": "Distancia",
+                    "addItem": "Añadir distintivo",
+                    "noItems": "Sin distintivos"
+                },
+                "chengduRTLineBadge": {
+                    "displayName": "Distintivo de línea del metro de Chengdu",
+                    "badgeType": {
+                        "displayName": "Tipo",
+                        "normal": "Estándar",
+                        "suburban": "Ferrocarril suburbano",
+                        "tram": "Tranvía"
+                    }
+                },
+                "taipeiMetroLineBadge": {
+                    "displayName": "Distintivo de línea del metro de Taipéi",
+                    "size": "Tamaño"
+                },
+                "wuhanRTLineBadge": {
+                    "displayName": "Distintivo de línea del metro de Wuhan"
+                },
+                "image": {
+                    "displayName": "Imagen",
+                    "label": "Etiqueta",
+                    "scale": "Escala",
+                    "rotate": "Rotación",
+                    "opacity": "Opacidad",
+                    "preview": "Vista previa"
+                },
+                "master": {
+                    "displayName": "Nodo maestro",
+                    "type": "Tipo de nodo maestro",
+                    "undefined": "Sin definir",
+                    "attrBindingError": "Error de enlace de atributo maestro"
+                },
+                "facilities": {
+                    "displayName": "Instalaciones",
+                    "type": "Tipo",
+                    "airport": "Aeropuerto",
+                    "airport_2024": "Aeropuerto 2024",
+                    "maglev": "Maglev",
+                    "disney": "Disney",
+                    "railway": "Estación de tren",
+                    "railway_2024": "Estación de tren 2024",
+                    "hsr": "Alta velocidad",
+                    "airport_hk": "Aeropuerto de Hong Kong",
+                    "disney_hk": "Hong Kong Disneyland",
+                    "ngong_ping_360": "Ngong Ping 360",
+                    "tiananmen": "Tiananmén",
+                    "airport_bj": "Aeropuerto de Pekín",
+                    "bus_terminal_suzhou": "Estación de autobuses de Suzhou",
+                    "railway_suzhou": "Estación de tren de Suzhou",
+                    "bus_interchange": "Intercambiador de autobuses",
+                    "airport_sg": "Aeropuerto de Changi",
+                    "cruise_centre": "Centro de cruceros",
+                    "sentosa_express": "Sentosa Express",
+                    "cable_car": "Teleférico",
+                    "merlion": "Merlion",
+                    "marina_bay_sands": "Marina Bay Sands",
+                    "gardens_by_the_bay": "Gardens by the Bay",
+                    "singapore_flyer": "Singapore Flyer",
+                    "esplanade": "Esplanade",
+                    "airport_qingdao": "Aeropuerto de Qingdao",
+                    "railway_qingdao": "Estación de tren de Qingdao",
+                    "coach_station_qingdao": "Estación de autocares de Qingdao",
+                    "cruise_terminal_qingdao": "Terminal de cruceros de Qingdao",
+                    "tram_qingdao": "Tranvía de Qingdao",
+                    "airport_guangzhou": "Aeropuerto de Cantón",
+                    "railway_guangzhou": "Estación de tren de Cantón",
+                    "intercity_guangzhou": "Interurbano de Cantón",
+                    "river_craft": "Transbordo fluvial",
+                    "airport_london": "Aeropuerto de Londres",
+                    "coach_station_london": "Estación de autocares Victoria",
+                    "airport_chongqing": "Aeropuerto de Chongqing",
+                    "railway_chongqing": "Estación de tren de Chongqing",
+                    "coach_station_chongqing": "Estación de autocares de Chongqing",
+                    "bus_station_chongqing": "Estación de autobuses de Chongqing",
+                    "shipping_station_chongqing": "Terminal portuaria de Chongqing",
+                    "airport_chengdu": "Aeropuerto de Chengdu",
+                    "railway_chengdu": "Estación de tren de Chengdu",
+                    "railway_taiwan": "Ferrocarril de Taiwán",
+                    "hsr_taiwan": "Alta velocidad de Taiwán",
+                    "railway_shenzhen": "Estación de tren de Shenzhen",
+                    "intercity_shenzhen": "Interurbano de Shenzhen",
+                    "ferry_shenzhen": "Ferry de Shenzhen",
+                    "tram_shenzhen": "Tranvía de Shenzhen",
+                    "airport_shenzhen": "Aeropuerto de Shenzhen",
+                    "railway_wuhan": "Estación de tren de Wuhan",
+                    "airport_wuhan": "Aeropuerto de Wuhan",
+                    "airport_taipei": "Aeropuerto (Taipéi)",
+                    "hsr_taipei": "Alta velocidad (Taipéi)",
+                    "railway_taipei": "Ferrocarril de Taiwán (Taipéi)",
+                    "taoyuan_airport_mrt": "MRT Aeropuerto de Taoyuan (Taipéi)",
+                    "hot_spring_taipei": "Aguas termales (Taipéi)"
+                },
+                "text": {
+                    "displayName": "Texto libre",
+                    "content": "Contenido",
+                    "fontSize": "Tamaño de fuente",
+                    "lineHeight": "Altura de línea",
+                    "textAnchor": "Anclaje de texto",
+                    "start": "Inicio del texto",
+                    "middle": "Medio",
+                    "end": "Fin del texto",
+                    "auto": "Automático",
+                    "hanging": "Colgante",
+                    "dominantBaseline": "Línea base dominante",
+                    "language": "Familia tipográfica por idioma",
+                    "zh": "Chino",
+                    "en": "Inglés",
+                    "mtr_zh": "MTR de Hong Kong en chino",
+                    "mtr_en": "MTR de Hong Kong en inglés",
+                    "berlin": "Berlin S/U-Bahn",
+                    "mrt": "MRT de Singapur",
+                    "jreast_ja": "JR East en japonés",
+                    "jreast_en": "JR East en inglés",
+                    "tokyo_en": "Metro de Tokio en inglés",
+                    "tube": "Metro de Londres",
+                    "taipei": "Metro de Taipéi",
+                    "fontSynthesisWarning": "Los estilos de negrita y cursiva solo están disponibles si la fuente los admite.",
+                    "rotate": "Rotación",
+                    "italic": "Cursiva",
+                    "bold": "Negrita",
+                    "outline": "Trazo"
+                },
+                "fill": {
+                    "displayName": "Área de relleno",
+                    "opacity": "Opacidad del relleno",
+                    "patterns": "Patrones",
+                    "logo": "Marca",
+                    "trees": "Árboles",
+                    "water": "Agua",
+                    "noClosedPath": "Sin ruta cerrada",
+                    "createSquare": "Crear cuadrado",
+                    "createTriangle": "Crear triángulo",
+                    "createCircle": "Crear círculo"
+                },
+                "taipeiLightRailLineBadge": {
+                    "displayName": "Distintivo de línea del tren ligero de Taipéi"
+                },
+                "taipeiMaokongGondolaBadge": {
+                    "displayName": "Distintivo del teleférico de Maokong en Taipéi"
+                },
+                "taiwanRailwayArrow": {
+                    "displayName": "Flechas de extremo de Taiwan Railway",
+                    "outlined": "Borde negro"
+                }
+            },
+            "stations": {
+                "common": {
+                    "nameZh": "Nombre en chino",
+                    "nameEn": "Nombre en inglés",
+                    "nameJa": "Nombre en japonés",
+                    "nameOffsetX": "Desplazamiento del nombre X",
+                    "nameOffsetY": "Desplazamiento del nombre Y",
+                    "rotate": "Rotación del icono",
+                    "lineCode": "Código de línea",
+                    "stationCode": "Código de estación",
+                    "left": "Izquierda",
+                    "middle": "Medio",
+                    "right": "Derecha",
+                    "top": "Arriba",
+                    "bottom": "Abajo",
+                    "custom": "Personalizado",
+                    "translateName": "Traducir nombre de estación al inglés",
+                    "translateNameEmpty": "Introduce primero un nombre en chino.",
+                    "translateNameNotSubscribed": "La traducción semántica requiere una suscripción a «$t(RMP_CLOUD)».",
+                    "translateNameFailed": "No se pudo traducir el nombre de la estación."
+                },
+                "interchange": {
+                    "title": "Transbordo",
+                    "within": "Transbordo dentro de la estación",
+                    "outStation": "Transbordo fuera de la estación",
+                    "outSystem": "Transbordo fuera del sistema",
+                    "addGroup": "Añadir grupo de transbordos",
+                    "noInterchanges": "Sin transbordos",
+                    "add": "Añadir transbordo",
+                    "up": "Subir transbordo",
+                    "down": "Bajar transbordo",
+                    "remove": "Eliminar transbordo"
+                },
+                "shmetroBasic": {
+                    "displayName": "Estación básica del metro de Shanghái"
+                },
+                "shmetroBasic2020": {
+                    "displayName": "Estación básica del metro de Shanghái (2020)"
+                },
+                "shmetroInt": {
+                    "displayName": "Estación de transbordo del metro de Shanghái",
+                    "height": "Alto del icono",
+                    "width": "Ancho del icono"
+                },
+                "shmetroOsysi": {
+                    "displayName": "Estación de transbordo fuera del sistema del metro de Shanghái"
+                },
+                "shanghaiSuburbanRailway": {
+                    "displayName": "Estación del ferrocarril suburbano de Shanghái"
+                },
+                "gzmtrBasic": {
+                    "displayName": "Estación básica del metro de Cantón",
+                    "open": "En servicio",
+                    "secondaryNameZh": "Nombre secundario en chino",
+                    "secondaryNameEn": "Nombre secundario en inglés",
+                    "tram": "Tranvía"
+                },
+                "gzmtrInt": {
+                    "displayName": "Estación de transbordo del metro de Cantón",
+                    "open": "En servicio",
+                    "secondaryNameZh": "Nombre secundario en chino",
+                    "secondaryNameEn": "Nombre secundario en inglés",
+                    "foshan": "Foshan"
+                },
+                "gzmtrInt2024": {
+                    "displayName": "Estación de transbordo del metro de Cantón (2024)",
+                    "columns": "Columnas de estaciones",
+                    "topHeavy": "Priorizar más estaciones en la fila superior",
+                    "anchorAt": "Anclar en",
+                    "anchorAtNone": "Centro",
+                    "osiPosition": "Transbordo fuera de la estación",
+                    "osiPositionNone": "Ninguno",
+                    "osiPositionLeft": "Izquierda",
+                    "osiPositionRight": "Derecha"
+                },
+                "bjsubwayBasic": {
+                    "displayName": "Estación básica del metro de Pekín",
+                    "open": "En servicio",
+                    "construction": "En construcción",
+                    "scale": "Escala horizontal de nombres"
+                },
+                "bjsubwayInt": {
+                    "displayName": "Estación de transbordo del metro de Pekín",
+                    "outOfStation": "Transbordo fuera de la estación",
+                    "scale": "Escala horizontal de nombres"
+                },
+                "mtr": {
+                    "displayName": "Estación del MTR de Hong Kong"
+                },
+                "suzhouRTBasic": {
+                    "displayName": "Estación básica del metro de Suzhou",
+                    "textVertical": "Nombres verticales"
+                },
+                "suzhouRTInt": {
+                    "displayName": "Estación de transbordo del metro de Suzhou"
+                },
+                "kunmingRTBasic": {
+                    "displayName": "Estación básica del metro de Kunming"
+                },
+                "kunmingRTInt": {
+                    "displayName": "Estación de transbordo del metro de Kunming"
+                },
+                "MRTBasic": {
+                    "displayName": "Estación básica del MRT de Singapur",
+                    "isTram": "Es estación LRT"
+                },
+                "MRTInt": {
+                    "displayName": "Estación de transbordo del MRT de Singapur"
+                },
+                "jrEastBasic": {
+                    "displayName": "Estación básica de JR East",
+                    "nameOffset": "Desplazamiento del nombre",
+                    "textOneLine": "Nombres en una línea",
+                    "textVertical": "Nombres verticales",
+                    "important": "Estación importante",
+                    "lines": "Desplazamiento de líneas de transbordo"
+                },
+                "jrEastImportant": {
+                    "displayName": "Estación importante de JR East",
+                    "textVertical": "Nombres verticales",
+                    "mostImportant": "Estación más importante",
+                    "minLength": "Longitud mínima de la estación"
+                },
+                "foshanMetroBasic": {
+                    "displayName": "Estación básica del metro de Foshan",
+                    "open": "En servicio",
+                    "secondaryNameZh": "Nombre secundario en chino",
+                    "secondaryNameEn": "Nombre secundario en inglés",
+                    "tram": "Tranvía"
+                },
+                "qingdaoMetro": {
+                    "displayName": "Estación del metro de Qingdao",
+                    "isInt": "Es estación de transbordo"
+                },
+                "tokyoMetroBasic": {
+                    "displayName": "Estación básica del metro de Tokio",
+                    "nameOffset": "Desplazamiento del nombre",
+                    "textVertical": "Nombres verticales"
+                },
+                "tokyoMetroInt": {
+                    "displayName": "Estación de transbordo del metro de Tokio",
+                    "mereOffset": {
+                        "displayName": "Pequeño desplazamiento del nombre",
+                        "none": "Ninguno",
+                        "left1": "Izquierda (menos)",
+                        "left2": "Izquierda (más)",
+                        "right1": "Derecha (menos)",
+                        "right2": "Derecha (más)",
+                        "up": "Arriba",
+                        "down": "Abajo"
+                    },
+                    "importance": {
+                        "displayName": "Importancia de la estación",
+                        "default": "Predeterminado",
+                        "middle": "Media",
+                        "high": "Alta"
+                    },
+                    "align": {
+                        "displayName": "Alineación de iconos",
+                        "horizontal": "Horizontal",
+                        "vertical": "Vertical"
+                    }
+                },
+                "londonTubeCommon": {
+                    "stepFreeAccess": "Acceso sin escalones",
+                    "stepFreeAccessNone": "Ninguno",
+                    "stepFreeAccessTrain": "De la calle al tren",
+                    "stepFreeAccessPlatform": "De la calle al andén"
+                },
+                "londonTubeBasic": {
+                    "displayName": "Estación básica del metro de Londres",
+                    "terminal": "Estación terminal",
+                    "terminalNameRotate": "Rotación del nombre terminal",
+                    "shareTracks": "Vías compartidas",
+                    "noTrackShare": "Sin vías compartidas",
+                    "shareTracksIndex": "Índice de vías compartidas"
+                },
+                "londonTubeInt": {
+                    "displayName": "Estación de transbordo del metro de Londres"
+                },
+                "londonRiverServicesInt": {
+                    "displayName": "Estación de transbordo fluvial de Londres"
+                },
+                "guangdongIntercityRailway": {
+                    "displayName": "Estación del ferrocarril interurbano de Guangdong",
+                    "secondaryNameZh": "Nombre secundario en chino",
+                    "secondaryNameEn": "Nombre secundario en inglés",
+                    "color": "Color",
+                    "blue": "Azul",
+                    "gray": "Gris"
+                },
+                "chongqingRTBasic": {
+                    "displayName": "Estación básica del metro de Chongqing",
+                    "isLoop": "Estación de línea circular"
+                },
+                "chongqingRTInt": {
+                    "displayName": "Estación de transbordo del metro de Chongqing",
+                    "textDistance": {
+                        "x": "Distancia del texto X",
+                        "y": "Distancia del texto Y",
+                        "near": "cerca",
+                        "far": "lejos"
+                    }
+                },
+                "chongqingRTBasic2021": {
+                    "displayName": "Estación básica del metro de Chongqing (2021)",
+                    "open": "En servicio"
+                },
+                "chongqingRTInt2021": {
+                    "displayName": "Estación de transbordo del metro de Chongqing (2021)",
+                    "isRapid": "Estación de tren rápido o expreso",
+                    "isWide": "Estación ancha",
+                    "wideDirection": {
+                        "displayName": "Dirección",
+                        "vertical": "Vertical",
+                        "horizontal": "Horizontal"
+                    }
+                },
+                "chengduRTBasic": {
+                    "displayName": "Estación básica del metro de Chengdu",
+                    "isVertical": "Estación vertical",
+                    "stationType": {
+                        "displayName": "Tipo de estación",
+                        "normal": "Estación normal",
+                        "branchTerminal": "Terminal de ramal",
+                        "joint": "Estación de transbordo conjunto",
+                        "tram": "Estación de tranvía"
+                    },
+                    "rotation": "Rotación"
+                },
+                "chengduRTInt": {
+                    "displayName": "Estación de transbordo del metro de Chengdu"
+                },
+                "osakaMetro": {
+                    "displayName": "Estación del metro de Osaka",
+                    "stationType": "Tipo de estación",
+                    "normalType": "Estación normal",
+                    "throughType": "Servicio directo",
+                    "oldName": "Nombre antiguo de estación",
+                    "nameVertical": "Visualización vertical del nombre",
+                    "stationVertical": "Disposición vertical de la estación",
+                    "nameOverallPosition": "Posición general del nombre",
+                    "nameOffsetPosition": "Posición desplazada del nombre",
+                    "nameMaxWidth": "Longitud del nombre japonés",
+                    "oldNameMaxWidth": "Longitud del nombre antiguo",
+                    "translationMaxWidth": "Longitud del nombre inglés",
+                    "up": "Arriba",
+                    "down": "Abajo"
+                },
+                "wuhanRTBasic": {
+                    "displayName": "Estación básica del metro de Wuhan"
+                },
+                "wuhanRTInt": {
+                    "displayName": "Estación de transbordo del metro de Wuhan"
+                },
+                "csmetroBasic": {
+                    "displayName": "Estación básica del metro de Changsha"
+                },
+                "csmetroInt": {
+                    "displayName": "Estación de transbordo del metro de Changsha",
+                    "flipColor": "Invertir color"
+                },
+                "hzmetroBasic": {
+                    "displayName": "Estación básica del metro de Hangzhou",
+                    "scale": "Escala horizontal de nombres"
+                },
+                "hzmetroInt": {
+                    "displayName": "Estación de transbordo del metro de Hangzhou",
+                    "mirror": "Espejo del icono",
+                    "scale": "Escala horizontal de nombres"
+                },
+                "taipeiMetroBasic": {
+                    "displayName": "Estación básica del metro de Taipéi"
+                },
+                "taipeiMetroInt": {
+                    "displayName": "Estación de transbordo del metro de Taipéi"
+                },
+                "taipeiLightRail": {
+                    "displayName": "Estación del tren ligero de Taipéi",
+                    "codeLayout": "Disposición del código",
+                    "codeInline": "Una línea (V11)",
+                    "codeStacked": "Dos líneas (LB / 12)",
+                    "textOpacity": "Opacidad del texto"
+                },
+                "taipeiMaokongGondola": {
+                    "displayName": "Estación del teleférico de Maokong en Taipéi"
+                },
+                "taipeiTaiwanRailway": {
+                    "displayName": "Estación de Taiwan Railway (Taipéi)"
+                },
+                "taipeiCommon": {
+                    "nameOffset": "Posición del nombre de estación",
+                    "secondaryNameZh": "Nombre secundario en chino",
+                    "secondaryNameEn": "Nombre secundario en inglés",
+                    "secondaryNameOnNewLine": "Mostrar nombre secundario en una nueva línea",
+                    "secondaryNameSameSize": "Mismo tamaño que el nombre principal",
+                    "filled": "Placa numérica rellena",
+                    "align": "Disposición de la placa numérica",
+                    "horizontal": "Horizontal",
+                    "vertical": "Vertical"
+                }
+            },
+            "lines": {
+                "common": {
+                    "offsetFrom": "Desplazamiento inicial",
+                    "offsetTo": "Desplazamiento final",
+                    "startFrom": "Comenzar desde",
+                    "startAngle": "Ángulo inicial",
+                    "endAngle": "Ángulo final",
+                    "roundCornerFactor": "Factor de esquina redondeada",
+                    "from": "Punto inicial",
+                    "to": "Punto final",
+                    "parallelDisabled": "Algunos atributos están desactivados porque este segmento es paralelo.",
+                    "changeInBaseLine": "Cámbialos en el segmento base:",
+                    "reconcileDisabled": "Los desplazamientos están desactivados porque este segmento forma parte de una cadena combinada. La cadena se dibuja como una única ruta combinada.",
+                    "reconcileStyleDisabled": "Los atributos de estilo están desactivados porque este segmento forma parte de una cadena combinada. El estilo final lo controla el segmento base."
+                },
+                "simple": {
+                    "displayName": "Ruta simple",
+                    "offset": "Desplazamiento"
+                },
+                "diagonal": {
+                    "displayName": "Ruta diagonal de 135°"
+                },
+                "perpendicular": {
+                    "displayName": "Ruta perpendicular de 90°"
+                },
+                "rotatePerpendicular": {
+                    "displayName": "Ruta perpendicular rotada de 90°"
+                },
+                "rayGuided": {
+                    "displayName": "Ruta de ángulo libre"
+                },
+                "bezier": {
+                    "displayName": "Curva de Bézier",
+                    "along": "Posición a lo largo",
+                    "normal": "Desplazamiento normal",
+                    "sourceOffset": "Desplazamiento inicial",
+                    "targetOffset": "Desplazamiento final",
+                    "linkedOffset": "Desplazamiento de extremos vinculado",
+                    "sourceOffsetX": "Desplazamiento X inicial",
+                    "sourceOffsetY": "Desplazamiento Y inicial",
+                    "targetOffsetX": "Desplazamiento X final",
+                    "targetOffsetY": "Desplazamiento Y final"
+                },
+                "freeform": {
+                    "displayName": "Ruta libre",
+                    "outlineSettingsUnavailable": "Los ajustes de ancho variable y extremos aún no están disponibles.",
+                    "controlPointHint": "Arrastra un punto de control azul para ajustar la ruta. Haz doble clic en la ruta para añadir un punto de control, o haz clic derecho en un punto de control azul para quitarlo.",
+                    "widthStops": "Puntos de ancho",
+                    "widthStopIndex": "#",
+                    "widthStopPosition": "Posición (%)",
+                    "widthStopWidth": "Ancho (px)",
+                    "baseWidthHint": "5px es el ancho base del segmento.",
+                    "smoothing": "Suavizado",
+                    "startCap": "Extremo inicial",
+                    "endCap": "Extremo final",
+                    "round": "Redondeado",
+                    "flat": "Plano",
+                    "arrow": "Flecha",
+                    "arrowLength": "Longitud de flecha",
+                    "arrowWidth": "Ancho de flecha"
+                },
+                "singleColor": {
+                    "displayName": "Estilo de color sólido"
+                },
+                "shmetroVirtualInt": {
+                    "displayName": "Estilo de transbordo fuera de la estación del metro de Shanghái"
+                },
+                "shanghaiSuburbanRailway": {
+                    "displayName": "Estilo del ferrocarril suburbano de Shanghái",
+                    "isEnd": "Es el tramo final"
+                },
+                "gzmtrVirtualInt": {
+                    "displayName": "Estilo de transbordo fuera de la estación del metro de Cantón"
+                },
+                "gzmtrLoop": {
+                    "displayName": "Estilo de línea circular del metro de Cantón"
+                },
+                "chinaRailway": {
+                    "displayName": "Estilo de China Railway"
+                },
+                "bjsubwaySingleColor": {
+                    "displayName": "Estilo de color sólido del metro de Pekín"
+                },
+                "bjsubwayTram": {
+                    "displayName": "Estilo de tranvía del metro de Pekín"
+                },
+                "bjsubwayDotted": {
+                    "displayName": "Estilo punteado del metro de Pekín"
+                },
+                "dualColor": {
+                    "displayName": "Estilo bicolor",
+                    "swap": "Intercambiar colores",
+                    "colorA": "Color A",
+                    "colorB": "Color B"
+                },
+                "river": {
+                    "displayName": "Estilo de río",
+                    "width": "Ancho"
+                },
+                "mtrRaceDays": {
+                    "displayName": "Estilo días de carreras del MTR de Hong Kong"
+                },
+                "mtrLightRail": {
+                    "displayName": "Estilo tren ligero del MTR de Hong Kong"
+                },
+                "mtrUnpaidArea": {
+                    "displayName": "Estilo zona libre del MTR de Hong Kong"
+                },
+                "mtrPaidArea": {
+                    "displayName": "Estilo zona de pago del MTR de Hong Kong"
+                },
+                "mrtUnderConstruction": {
+                    "displayName": "Estilo en construcción del MRT de Singapur"
+                },
+                "mrtSentosaExpress": {
+                    "displayName": "Estilo Sentosa Express del MRT de Singapur"
+                },
+                "gzmtrDifferentNameTransfer": {
+                    "displayName": "Transbordo con nombre distinto del metro de Cantón",
+                    "officialLayoutHint": "Para replicar el aspecto oficial de Taojin–Jianshe 6th Road, establece el espaciado horizontal entre las dos estaciones en 21,6 y el desplazamiento inicial y final del segmento en ±10,8."
+                },
+                "mrtTapeOut": {
+                    "displayName": "Estilo transbordo fuera de la estación del MRT de Singapur"
+                },
+                "jrEastSingleColor": {
+                    "displayName": "Estilo de color sólido de JR East",
+                    "decoration": {
+                        "displayName": "Visualización terminal",
+                        "none": "Ninguno",
+                        "thinTail": "Otro tramo de línea",
+                        "blackBlock": "Estación terminal"
+                    },
+                    "decorationAt": {
+                        "displayName": "Posición de visualización",
+                        "from": "Punto inicial",
+                        "to": "Punto final"
+                    }
+                },
+                "jrEastSingleColorPattern": {
+                    "displayName": "Estilo de color sólido con patrón tramado de JR East"
+                },
+                "lrtSingleColor": {
+                    "displayName": "Estilo de color sólido del LRT de Singapur"
+                },
+                "londonTubeInternalInt": {
+                    "displayName": "Estilo de transbordo interno del metro de Londres"
+                },
+                "londonTube10MinWalk": {
+                    "displayName": "Estilo de transbordo a menos de 10 min a pie del metro de Londres"
+                },
+                "londonTubeTerminal": {
+                    "displayName": "Estilo terminal del metro de Londres"
+                },
+                "londonRail": {
+                    "displayName": "Estilo ferroviario de Londres",
+                    "limitedService": "Servicio limitado / solo horas punta",
+                    "colorBackground": "Color de fondo",
+                    "colorForeground": "Color de primer plano"
+                },
+                "londonSandwich": {
+                    "displayName": "Estilo sándwich de Londres"
+                },
+                "londonLutonAirportDART": {
+                    "displayName": "Estilo London Luton Airport DART"
+                },
+                "londonIFSCloudCableCar": {
+                    "displayName": "Estilo teleférico IFS Cloud de Londres"
+                },
+                "guangdongIntercityRailway": {
+                    "displayName": "Estilo del ferrocarril interurbano de Guangdong",
+                    "color": "Color",
+                    "blue": "Azul",
+                    "gray": "Gris"
+                },
+                "chongqingRTLineBadge": {
+                    "displayName": "Estilo conector de distintivo del metro de Chongqing"
+                },
+                "chongqingRTLoop": {
+                    "displayName": "Estilo de línea circular del metro de Chongqing"
+                },
+                "chengduRTOutsideFareGates": {
+                    "displayName": "Estilo de transbordo fuera de zona de pago del metro de Chengdu"
+                },
+                "shinkansen": {
+                    "displayName": "Estilo Shinkansen"
+                },
+                "generic": {
+                    "displayName": "Estilo genérico",
+                    "layers": "Capas de segmento",
+                    "layer": "Capa {{index}}",
+                    "width": "Ancho",
+                    "opacity": "Opacidad",
+                    "linecap": "Extremo de segmento",
+                    "linecapButt": "Plano",
+                    "linecapRound": "Redondeado",
+                    "linecapSquare": "Cuadrado",
+                    "dash": "Guion",
+                    "gap": "Espacio",
+                    "layerLimitWarning": "Suscríbete a «$t(RMP_CLOUD)» para desbloquear capas adicionales.",
+                    "addLayer": "Añadir capa",
+                    "copyLayer": "Copiar capa",
+                    "moveLayerUp": "Subir capa",
+                    "moveLayerDown": "Bajar capa",
+                    "removeLayer": "Quitar capa"
+                },
+                "taipeiLightRail": {
+                    "displayName": "Tren ligero de Taipéi"
+                },
+                "taipeiMaokongGondola": {
+                    "displayName": "Teleférico de Maokong en Taipéi"
+                },
+                "taipeiMetroOutOfStation": {
+                    "displayName": "Transbordo fuera de la estación del metro de Taipéi"
+                },
+                "taipeiTaiwanRailway": {
+                    "displayName": "Línea de Taiwan Railway (Taipéi)"
+                },
+                "taipeiMaokongGondolaTransfer": {
+                    "displayName": "Conexión peatonal del teleférico de Maokong",
+                    "showArrows": "Mostrar flechas"
+                }
+            },
+            "edges": {},
+            "image": {
+                "importTitle": "Panel de imágenes",
+                "local": "Imágenes locales",
+                "server": "Imágenes del servidor",
+                "add": "Subir imagen",
+                "error": "¡Error al subir esta imagen!",
+                "loading": "Cargando imágenes..."
+            },
+            "footer": {
+                "duplicate": "Duplicar"
+            },
+            "taipeiOpacity": {
+                "preset": "Preajuste",
+                "opaque": "Opaco"
+            }
+        }
+    },
+    "header": {
+        "lineInfo": {
+            "calculating": "Calculando información de línea…",
+            "title": "Configuración de información de línea",
+            "help": "Los cambios se guardan automáticamente. Haz clic en «Ajustar tramo» para separar o extender una línea, o en × para mover una línea a Tramos sin asignar.",
+            "lineNumber": "Número de línea",
+            "openingDate": "Fecha de inauguración",
+            "operator": "Operador",
+            "status": "Estado de operación",
+            "notes": "Notas",
+            "statuses": {
+                "planned": "Planificada",
+                "construction": "En construcción",
+                "operating": "En servicio",
+                "closed": "Cerrada"
+            },
+            "exportStart": "Estación inicial de exportación",
+            "removeLine": "Mover a sin asignar",
+            "assignmentTarget": "Asignar a",
+            "newLine": "Nueva línea",
+            "unavailableLines": "Líneas complejas",
+            "unassignedIntervals": "Tramos sin asignar",
+            "assignInterval": "Asignar",
+            "unassignedHelp": "Elige una línea nueva o existente y haz clic en «Asignar». Las estaciones y conexiones permanecen en el lienzo.",
+            "adjustInterval": "Ajustar tramo",
+            "intervalDiagram": "Tramo de línea y ramales",
+            "editInterval": "Editar tramo de línea",
+            "intervalHelp": "Arrastra los anillos de los extremos para previsualizar una selección, o usa las teclas de flecha. Haz clic en «Separar» o «Extender» para aplicarlo; «Cancelar» deja la línea sin cambios.",
+            "rangeStart": "Punto inicial",
+            "rangeEnd": "Punto final",
+            "referenceStation": "Estación de referencia",
+            "pathStart": "Inicio de ruta",
+            "pathEnd": "Fin de ruta",
+            "path": "Ruta",
+            "branchHelp": "Se muestran todos los ramales. Elige los extremos de la ruta para colocar un ramal en la línea horizontal y ajustar sus anillos. Al separar se crean nuevas líneas con los tramos restantes; al extender se conservan los ramales existentes fuera de la ruta seleccionada.",
+            "junction": "Bifurcación",
+            "noPath": "No se encontró ninguna ruta entre estaciones. Elige otros extremos.",
+            "otherArc": "Seleccionar el otro arco",
+            "selection": "Tramo seleccionado",
+            "splitPreview": "Líneas tras la separación",
+            "properInterval": "Selecciona al menos dos estaciones y menos que toda la línea.",
+            "extendHelp": "Los tramos discontinuos son tramos sin asignar conectados del mismo color. Mueve los anillos sobre ellos y haz clic en «Extender» para añadir la ruta seleccionada.",
+            "extendPreview": "Líneas tras la extensión",
+            "extendProperInterval": "Selecciona un tramo más corto o incluye un tramo sin asignar. Mantén seleccionado al menos un tramo de la línea actual.",
+            "extend": "Extender",
+            "split": "Separar",
+            "invalidDate": "Introduce una fecha válida con el formato AAAA-MM-DD.",
+            "insufficientStations": "Se requieren al menos dos estaciones para exportar esta línea.",
+            "unsupportedTopology": "El Generador de planos ferroviarios no puede representar esta topología desde la estación inicial seleccionada. Elige otro inicio o separa primero la línea.",
+            "exportHelp": "La información se sincroniza desde la configuración de información de línea. Haz clic en una línea para descargar su configuración para el Generador de planos ferroviarios.",
+            "downloadLine": "Descargar línea",
+            "unnamed": "Línea sin nombre",
+            "unnamedStation": "Estación sin nombre"
+        },
+        "popoverHeader": "¡Estás en el entorno <1>{{environment}}</1>!",
+        "popoverBody": "Actualmente estamos probando la última versión del Dibujante de planos ferroviarios. Si tienes alguna sugerencia, compártela en https://github.com/railmapgen/rmp/issues",
+        "search": "Buscar estaciones",
+        "edit": "Editar",
+        "undo": "Deshacer",
+        "redo": "Rehacer",
+        "timelinePage": {
+            "open": "Abrir $t(Rail Map Chronicle)",
+            "trackTitle": "Pista de línea de tiempo",
+            "resizeTrack": "Cambiar tamaño de la pista de línea de tiempo",
+            "cardScale": "Tamaño de tarjetas",
+            "resetCardScale": "Restablecer tamaño",
+            "zoomIn": "Acercar",
+            "zoomOut": "Alejar",
+            "selectHint": "Selecciona primero un nodo o segmento arriba y luego añádelo a la pista.",
+            "alreadyAdded": "Ya añadido",
+            "addSelected": "Añadir selección",
+            "addPathByColor": "Añadir una línea por color",
+            "homeDescription": "Crea un proyecto de Crónica a partir del proyecto abierto actualmente en el Dibujante de planos ferroviarios, o importa un archivo de proyecto de Crónica existente.",
+            "continueEditing": "Continuar editando",
+            "startFromCurrentRmp": "Comenzar desde el proyecto actual del Dibujante de planos ferroviarios",
+            "importTimelineProject": "Importar proyecto de Crónica",
+            "newProjectName": "Proyecto de Crónica",
+            "recentProject": "Proyecto reciente",
+            "updatedAt": "Actualizado el",
+            "openProject": "Abrir",
+            "deleteProject": "Eliminar proyecto de Crónica",
+            "deleteProjectConfirm": "¿Eliminar el proyecto de Crónica «{{name}}»?",
+            "files": "Archivos",
+            "backToMainMenu": "Volver al menú principal",
+            "importRmpData": "Importar datos del Dibujante de planos ferroviarios",
+            "importOpenPainterProject": "Proyecto abierto en el dibujante",
+            "importLocalConfig": "Archivo de configuración local",
+            "renameProject": "Renombrar proyecto",
+            "renameProjectPrompt": "Nombre del proyecto de Crónica",
+            "downloadProject": "Descargar proyecto de Crónica",
+            "exportVideo": "Exportar vídeo",
+            "insert": "Insertar",
+            "insertKeyframe": "Fotograma clave",
+            "insertExitAnimation": "Insertar animación de salida para el elemento seleccionado",
+            "insertFramePauseBefore": "Pausa antes del fotograma",
+            "insertFramePauseAfter": "Pausa después del fotograma",
+            "insertLabel": "Anotación",
+            "editLabel": "Editar anotación",
+            "labelText": "Texto de la anotación",
+            "saveLabel": "Guardar",
+            "insertAudio": "Audio",
+            "audioTrack": "Pista de audio",
+            "audioStart": "Hora de inicio (segundos)",
+            "audioEnd": "Hora de fin (segundos)",
+            "audioMissing": "Faltan los datos de audio. Vuelve a importar este archivo para restaurarlos.",
+            "framePauseBefore": "Pausa antes del fotograma",
+            "framePauseAfter": "Pausa después del fotograma",
+            "pauseDuration": "Duración de la pausa",
+            "seconds": "segundos",
+            "keyframe": "Fotograma clave",
+            "enterPhase": "Entrada",
+            "exitPhase": "Animación de salida",
+            "showAnimation": "Mostrar animación",
+            "toggleAnimation": "Mostrar/ocultar animación",
+            "deleteEntry": "Eliminar",
+            "invertSelection": "Invertir orden de la selección",
+            "editorPane": "Editor",
+            "previewPane": "Vista previa",
+            "keyframeHint": "Arrastra la estación para definir su posición de fotograma clave",
+            "selectDestNode": "Selecciona la estación de destino en el lienzo",
+            "noPathFound": "No se encontró ninguna ruta entre las estaciones seleccionadas en esta línea.",
+            "pathAdded": "Se añadieron correctamente {{count}} elementos a la pista.",
+            "pathAlreadyAdded": "Todos los elementos de esta ruta ya están añadidos.",
+            "cursorBefore": "Insertar nuevo contenido antes del elemento {{position}}",
+            "cursorEnd": "Insertar nuevo contenido al final de la pista",
+            "empty": "La pista está vacía. Selecciona un elemento arriba para empezar a construir la línea de tiempo.",
+            "missingCoverage": "Nodos sin añadir: {{nodeCount}}; segmentos sin añadir: {{edgeCount}}.",
+            "highlightMissing": "Resaltar faltantes",
+            "clearMissingHighlight": "Quitar resaltado",
+            "coverageComplete": "Todos los nodos y segmentos están añadidos a la línea de tiempo.",
+            "previousFrame": "Fotograma anterior",
+            "playPreview": "Reproducir vista previa",
+            "pausePreview": "Pausar vista previa",
+            "nextFrame": "Fotograma siguiente",
+            "playbackControls": "Controles de reproducción",
+            "onboarding": {
+                "title": "Inicio rápido de $t(Rail Map Chronicle)",
+                "stepCount": "Paso {{current}} de {{total}}",
+                "previous": "Anterior",
+                "next": "Siguiente",
+                "done": "Entendido",
+                "tipLabel": "Consejo:",
+                "addLine": {
+                    "title": "Insertar un tramo completo de línea",
+                    "description": "Elige una estación inicial y una de destino para añadir en orden la ruta completa entre ambas a la línea de tiempo.",
+                    "step1": "Selecciona la estación inicial en el lienzo de edición superior.",
+                    "step2": "En «Añadir una línea por color», a la derecha del panel de pista, haz clic en el color de la línea deseada.",
+                    "step3": "Selecciona la estación de destino en el lienzo. La ruta completa se inserta en la posición actual de la línea de tiempo.",
+                    "tip": "Para elegir dónde insertarla, haz clic primero en un punto de inserción entre dos elementos de la pista.",
+                    "imageAlt": "Ilustración en tres pasos: seleccionar una estación inicial, elegir un color de línea y luego seleccionar la estación de destino para añadir el recorrido a la línea de tiempo"
+                },
+                "exportVideo": {
+                    "title": "Exportar tu vídeo de Crónica",
+                    "description": "Cuando el orden y el ritmo sean adecuados, abre la exportación de vídeo desde el menú Archivos.",
+                    "step1": "Haz clic en «Archivos» en la esquina superior izquierda.",
+                    "step2": "Elige «Exportar vídeo».",
+                    "step3": "Configura el formato, la resolución y la velocidad de fotogramas y comienza a generar el vídeo.",
+                    "tip": "El vídeo reproduce la pista de izquierda a derecha. Usa el botón Reproducir para una vista previa rápida antes de exportar.",
+                    "imageAlt": "Ilustración que resalta el elemento Exportar vídeo dentro del menú Archivos"
+                }
+            },
+            "settings": {
+                "title": "Configuración de Crónica",
+                "playback": "Reproducción",
+                "overlays": "Anotaciones de vídeo",
+                "lineInformation": "Información de línea",
+                "showLineLengthMapOnly": "Disponible solo con el mapa geográfico activado.",
+                "savedWithProject": "Guardado con este proyecto de Crónica",
+                "done": "Listo",
+                "cameraZoom": "Zoom",
+                "cameraZoomFull": "Completo",
+                "lineInformationHint": "Personaliza los nombres de línea, colores y fechas mostrados en las anotaciones.",
+                "editPositionsHint": "Añade, organiza y configura los módulos de anotación en la vista previa.",
+                "chooseFixedResources": "Elegir recursos fijos",
+                "fixedResourcesHint": "Mantén visibles los nodos y tramos de línea seleccionados desde el primer fotograma."
+            },
+            "lineLabels": {
+                "title": "Información de etiquetas de línea",
+                "empty": "No hay información de línea disponible. Importa un proyecto del Dibujante de planos ferroviarios con definiciones de línea para personalizar sus etiquetas de vídeo.",
+                "color": "Color de etiqueta",
+                "invalidColor": "Introduce un color hexadecimal válido, por ejemplo #1677ff.",
+                "reset": "Usar información de línea importada",
+                "resetHint": "Restaurar las etiquetas de esta línea desde la información importada del Dibujante de planos ferroviarios."
+            },
+            "rmpImport": {
+                "title": "Importar datos del Dibujante de planos ferroviarios",
+                "applyLineInfo": "Rellenar línea de tiempo desde la información de línea",
+                "description": "Dibuja las líneas por fecha de inauguración, desde cada estación inicial configurada hasta sus extremos. Las líneas sin fecha van al final.",
+                "summary": "{{lines}} líneas · {{nodes}} nodos · {{edges}} segmentos",
+                "unavailable": "No hay información de línea disponible. Aun así puedes importar el plano y editar la línea de tiempo manualmente.",
+                "replaceTrack": "Esto reemplaza la pista visual. Los clips de audio y los ajustes de reproducción se conservan.",
+                "syncSummary": "Cambios del plano: nodos +{{addedNodes}}/−{{removedNodes}}, segmentos +{{addedEdges}}/−{{removedEdges}}. Se quitarán {{removedEntries}} entradas no válidas de la línea de tiempo."
+            },
+            "playbackPosition": "Posición de reproducción",
+            "preparingPreview": "Preparando vista previa del vídeo…",
+            "previewFailed": "No se pudo cargar la vista previa",
+            "audioDuration": "Duración del origen: {{duration}} segundos",
+            "audioTiming": "Editar temporización de audio",
+            "retryPreview": "Recargar vista previa",
+            "fixedResources": {
+                "title": "Recursos fijos",
+                "hint": "Haz clic una vez en un nodo o tramo de línea para añadirlo; haz clic de nuevo para quitarlo.",
+                "selectedCount": "{{count}} seleccionado(s)",
+                "doneNoticeTitle": "Recursos fijos actualizados",
+                "doneNotice": "Los recursos fijos permanecen visibles desde el primer fotograma durante todo el vídeo. Sus clips de entrada y salida se han quitado de la pista. Quitar un recurso fijo de esta selección no restaura sus clips anteriores; puedes añadirlo de nuevo a la pista.",
+                "done": "Listo",
+                "previewLabel": "Vista previa de recursos fijos"
+            },
+            "overlayEditor": {
+                "editPositions": "Editar posiciones de elementos",
+                "title": "Disposición de anotaciones",
+                "hint": "Elige un módulo en la vista previa para cambiar su configuración. Usa los botones + discontinuos para añadir módulos y arrástralos para reordenarlos o moverlos entre esquinas.",
+                "addToRegion": "Añadir a {{region}}",
+                "closeCatalog": "Cerrar catálogo de módulos",
+                "addModule": "Añadir módulo",
+                "subscriberLocked": "Esta esquina requiere una suscripción a «$t(RMP_EXPORT)». Los módulos existentes pueden moverse a una esquina gratuita.",
+                "subscriptionExport": "La esquina superior derecha requiere una suscripción a «$t(RMP_EXPORT)». Mueve sus módulos a otra esquina o suscríbete antes de exportar.",
+                "region": "Posición",
+                "remove": "Quitar módulo",
+                "timedTextHint": "El texto y los tiempos de aparición se controlan desde la pista de anotaciones.",
+                "trackLocked": "Las pistas están bloqueadas mientras se editan las posiciones de las anotaciones.",
+                "regions": {
+                    "top-left": "Superior izquierda",
+                    "top-right": "Superior derecha",
+                    "bottom-left": "Inferior izquierda",
+                    "bottom-right": "Inferior derecha"
+                }
+            },
+            "overlayModules": {
+                "names": {
+                    "date": "Fecha",
+                    "lineIdentity": "Distintivo de línea",
+                    "lineLength": "Longitud de línea",
+                    "minimap": "Minimapa",
+                    "timedText": "Texto de línea de tiempo"
+                },
+                "fields": {
+                    "showMonthDay": "Contenido de fecha",
+                    "dateLayout": "Disposición de fecha",
+                    "showAppearedLines": "Mostrar debajo las líneas ya aparecidas",
+                    "lengthScope": "Estadística de longitud",
+                    "unit": "Unidad",
+                    "size": "Tamaño",
+                    "fontSize": "Tamaño de fuente",
+                    "alignment": "Alineación de texto"
+                },
+                "options": {
+                    "yearOnly": "Solo año",
+                    "yearMonthDay": "Año, mes y día",
+                    "singleLine": "Una línea",
+                    "doubleLine": "Dos líneas",
+                    "network": "Total acumulado de la red",
+                    "currentLine": "Longitud acumulada de la línea actual",
+                    "km": "km",
+                    "mi": "mi",
+                    "small": "Pequeño",
+                    "medium": "Mediano",
+                    "large": "Grande",
+                    "left": "Alinear a la izquierda",
+                    "center": "Centrar",
+                    "right": "Alinear a la derecha"
+                }
+            },
+            "labelCaption": "Anotación: {{caption}}"
+        },
+        "mapToggle": {
+            "show": "Mostrar mapa geográfico",
+            "hide": "Ocultar mapa geográfico"
+        },
+        "open": {
+            "new": "Nuevo proyecto",
+            "config": "Importar proyecto",
+            "projectRMG": "Importar desde un proyecto del Generador de planos ferroviarios",
+            "invalidType": "¡Tipo de archivo no válido! Solo se aceptan archivos en formato JSON.",
+            "unknownError": "¡Ocurrió un error desconocido al analizar el archivo subido! Inténtalo de nuevo.",
+            "gallery": "Importar desde la galería",
+            "tutorial": "Iniciar tutorial",
+            "importOK": "Obra {{id}} importada.",
+            "importOKContent": "¿No estás satisfecho con este cambio? Deshazlo con Ctrl + Z o el botón Deshacer.",
+            "importFail": "No se pudo importar {{id}}.",
+            "importFailContent": "No se encuentra el archivo.",
+            "confirmOverwrite": {
+                "title": "Confirmar sobrescritura",
+                "body": "Esta acción sobrescribirá tu proyecto actual. Se perderán todos los cambios no guardados. ¿Seguro que quieres continuar?",
+                "overwrite": "Sobrescribir",
+                "newerVersion": "Advertencia: este archivo de guardado proviene de una versión más reciente ({{saveVersion}}) que la versión actual ({{currentVersion}}). Cargarlo puede provocar errores o un comportamiento indefinido."
+            },
+            "otherPlatform": {
+                "title": "Importar desde otras herramientas",
+                "desc": "Importa tus estaciones y líneas desde otras herramientas compatibles.",
+                "step1": "Subir",
+                "step2": "Importar",
+                "mode": {
+                    "desc": "Formatea tus estaciones con el estilo de esta ciudad.",
+                    "beijing": "Pekín",
+                    "changsha": "Changsha",
+                    "chengdu": "Chengdu",
+                    "hangzhou": "Hangzhou",
+                    "kunming": "Kunming",
+                    "shanghai": "Shanghái",
+                    "suzhou": "Suzhou",
+                    "wuhan": "Wuhan"
+                },
+                "detected": "Se detectó un archivo de guardado de AARC. Nodos gráficos: {{x}}; conexiones: {{y}}.",
+                "lineMetadata": "Líneas/tramos ferroviarios: {{x}}; tramos con fecha de inauguración: {{y}}.",
+                "error": "El archivo de guardado que enviaste no es compatible.",
+                "next": "Siguiente",
+                "previous": "Anterior",
+                "confirm": "Borrar actual y sobrescribir"
+            }
+        },
+        "download": {
+            "config": "Exportar proyecto",
+            "image": "Exportar imagen",
+            "video": "Exportar vídeo",
+            "videoExport": {
+                "title": "Exportar vídeo",
+                "groups": {
+                    "output": "Configuración de salida",
+                    "rendering": "Configuración de renderizado",
+                    "sharing": "Uso compartido y permisos"
+                },
+                "fps": "Fotogramas por segundo (FPS)",
+                "speed": "Velocidad de dibujo",
+                "resolution": "Resolución de vídeo",
+                "resolutions": {
+                    "720p": "720p (1280×720)",
+                    "1080p": "1080p (1920×1080)",
+                    "2k": "2K (2560×1440)",
+                    "4k": "4K (3840×2160)"
+                },
+                "quality": "Calidad de vídeo",
+                "autoChangeStationType": "Cambiar automáticamente entre estación básica y estación de transbordo",
+                "generating": "Generando vídeo...",
+                "progress": "Progreso: {{progress}}%",
+                "description": "Esta función exporta un vídeo animado que muestra cómo se dibujan progresivamente los nodos y las líneas.",
+                "timelineGuide": "Las estaciones y líneas se renderizan en el orden definido en la línea de tiempo. Si no se ha configurado la línea de tiempo, se usa el orden predeterminado.",
+                "shareInfo1": "Adjuntaré ",
+                "shareInfo2": " y su enlace cuando comparta este vídeo.",
+                "format": "Formato de vídeo",
+                "formats": {
+                    "webm": "WebM",
+                    "mp4": "MP4"
+                },
+                "mp4Transparency": "MP4 no admite fondo transparente. Se usará el color de fondo actual de la interfaz.",
+                "error": "Error al exportar el vídeo. Inténtalo de nuevo o reduce la resolución o la velocidad de fotogramas.",
+                "unavailableLines": "Algunas combinaciones de segmentos no pueden mostrarse en el modo mapa o normal actual. Ajusta estas combinaciones antes de exportar."
+            },
+            "2rmg": {
+                "title": "Exportar a proyecto del Generador de planos ferroviarios",
+                "type": {
+                    "line": "Línea recta",
+                    "loop": "Línea circular",
+                    "branch": "Ramal"
+                },
+                "placeholder": {
+                    "chinese": "Nombre de línea en chino",
+                    "english": "Nombre de línea en inglés",
+                    "lineCode": "Código de línea"
+                },
+                "noline": "No se encontraron líneas disponibles.",
+                "download": "Descargar"
+            },
+            "format": "Formato",
+            "png": "PNG",
+            "svg": "SVG",
+            "svgVersion": "Versión",
+            "svg1.1": "1.1 (compatible con Adobe Illustrator)",
+            "svg2": "2 (compatible con navegadores modernos)",
+            "svgFonts": "Fuentes",
+            "svgFontOptions": {
+                "embed": "Incrustar fuentes",
+                "none": "No incluir datos de fuentes"
+            },
+            "svgFontHelpers": {
+                "embed": "Empaqueta los datos de fuentes en el SVG para una visualización coherente en navegadores modernos, con un archivo de mayor tamaño.",
+                "none": "Omite los datos de fuentes para un archivo más pequeño. Los dispositivos sin estas fuentes usarán fuentes del sistema, por lo que la visualización puede variar.",
+                "svg11": "SVG 1.1 (Adobe Illustrator) no admite fuentes incrustadas, por lo que se omiten los datos de fuentes."
+            },
+            "transparent": "Fondo transparente",
+            "scale": "Escala",
+            "disabledScaleOptions": "Imagen demasiado grande para este navegador.",
+            "disabledScaleOptionsSolution": "<link1>Suscríbete a «$t(RMP_EXPORT)»</link1> y <link2>descarga</link2> nuestra aplicación de escritorio para renderizar imágenes grandes.",
+            "imageTooBig": "¡La imagen es demasiado grande para que tu navegador la genere!",
+            "shareInfo1": "Adjuntaré ",
+            "shareInfo2": " y su enlace cuando comparta esta imagen.",
+            "termsAndConditions": "Términos y condiciones",
+            "termsAndConditionsInfo": "Acepto los ",
+            "period": ".",
+            "rmpInfoSpecificNodeExists": "Algunos nodos requieren que se muestre esta información.",
+            "confirm": "Descargar"
+        },
+        "donation": {
+            "title": "Donación",
+            "openCollective": "Open Collective",
+            "viaUSD": "Donar en USD mediante PayPal o tarjeta Visa.",
+            "afdian": "Afdian",
+            "viaCNY": "Donar en CNY mediante Alipay o WeChat Pay."
+        },
+        "settings": {
+            "title": "Configuración",
+            "proLimitExceed": {
+                "master": "Los nodos maestros superan el límite gratuito.",
+                "parallel": "Los segmentos paralelos superan el límite gratuito.",
+                "solution": "Quita los elementos sobrantes para descartar esta advertencia, o suscríbete a «$t(RMP_CLOUD)» para eliminar el límite."
+            },
+            "status": {
+                "title": "Estado",
+                "count": {
+                    "stations": "Cantidad de estaciones:",
+                    "miscNodes": "Cantidad de nodos diversos:",
+                    "lines": "Cantidad de líneas:",
+                    "masters": "Cantidad de nodos maestros:",
+                    "parallel": "Cantidad de segmentos paralelos:"
+                },
+                "subscription": {
+                    "content": "Suscripción:",
+                    "logged-out": "Actualmente tienes la sesión cerrada.",
+                    "free": "¡Sesión iniciada! ¡Suscríbete para desbloquear más funciones!",
+                    "subscriber": "¡Gracias por tu suscripción! ¡Disfruta de todas las funciones!",
+                    "expired": "La sesión ha caducado. Cierra sesión y vuelve a iniciar sesión."
+                }
+            },
+            "preference": {
+                "title": "Preferencias",
+                "mapEnabled": "Mostrar capa de mapa geográfico",
+                "keepLastPath": "Seguir dibujando segmentos hasta hacer clic en el fondo",
+                "autoParallel": "Establecer automáticamente nuevos segmentos paralelos a los existentes",
+                "randomStationNames": {
+                    "title": "Nombres de estación al crear",
+                    "default": "Predeterminado",
+                    "empty": "Vacío",
+                    "shmetro": "Shanghái",
+                    "bjsubway": "Pekín"
+                },
+                "stationNameTranslationMode": {
+                    "title": "Traducción de nombres de estación",
+                    "pinyinSpaced": "Pinyin - palabras capitalizadas con espacios",
+                    "pinyinCompact": "Pinyin - inicial mayúscula sin espacios",
+                    "pinyinUppercase": "Pinyin - todo en mayúsculas",
+                    "semantic": "Traducción semántica"
+                },
+                "gridline": "Mostrar guías de cuadrícula",
+                "snapline": "Ajuste magnético automático a guías y puntos",
+                "predictNextNode": "Predecir el siguiente nodo al seleccionar un nodo",
+                "autoChangeStationType": "Cambiar automáticamente entre estación básica y estación de transbordo",
+                "disableMapPerformanceOptimization": "Desactivar la optimización de rendimiento del mapa",
+                "mapPerformanceOptimizationProgress": "Optimizado: {{optimized}}/{{total}}",
+                "disableWarningChangeType": "Desactivar advertencias al cambiar el tipo de estación o segmento"
+            },
+            "shortcuts": {
+                "title": "Atajos",
+                "keys": "Teclas",
+                "description": "Descripción",
+                "f": "Usar la última herramienta.",
+                "s": "Selección por recuadro.",
+                "c": "Activar o desactivar el ajuste magnético.",
+                "arrows": "Mover ligeramente el lienzo.",
+                "ijkl": "Mover ligeramente las estaciones seleccionadas.",
+                "rotate": "Rotar los nodos seleccionados en sentido horario. Mantén pulsada Alt para pasos de 5°.",
+                "shift": "Selección múltiple",
+                "alt": "Mantener pulsada al arrastrar para desactivar temporalmente el ajuste magnético.",
+                "delete": "Eliminar las estaciones seleccionadas.",
+                "cut": "Cortar",
+                "copy": "Copiar",
+                "paste": "Pegar",
+                "undo": "Deshacer",
+                "redo": "Rehacer"
+            },
+            "procedures": {
+                "title": "Procedimientos",
+                "translate": {
+                    "title": "Trasladar coordenadas de nodos",
+                    "content": "Añadir el siguiente desplazamiento a las coordenadas x e y de todos los nodos:",
+                    "x": "Eje X",
+                    "y": "Eje Y"
+                },
+                "scale": {
+                    "title": "Escalar coordenadas de nodos",
+                    "content": "Multiplicar las coordenadas x e y de todos los nodos por el siguiente valor:",
+                    "factor": "Factor de escala"
+                },
+                "changeType": {
+                    "title": "Cambiar atributos de todos los objetos",
+                    "any": "Cualquiera"
+                },
+                "changeZIndex": "Cambiar profundidad en lote",
+                "changeStationType": {
+                    "title": "Cambiar tipo de estación en lote",
+                    "changeFrom": "Cambiar todas las estaciones de este tipo:",
+                    "changeTo": "A este tipo:"
+                },
+                "changeLineStyleType": {
+                    "title": "Cambiar estilo de segmento en lote",
+                    "changeFrom": "Cambiar todos los segmentos de este estilo:",
+                    "changeTo": "A este estilo:"
+                },
+                "changeLinePathType": {
+                    "title": "Cambiar ruta de segmento en lote",
+                    "changeFrom": "Cambiar todos los segmentos de esta ruta:",
+                    "changeTo": "A esta ruta:"
+                },
+                "changeColor": {
+                    "title": "Cambiar color en lote",
+                    "changeFrom": "Cambiar todos los objetos de este color:",
+                    "changeTo": "A este color:"
+                },
+                "removeLines": {
+                    "title": "Quitar segmentos de color sólido",
+                    "content": "Quitar segmentos que tienen este color: "
+                },
+                "updateColor": {
+                    "title": "Actualizar colores",
+                    "content": "Actualizar todos los colores con sus últimos valores.",
+                    "success": "Todos los colores se actualizaron correctamente.",
+                    "error": "Error al actualizar todos los colores: {{e}}."
+                },
+                "masterManager": {
+                    "title": "Gestionar todos los nodos maestros",
+                    "id": "ID",
+                    "label": "Etiqueta",
+                    "type": "Tipo",
+                    "types": {
+                        "MiscNode": "Nodo diverso",
+                        "Station": "Estación"
+                    },
+                    "importTitle": "Subir parámetros del nodo maestro",
+                    "importFrom": "Usar estilos importados",
+                    "importOther": "Importar nuevo estilo",
+                    "importParam": "Pegar configuración",
+                    "deleteConfirmTitle": "Eliminar nodos maestros",
+                    "deleteConfirmContent": "¿Eliminar los {{count}} nodos maestros de «{{label}}» del lienzo?"
+                }
+            },
+            "telemetry": {
+                "title": "Telemetría",
+                "info": "Para ayudar a mejorar el Dibujante de planos ferroviarios y motivar a los colaboradores a perfeccionar el proyecto, se recopilan datos de uso anónimos mediante Google Analytics. Estos datos se utilizan únicamente para mejorar la experiencia de usuario y optimizar las funciones de la herramienta, y nunca se comparten con terceros.",
+                "essential": "Básico",
+                "essentialTooltip": "Cambiar esta configuración global en el Kit de planos ferroviarios",
+                "essentialInfo": "El Dibujante de planos ferroviarios recopila datos de uso esenciales que nos ayudan a entender cómo y cuándo interactúan los usuarios con la herramienta. Ten la seguridad de que nunca se recopila información personal identificable ni datos de tus proyectos.",
+                "essentialLink": "Haz clic en este enlace para ver los campos detallados que Google Analytics puede recopilar.",
+                "additional": "Adicional",
+                "additionalInfo": "El Dibujante de planos ferroviarios también recopila datos sobre interacciones, como la creación de proyectos o la adición de estaciones. Estos datos adicionales también son anónimos y solo se utilizan para análisis estadísticos que nos ayudan a mejorar la herramienta."
+            }
+        },
+        "about": {
+            "title": "Acerca de",
+            "rmp": "Dibujante de planos ferroviarios",
+            "railmapgen": "Un proyecto del Kit de planos ferroviarios",
+            "desc": "¡Diseña tu propio plano ferroviario arrastrando libremente estaciones de distintas ciudades y conectándolas con segmentos redondeados de 90 o 135 grados!",
+            "content1": "En memoria de toda la libertad e igualdad que alguna vez tuvimos.",
+            "content2": "01/06/2022 en Shanghái",
+            "contributors": "Colaboradores",
+            "coreContributors": "Colaboradores principales",
+            "styleContributors": "Colaboradores de estilos",
+            "203IhzElttil": "Agradecimiento especial por su dedicado trabajo para garantizar que las estaciones del metro de Shanghái coincidan con el diseño original.",
+            "Swiftiecott": "Agradecimiento especial por su dedicado trabajo para garantizar que las estaciones del metro de Pekín coincidan con el diseño original.",
+            "Minwtraft": "Agradecimiento especial por su dedicado trabajo para garantizar que las estaciones del metro de Cantón coincidan con el diseño original.",
+            "contactUs": "Contáctanos",
+            "github": "Repositorio del proyecto",
+            "githubContent": "¿Tienes algún problema? ¡Busca o abre una incidencia de GitHub aquí!",
+            "zulip": "Comunidad de Zulip",
+            "zulipContent": "¡Únete a nuestra comunidad en Zulip!"
+        }
+    },
+    "contextMenu": {
+        "refresh": "Actualizar",
+        "cut": "Cortar",
+        "paste": "Pegar",
+        "delete": "Eliminar",
+        "placeTop": "Traer al frente",
+        "placeBottom": "Enviar al fondo",
+        "placeDefault": "Restablecer posición",
+        "placeUp": "Subir un nivel",
+        "placeDown": "Bajar un nivel",
+        "rotateCW": "Rotar +45°",
+        "rotateCCW": "Rotar -45°",
+        "flipVertical": "Voltear verticalmente",
+        "flipHorizontal": "Voltear horizontalmente",
+        "flipDiagonal45": "Voltear respecto al eje 45°",
+        "flipDiagonal135": "Voltear respecto al eje 135°",
+        "reconcile": "Combinar segmentos"
+    },
+    "clipboard": {
+        "errors": {
+            "readText": "No se pudo leer el portapapeles. Comprueba los permisos del navegador e inténtalo de nuevo.",
+            "invalidOrIncompatible": "Los datos del portapapeles no son válidos o son incompatibles con la versión actual.",
+            "cannotPasteSpecificAttrs": "No se pueden pegar los atributos específicos. Asegúrate de haber seleccionado objetos compatibles y de que el portapapeles contenga datos válidos de atributos específicos."
+        }
+    },
+    "localStorageQuotaExceeded": "Se alcanzó el límite de almacenamiento local. No se pueden guardar los nuevos cambios.",
+    "map": {
+        "loading": "Cargando mapa",
+        "loadError": "No se pudo cargar el fondo del mapa.",
+        "zoomInToEdit": "Acerca el mapa para editar.",
+        "style": {
+            "title": "Estilo del mapa",
+            "reset": "Restablecer",
+            "type": "Tipo",
+            "enabled": "Mostrar",
+            "widthScale": "Escala de ancho",
+            "roads": {
+                "title": "Carreteras",
+                "casingColor": "Trazo",
+                "color": "Superficie",
+                "path": "Sendero peatonal",
+                "local": "Calle local",
+                "collector": "Vía colectora",
+                "arterial": "Vía arterial",
+                "trunk": "Vía rápida",
+                "motorway": "Autopista"
+            },
+            "rails": {
+                "title": "Ferrocarriles",
+                "metro": "Metro",
+                "national": "Ferrocarril nacional"
+            },
+            "labels": {
+                "title": "Etiquetas",
+                "enabled": "Mostrar todas las etiquetas",
+                "sizeScale": "Escala de tamaño",
+                "color": "Color del texto",
+                "strokeColor": "Trazo",
+                "groups": {
+                    "places": "Lugares",
+                    "roads": "Carreteras",
+                    "buildings": "Edificios",
+                    "areas": "Áreas",
+                    "transport": "Transporte"
+                },
+                "categories": {
+                    "place-major": "Lugares principales",
+                    "place-medium": "Lugares medianos",
+                    "place-minor": "Lugares menores",
+                    "road-arterial": "Vías arteriales",
+                    "road-collector": "Vías colectoras",
+                    "building": "Edificios",
+                    "area-water": "Agua",
+                    "area-park": "Parques",
+                    "area-grass": "Césped",
+                    "area-forest": "Bosques",
+                    "area-farmland": "Tierras agrícolas",
+                    "area-cemetery": "Cementerios",
+                    "area-residential": "Áreas residenciales",
+                    "area-commercial": "Áreas comerciales",
+                    "area-industrial": "Áreas industriales",
+                    "area-education": "Educación",
+                    "area-healthcare": "Salud",
+                    "transport-airport": "Aeropuertos",
+                    "transport-rail": "Estaciones de tren",
+                    "transport-metro": "Estaciones de metro",
+                    "transport-platform": "Andenes",
+                    "transport-entrance": "Entradas"
+                }
+            }
+        }
+    },
+    "subscription": {
+        "required": "Suscríbete a «{{subscription}}» para desbloquear esta función.",
+        "included": "Esta función está incluida en tu suscripción a «{{subscription}}».",
+        "masterLimit": "Hasta {{count}} nodos maestros son gratuitos. Suscríbete a «$t(RMP_CLOUD)» para obtener nodos maestros ilimitados.",
+        "parallelLimit": "Hasta {{count}} segmentos paralelos son gratuitos. Suscríbete a «$t(RMP_CLOUD)» para obtener segmentos paralelos ilimitados.",
+        "redeem": "Haz clic para canjear una suscripción.",
+        "redeemNamed": "Canjear {{subscription}}"
+    },
+    "Failed to load fonts. Fonts in the exported PNG will be missing.": "Error al cargar las fuentes. Faltarán fuentes en el PNG exportado.",
+    "Help": "Ayuda",
+    "Menu": "Menú",
+    "Missing from current graph": "Falta en el grafo actual",
+    "New": "Novedad",
+    "Unsupported configuration!": "¡Configuración no compatible!",
+    "Upload JSON file": "Subir archivo JSON",
+    "Zoom": "Zoom",
+    "Zoom in": "Acercar",
+    "Zoom out": "Alejar",
+    "colorA": "Color A",
+    "colorB": "Color B",
+    "open details panel": "abrir panel de detalles",
+    "previous": "Anterior",
+    "upload": "Subir"
+}
