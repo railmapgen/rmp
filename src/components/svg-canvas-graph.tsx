@@ -108,6 +108,7 @@ const SvgCanvas = () => {
         begin: beginLine,
         update: updateLine,
         finish: finishLine,
+        cancel: cancelLine,
     } = useCanvasLineDrawing(graph.current, () => {
         setActiveSnapLines([]);
         setActiveSnapPoint(undefined);
@@ -118,18 +119,20 @@ const SvgCanvas = () => {
         e.currentTarget.setPointerCapture(e.pointerId);
         const { x, y } = getMousePosition(e);
 
-        if (mode.startsWith('line')) beginLine(node, getSvgPointerPosition(e), false);
-        else drawingGesture.current = undefined;
+        if (mode.startsWith('line')) {
+            beginLine(node, getSvgPointerPosition(e), false);
+        } else {
+            if (drawingGesture.current) cancelLine();
+            if (mode === 'select') dispatch(setMode('free'));
+            // Exit reconcile assign mode when clicking a node
+            if (mode.startsWith('reconcile-')) dispatch(setMode('free'));
 
-        if (mode === 'select') dispatch(setMode('free'));
-        // Exit reconcile assign mode when clicking a node
-        if (mode.startsWith('reconcile-')) dispatch(setMode('free'));
+            setActiveSnapLines([]);
+            setActiveSnapPoint(undefined);
+            dispatch(setPointerPosition({ x, y }));
 
-        setActiveSnapLines([]);
-        setActiveSnapPoint(undefined);
-        dispatch(setPointerPosition({ x, y }));
-
-        dispatch(setActive(node));
+            dispatch(setActive(node));
+        }
 
         if (!e.shiftKey) {
             // no shift key -> non multiple selection case

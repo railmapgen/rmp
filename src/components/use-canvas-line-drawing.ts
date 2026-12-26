@@ -51,6 +51,9 @@ interface CanvasLineGesture extends LineDrawingGesture {
     highlightTarget: boolean;
 }
 
+export const isConnectableNode = (graph: typeof window.graph, node: string | undefined): node is NodeId =>
+    !!node && graph.hasNode(node) && connectableNodesType.includes(graph.getNodeAttribute(node, 'type'));
+
 export const findConnectableTarget = (elements: Element[]) => {
     for (const element of elements) {
         let current: Element | null = element;
@@ -102,12 +105,11 @@ export const useCanvasLineDrawing = (graph: typeof window.graph, onCancel?: () =
         x: graph.getNodeAttribute(node, 'x'),
         y: graph.getNodeAttribute(node, 'y'),
     });
-    const isConnectableNode = (node: string | undefined): node is NodeId =>
-        !!node && graph.hasNode(node) && connectableNodesType.includes(graph.getNodeAttribute(node, 'type'));
+    const isConnectable = (node: string | undefined): node is NodeId => isConnectableNode(graph, node);
     const getConnectableNodeFromClient = (client: { x: number; y: number }): NodeId | undefined => {
         const target = findConnectableTarget(document.elementsFromPoint(client.x, client.y));
         const node = target?.id.slice(target.matchedPrefix.length);
-        return isConnectableNode(node) ? node : undefined;
+        return isConnectable(node) ? node : undefined;
     };
 
     const selectLineNodes = (source: NodeId, target?: NodeId) => {
@@ -132,7 +134,7 @@ export const useCanvasLineDrawing = (graph: typeof window.graph, onCancel?: () =
             gesture?.highlightTarget &&
             gesture.mode === state.runtime.mode &&
             gesture.snapshot === state.param.present.graph &&
-            isConnectableNode(gesture.source)
+            isConnectable(gesture.source)
         ) {
             selectLineNodes(gesture.source);
         }
@@ -142,7 +144,7 @@ export const useCanvasLineDrawing = (graph: typeof window.graph, onCancel?: () =
         return (
             gesture.mode === state.runtime.mode &&
             gesture.snapshot === state.param.present.graph &&
-            isConnectableNode(gesture.source) &&
+            isConnectable(gesture.source) &&
             canUseLine(
                 gesture.type,
                 gesture.style,
@@ -152,13 +154,13 @@ export const useCanvasLineDrawing = (graph: typeof window.graph, onCancel?: () =
         );
     };
     const beginLine = useEvent((source: NodeId, pointer: PathPoint, highlightTarget = true) => {
-        cancelLine();
+        if (drawingGesture.current) cancelLine();
         const state = store.getState();
         const { path, style } = getLinePathAndStyle(state.runtime.mode);
         if (
             !path ||
             !style ||
-            !isConnectableNode(source) ||
+            !isConnectable(source) ||
             !canUseLine(path, style, state.param.present.mapEnabled, state.account.activeSubscriptions.RMP_CLOUD)
         ) {
             return false;
