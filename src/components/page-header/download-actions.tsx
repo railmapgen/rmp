@@ -164,7 +164,26 @@ export default function DownloadActions() {
     const [isTermsAndConditionsSelected, setIsTermsAndConditionsSelected] = React.useState(false);
     const [isDownloadRunning, setIsDownloadRunning] = React.useState(false);
     const [isToRmgOpen, setIsToRmgOpen] = React.useState(false);
+    const lastBlockedKeyRef = React.useRef<string | undefined>(undefined);
     const isRmpInfoForced = shouldForceRmpInfo(existsNodeTypes, RMP_EXPORT);
+
+    React.useEffect(() => {
+        if (!isDownloadModalOpen) {
+            lastBlockedKeyRef.current = undefined;
+            return;
+        }
+        if (format === 'png' && isCanvasSizeSupported === false && isAllowAppTelemetry) {
+            const blockedKey = `${scale}-${isTauri}-${RMP_EXPORT}`;
+            if (lastBlockedKeyRef.current !== blockedKey) {
+                lastBlockedKeyRef.current = blockedKey;
+                rmgRuntime.event(Events.EXPORT_BLOCKED, {
+                    scale,
+                    isTauri,
+                    hasExportSub: RMP_EXPORT,
+                });
+            }
+        }
+    }, [format, isAllowAppTelemetry, isCanvasSizeSupported, isDownloadModalOpen, RMP_EXPORT, scale]);
 
     React.useEffect(() => {
         setScale(param.present.mapEnabled ? 400 : 200);
@@ -203,7 +222,7 @@ export default function DownloadActions() {
         if (isAllowAppTelemetry)
             rmgRuntime.event(
                 Events.DOWNLOAD_PARAM,
-                isAllowProjectTelemetry ? { '#nodes': graph.current.order, '#edges': graph.current.size } : {}
+                isAllowProjectTelemetry ? { numberOfNodes: graph.current.order, numberOfEdges: graph.current.size } : {}
             );
         const images: { id: string; base64: string }[] = [];
         for (const id of graph.current.filterNodes(
@@ -228,15 +247,8 @@ export default function DownloadActions() {
         }
 
         setIsDownloadRunning(true);
+        let exportStatus: 'success' | 'error' = 'success';
         try {
-            if (isAllowAppTelemetry)
-                rmgRuntime.event(
-                    Events.DOWNLOAD_IMAGES,
-                    isAllowProjectTelemetry
-                        ? { numberOfNodes: graph.current.order, numberOfEdges: graph.current.size }
-                        : {}
-                );
-
             let exportCanvasSize: ExportCanvasSize | undefined;
             if (format === 'png') {
                 const { xMin, yMin, xMax, yMax } = calculateCanvasSize(graph.current);
@@ -314,6 +326,7 @@ export default function DownloadActions() {
                                     try {
                                         if (!blob) {
                                             // The canvas size is bigger than the current browser can support.
+                                            exportStatus = 'error';
                                             dispatch(
                                                 setGlobalAlert({
                                                     id: GlobalAlertId.DownloadImageTooBig,
@@ -341,8 +354,26 @@ export default function DownloadActions() {
                 img.src = src;
             });
         } catch (error) {
+            exportStatus = 'error';
             console.error('Failed to export image', error);
         } finally {
+            if (isAllowAppTelemetry) {
+                rmgRuntime.event(Events.DOWNLOAD_IMAGES, {
+                    format,
+                    ...(format === 'png' ? { scale } : { svgVersion }),
+                    isTauri,
+                    isSystemFontsOnly,
+                    isAttachInfo: isAttachSelected || isRmpInfoForced,
+                    status: exportStatus,
+                    ...(isAllowProjectTelemetry
+                        ? {
+                              numberOfNodes: graph.current.order,
+                              numberOfEdges: graph.current.size,
+                              mapEnabled: param.present.mapEnabled,
+                          }
+                        : {}),
+                });
+            }
             setIsDownloadRunning(false);
         }
     };
@@ -402,7 +433,9 @@ export default function DownloadActions() {
                                     {t('header.download.shareInfo2')}
                                 </Text>
                             </Checkbox>
-                            {isRmpInfoForced && <SubscriptionBadge subscription="RMP_EXPORT" ml="1" />}
+                            {isRmpInfoForced && (
+                                <SubscriptionBadge subscription="RMP_EXPORT" gate="export_watermark" ml="1" />
+                            )}
                         </HStack>
                         <Checkbox
                             id="agree_terms"
@@ -450,6 +483,13 @@ export default function DownloadActions() {
                                                         textDecoration="underline"
                                                         cursor="pointer"
                                                         href={getTauriUrl()}
+                                                        onClick={() => {
+                                                            if (isAllowAppTelemetry) {
+                                                                rmgRuntime.event(Events.CLICK_DOWNLOAD_DESKTOP, {
+                                                                    source: 'export_blocked',
+                                                                });
+                                                            }
+                                                        }}
                                                     />
                                                 ),
                                             }}

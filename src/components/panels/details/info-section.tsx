@@ -36,7 +36,7 @@ const ExportVisibilityField = (props: {
                 <FormLabel size="xs" mb="0" mr="0">
                     <Text>{props.label}</Text>
                 </FormLabel>
-                {props.isDisabled && <SubscriptionBadge subscription="RMP_CLOUD" />}
+                {props.isDisabled && <SubscriptionBadge subscription="RMP_CLOUD" gate="line_path_policy" />}
             </HStack>
             <Switch
                 isChecked={props.isChecked}

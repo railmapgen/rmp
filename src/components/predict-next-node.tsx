@@ -229,7 +229,9 @@ const PredictNextNode = () => {
             type: nodeType,
             [nodeType]: attr,
         });
-        if (isAllowProjectTelemetry) rmgRuntime.event(Events.ADD_STATION, { type: nodeType });
+        if (rmgRuntime.isAllowAnalytics() && isAllowProjectTelemetry) {
+            rmgRuntime.event(Events.ADD_STATION, { type: nodeType });
+        }
 
         const pathType = predictionPathType;
         const newLineId: LineId = `line_${nanoid(10)}`;
@@ -240,7 +242,9 @@ const PredictNextNode = () => {
         edgeAttrs.parallelIndex = parallelIndex;
         window.graph.addDirectedEdgeWithKey(newLineId, source, target, edgeAttrs);
         normalizeEdgeAttributes(window.graph, [newLineId], 'created');
-        if (isAllowProjectTelemetry) rmgRuntime.event(Events.ADD_LINE, { type: pathType });
+        if (rmgRuntime.isAllowAnalytics() && isAllowProjectTelemetry) {
+            rmgRuntime.event(Events.ADD_LINE, { type: pathType, style: edgeAttrs.style, source: 'predict' });
+        }
 
         refreshAndSave();
         dispatch(setActive(nextID));

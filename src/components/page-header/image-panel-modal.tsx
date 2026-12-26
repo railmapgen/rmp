@@ -253,7 +253,7 @@ export const ImagePanelModal = (props: {
                                 >
                                     {t('panel.details.image.server')}
                                 </Tab>
-                                <SubscriptionBadge subscription="RMP_EXPORT" ml="1" />
+                                <SubscriptionBadge subscription="RMP_EXPORT" gate="cloud_images" ml="1" />
                             </Flex>
                         </TabList>
 

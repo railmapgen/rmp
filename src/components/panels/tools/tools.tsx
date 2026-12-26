@@ -288,6 +288,7 @@ const ToolsPanel = () => {
                                         {isTextShown && isProLinePath && (
                                             <SubscriptionBadge
                                                 subscription="RMP_CLOUD"
+                                                gate="line_path_policy"
                                                 ml="1"
                                                 mr="auto"
                                                 alignSelf="center"
@@ -362,6 +363,7 @@ const ToolsPanel = () => {
                                     {isTextShown && !!lineStyles[styleType].isPro && (
                                         <SubscriptionBadge
                                             subscription="RMP_CLOUD"
+                                            gate="line_style"
                                             ml="1"
                                             mr="auto"
                                             alignSelf="center"
@@ -461,6 +463,7 @@ const ToolsPanel = () => {
                                     {isTextShown && type === MiscNodeType.Master && (
                                         <SubscriptionBadge
                                             subscription="RMP_CLOUD"
+                                            gate="master_node"
                                             description={t('subscription.masterLimit', {
                                                 count: MAX_MASTER_NODE_FREE,
                                             })}
