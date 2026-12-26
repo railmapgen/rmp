@@ -3,6 +3,7 @@ import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { NodeId, RuntimeMode } from '../constants/constants';
 import { LinePathType, LineStyleType } from '../constants/lines';
+import { MiscNodeType } from '../constants/nodes';
 import { createStore } from '../redux';
 import { setMode, setPointerPosition } from '../redux/runtime/runtime-slice';
 import { createTestLineGraph, render, TEST_LINE_THEME } from '../test-utils';
@@ -18,10 +19,10 @@ vi.mock('./svg-layer', () => ({
         React.createElement(
             'g',
             {},
-            ...(['stn_A', 'stn_B'] as const).map(id =>
+            ...(['stn_A', 'stn_B', 'misc_node_text'] as const).map(id =>
                 React.createElement('circle', {
                     key: id,
-                    id: `stn_core_${id}`,
+                    id: id.startsWith('stn') ? `stn_core_${id}` : id,
                     onPointerDown: (event: React.PointerEvent<SVGCircleElement>) => props.handlePointerDown(id, event),
                     onPointerMove: (event: React.PointerEvent<SVGCircleElement>) => props.handlePointerMove(id, event),
                     onPointerUp: (event: React.PointerEvent<SVGCircleElement>) => props.handlePointerUp(id, event),
@@ -37,6 +38,13 @@ vi.mock('../util/hooks', async importOriginal => ({
 const setupCanvas = ({ path = LinePathType.Simple, keepLastPath = false, isSubscriber = true } = {}) => {
     window.graph = createTestLineGraph([['A', 'B']]);
     window.graph.clearEdges();
+    window.graph.addNode('misc_node_text', {
+        visible: true,
+        zIndex: 0,
+        x: 50,
+        y: 50,
+        type: MiscNodeType.Text,
+    });
     const initial = createStore().getState();
     const mode: RuntimeMode = `line-${path}/${LineStyleType.SingleColor}`;
     const store = createStore({
@@ -106,6 +114,30 @@ describe('SvgCanvas', () => {
         expect(window.graph.size).toBe(1);
         expect(store.getState().param.past).toHaveLength(1);
         expect(store.getState().runtime.pointerPosition).toBeUndefined();
+    });
+
+    it('does not activate or render a preview when starting a line from a non-connectable node', () => {
+        const { container, hit, store } = setupCanvas();
+        const source = container.querySelector('#misc_node_text')!;
+        const event = (type: string, x: number, y: number) => {
+            const value = new Event(type, { bubbles: true, cancelable: true });
+            Object.defineProperties(value, {
+                clientX: { value: x },
+                clientY: { value: y },
+                pointerId: { value: 1 },
+                pointerType: { value: 'mouse' },
+            });
+            fireEvent(source, value);
+        };
+        event('pointerdown', 50, 50);
+        expect(store.getState().runtime.active).toBeUndefined();
+        expect(container.querySelector('.removeMe path')).toBeNull();
+        hit('B');
+        event('pointermove', 100, 0);
+        expect(container.querySelector('.removeMe path')).toBeNull();
+        event('pointerup', 100, 0);
+        expect(window.graph.size).toBe(0);
+        expect(store.getState().param.past).toHaveLength(0);
     });
 });
 
