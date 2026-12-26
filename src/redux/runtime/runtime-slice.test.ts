@@ -30,28 +30,29 @@ const realStore = store.getState();
 describe('details panel selection behavior', () => {
     beforeEach(() => {
         vi.spyOn(clientHelpers, 'isPortraitClient').mockReturnValue(false);
-        vi.spyOn(clientHelpers, 'isTouchClient').mockReturnValue(false);
+        vi.spyOn(clientHelpers, 'isCoarsePointerClient').mockReturnValue(false);
     });
 
     afterEach(() => vi.restoreAllMocks());
 
     it.each(['stn_A', 'misc_node_A', 'line_A'] as const)(
-        'keeps a single %s selection collapsed on a touch client in landscape',
+        'keeps a single %s selection collapsed on a coarse-pointer client in landscape',
         id => {
-            vi.mocked(clientHelpers.isTouchClient).mockReturnValue(true);
+            vi.mocked(clientHelpers.isCoarsePointerClient).mockReturnValue(true);
             const selected = appReducer(realStore.runtime, setSelected(new Set([id])));
             expect(selected.isDetailsOpen).toBe('hide');
             expect(appReducer(selected, showDetailsPanel()).isDetailsOpen).toBe('show');
         }
     );
 
-    it('keeps narrow client selections collapsed even without touch support', () => {
+    it('keeps narrow client selections collapsed even without coarse pointer support', () => {
         vi.mocked(clientHelpers.isPortraitClient).mockReturnValue(true);
         const selected = appReducer(realStore.runtime, setSelected(new Set(['stn_A'])));
         expect(selected.isDetailsOpen).toBe('hide');
     });
 
     it('preserves the desktop automatic details panel behavior', () => {
+        vi.spyOn(clientHelpers, 'isTouchClient').mockReturnValue(true);
         const single = appReducer(realStore.runtime, setSelected(new Set(['stn_A'])));
         expect(single.isDetailsOpen).toBe('show');
         const multiple = appReducer(single, addSelected('stn_B'));
@@ -60,7 +61,7 @@ describe('details panel selection behavior', () => {
     });
 
     it('preserves an explicitly opened panel for unchanged selection and idle updates', () => {
-        vi.mocked(clientHelpers.isTouchClient).mockReturnValue(true);
+        vi.mocked(clientHelpers.isCoarsePointerClient).mockReturnValue(true);
         let state = appReducer(realStore.runtime, setSelected(new Set(['stn_A', 'stn_B'])));
         state = appReducer(state, showDetailsPanel());
         for (const action of [
@@ -78,7 +79,7 @@ describe('details panel selection behavior', () => {
     });
 
     it('collapses explicitly opened details when the selected elements change', () => {
-        vi.mocked(clientHelpers.isTouchClient).mockReturnValue(true);
+        vi.mocked(clientHelpers.isCoarsePointerClient).mockReturnValue(true);
         const selected = appReducer(realStore.runtime, setSelected(new Set(['stn_A'])));
         const opened = appReducer(selected, showDetailsPanel());
         expect(appReducer(opened, setSelected(new Set(['stn_B']))).isDetailsOpen).toBe('hide');
@@ -90,7 +91,7 @@ describe('details panel selection behavior', () => {
     });
 
     it('keeps the selection collapsed after a drag or drawing operation ends', () => {
-        vi.mocked(clientHelpers.isTouchClient).mockReturnValue(true);
+        vi.mocked(clientHelpers.isCoarsePointerClient).mockReturnValue(true);
         const selected = appReducer(realStore.runtime, setSelected(new Set(['stn_A'])));
         const opened = appReducer(selected, showDetailsPanel());
         const dragging = appReducer(opened, setActive('stn_A'));

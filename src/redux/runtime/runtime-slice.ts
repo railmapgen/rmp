@@ -12,7 +12,7 @@ import { STATION_TYPE_VALUES, StationType } from '../../constants/stations';
 import { defaultRadialTouchMenuState, type RadialTouchMenuState } from '../../constants/touch';
 import i18n from '../../i18n/config';
 import { Node2Font } from '../../util/fonts';
-import { isPortraitClient, isTouchClient } from '../../util/helpers';
+import { isCoarsePointerClient, isPortraitClient } from '../../util/helpers';
 import { countParallelLines, MAX_PARALLEL_LINES_FREE, MAX_PARALLEL_LINES_PRO } from '../../util/parallel-line-policy';
 import { setAutoParallel } from '../app/app-slice';
 import { loadFonts } from '../fonts/fonts-slice';
@@ -220,7 +220,7 @@ export const refreshEdgesThunk = createAsyncThunk('runtime/refreshEdges', async 
  */
 const getIsDetailsOpen = (state: Draft<RuntimeState>, selectionChanged = false): RuntimeState['isDetailsOpen'] => {
     if (state.selected.size > 0 && !state.mode.startsWith('line') && !state.active) {
-        if (isPortraitClient() || isTouchClient()) {
+        if (isPortraitClient() || isCoarsePointerClient()) {
             return !selectionChanged && state.isDetailsOpen === 'show' ? 'show' : 'hide';
         }
         return 'show';

@@ -6,7 +6,7 @@ import { MiscNodeType } from '../../constants/nodes';
 import { StationType } from '../../constants/stations';
 import { useRootDispatch, useRootSelector } from '../../redux';
 import { showDetailsPanel } from '../../redux/runtime/runtime-slice';
-import { isPortraitClient, isTouchClient } from '../../util/helpers';
+import { isCoarsePointerClient, isPortraitClient } from '../../util/helpers';
 import { linePaths } from '../svgs/lines/lines';
 import miscNodes from '../svgs/nodes/misc-nodes';
 import stations from '../svgs/stations/stations';
@@ -20,7 +20,7 @@ export default function OpenDetailsButton() {
     const color = useColorModeValue('black', 'white');
     const hoverBackground = useColorModeValue('blue.50', 'gray.700');
 
-    if (!(isPortraitClient() || isTouchClient()) || isDetailsOpen !== 'hide') return null;
+    if (!(isPortraitClient() || isCoarsePointerClient()) || isDetailsOpen !== 'hide') return null;
 
     const [selectedFirst] = selected;
     let icon = <MdEdit />;

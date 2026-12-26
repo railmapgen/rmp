@@ -196,6 +196,7 @@ export const transformedBoundingBox = (el: SVGSVGElement) => {
 export const isMacClient = navigator.platform.startsWith('Mac');
 export const isTouchClient = (): boolean =>
     'ontouchstart' in window || navigator.maxTouchPoints > 0 || window.matchMedia('(pointer: coarse)').matches;
+export const isCoarsePointerClient = (): boolean => window.matchMedia('(pointer: coarse)').matches;
 export const isPortraitClient = (): boolean => window.matchMedia('(max-width: 600px)').matches;
 
 /**
