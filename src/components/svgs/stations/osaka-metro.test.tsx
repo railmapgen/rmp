@@ -8,7 +8,7 @@ import stations from './stations';
 
 const osakaMetroStation = stations[StationType.OsakaMetro];
 const Station = osakaMetroStation.component;
-const ROBOTO_FONT_FAMILY = 'Roboto, Arial, Helvetica, sans-serif';
+const ROBOTO_FONT_FAMILY = 'Roboto, sans-serif';
 
 const renderStation = (stationType: 'normal' | 'through', lineCode: string) => {
     const attrs = structuredClone(osakaMetroStation.defaultAttrs);

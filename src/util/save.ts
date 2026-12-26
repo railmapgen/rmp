@@ -56,7 +56,7 @@ export interface RMPSave extends ProjectSnapshot {
     images?: { id: string; base64: string }[];
 }
 
-export const CURRENT_VERSION = 81;
+export const CURRENT_VERSION = 85;
 
 /**
  * Temporary load-time repair for legacy saves where node `x`/`y` may be serialized as `null`.
@@ -1103,5 +1103,47 @@ export const UPGRADE_COLLECTION: { [version: number]: (param: string) => string 
             }
         });
         return JSON.stringify({ ...save, version: 81, graph: graph.export() });
+    },
+    81: param =>
+        // Add Taiwan Railway (Taipei) station and Taipei style improvements.
+        JSON.stringify({ ...JSON.parse(param), version: 82 }),
+    82: param =>
+        // Support Guangzhou different-name transfer edges.
+        JSON.stringify({ ...JSON.parse(param), version: 83 }),
+    83: param => {
+        // Guangdong intercity railway stations now offer a blue/gray colour choice.
+        const save = JSON.parse(param) as RMPSave;
+        const graph = new MultiDirectedGraph<NodeAttributes, EdgeAttributes, GraphAttributes>();
+        graph.import(save.graph);
+        graph.forEachNode((node, attrs) => {
+            if (attrs.type !== StationType.GuangdongIntercityRailway) return;
+            const station = attrs[StationType.GuangdongIntercityRailway] as
+                | GuangdongIntercityRailwayStationAttributes
+                | undefined;
+            if (!station || station.color) return;
+            graph.setNodeAttribute(node, StationType.GuangdongIntercityRailway, { ...station, color: 'blue' });
+        });
+        return JSON.stringify({ ...save, version: 84, graph: graph.export() });
+    },
+    84: param => {
+        // Add trunk and motorway road styles introduced in #1671.
+        // Sets explicit v85 literal defaults instead of calling a generic normalizer
+        // so each version bump records its exact schema delta.
+        const save = JSON.parse(param) as Partial<RMPSave>;
+        if (!save.mapStyle) {
+            return JSON.stringify({ ...save, version: 85 });
+        }
+        return JSON.stringify({
+            ...save,
+            version: 85,
+            mapStyle: {
+                ...save.mapStyle,
+                roads: {
+                    ...save.mapStyle.roads,
+                    trunk: { enabled: true, casingColor: '#d97c60', color: '#f9b29c', widthScale: 1 },
+                    motorway: { enabled: true, casingColor: '#c25c70', color: '#e892a2', widthScale: 1 },
+                },
+            },
+        });
     },
 };

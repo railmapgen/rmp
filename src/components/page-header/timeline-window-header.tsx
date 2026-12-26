@@ -27,7 +27,7 @@ import {
 } from '@chakra-ui/react';
 import { RmgWindowHeader } from '@railmapgen/rmg-components';
 import rmgRuntime from '@railmapgen/rmg-runtime';
-import { LANGUAGE_NAMES, LanguageCode } from '@railmapgen/rmg-translate';
+import { LANGUAGE_NAMES, OPTIONAL_LANGUAGES, SUPPORTED_LANGUAGES } from '@railmapgen/rmg-translate';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -435,7 +435,8 @@ export default function TimelineWindowHeader() {
                                 aria-label={t('Language')}
                             />
                             <MenuList>
-                                {(['en', 'zh-Hans', 'zh-Hant', 'ja', 'ko'] as LanguageCode[]).map(language => (
+                                {/* Derive selectable languages from rmg-translate so new locales appear automatically */}
+                                {[...SUPPORTED_LANGUAGES, ...OPTIONAL_LANGUAGES].map(language => (
                                     <MenuItem
                                         key={language}
                                         onClick={() => void rmgRuntime.getI18nInstance().changeLanguage(language)}

@@ -29,6 +29,7 @@ const dynamicColorInjectionStationKeys = [
     StationType.TaipeiMetroBasic,
     StationType.TaipeiLightRail,
     StationType.TaipeiMaokongGondola,
+    StationType.TaipeiTaiwanRailway,
     StationType.ChongqingRTBasic,
     StationType.ChongqingRTBasic2021,
     StationType.ChongqingRTInt2021,

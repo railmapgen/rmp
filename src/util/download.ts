@@ -1,4 +1,4 @@
-import { logger } from '@railmapgen/rmg-runtime';
+import rmgRuntime, { logger } from '@railmapgen/rmg-runtime';
 import { MultiDirectedGraph } from 'graphology';
 import { FacilitiesType } from '../components/svgs/nodes/facilities';
 import { EdgeAttributes, GraphAttributes, NodeAttributes, NodeType } from '../constants/constants';
@@ -10,23 +10,16 @@ import { makeBase64EncodedFontsStyle, TextLanguage } from './fonts';
 import { findNodesExist } from './graph';
 import { calculateCanvasSize, transformedBoundingBox } from './helpers';
 
-export const downloadAs = (filename: string, type: string, data: any) => {
-    const blob = new Blob([data], { type });
-    downloadBlobAs(filename, blob);
-};
+/**
+ * Font packaging strategy for SVG exports.
+ * Modeled as a union instead of a boolean so future modes (such as converting text to outlines)
+ * can be added without changing the export function signature.
+ */
+export type SvgFontMode = 'embed' | 'none';
 
-export const downloadBlobAs = (filename: string, blob: Blob) => {
-    const url = window.URL.createObjectURL(blob);
+export const downloadAs = (filename: string, type: string, data: any) => rmgRuntime.downloadAs(filename, type, data);
 
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-
-    document.body.removeChild(a);
-    window.URL.revokeObjectURL(url);
-};
+export const downloadBlobAs = (filename: string, blob: Blob) => rmgRuntime.downloadBlobAs(filename, blob);
 
 /**
  * Clone the svg element and add fonts & missing external svg to it.
@@ -34,7 +27,7 @@ export const downloadBlobAs = (filename: string, blob: Blob) => {
  * @param graph The graph.
  * @param mapEnabled Whether the geographic map layer is included.
  * @param isShareInfoAttached Whether the user confirmed they will attach RMP info when sharing the image.
- * @param isSystemFontsOnly Whether to add font-family to elements with fonts classes.
+ * @param fontMode Whether to embed loaded fonts into the SVG or omit font data.
  * @param forceRMPInfo Whether RMP info must be embedded regardless of the user's confirmation.
  * @param renderGraph Optionally render a frame's graph into the detached clone before export cleanup.
  * @param sourceCanvas Optional export source when the editor canvas is not mounted.
@@ -44,7 +37,7 @@ export const makeRenderReadySVGElement = async (
     graph: MultiDirectedGraph<NodeAttributes, EdgeAttributes, GraphAttributes>,
     mapEnabled: boolean,
     isShareInfoAttached: boolean,
-    isSystemFontsOnly: boolean,
+    fontMode: SvgFontMode,
     languages: TextLanguage[],
     forceRMPInfo: boolean,
     svgVersion: 1.1 | 2,
@@ -137,7 +130,7 @@ export const makeRenderReadySVGElement = async (
         positionMapAttributionForExport(elem, { xMin, yMax });
     }
 
-    if (!isSystemFontsOnly) {
+    if (fontMode === 'embed') {
         // add additional fonts data to the final svg in encoded base64 format
         try {
             elem.prepend(await makeBase64EncodedFontsStyle(languages));
@@ -325,11 +318,13 @@ const generateRmpInfo = async (x: number, y: number) => {
     const svg = temp.querySelector('svg')!;
     const logo = document.createElement('g');
     logo.setAttribute('transform', `scale(0.1)`);
-    logo.setAttribute('font-family', 'Arial, sans-serif');
+    logo.setAttribute('font-family', "'RMG Sans', sans-serif");
     logo.innerHTML = svg.innerHTML;
+    // Keep public/logo.svg standalone with Arial, but render the inlined export watermark in RMG Sans.
+    logo.querySelectorAll('text').forEach(text => text.setAttribute('font-family', "'RMG Sans', sans-serif"));
 
     const rmp = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-    rmp.setAttribute('font-family', 'Arial, sans-serif');
+    rmp.setAttribute('font-family', "'RMG Sans', 'Noto Sans CJK SC', sans-serif");
     rmp.setAttribute('font-size', '32');
     rmp.setAttribute('x', '60');
     rmp.setAttribute('y', '25');
@@ -337,7 +332,7 @@ const generateRmpInfo = async (x: number, y: number) => {
     rmp.appendChild(document.createTextNode(appName));
 
     const link = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-    link.setAttribute('font-family', 'Arial, sans-serif');
+    link.setAttribute('font-family', "'RMG Sans', sans-serif");
     link.setAttribute('font-size', '20');
     link.setAttribute('x', '60');
     link.setAttribute('y', '50');

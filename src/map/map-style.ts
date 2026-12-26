@@ -1,4 +1,4 @@
-export type MapRoadKind = 'path' | 'local' | 'collector' | 'arterial';
+export type MapRoadKind = 'path' | 'local' | 'collector' | 'arterial' | 'trunk' | 'motorway';
 export type MapRailKind = 'metro' | 'national';
 export const MAP_LABEL_GROUPS = [
     { name: 'places', kinds: ['place-major', 'place-medium', 'place-minor'] },
@@ -71,6 +71,8 @@ export const DEFAULT_MAP_STYLE: MapStyle = {
         local: { enabled: true, casingColor: '#cfd39c', color: '#fbf8d0', widthScale: 1 },
         collector: { enabled: true, casingColor: '#c8cf86', color: '#f7fabf', widthScale: 1 },
         arterial: { enabled: true, casingColor: '#d8ab62', color: '#f6d19b', widthScale: 1 },
+        trunk: { enabled: true, casingColor: '#d97c60', color: '#f9b29c', widthScale: 1 },
+        motorway: { enabled: true, casingColor: '#c25c70', color: '#e892a2', widthScale: 1 },
     },
     rails: {
         metro: { enabled: true, color: '#4d8fd1', widthScale: 1 },
@@ -103,76 +105,6 @@ export const DEFAULT_MAP_STYLE: MapStyle = {
             'transport-entrance': { enabled: true, color: '#6f8496', strokeColor: '#f8f5ef', sizeScale: 1 },
         },
     },
-};
-
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-    !!value && typeof value === 'object' && !Array.isArray(value);
-const booleanOr = (value: unknown, fallback: boolean) => (typeof value === 'boolean' ? value : fallback);
-const stringOr = (value: unknown, fallback: string) => (typeof value === 'string' ? value : fallback);
-const numberOr = (value: unknown, fallback: number) =>
-    typeof value === 'number' && Number.isFinite(value) ? value : fallback;
-
-/** Completes partial or branch-era persisted styles without trusting malformed leaf values. */
-export const normalizeMapStyle = (value: unknown): MapStyle => {
-    const style = isRecord(value) ? value : {};
-    const roads = isRecord(style.roads) ? style.roads : {};
-    const rails = isRecord(style.rails) ? style.rails : {};
-    const labels = isRecord(style.labels) ? style.labels : {};
-    const categories = isRecord(labels.categories) ? labels.categories : {};
-
-    const normalizedRoads = Object.fromEntries(
-        (Object.keys(DEFAULT_MAP_STYLE.roads) as MapRoadKind[]).map(kind => {
-            const fallback = DEFAULT_MAP_STYLE.roads[kind];
-            const candidate = isRecord(roads[kind]) ? roads[kind] : {};
-            return [
-                kind,
-                {
-                    enabled: booleanOr(candidate.enabled, fallback.enabled),
-                    casingColor: stringOr(candidate.casingColor, fallback.casingColor),
-                    color: stringOr(candidate.color, fallback.color),
-                    widthScale: numberOr(candidate.widthScale, fallback.widthScale),
-                },
-            ];
-        })
-    ) as Record<MapRoadKind, MapRoadStyle>;
-    const normalizedRails = Object.fromEntries(
-        (Object.keys(DEFAULT_MAP_STYLE.rails) as MapRailKind[]).map(kind => {
-            const fallback = DEFAULT_MAP_STYLE.rails[kind];
-            const candidate = isRecord(rails[kind]) ? rails[kind] : {};
-            return [
-                kind,
-                {
-                    enabled: booleanOr(candidate.enabled, fallback.enabled),
-                    color: stringOr(candidate.color, fallback.color),
-                    widthScale: numberOr(candidate.widthScale, fallback.widthScale),
-                },
-            ];
-        })
-    ) as Record<MapRailKind, MapRailStyle>;
-    const normalizedCategories = Object.fromEntries(
-        MAP_LABEL_KINDS.map(kind => {
-            const fallback = DEFAULT_MAP_STYLE.labels.categories[kind];
-            const candidate = isRecord(categories[kind]) ? categories[kind] : {};
-            return [
-                kind,
-                {
-                    enabled: booleanOr(candidate.enabled, fallback.enabled),
-                    color: stringOr(candidate.color, fallback.color),
-                    strokeColor: stringOr(candidate.strokeColor, fallback.strokeColor),
-                    sizeScale: numberOr(candidate.sizeScale, fallback.sizeScale),
-                },
-            ];
-        })
-    ) as Record<MapLabelKind, MapLabelStyle>;
-
-    return {
-        roads: normalizedRoads,
-        rails: normalizedRails,
-        labels: {
-            enabled: booleanOr(labels.enabled, DEFAULT_MAP_STYLE.labels.enabled),
-            categories: normalizedCategories,
-        },
-    };
 };
 
 /**
@@ -313,21 +245,27 @@ const compileLabelStyleCss = (labels: MapStyle['labels']) =>
  * Produces the single stylesheet used by live tiles and exported SVG snapshots.
  * Selectors are scoped to the map layer so editor elements with generic class names
  * such as `labels` cannot be affected.
+ *
+ * Assumes `style` has already been migrated through the save/project upgrade pipeline
+ * so schema mismatches surface instead of being hidden only on the map canvas.
  */
 export const compileMapStyleCss = (style: MapStyle) => {
-    style = normalizeMapStyle(style);
-    const { path, local, collector, arterial } = style.roads;
+    const { path, local, collector, arterial, trunk, motorway } = style.roads;
     const display = (enabled: boolean) => (enabled ? 'inline' : 'none');
     const labelDisplay = style.labels.enabled ? 'inline' : 'none';
     const labelStyleCss = compileLabelStyleCss(style.labels);
 
     // Filled road polygons are generated as part of the local-road layer and must share its visibility and color.
+    // Rebuilt overview tiles only emit `road-trunk` and `road-motorway`, while overview `.road-arterial` rules stay
+    // in place so pre-split tiles remain visible during rollout.
     return `${MAP_BASE_STYLE_CSS}
 
 [data-map-layer] .rmp-map-tile .road-path { display: ${display(path.enabled)}; }
 [data-map-layer] .rmp-map-tile .road-local { display: ${display(local.enabled)}; }
 [data-map-layer] .rmp-map-tile .road-collector { display: ${display(collector.enabled)}; }
 [data-map-layer] .rmp-map-tile .road-arterial { display: ${display(arterial.enabled)}; }
+[data-map-layer] .rmp-map-tile .road-trunk { display: ${display(trunk.enabled)}; }
+[data-map-layer] .rmp-map-tile .road-motorway { display: ${display(motorway.enabled)}; }
 [data-map-layer] .rmp-map-tile .road-area { display: ${display(local.enabled)}; }
 [data-map-layer] .rmp-map-tile .road-path.detail { stroke: ${path.color}; }
 [data-map-layer] .rmp-map-tile .road-local.casing { stroke: ${local.casingColor}; }
@@ -336,6 +274,10 @@ export const compileMapStyleCss = (style: MapStyle) => {
 [data-map-layer] .rmp-map-tile .road-collector.detail { stroke: ${collector.color}; }
 [data-map-layer] .rmp-map-tile .road-arterial.casing { stroke: ${arterial.casingColor}; }
 [data-map-layer] .rmp-map-tile .road-arterial.detail { stroke: ${arterial.color}; }
+[data-map-layer] .rmp-map-tile .road-trunk.casing { stroke: ${trunk.casingColor}; }
+[data-map-layer] .rmp-map-tile .road-trunk.detail { stroke: ${trunk.color}; }
+[data-map-layer] .rmp-map-tile .road-motorway.casing { stroke: ${motorway.casingColor}; }
+[data-map-layer] .rmp-map-tile .road-motorway.detail { stroke: ${motorway.color}; }
 [data-map-layer] .rmp-map-tile .road-area { fill: ${local.color}; }
 
 [data-map-layer] .rmp-map-tile[data-level="zoomed"] .road-path.detail { stroke-width: ${scaled(0.45, path.widthScale)}; }
@@ -345,8 +287,16 @@ export const compileMapStyleCss = (style: MapStyle) => {
 [data-map-layer] .rmp-map-tile[data-level="zoomed"] .road-collector.detail { stroke-width: ${scaled(0.9, collector.widthScale)}; }
 [data-map-layer] .rmp-map-tile[data-level="zoomed"] .road-arterial.casing { stroke-width: ${scaled(2, arterial.widthScale)}; }
 [data-map-layer] .rmp-map-tile[data-level="zoomed"] .road-arterial.detail { stroke-width: ${scaled(1.2, arterial.widthScale)}; }
+[data-map-layer] .rmp-map-tile[data-level="zoomed"] .road-trunk.casing { stroke-width: ${scaled(2.3, trunk.widthScale)}; }
+[data-map-layer] .rmp-map-tile[data-level="zoomed"] .road-trunk.detail { stroke-width: ${scaled(1.4, trunk.widthScale)}; }
+[data-map-layer] .rmp-map-tile[data-level="zoomed"] .road-motorway.casing { stroke-width: ${scaled(2.6, motorway.widthScale)}; }
+[data-map-layer] .rmp-map-tile[data-level="zoomed"] .road-motorway.detail { stroke-width: ${scaled(1.6, motorway.widthScale)}; }
 [data-map-layer] .rmp-map-tile[data-level="overview"] .road-arterial.casing { stroke-width: ${scaled(1.4, arterial.widthScale)}; }
 [data-map-layer] .rmp-map-tile[data-level="overview"] .road-arterial.detail { stroke-width: ${scaled(0.8, arterial.widthScale)}; }
+[data-map-layer] .rmp-map-tile[data-level="overview"] .road-trunk.casing { stroke-width: ${scaled(1.3, trunk.widthScale)}; }
+[data-map-layer] .rmp-map-tile[data-level="overview"] .road-trunk.detail { stroke-width: ${scaled(0.75, trunk.widthScale)}; }
+[data-map-layer] .rmp-map-tile[data-level="overview"] .road-motorway.casing { stroke-width: ${scaled(1.6, motorway.widthScale)}; }
+[data-map-layer] .rmp-map-tile[data-level="overview"] .road-motorway.detail { stroke-width: ${scaled(0.95, motorway.widthScale)}; }
 
 [data-map-layer] .rmp-map-tile .rail-metro { display: ${display(style.rails.metro.enabled)}; }
 [data-map-layer] .rmp-map-tile .rail-national { display: ${display(style.rails.national.enabled)}; }

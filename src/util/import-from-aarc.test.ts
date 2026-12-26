@@ -1122,14 +1122,14 @@ describe('convertAARCToRmp line information', () => {
                 [
                     { ...point(1, [0, 0]), name: undefined, nameS: undefined },
                     point(2, [0, 25]),
-                    { ...point(3, [200, 0]), name: undefined, nameS: undefined },
+                    { ...point(3, [200, -50]), name: undefined, nameS: undefined },
                     point(4, [300, 100]),
                 ],
                 [line(10, [1, 4]), line(20, [2, 3])],
                 { pointLinks: [{ pts: [1, 3], type: 0 }] }
             )
         );
-        const remote = graph.findNode((_id, attrs) => attrs.x === 200 * 0.3125 && attrs.y === 0)!;
+        const remote = graph.findNode((_id, attrs) => attrs.x === 200 * 0.3125 && attrs.y === -50 * 0.3125)!;
         const attrs = graph.getNodeAttributes(remote);
 
         expect(graph.filterNodes(id => id.startsWith('stn_'))).toHaveLength(3);

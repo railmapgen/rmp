@@ -26,13 +26,14 @@ export interface MasterSvgsElem {
     attrs?: Record<string, string>;
     attrBindings?: Record<string, MasterAttrBinding>;
     children?: MasterSvgsElem[];
+    compositePresetId?: string;
 }
 
 export interface MasterComponent {
     id: string;
     label: string;
     name?: string;
-    type: 'text' | 'textarea' | 'number' | 'switch' | 'color' | (string & {});
+    type: 'text' | 'textarea' | 'number' | 'switch' | 'color' | 'option' | (string & {});
     constraints?: { min?: number; max?: number; step?: number; options?: string[] };
     defaultValue: any;
     value?: any;

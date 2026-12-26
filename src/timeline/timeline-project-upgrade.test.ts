@@ -59,7 +59,7 @@ describe('Timeline project save upgrades', () => {
         const original = legacyFile();
         const before = structuredClone(original);
         const upgraded = upgradeTimelineProject(original);
-        expect(upgraded.version).toBe(2);
+        expect(upgraded.version).toBe(3);
         expect(upgraded.revision.timeline).toMatchObject({
             version: 2,
             settings: createEmptyTimelineDocument().settings,
@@ -91,5 +91,30 @@ describe('Timeline project save upgrades', () => {
         const futureDocument = legacyFile();
         futureDocument.revision.timeline.version = 999;
         expect(() => upgradeTimelineProject(futureDocument)).toThrow('Unsupported Timeline document version');
+    });
+
+    it('upgrades v2 projects missing trunk and motorway road styles to v3', () => {
+        const legacyMapStyle = structuredClone(DEFAULT_MAP_STYLE);
+        legacyMapStyle.roads.arterial.color = '#123456';
+        const { trunk: _trunk, motorway: _motorway, ...legacyRoads } = legacyMapStyle.roads;
+        const v2Project = {
+            ...legacyFile(),
+            version: 2,
+            revision: {
+                ...legacyFile().revision,
+                mapStyle: { ...legacyMapStyle, roads: legacyRoads },
+                timeline: createEmptyTimelineDocument(),
+            },
+        };
+
+        const upgraded = upgradeTimelineProject(v2Project);
+        expect(upgraded.version).toBe(3);
+        expect(upgraded.revision.mapStyle).toEqual({
+            ...DEFAULT_MAP_STYLE,
+            roads: {
+                ...DEFAULT_MAP_STYLE.roads,
+                arterial: { ...DEFAULT_MAP_STYLE.roads.arterial, color: '#123456' },
+            },
+        });
     });
 });

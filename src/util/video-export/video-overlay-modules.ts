@@ -379,7 +379,7 @@ export const createVideoOverlayModules = (
         id: 'rmp_video_line_overlay',
         transform: `translate(${viewport.x}, ${viewport.y}) scale(${viewport.width / 1280})`,
         'pointer-events': 'none',
-        'font-family': "Arial, 'PingFang SC', 'Microsoft YaHei', sans-serif",
+        'font-family': "'RMG Sans', 'Noto Sans CJK SC', sans-serif",
         'font-variant-numeric': 'tabular-nums',
     }) as SVGGElement;
     for (const rect of layout) {

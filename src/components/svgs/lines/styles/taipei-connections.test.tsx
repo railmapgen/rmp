@@ -201,53 +201,85 @@ describe('Taipei Maokong Gondola walking connection', () => {
     const Component = taipeiMaokongGondolaTransfer.component;
     const baseProps = { ...props, styleAttrs: taipeiMaokongGondolaTransfer.defaultAttrs };
 
-    it('renders a gray dashed shaft with outward arrows at both ends and no distance text', () => {
+    it('renders a trimmed gray dashed shaft with geometric outward arrows at both ends and no SVG markers', () => {
         const { container } = render(
             <svg>
                 <Component {...baseProps} />
             </svg>
         );
-        const path = container.querySelector('svg > g > path')!;
-        const marker = container.querySelector('defs > [id]')!;
-        expect(path).toHaveAttribute('stroke-width', '1.5');
-        expect(path).toHaveAttribute('stroke-dasharray', '1.35 0.6');
-        expect(path).toHaveAttribute('stroke', '#767475');
-        expect(path).toHaveAttribute('marker-start', `url(#${marker.id})`);
-        expect(path).toHaveAttribute('marker-end', `url(#${marker.id})`);
-        expect(marker).toHaveAttribute('orient', 'auto-start-reverse');
-        expect(marker).toHaveAttribute('markerUnits', 'userSpaceOnUse');
-        expect(marker).toHaveAttribute('markerWidth', '3.7');
-        expect(marker).toHaveAttribute('markerHeight', '5.7');
+        const shaft = container.querySelector('[data-taipei-walking-shaft]')!;
+        const startArrow = container.querySelector('[data-taipei-walking-arrow="start"]')!;
+        const endArrow = container.querySelector('[data-taipei-walking-arrow="end"]')!;
+        expect(shaft).toHaveAttribute('stroke-width', '1.5');
+        expect(shaft).toHaveAttribute('stroke-dasharray', '1.35 0.6');
+        expect(shaft).toHaveAttribute('stroke', '#767475');
+        expect(shaft).not.toHaveAttribute('marker-start');
+        expect(shaft).not.toHaveAttribute('marker-end');
+        const shaftCoords = shaft
+            .getAttribute('d')!
+            .match(/-?\d+(?:\.\d+)?/g)!
+            .map(Number);
+        expect(shaftCoords[0]).toBeCloseTo(3.7);
+        expect(shaftCoords[1]).toBeCloseTo(0);
+        expect(shaftCoords[2]).toBeCloseTo(96.3);
+        expect(shaftCoords[3]).toBeCloseTo(0);
+        expect(startArrow).toHaveAttribute('fill', '#767475');
+        expect(endArrow).toHaveAttribute('fill', '#767475');
+        expect(container.querySelector('marker')).toBeNull();
         expect(container.querySelector('text')).toBeNull();
     });
 
-    it.each(geometries)('uses the exact authored path so markers follow its endpoint tangents (%#)', path => {
+    it.each(geometries)('builds finite trimmed shaft and endpoint arrow geometry (%#)', path => {
         const { container } = render(
             <svg>
                 <Component {...baseProps} path={path} />
             </svg>
         );
-        expect(container.querySelector('svg > g > path')).toHaveAttribute('d', path.d);
+        const shaftD = container.querySelector('[data-taipei-walking-shaft]')!.getAttribute('d')!;
+        const startD = container.querySelector('[data-taipei-walking-arrow="start"]')!.getAttribute('d')!;
+        const endD = container.querySelector('[data-taipei-walking-arrow="end"]')!.getAttribute('d')!;
+        expect(shaftD).not.toBe('');
+        expect(startD).not.toBe('');
+        expect(endD).not.toBe('');
+        expect(`${shaftD} ${startD} ${endD}`).not.toMatch(/NaN|Infinity/);
     });
 
-    it('isolates markers when the same edge is displayed in a preview', () => {
+    it('omits the dashed shaft on very short segments so dashes never overlap arrows', () => {
+        const shortPath = makeLinearPath(makePoint(0, 0), makePoint(6, 0));
         const { container } = render(
-            <>
-                <svg>
-                    <Component {...baseProps} />
-                </svg>
-                <svg>
-                    <Component {...baseProps} newLine />
-                </svg>
-            </>
+            <svg>
+                <Component {...baseProps} path={shortPath} />
+            </svg>
         );
-        const markers = [...container.querySelectorAll('defs > [id]')];
-        expect(new Set(markers.map(marker => marker.id)).size).toBe(2);
-        for (const svg of container.querySelectorAll('svg')) {
-            const markerId = svg.querySelector('defs > [id]')!.id;
-            expect(svg.querySelector('g > path')).toHaveAttribute('marker-start', `url(#${markerId})`);
-            expect(svg.querySelector('g > path')).toHaveAttribute('marker-end', `url(#${markerId})`);
-        }
+        expect(container.querySelector('[data-taipei-walking-shaft]')).toHaveAttribute('d', '');
+        expect(container.querySelector('[data-taipei-walking-arrow="start"]')).not.toBeNull();
+        expect(container.querySelector('[data-taipei-walking-arrow="end"]')).not.toBeNull();
+    });
+
+    it('supports hiding arrows via showArrows=false to render a full-length dashed corridor', () => {
+        const { container } = render(
+            <svg>
+                <Component {...baseProps} styleAttrs={{ showArrows: false }} />
+            </svg>
+        );
+        expect(container.querySelector('[data-taipei-walking-shaft]')).toHaveAttribute('d', props.path.d);
+        expect(container.querySelector('[data-taipei-walking-arrow="start"]')).toBeNull();
+        expect(container.querySelector('[data-taipei-walking-arrow="end"]')).toBeNull();
+
+        const AttrsComponent = taipeiMaokongGondolaTransfer.attrsComponent;
+        const handleAttrsUpdate = vi.fn();
+        const { getByRole } = render(
+            <AttrsComponent
+                id="line_test"
+                attrs={taipeiMaokongGondolaTransfer.defaultAttrs}
+                reconcileId=""
+                handleAttrsUpdate={handleAttrsUpdate}
+            />
+        );
+        const toggle = getByRole('checkbox');
+        expect(toggle).toBeChecked();
+        fireEvent.click(toggle);
+        expect(handleAttrsUpdate).toHaveBeenLastCalledWith('line_test', { showArrows: false });
     });
 });
 
@@ -301,19 +333,23 @@ describe('Taipei video frame SVG resources', () => {
                 `<svg xmlns="http://www.w3.org/2000/svg">${markup.join('')}</svg>`,
                 'image/svg+xml'
             ).documentElement;
-            const definitions = Array.from(svg.querySelectorAll('defs > [id]'));
-            expect(new Set(definitions.map(definition => definition.id)).size).toBe(2);
-            Array.from(svg.children).forEach((group, index) => {
-                const path = group.querySelector('path')!;
-                const definition = group.querySelector('defs > [id]')!;
-                expect(path.getAttribute('d')).toBe(geometries[index].d);
-                if (style === taipeiMaokongGondolaTransfer) {
-                    expect(path.getAttribute('marker-start')).toBe(`url(#${definition.id})`);
-                    expect(path.getAttribute('marker-end')).toBe(`url(#${definition.id})`);
-                } else {
+            if (style === taipeiMaokongGondolaTransfer) {
+                expect(svg.querySelectorAll('defs > [id]')).toHaveLength(0);
+                Array.from(svg.children).forEach(group => {
+                    expect(group.querySelector('[data-taipei-walking-shaft]')!.getAttribute('d')).not.toBe('');
+                    expect(group.querySelector('[data-taipei-walking-arrow="start"]')).not.toBeNull();
+                    expect(group.querySelector('[data-taipei-walking-arrow="end"]')).not.toBeNull();
+                });
+            } else {
+                const definitions = Array.from(svg.querySelectorAll('defs > [id]'));
+                expect(new Set(definitions.map(definition => definition.id)).size).toBe(2);
+                Array.from(svg.children).forEach((group, index) => {
+                    const path = group.querySelector('path')!;
+                    const definition = group.querySelector('defs > [id]')!;
+                    expect(path.getAttribute('d')).toBe(geometries[index].d);
                     expect(path.getAttribute('clip-path')).toBe(`url(#${definition.id})`);
-                }
-            });
+                });
+            }
         }
     );
 });
