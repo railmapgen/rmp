@@ -54,10 +54,10 @@ export default function LineTypeSection() {
     );
 
     const availableLineStyleOptions = Object.fromEntries(
-        localizedLineStyles[i18n.language as LanguageCode]?.map(lineStyle => [
+        (localizedLineStyles[i18n.language as LanguageCode] ?? localizedLineStyles.en ?? []).map(lineStyle => [
             lineStyle,
             t(lineStyles[lineStyle].metadata.displayName).toString(),
-        ]) ?? []
+        ])
     ) as { [k in LineStyleType]: string };
     const [currentLineStyleType, setCurrentLineStyleType] = React.useState(
         graph.current.getEdgeAttribute(selectedFirst, 'style')

@@ -83,7 +83,6 @@ export default function VideoExportModal({ isOpen, onClose }: VideoExportModalPr
         return [...unavailable].filter(id => renderedIds.has(id)).length;
     }, [graph, mapEnabled, isSubscriber, timeline.fixedResources, timeline.track]);
     const [isTransparent, setIsTransparent] = React.useState(savedVideoOptions?.isTransparent ?? false);
-    const [isSystemFontsOnly, setIsSystemFontsOnly] = React.useState(savedVideoOptions?.isSystemFontsOnly ?? false);
 
     const [videoFps, setVideoFps] = React.useState<30 | 60>(savedVideoOptions?.fps === 60 ? 60 : 30);
     const [videoQuality, setVideoQuality] = React.useState(95);
@@ -121,19 +120,10 @@ export default function VideoExportModal({ isOpen, onClose }: VideoExportModalPr
                 resolution: effectiveResolution,
                 fps: effectiveFps,
                 isTransparent,
-                isSystemFontsOnly,
                 hideWatermark: effectiveHideWatermark,
             })
         );
-    }, [
-        dispatch,
-        videoFormat,
-        effectiveResolution,
-        effectiveFps,
-        isTransparent,
-        isSystemFontsOnly,
-        effectiveHideWatermark,
-    ]);
+    }, [dispatch, videoFormat, effectiveResolution, effectiveFps, isTransparent, effectiveHideWatermark]);
 
     const handleClose = () => {
         if (!isVideoGenerating) {
@@ -164,7 +154,6 @@ export default function VideoExportModal({ isOpen, onClose }: VideoExportModalPr
                 resolution: effectiveResolution,
                 isTransparent,
                 autoChangeStationType: settings.autoChangeStationType,
-                isSystemFontsOnly,
                 quality: videoQuality,
                 hideWatermark: effectiveHideWatermark,
             };
@@ -378,14 +367,6 @@ export default function VideoExportModal({ isOpen, onClose }: VideoExportModalPr
                                         </AlertDescription>
                                     </Alert>
                                 )}
-                                <Checkbox
-                                    mt={3}
-                                    size="sm"
-                                    isChecked={isSystemFontsOnly}
-                                    onChange={e => setIsSystemFontsOnly(e.target.checked)}
-                                >
-                                    <Text>{t('header.download.isSystemFontsOnly')}</Text>
-                                </Checkbox>
                             </Box>
 
                             <Box>

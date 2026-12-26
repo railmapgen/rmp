@@ -54,36 +54,49 @@ export const TaipeiLightRailBadge = ({
     color: TaipeiGlyphTheme;
     opacity?: number;
     textOpacity?: number;
-}) => (
-    <g data-taipei-light-rail-badge={codeLayout}>
-        <circle data-taipei-light-rail-background="" r={9.5 / 2} fill="white" />
-        <circle
-            data-taipei-light-rail-outline=""
-            r={(9.5 - 1.15) / 2}
-            fill="none"
-            stroke={color[2]}
-            strokeWidth={1.15}
-            opacity={opacity}
-        />
-        <g {...getLangStyle(TextLanguage.en)} fill="black" fontWeight="bold" textAnchor="middle" opacity={textOpacity}>
-            {codeLayout === 'stacked' ? (
-                <>
-                    <text y={-0.3} fontSize={3.7}>
-                        {lineCode}
+}) => {
+    const inlineCode = `${lineCode}${stationCode}`;
+    const inlineFontSize = inlineCode.length <= 2 ? 4 : inlineCode.length === 3 ? 3.4 : 2.8;
+    const inlineY = inlineCode.length <= 2 ? 1.4 : inlineCode.length === 3 ? 1.2 : 1.0;
+    const stackedLineFontSize = lineCode.length > 2 ? 2.5 : 3.1;
+    const stackedStationFontSize = stationCode.length > 2 ? 2.5 : 3.1;
+
+    return (
+        <g data-taipei-light-rail-badge={codeLayout}>
+            <circle data-taipei-light-rail-background="" r={9.5 / 2} fill="white" />
+            <circle
+                data-taipei-light-rail-outline=""
+                r={(9.5 - 1.15) / 2}
+                fill="none"
+                stroke={color[2]}
+                strokeWidth={1.15}
+                opacity={opacity}
+            />
+            <g
+                {...getLangStyle(TextLanguage.en)}
+                fill="black"
+                fontWeight="bold"
+                textAnchor="middle"
+                opacity={textOpacity}
+            >
+                {codeLayout === 'stacked' ? (
+                    <>
+                        <text y={-0.45} fontSize={stackedLineFontSize}>
+                            {lineCode}
+                        </text>
+                        <text y={2.55} fontSize={stackedStationFontSize}>
+                            {stationCode}
+                        </text>
+                    </>
+                ) : (
+                    <text y={inlineY} fontSize={inlineFontSize}>
+                        {inlineCode}
                     </text>
-                    <text y={3.2} fontSize={3.7}>
-                        {stationCode}
-                    </text>
-                </>
-            ) : (
-                <text y={1.6} fontSize={4.5}>
-                    {lineCode}
-                    {stationCode}
-                </text>
-            )}
+                )}
+            </g>
         </g>
-    </g>
-);
+    );
+};
 
 const TaipeiLightRailStation = (props: StationComponentProps) => {
     const attrs = { ...defaultAttrs, ...props.attrs[StationType.TaipeiLightRail] };

@@ -25,6 +25,7 @@ import { MasterParam } from '../constants/master';
 import { MiscNodeType } from '../constants/nodes';
 import { ExternalStationAttributes, StationType } from '../constants/stations';
 import { canUseLineCombination } from './line-path-availability';
+import { normalizeTheme } from './master-attr-binding';
 import { makeParallelIndex, ParallelLinePathAttributes, supportsParallelLinePath } from './parallel';
 import { canReconcileLine } from './reconcile-ui';
 
@@ -358,9 +359,15 @@ export const changeNodesColorInBatch = (
     [...stations, ...miscNodes].forEach(node => {
         const thisType = graph.getNodeAttributes(node).type;
         const attrs = graph.getNodeAttribute(node, thisType);
-        if ((attrs as AttributesWithColor | MasterParam)['color'] !== undefined) {
-            if (thisType !== MiscNodeType.Master) {
-                const color = (attrs as AttributesWithColor).color;
+        if (thisType === MiscNodeType.Master) {
+            const master = attrs as MasterParam | undefined;
+            if (master?.version !== 4) return;
+            let changed = false;
+            const nextComponents = (master.components ?? []).map(component => {
+                if (component.type !== 'color') return component;
+                const normalized = normalizeTheme(component.value ?? component.defaultValue);
+                if (normalized.error || !normalized.value) return component;
+                const color = normalized.value;
                 if (
                     currentColor === 'any' ||
                     (color[0] == currentColor[0] &&
@@ -368,23 +375,32 @@ export const changeNodesColorInBatch = (
                         color[2] == currentColor[2] &&
                         color[3] == currentColor[3])
                 ) {
-                    (attrs as AttributesWithColor).color = newColor;
+                    changed = true;
+                    return { ...component, value: structuredClone(newColor) };
                 }
-            } else {
-                const color = (attrs as MasterParam).color!.value as Theme | undefined;
-                if (
-                    currentColor === 'any' ||
-                    color === undefined ||
-                    (color[0] == currentColor[0] &&
-                        color[1] == currentColor[1] &&
-                        color[2] == currentColor[2] &&
-                        color[3] == currentColor[3])
-                ) {
-                    (attrs as MasterParam).color!.value = newColor;
-                }
+                return component;
+            });
+            if (changed) {
+                graph.mergeNodeAttributes(node, {
+                    [MiscNodeType.Master]: { ...master, components: nextComponents },
+                });
+            }
+            return;
+        }
+        if ((attrs as AttributesWithColor)['color'] !== undefined) {
+            const color = (attrs as AttributesWithColor).color;
+            if (
+                currentColor === 'any' ||
+                (color[0] == currentColor[0] &&
+                    color[1] == currentColor[1] &&
+                    color[2] == currentColor[2] &&
+                    color[3] == currentColor[3])
+            ) {
+                graph.mergeNodeAttributes(node, {
+                    [thisType]: { ...(attrs as AttributesWithColor), color: structuredClone(newColor) },
+                });
             }
         }
-        graph.mergeNodeAttributes(node, { [thisType]: attrs });
     });
 };
 

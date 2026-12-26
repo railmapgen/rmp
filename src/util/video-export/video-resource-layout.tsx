@@ -10,7 +10,7 @@ import { RenderGraph, SvgRenderProvider } from '../../components/svg-render-cont
 import { Id } from '../../constants/constants';
 import { MiscNodeType } from '../../constants/nodes';
 import i18n from '../../i18n/config';
-import { Node2Font, TextLanguage, waitForFonts } from '../fonts';
+import { DEFAULT_LANGUAGES, Node2Font, TextLanguage, waitForFonts } from '../fonts';
 import { Element as RenderElement } from '../process-elements';
 import { throwIfVideoExportAborted, waitForVideoExportOperation } from './video-export-control';
 
@@ -18,7 +18,6 @@ interface LayoutOptions {
     languages?: TextLanguage[];
     mapEnabled?: boolean;
     isSubscriber?: boolean;
-    isSystemFontsOnly?: boolean;
     signal?: AbortSignal;
     maxEntries?: number;
     maxBytes?: number;
@@ -26,6 +25,7 @@ interface LayoutOptions {
 
 const namespace = 'http://www.w3.org/2000/svg';
 const batchSize = 48;
+const bboxStabilityEpsilon = 1e-3;
 const noop = () => {};
 const outlineCSS = '.rmp-name-outline{paint-order:stroke;stroke:#fff;stroke-linejoin:round}';
 
@@ -63,7 +63,8 @@ export const renderStaticVideoElements = (graph: RenderGraph, elements: RenderEl
     renderToStaticMarkup(resourceTree(graph, elements, options));
 
 export const getVideoResourceLanguages = (elements: RenderElement[], initial: TextLanguage[] = []) => {
-    const languages = new Set(initial);
+    // Seed default shared fonts so station and text labels always have their web fonts registered.
+    const languages = new Set([...DEFAULT_LANGUAGES, ...initial]);
     for (const element of elements) {
         const attrs = element.station ?? element.miscNode;
         if (!attrs) continue;
@@ -178,10 +179,7 @@ export const createVideoResourceLayout = (options: LayoutOptions = {}) => {
     const measure = async (graph: RenderGraph, elements: RenderElement[]) => {
         throwIfVideoExportAborted(signal);
         await waitForVideoExportOperation(
-            waitForFonts(
-                options.isSystemFontsOnly ? [] : getVideoResourceLanguages(elements, options.languages),
-                signal
-            ),
+            waitForFonts(getVideoResourceLanguages(elements, options.languages), signal),
             signal
         );
         throwIfVideoExportAborted(signal);
@@ -219,6 +217,24 @@ export const createVideoResourceLayout = (options: LayoutOptions = {}) => {
                 onUncaughtError: error => registry.fail(error),
                 onCaughtError: error => registry.fail(error),
             });
+            const previousBounds = new WeakMap<SVGGraphicsElement, DOMRect>();
+            const stabilizeBBox = (element: SVGGraphicsElement, box: DOMRect): DOMRect => {
+                const previous = previousBounds.get(element);
+                const stabilized = {
+                    x: previous && Math.abs(box.x - previous.x) < bboxStabilityEpsilon ? previous.x : box.x,
+                    y: previous && Math.abs(box.y - previous.y) < bboxStabilityEpsilon ? previous.y : box.y,
+                    width:
+                        previous && Math.abs(box.width - previous.width) < bboxStabilityEpsilon
+                            ? previous.width
+                            : box.width,
+                    height:
+                        previous && Math.abs(box.height - previous.height) < bboxStabilityEpsilon
+                            ? previous.height
+                            : box.height,
+                } as DOMRect;
+                previousBounds.set(element, stabilized);
+                return stabilized;
+            };
             try {
                 let previous: string | undefined;
                 let settled = false;
@@ -227,7 +243,7 @@ export const createVideoResourceLayout = (options: LayoutOptions = {}) => {
                 for (let pass = 0; pass < 8; pass++) {
                     registry.dispose();
                     registry = createSvgLayoutRegistry(batchSignal, pass);
-                    registry.value.measureBBox = measureBBox;
+                    registry.value.measureBBox = element => stabilizeBBox(element, measureBBox(element));
                     flushSync(() =>
                         root.render(
                             <SvgLayoutProvider value={registry.value}>
@@ -239,6 +255,10 @@ export const createVideoResourceLayout = (options: LayoutOptions = {}) => {
                         )
                     );
                     registry.seal();
+                    // Force layout so the browser triggers on-demand subset downloads for mounted text,
+                    // and wait until they settle before preview/export measures getBBox() or embeds CSS.
+                    host.getBoundingClientRect();
+                    await waitForVideoExportOperation(Promise.resolve(document.fonts?.ready), signal);
                     await waitForVideoExportOperation(registry.ready, signal);
                     throwIfVideoExportAborted(signal);
                     const content = shadow.querySelector<SVGGElement>('[data-layout-content]');
