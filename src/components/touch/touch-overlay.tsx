@@ -23,10 +23,12 @@ import { useWindowSize } from '../../util/hooks';
 import { moveNodesAndRedrawLines } from '../../util/imperative-dom';
 import { getSnapLines, isNodeSupportSnapLine } from '../../util/snap-lines';
 import NodeSnapGuides, { getSnappedNodePosition } from '../node-snapping';
-import type { CanvasLineDrawingHandle } from '../use-canvas-line-drawing';
+import { isConnectableNode, type CanvasLineDrawingHandle } from '../use-canvas-line-drawing';
 import RadialTouchMenu from './radial-touch-menu';
 
 const LONG_PRESS_MS = 450;
+const DOUBLE_TAP_MS = 300;
+const DOUBLE_TAP_DISTANCE = 24;
 const MOVE_THRESHOLD = 8;
 const LENS_RADIUS = 84;
 const LENS_OFFSET = 132;
@@ -71,6 +73,7 @@ interface TouchGesture {
     target: Element;
     captureTarget?: Element;
     start: Point;
+    startTime: number;
     latest: Point;
     precision: boolean;
     editor?: boolean;
@@ -117,6 +120,7 @@ export const TouchOverlay: React.FC<TouchOverlayProps> = ({
     const afterPinch = React.useRef(false);
     const internalCancel = React.useRef(false);
     const lastTouch = React.useRef(-Infinity);
+    const lastTap = React.useRef<{ time: number; point: Point } | null>(null);
     const canvasOrigin = React.useRef({ x: 0, y: 0 });
     const clipId = `touch-lens-${React.useId().replace(/:/g, '')}`;
 
@@ -159,6 +163,10 @@ export const TouchOverlay: React.FC<TouchOverlayProps> = ({
         const source = lockedSource.current;
         if (source && source.mode === mode && window.graph.hasNode(source.id)) return source.id;
         lockedSource.current = null;
+    });
+    const restoreLockedSourceSelection = useEvent(() => {
+        const armed = getLockedSource();
+        if (armed) dispatch(setSelected(new Set([armed])));
     });
     const finishLinePan = useEvent((current: TouchGesture, point = current.latest) => {
         if (!current.linePanActive) return;
@@ -274,6 +282,7 @@ export const TouchOverlay: React.FC<TouchOverlayProps> = ({
 
     const openLongPress = useEvent(() => {
         timer.current = undefined;
+        lastTap.current = null;
         const current = gesture.current;
         if (!current || pointers.current.size !== 1 || editorDisabled) return;
         if (current.lineHoldPhase === 'pending-draw') {
@@ -330,19 +339,25 @@ export const TouchOverlay: React.FC<TouchOverlayProps> = ({
             !store.getState().account.activeSubscriptions.RMP_CLOUD
         );
         if (pickSource) {
-            data[MenuCategory.STATION] = data[MenuCategory.STATION]
-                .filter(item => window.graph.hasNode(item.elementId))
-                .map(item => ({
-                    ...item,
-                    action: () => {
-                        if (store.getState().runtime.mode !== mode || !window.graph.hasNode(item.elementId)) return;
-                        const id = item.elementId as NodeId;
-                        lockedSource.current = { id, mode };
-                        dispatch(setSelected(new Set([id])));
-                    },
-                }));
+            const toSourceItems = (items: (typeof data)[MenuCategory.STATION]) =>
+                items
+                    .filter(item => isConnectableNode(window.graph, item.elementId))
+                    .map(item => ({
+                        ...item,
+                        action: () => {
+                            if (
+                                store.getState().runtime.mode !== mode ||
+                                !isConnectableNode(window.graph, item.elementId)
+                            )
+                                return;
+                            const id = item.elementId as NodeId;
+                            lockedSource.current = { id, mode };
+                            dispatch(setSelected(new Set([id])));
+                        },
+                    }));
+            data[MenuCategory.STATION] = toSourceItems(data[MenuCategory.STATION]);
+            data[MenuCategory.MISC_NODE] = toSourceItems(data[MenuCategory.MISC_NODE]);
             data[MenuCategory.LINE] = [];
-            data[MenuCategory.MISC_NODE] = [];
             data[MenuCategory.OPERATION] = [];
         }
         if (![...data[MenuCategory.STATION], ...data[MenuCategory.MISC_NODE], ...data[MenuCategory.LINE]].length) {
@@ -387,7 +402,10 @@ export const TouchOverlay: React.FC<TouchOverlayProps> = ({
         if (current.linePhase) {
             internalCancel.current = true;
             try {
-                if (current.linePhase === 'drawing') lineDrawingRef?.current?.cancel();
+                if (current.linePhase === 'drawing') {
+                    lineDrawingRef?.current?.cancel();
+                    if (current.lineHoldPhase === 'pending-draw') restoreLockedSourceSelection();
+                }
                 finishLinePan(current);
                 releaseCapture(svgRef.current ?? undefined, current.pointerId);
             } finally {
@@ -421,11 +439,13 @@ export const TouchOverlay: React.FC<TouchOverlayProps> = ({
 
     const handleDown = useEvent((event: PointerEvent) => {
         if (event.pointerType !== 'touch') return;
-        lastTouch.current = Date.now();
+        const now = Date.now();
+        lastTouch.current = now;
         const point = { x: event.clientX, y: event.clientY };
         canvasPoint(point);
         pointers.current.set(event.pointerId, point);
         if (pointers.current.size > 1) {
+            lastTap.current = null;
             afterPinch.current = true;
             const previous = gesture.current;
             if (previous) cancelEditor(previous);
@@ -439,6 +459,13 @@ export const TouchOverlay: React.FC<TouchOverlayProps> = ({
         afterPinch.current = false;
         const target = event.target;
         if (!(target instanceof Element)) return;
+        if (
+            !target.closest('a, input, textarea, [contenteditable="true"]') &&
+            document.activeElement !== svgRef.current
+        ) {
+            // Preventing touchstart skips browser focus transfer; restore canvas focus for keyboard shortcuts.
+            svgRef.current?.focus?.({ preventScroll: true });
+        }
         const kind = classifyTarget(target);
         if (!kind) return;
         // Snapshot before graph/background pointerdown handlers can change the selection.
@@ -465,6 +492,7 @@ export const TouchOverlay: React.FC<TouchOverlayProps> = ({
             pointerId: event.pointerId,
             target,
             start: point,
+            startTime: now,
             latest: point,
             ...kind,
             // Graph pointerdown may select its target; only an existing selection blocks this hold.
@@ -587,19 +615,26 @@ export const TouchOverlay: React.FC<TouchOverlayProps> = ({
             return;
         }
         if (current.movingNode) {
+            lastTap.current = null;
             consume(event);
             cancelEditor(current);
             reset();
         } else if (current.linePhase && !current.menuOpen) {
+            lastTap.current = null;
             consume(event);
             const point = { x: event.clientX, y: event.clientY };
             if (current.linePhase === 'drawing') {
-                if (lineDrawingRef?.current?.finish(svgPoint(point), point)) lockedSource.current = null;
+                if (lineDrawingRef?.current?.finish(svgPoint(point), point)) {
+                    lockedSource.current = null;
+                } else if (current.lineHoldPhase === 'pending-draw') {
+                    restoreLockedSourceSelection();
+                }
             } else {
                 finishLinePan(current);
             }
             reset();
         } else if (current.menuOpen) {
+            lastTap.current = null;
             consume(event);
             const point = { x: event.clientX, y: event.clientY };
             const key = current.menuMoved ? itemAt(point) : undefined;
@@ -609,12 +644,43 @@ export const TouchOverlay: React.FC<TouchOverlayProps> = ({
             reset();
             item?.action();
         } else {
+            const point = { x: event.clientX, y: event.clientY };
+            const now = Date.now();
+            const isShortTap =
+                !editorDisabled &&
+                now - current.startTime < LONG_PRESS_MS &&
+                distance(current.start, point) <= MOVE_THRESHOLD;
+            const tapTarget = current.target;
             reset();
+            if (isShortTap && tapTarget.isConnected) {
+                const previousTap = lastTap.current;
+                if (
+                    previousTap &&
+                    now - previousTap.time <= DOUBLE_TAP_MS &&
+                    distance(previousTap.point, point) <= DOUBLE_TAP_DISTANCE
+                ) {
+                    lastTap.current = null;
+                    // Preventing touchstart suppresses native dblclick synthesis; dispatch it for double-tap editors.
+                    tapTarget.dispatchEvent(
+                        new MouseEvent('dblclick', {
+                            bubbles: true,
+                            cancelable: true,
+                            clientX: point.x,
+                            clientY: point.y,
+                        })
+                    );
+                } else {
+                    lastTap.current = { time: now, point };
+                }
+            } else {
+                lastTap.current = null;
+            }
         }
     });
 
     const handleCancel = useEvent((event: PointerEvent) => {
         if (internalCancel.current || event.pointerType !== 'touch') return;
+        lastTap.current = null;
         const wasMultitouch = pointers.current.size > 1;
         pointers.current.delete(event.pointerId);
         if (wasMultitouch) {
@@ -704,6 +770,7 @@ export const TouchOverlay: React.FC<TouchOverlayProps> = ({
         const current = gesture.current;
         if (current) cancelEditor(current);
         lockedSource.current = null;
+        lastTap.current = null;
         finishPinch();
         pointers.current.clear();
         reset();

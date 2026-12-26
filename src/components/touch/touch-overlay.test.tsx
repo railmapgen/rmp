@@ -2,6 +2,7 @@ import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import React from 'react';
 import { Provider } from 'react-redux';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { MiscNodeType } from '../../constants/nodes';
 import { MenuCategory } from '../../constants/touch';
 import { MAP_MAX_VIEWBOX_ZOOM } from '../../map/map-config';
 import { createStore } from '../../redux';
@@ -1031,6 +1032,62 @@ describe('TouchOverlay', () => {
             expect(harness.store.getState().runtime.radialTouchMenu.visible).toBe(false);
         });
 
+        it('allows locking connectable misc nodes from the long-press picker while filtering non-connectable ones', () => {
+            const harness = setupLine();
+            window.graph.addNode('misc_node_virtual', {
+                visible: true,
+                zIndex: 0,
+                x: 120,
+                y: 180,
+                type: MiscNodeType.Virtual,
+                virtual: {},
+            });
+            window.graph.addNode('misc_node_text', {
+                visible: true,
+                zIndex: 0,
+                x: 125,
+                y: 180,
+                type: MiscNodeType.Text,
+            });
+            vi.mocked(findNearbyElements).mockReturnValue({
+                ...getNearbyData(),
+                [MenuCategory.MISC_NODE]: [
+                    { label: 'Virtual', elementId: 'misc_node_virtual', action: vi.fn() },
+                    { label: 'Text', elementId: 'misc_node_text', action: vi.fn() },
+                ],
+            });
+            pointer(harness.svg, 'pointerdown');
+            advanceHold();
+            const items = harness.container.querySelectorAll('[data-touch-menu-item]');
+            expect([...items].map(item => item.getAttribute('data-touch-menu-item'))).toEqual([
+                'station:0',
+                'misc-node:0',
+            ]);
+            vi.mocked(document.elementsFromPoint).mockReturnValue([items[1]]);
+            pointer(harness.svg, 'pointermove', 190, 180);
+            pointer(harness.svg, 'pointerup', 190, 180);
+            expect(harness.store.getState().runtime.selected).toEqual(new Set(['misc_node_virtual']));
+
+            pointer(harness.svg, 'pointerdown', 240, 360);
+            advanceHold();
+            expect(harness.drawing.begin).toHaveBeenCalledExactlyOnceWith('misc_node_virtual', { x: 200, y: 320 });
+            pointer(harness.svg, 'pointerup', 240, 360);
+        });
+
+        it('restores visual selection to the locked source after a quick tap on another station', () => {
+            const harness = setupLine();
+            lockLineSource(harness);
+            harness.drawing.begin.mockImplementationOnce(source => {
+                harness.store.dispatch(setSelected(new Set([source as `stn_${string}`])));
+                return true;
+            });
+            harness.drawing.finish.mockReturnValueOnce(false);
+            pointer(harness.getByTestId('station-b'), 'pointerdown');
+            expect(harness.store.getState().runtime.selected).toEqual(new Set(['stn_B']));
+            pointer(harness.getByTestId('station-b'), 'pointerup');
+            expect(harness.store.getState().runtime.selected).toEqual(new Set(['stn_A']));
+        });
+
         it('starts only after a second hold anywhere and sends live SVG coordinates to the controller', () => {
             const harness = setupLine();
             lockLineSource(harness);
@@ -1197,5 +1254,29 @@ describe('TouchOverlay', () => {
         const linkEvent = new Event(eventType, { bubbles: true, cancelable: true });
         fireEvent(getByTestId('link'), linkEvent);
         expect(linkEvent.defaultPrevented).toBe(false);
+    });
+
+    it('restores canvas focus on touch and synthesizes dblclick on double-tap', () => {
+        const { svg, station } = setup();
+        svg.setAttribute('tabindex', '0');
+        const onDblClick = vi.fn();
+        station.addEventListener('dblclick', onDblClick);
+
+        pointer(station, 'pointerdown', 160, 220);
+        expect(document.activeElement).toBe(svg);
+        pointer(station, 'pointerup', 160, 220);
+        expect(onDblClick).not.toHaveBeenCalled();
+
+        advanceHold(120);
+        pointer(station, 'pointerdown', 164, 222);
+        pointer(station, 'pointerup', 164, 222);
+        expect(onDblClick).toHaveBeenCalledTimes(1);
+        expect(onDblClick.mock.calls[0][0]).toMatchObject({ clientX: 164, clientY: 222 });
+
+        // A third tap starts a fresh sequence rather than firing another dblclick.
+        advanceHold(100);
+        pointer(station, 'pointerdown', 164, 222);
+        pointer(station, 'pointerup', 164, 222);
+        expect(onDblClick).toHaveBeenCalledTimes(1);
     });
 });

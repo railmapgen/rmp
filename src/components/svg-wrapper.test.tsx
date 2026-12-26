@@ -8,6 +8,7 @@ import { createStore } from '../redux';
 import { initializeProject } from '../redux/param/param-slice';
 import { setMode, setSelected } from '../redux/runtime/runtime-slice';
 import { createTestLineGraph, render } from '../test-utils';
+import type { MapCanvasHandle } from './map-canvas';
 import type { CanvasLineDrawingHandle } from './use-canvas-line-drawing';
 import SvgWrapper from './svg-wrapper';
 
@@ -16,6 +17,10 @@ const lineDrawing = vi.hoisted(() => ({
     update: vi.fn(),
     finish: vi.fn().mockReturnValue(true),
     cancel: vi.fn(),
+}));
+const mapCanvas = vi.hoisted(() => ({
+    updateViewport: vi.fn(),
+    markViewportInteraction: vi.fn(),
 }));
 
 vi.mock('./svg-canvas-graph', async () => {
@@ -27,7 +32,15 @@ vi.mock('./svg-canvas-graph', async () => {
     MockSvgCanvas.displayName = 'MockSvgCanvas';
     return { default: MockSvgCanvas };
 });
-vi.mock('./map-canvas', () => ({ default: () => null }));
+vi.mock('./map-canvas', async () => {
+    const React = await import('react');
+    const MockMapCanvas = React.forwardRef<MapCanvasHandle>((_props, ref) => {
+        React.useImperativeHandle(ref, () => mapCanvas, []);
+        return null;
+    });
+    MockMapCanvas.displayName = 'MockMapCanvas';
+    return { default: MockMapCanvas };
+});
 vi.mock('./predict-next-node', () => ({ default: () => null }));
 vi.mock('./context-menu', () => ({ default: () => null }));
 vi.mock('./touch/virtual-joystick', () => ({ default: () => <g data-testid="virtual-joystick" /> }));
@@ -48,7 +61,7 @@ let frameId = 0;
 const frames = new Map<number, FrameRequestCallback>();
 const LINE_MODE: RuntimeMode = `line-${LinePathType.Simple}/${LineStyleType.SingleColor}`;
 
-const pointerEvent = (type: string, x: number, y: number, pointerType = 'touch') =>
+const pointerEvent = (type: string, x: number, y: number, pointerType = 'touch', extra: PointerEventInit = {}) =>
     new PointerEvent(type, {
         bubbles: true,
         cancelable: true,
@@ -59,6 +72,7 @@ const pointerEvent = (type: string, x: number, y: number, pointerType = 'touch')
         buttons: type === 'pointerup' ? 0 : 1,
         clientX: x,
         clientY: y,
+        ...extra,
     });
 
 const pointer = (svg: SVGSVGElement, type: string, x = 200, y = 200, pointerType = 'touch') => {
@@ -259,6 +273,51 @@ describe('SvgWrapper touch pan release', () => {
         flushFrame();
         expect(store.getState().param.present.svgViewBoxMin).toEqual({ x: 0, y: 0 });
         expect(viewport).toHaveAttribute('transform', 'translate(0, 0) scale(1)');
+    });
+
+    it('preserves selection and marks map interaction when pinch-zooming from empty canvas', () => {
+        const { store, svg } = setup(true);
+        const selection = store.getState().runtime.selected;
+        const controls = svg.querySelector('[data-testid="virtual-joystick"]')?.parentElement;
+        expect(controls).not.toBeNull();
+        pointer(svg, 'pointerdown', 200, 200);
+        expect(controls).toHaveStyle({ visibility: 'hidden' });
+        mapCanvas.markViewportInteraction.mockClear();
+
+        act(() => {
+            svg.dispatchEvent(pointerEvent('pointerdown', 300, 200, 'touch', { pointerId: 2, isPrimary: false }));
+        });
+        expect(store.getState().runtime.selected).toBe(selection);
+        expect(controls?.style.visibility).toBe('');
+
+        act(() => {
+            svg.dispatchEvent(pointerEvent('pointermove', 350, 200, 'touch', { pointerId: 2, isPrimary: false }));
+        });
+        flushFrame();
+        expect(mapCanvas.markViewportInteraction).toHaveBeenCalled();
+
+        act(() => svg.dispatchEvent(pointerEvent('pointerup', 350, 200, 'touch', { pointerId: 2, isPrimary: false })));
+        act(() => svg.dispatchEvent(pointerEvent('pointerup', 200, 200, 'touch', { pointerId: 1 })));
+        expect(store.getState().runtime.selected).toBe(selection);
+        expect(store.getState().param.present.svgViewBoxZoom).toBeLessThan(100);
+    });
+
+    it('finishes an active pan on pointercancel or when Shift is held on release', () => {
+        const { store, svg } = setup(true);
+        const selection = store.getState().runtime.selected;
+        pointer(svg, 'pointerdown', 200, 200, 'mouse');
+        expect(store.getState().runtime.active).toBe('background');
+        act(() => svg.dispatchEvent(pointerEvent('pointercancel', 220, 210, 'mouse')));
+        expect(store.getState().runtime.active).toBeUndefined();
+
+        act(() => store.dispatch(setSelected(selection)));
+        const controls = svg.querySelector('[data-testid="virtual-joystick"]')?.parentElement;
+        pointer(svg, 'pointerdown', 200, 200, 'touch');
+        expect(controls).toHaveStyle({ visibility: 'hidden' });
+        pointer(svg, 'pointermove', 215, 205, 'touch');
+        act(() => svg.dispatchEvent(pointerEvent('pointerup', 215, 205, 'touch', { shiftKey: true })));
+        expect(controls?.style.visibility).toBe('');
+        expect(store.getState().param.present.svgViewBoxMin).toEqual({ x: -15, y: -5 });
     });
 });
 

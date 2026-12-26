@@ -140,14 +140,14 @@ const SvgWrapper = () => {
         onViewportChange: handleViewportChange,
     });
 
-    const finishBackgroundPan = useEvent((point?: { x: number; y: number }) => {
+    const finishBackgroundPan = useEvent((point?: { x: number; y: number }, { clearSelection = true } = {}) => {
         if (backgroundPanPointer.current === null) return;
         backgroundPanPointer.current = null;
         if (touchControlsRef.current) touchControlsRef.current.style.visibility = '';
         panEnd(point);
         // Touch selection changes wait until release so they cannot block the first drag frame.
         const runtime = store.getState().runtime;
-        if (runtime.selected.size > 0) dispatch(clearSelected());
+        if (clearSelection && runtime.selected.size > 0) dispatch(clearSelected());
         if (runtime.active === 'background') dispatch(setActive(undefined));
     });
 
@@ -254,7 +254,7 @@ const SvgWrapper = () => {
     });
     const handleBackgroundUp = useEvent((e: React.PointerEvent<SVGSVGElement>) => {
         const { x, y } = getMousePosition(e);
-        e.currentTarget.releasePointerCapture(e.pointerId);
+        if (e.currentTarget.hasPointerCapture?.(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
         if (mode === 'select') {
             const currentViewport = viewportGetLatest();
             const { x: svgX, y: svgY } = pointerPosToSVGCoord(x, y, currentViewport.zoom, {
@@ -270,11 +270,20 @@ const SvgWrapper = () => {
             setSelectStart({ x: 0, y: 0 });
             setSelectMoving({ x: 0, y: 0 });
         }
-        // when user holding the shift key and mis-click the background
-        // preserve the current selection
-        if (backgroundPanPointer.current === e.pointerId && !e.shiftKey) {
+        // backgroundPanPointer is only armed when !shiftKey on pointerdown, so always finish an active pan.
+        if (backgroundPanPointer.current === e.pointerId) {
             // Lifting a finger can shift its contact point; only touch moves should advance the pan.
             finishBackgroundPan(e.pointerType === 'touch' ? undefined : { x, y });
+        }
+    });
+    const handleBackgroundCancel = useEvent((e: React.PointerEvent<SVGSVGElement>) => {
+        if (e.currentTarget.hasPointerCapture?.(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
+        if (mode === 'select' && (selectStart.x !== 0 || selectStart.y !== 0)) {
+            setSelectStart({ x: 0, y: 0 });
+            setSelectMoving({ x: 0, y: 0 });
+        }
+        if (backgroundPanPointer.current === e.pointerId) {
+            finishBackgroundPan(undefined, { clearSelection: false });
         }
     });
 
@@ -509,6 +518,7 @@ const SvgWrapper = () => {
                 onPointerDown={handleBackgroundDown}
                 onPointerMove={handleBackgroundMove}
                 onPointerUp={handleBackgroundUp}
+                onPointerCancel={handleBackgroundCancel}
                 onWheel={handleBackgroundWheel}
                 onContextMenu={handleContextMenu}
                 tabIndex={0}
@@ -579,8 +589,11 @@ const SvgWrapper = () => {
                             svgRef={svgRef}
                             sceneRef={sceneRef}
                             getViewport={viewportGetLatest}
-                            onMenuTakeover={finishBackgroundPan}
-                            onPinchMove={viewport => viewportPreview(viewport, { publishLiveViewport: gridLines })}
+                            onMenuTakeover={point => finishBackgroundPan(point, { clearSelection: false })}
+                            onPinchMove={viewport => {
+                                mapCanvasRef.current?.markViewportInteraction();
+                                viewportPreview(viewport, { publishLiveViewport: gridLines });
+                            }}
                             onPinchEnd={viewportCommitNow}
                             lineDrawingRef={lineDrawingRef}
                             onLinePanStart={point => {
