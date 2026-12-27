@@ -5,6 +5,7 @@ import { updateGraphKeys } from 'graphology-utils';
 import { nanoid } from 'nanoid';
 import { linePaths, lineStyles } from '../components/svgs/lines/lines';
 import type { TaipeiMetroLineBadgeAttributes } from '../components/svgs/nodes/taipei-metro-line-badge';
+import type { TaiwanRailwayArrowAttributes } from '../components/svgs/nodes/taiwan-railway-arrow';
 import { TextAttributes } from '../components/svgs/nodes/text';
 import { BjsubwayBasicStationAttributes } from '../components/svgs/stations/bjsubway-basic';
 import { BjsubwayIntStationAttributes } from '../components/svgs/stations/bjsubway-int';
@@ -56,7 +57,7 @@ export interface RMPSave extends ProjectSnapshot {
     images?: { id: string; base64: string }[];
 }
 
-export const CURRENT_VERSION = 85;
+export const CURRENT_VERSION = 86;
 
 /**
  * Temporary load-time repair for legacy saves where node `x`/`y` may be serialized as `null`.
@@ -1145,5 +1146,29 @@ export const UPGRADE_COLLECTION: { [version: number]: (param: string) => string 
                 },
             },
         });
+    },
+    85: param => {
+        // Migrate Taiwan Railway arrow opacity to explicit lightRail / railway / opaque tiers.
+        const save = JSON.parse(param) as RMPSave;
+        const graph = new MultiDirectedGraph<NodeAttributes, EdgeAttributes, GraphAttributes>();
+        graph.import(save.graph);
+        graph.forEachNode((node, attrs) => {
+            if (attrs.type !== MiscNodeType.TaiwanRailwayArrow) return;
+            const arrow = attrs[MiscNodeType.TaiwanRailwayArrow] as
+                | (Omit<TaiwanRailwayArrowAttributes, 'opacity'> & { opacity?: unknown })
+                | undefined;
+            if (!arrow) return;
+            const outlined = Boolean(arrow.outlined);
+            const opacity: TaiwanRailwayArrowAttributes['opacity'] =
+                arrow.opacity === 'lightRail' || arrow.opacity === 'railway' || arrow.opacity === 'opaque'
+                    ? arrow.opacity
+                    : arrow.opacity === 1
+                      ? 'opaque'
+                      : outlined
+                        ? 'railway'
+                        : 'lightRail';
+            graph.setNodeAttribute(node, MiscNodeType.TaiwanRailwayArrow, { ...arrow, opacity });
+        });
+        return JSON.stringify({ ...save, version: 86, graph: graph.export() });
     },
 };

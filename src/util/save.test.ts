@@ -2,6 +2,7 @@ import { MultiDirectedGraph } from 'graphology';
 import { describe, expect, it } from 'vitest';
 import { EdgeAttributes, GraphAttributes, LocalStorageKey, NodeAttributes } from '../constants/constants';
 import { MiscNodeType } from '../constants/nodes';
+import { StationType } from '../constants/stations';
 import { createEmptyTimelineDocument } from '../constants/timeline';
 import { DEFAULT_MAP_STYLE } from '../map/map-style';
 import { createStore } from '../redux';
@@ -1303,5 +1304,154 @@ describe('Unit tests for param upgrade function', () => {
         expect(upgradedLegacy.mapStyle.roads.arterial.color).toBe('#123456');
         expect(upgradedLegacy.mapStyle.roads.trunk).toEqual(DEFAULT_MAP_STYLE.roads.trunk);
         expect(upgradedLegacy.mapStyle.roads.motorway).toEqual(DEFAULT_MAP_STYLE.roads.motorway);
+    });
+
+    it('85 -> 86 migrates Taiwan Railway arrow opacity modes while preserving visual opacity', () => {
+        const oldSave = {
+            graph: {
+                options: { type: 'directed', multi: true, allowSelfLoops: true },
+                attributes: {},
+                nodes: [
+                    {
+                        key: 'misc_node_solid_preset',
+                        attributes: {
+                            visible: true,
+                            zIndex: 0,
+                            x: 0,
+                            y: 0,
+                            type: 'taiwan-railway-arrow',
+                            'taiwan-railway-arrow': {
+                                color: ['taipei', 'railway', '#757575', '#fff'],
+                                outlined: false,
+                                rotate: 0,
+                                opacity: 'preset',
+                            },
+                        },
+                    },
+                    {
+                        key: 'misc_node_outlined_preset',
+                        attributes: {
+                            visible: true,
+                            zIndex: 0,
+                            x: 10,
+                            y: 0,
+                            type: 'taiwan-railway-arrow',
+                            'taiwan-railway-arrow': {
+                                color: ['taipei', 'hsr', '#EBA353', '#fff'],
+                                outlined: true,
+                                rotate: 180,
+                                opacity: 'preset',
+                            },
+                        },
+                    },
+                    {
+                        key: 'misc_node_opaque',
+                        attributes: {
+                            visible: true,
+                            zIndex: 0,
+                            x: 20,
+                            y: 0,
+                            type: 'taiwan-railway-arrow',
+                            'taiwan-railway-arrow': {
+                                color: ['taipei', 'railway', '#757575', '#fff'],
+                                outlined: true,
+                                rotate: 0,
+                                opacity: 'opaque',
+                            },
+                        },
+                    },
+                    {
+                        key: 'misc_node_legacy_one',
+                        attributes: {
+                            visible: true,
+                            zIndex: 0,
+                            x: 30,
+                            y: 0,
+                            type: 'taiwan-railway-arrow',
+                            'taiwan-railway-arrow': {
+                                color: ['taipei', 'railway', '#757575', '#fff'],
+                                outlined: false,
+                                rotate: 0,
+                                opacity: 1,
+                            },
+                        },
+                    },
+                    {
+                        key: 'misc_node_legacy_numeric',
+                        attributes: {
+                            visible: true,
+                            zIndex: 0,
+                            x: 40,
+                            y: 0,
+                            type: 'taiwan-railway-arrow',
+                            'taiwan-railway-arrow': {
+                                color: ['taipei', 'railway', '#757575', '#fff'],
+                                outlined: false,
+                                rotate: 0,
+                                opacity: 0.7,
+                            },
+                        },
+                    },
+                    {
+                        key: 'misc_node_missing_opacity',
+                        attributes: {
+                            visible: true,
+                            zIndex: 0,
+                            x: 50,
+                            y: 0,
+                            type: 'taiwan-railway-arrow',
+                            'taiwan-railway-arrow': {
+                                color: ['taipei', 'hsr', '#EBA353', '#fff'],
+                                outlined: true,
+                                rotate: 0,
+                            },
+                        },
+                    },
+                    {
+                        key: 'stn_basic',
+                        attributes: {
+                            visible: true,
+                            zIndex: 0,
+                            x: 60,
+                            y: 0,
+                            type: 'taipei-taiwan-railway',
+                            'taipei-taiwan-railway': {
+                                names: ['萬華', 'Wanhua'],
+                                secondaryNames: ['', ''],
+                                nameOffsetX: 'right',
+                                nameOffsetY: 'middle',
+                                opacity: 'preset',
+                                textOpacity: 'preset',
+                                color: ['taipei', 'railway', '#767475', '#fff'],
+                            },
+                        },
+                    },
+                ],
+                edges: [],
+            },
+            svgViewBoxZoom: 100,
+            svgViewBoxMin: { x: 0, y: 0 },
+            version: 85,
+        };
+
+        const upgraded = JSON.parse(UPGRADE_COLLECTION[85](JSON.stringify(oldSave)));
+        expect(upgraded.version).toBe(86);
+        const graph = new MultiDirectedGraph<NodeAttributes, EdgeAttributes, GraphAttributes>();
+        expect(() => graph.import(upgraded.graph)).not.toThrow();
+        expect(graph.getNodeAttribute('misc_node_solid_preset', MiscNodeType.TaiwanRailwayArrow)?.opacity).toBe(
+            'lightRail'
+        );
+        expect(graph.getNodeAttribute('misc_node_outlined_preset', MiscNodeType.TaiwanRailwayArrow)?.opacity).toBe(
+            'railway'
+        );
+        expect(graph.getNodeAttribute('misc_node_opaque', MiscNodeType.TaiwanRailwayArrow)?.opacity).toBe('opaque');
+        expect(graph.getNodeAttribute('misc_node_legacy_one', MiscNodeType.TaiwanRailwayArrow)?.opacity).toBe('opaque');
+        expect(graph.getNodeAttribute('misc_node_legacy_numeric', MiscNodeType.TaiwanRailwayArrow)?.opacity).toBe(
+            'lightRail'
+        );
+        expect(graph.getNodeAttribute('misc_node_missing_opacity', MiscNodeType.TaiwanRailwayArrow)?.opacity).toBe(
+            'railway'
+        );
+        expect(graph.getNodeAttribute('stn_basic', StationType.TaipeiTaiwanRailway)?.opacity).toBe('preset');
     });
 });

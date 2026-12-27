@@ -850,6 +850,8 @@
             },
             "taipeiOpacity": {
                 "preset": "Пресет",
+                "lightRail": "Лёгкое метро",
+                "railway": "Железная дорога",
                 "opaque": "Непрозрачный"
             }
         }

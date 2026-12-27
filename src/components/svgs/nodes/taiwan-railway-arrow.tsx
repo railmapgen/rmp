@@ -6,10 +6,10 @@ import { AttrsProps, CityCode } from '../../../constants/constants';
 import { MiscNodeType, Node, NodeComponentProps } from '../../../constants/nodes';
 import { Rotate } from '../../../constants/stations';
 import {
-    getTaipeiOpacityMode,
-    getTaipeiOpacityOptions,
-    resolveTaipeiOpacity,
-    TaipeiOpacitySetting,
+    getTaipeiArrowOpacityOptions,
+    isTaipeiArrowOpacityMode,
+    resolveTaipeiArrowOpacity,
+    TaipeiArrowOpacityMode,
 } from '../../../util/taipei-opacity';
 import { ColorAttribute, ColorField } from '../../panels/details/color-field';
 import { SameStyleLineEndpointOverlay } from '../common/same-style-line-endpoint-overlay';
@@ -34,7 +34,7 @@ const TaiwanRailwayArrow = (props: NodeComponentProps<TaiwanRailwayArrowAttribut
         color = defaultAttrs.color,
         outlined = defaultAttrs.outlined,
         rotate = defaultAttrs.rotate,
-        opacity,
+        opacity = defaultAttrs.opacity,
     } = attrs ?? defaultAttrs;
     return (
         <g
@@ -44,10 +44,7 @@ const TaiwanRailwayArrow = (props: NodeComponentProps<TaiwanRailwayArrowAttribut
             onPointerUp={event => handlePointerUp(id, event)}
             style={{ cursor: 'move' }}
         >
-            <g
-                opacity={resolveTaipeiOpacity(opacity, outlined ? 0.25 : 0.45)}
-                data-taiwan-railway-arrow={outlined ? 'outlined' : 'solid'}
-            >
+            <g opacity={resolveTaipeiArrowOpacity(opacity)} data-taiwan-railway-arrow={outlined ? 'outlined' : 'solid'}>
                 {[0, 1].map(index => (
                     <g key={index} transform={`translate(${-PAIR_WIDTH / 2 + index * (HEAD_WIDTH + HEAD_GAP)}, 0)`}>
                         <path d={OUTER_D} fill={outlined ? 'black' : color[2]} />
@@ -72,14 +69,14 @@ const TaiwanRailwayArrow = (props: NodeComponentProps<TaiwanRailwayArrowAttribut
 export interface TaiwanRailwayArrowAttributes extends ColorAttribute {
     outlined: boolean;
     rotate: Rotate;
-    opacity?: TaipeiOpacitySetting;
+    opacity: TaipeiArrowOpacityMode;
 }
 
 const defaultAttrs: TaiwanRailwayArrowAttributes = {
-    color: [CityCode.Taipei, 'railway', '#757575', MonoColour.white],
+    color: [CityCode.Taipei, 'railway', '#767475', MonoColour.white],
     outlined: false,
     rotate: 0,
-    opacity: 'preset',
+    opacity: 'railway',
 };
 
 const AttrsComponent = ({ id, attrs, handleAttrsUpdate }: AttrsProps<TaiwanRailwayArrowAttributes>) => {
@@ -104,10 +101,10 @@ const AttrsComponent = ({ id, attrs, handleAttrsUpdate }: AttrsProps<TaiwanRailw
         {
             type: 'select',
             label: t('panel.details.lines.generic.opacity'),
-            value: getTaipeiOpacityMode(attrs.opacity),
-            options: getTaipeiOpacityOptions(t),
+            value: isTaipeiArrowOpacityMode(attrs.opacity) ? attrs.opacity : defaultAttrs.opacity,
+            options: getTaipeiArrowOpacityOptions(t),
             onChange: opacity => {
-                if (opacity === 'preset' || opacity === 'opaque') {
+                if (isTaipeiArrowOpacityMode(opacity)) {
                     handleAttrsUpdate(id, { ...attrs, opacity });
                 }
             },

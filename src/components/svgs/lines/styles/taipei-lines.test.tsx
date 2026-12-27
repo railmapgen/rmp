@@ -63,6 +63,7 @@ describe('Taipei thin transport lines', () => {
         );
         const paintedPath = container.querySelector('path')!;
         expect(paintedPath.getAttribute('stroke-opacity')).toBe('0.45');
+        expect(paintedPath.getAttribute('stroke-linecap')).toBe('butt');
 
         rerender(
             <svg>

@@ -850,6 +850,8 @@
             },
             "taipeiOpacity": {
                 "preset": "Preajuste",
+                "lightRail": "Tren ligero",
+                "railway": "Ferrocarril",
                 "opaque": "Opaco"
             }
         }

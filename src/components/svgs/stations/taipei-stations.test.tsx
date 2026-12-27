@@ -198,7 +198,10 @@ describe('Taipei station resources', () => {
                     .filter(text => ['Shipai', 'Station'].includes(text.textContent ?? ''))
                     .map(text => Number(text.getAttribute('dy')) + Number(text.getAttribute('font-size')))
             );
-            expect(Number(stackedDivider.getAttribute('y1'))).toBeCloseTo(mainEnglishBottom + 1.5);
+            const isCompact = type === StationType.TaipeiLightRail || type === StationType.TaipeiTaiwanRailway;
+            expect(Number(stackedDivider.getAttribute('y1'))).toBeCloseTo(
+                mainEnglishBottom + (isCompact ? 0.375 : 0.5)
+            );
             const [textX, textTop] = getTranslate(stackedSecondary.querySelector('g')!);
             expect(textX).toBe(2);
             expect(textTop).toBeGreaterThan(Number(stackedDivider.getAttribute('y1')));
@@ -563,9 +566,57 @@ describe('Taipei station resources', () => {
         const traBadge = tra.querySelector('[data-taipei-taiwan-railway-badge]')!;
         expect(traBadge.querySelectorAll('text')).toHaveLength(0);
         expect(traBadge.querySelector('[data-taipei-taiwan-railway-background]')).toHaveAttribute('fill', 'white');
-        expect(traBadge.querySelector('[data-taipei-taiwan-railway-outline]')).toHaveAttribute('opacity', '0.45');
+        expect(traBadge.querySelector('[data-taipei-taiwan-railway-outline]')).toHaveAttribute('opacity', '0.25');
         const traZh = Array.from(tra.querySelectorAll('#stn_name_stn_test text')).find(t => t.textContent === '萬華')!;
         expect(traZh).toHaveAttribute('font-size', '6');
+    });
+
+    it.each([
+        { opacity: undefined, textOpacity: undefined, stroke: 0.25, text: 0.55 },
+        { opacity: 'preset', textOpacity: 'opaque', stroke: 0.25, text: 1 },
+        { opacity: 'opaque', textOpacity: 'preset', stroke: 1, text: 0.55 },
+        { opacity: 1, textOpacity: 1, stroke: 1, text: 1 },
+        { opacity: 0.8, textOpacity: 0.2, stroke: 0.25, text: 0.55 },
+    ] as const)(
+        'applies Taiwan Railway station opacity %s matching the 0.25 railway line preset',
+        ({ opacity, textOpacity, stroke, text }) => {
+            const { container } = renderStation(taipeiTaiwanRailwayStation, StationType.TaipeiTaiwanRailway, {
+                opacity,
+                textOpacity,
+            });
+            const badge = container.querySelector('[data-taipei-taiwan-railway-badge]')!;
+            expect(badge.querySelector('[data-taipei-taiwan-railway-background]')).toHaveAttribute('fill', 'white');
+            expect(badge.querySelector('[data-taipei-taiwan-railway-outline]')).toHaveAttribute(
+                'opacity',
+                stroke.toString()
+            );
+            expect(container.querySelector('#stn_name_stn_test')!.parentElement).toHaveAttribute(
+                'opacity',
+                text.toString()
+            );
+            expect(container.querySelector('#stn_core_stn_test')).not.toHaveAttribute('opacity');
+        }
+    );
+
+    it('keeps new-line secondary names clear of Chinese-only main names and applies the scaled gap to same-size names', () => {
+        const { container: zhOnly } = renderStation(taipeiMetroBasicStation, StationType.TaipeiMetroBasic, {
+            names: ['雙連', ''],
+            secondaryNames: ['馬偕紀念醫院', 'Mackay Memorial Hospital'],
+            secondaryNameOnNewLine: true,
+        });
+        const zhOnlyDivider = zhOnly.querySelector('[data-taipei-secondary-name] line')!;
+        // Main Chinese visual bottom sits at -7 + 8 = 1.0, plus 0.5 new-line gap = 1.5.
+        expect(Number(zhOnlyDivider.getAttribute('y1'))).toBeCloseTo(1.5);
+
+        const { container: sameSize } = renderStation(taipeiMetroBasicStation, StationType.TaipeiMetroBasic, {
+            names: ['善導寺', 'Shandao Temple'],
+            secondaryNames: ['華山', 'Huashan'],
+            secondaryNameOnNewLine: true,
+            secondaryNameSameSize: true,
+        });
+        const sameSizeDivider = sameSize.querySelector('[data-taipei-secondary-name] line')!;
+        // Single-line English bottom is 1.4 + 5.05 = 6.45, plus 0.5 new-line gap = 6.95.
+        expect(Number(sameSizeDivider.getAttribute('y1'))).toBeCloseTo(6.95);
     });
 
     it('positions small inline secondary names after the Chinese name and supports same-size secondary names', () => {
