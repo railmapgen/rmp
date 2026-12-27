@@ -57,7 +57,16 @@ function makeRibbon(path: Path) {
     const points = [path.commands[0].to];
     for (const segment of getOpenPathPrimitives(path)) {
         if (segment.kind === 'line') {
-            points.push(segment.end);
+            const distance = Math.hypot(segment.end.x - segment.start.x, segment.end.y - segment.start.y);
+            const steps = Math.max(1, Math.ceil(distance / 2));
+            for (let i = 1; i <= steps; i++) {
+                points.push(
+                    makePoint(
+                        segment.start.x + ((segment.end.x - segment.start.x) * i) / steps,
+                        segment.start.y + ((segment.end.y - segment.start.y) * i) / steps
+                    )
+                );
+            }
             continue;
         }
         const curve = primitiveToBezier(segment);
@@ -160,7 +169,15 @@ function contourPath(values: number[], width: number, height: number, left: numb
 /** Paint only the mouth of the passage over the original station shell. */
 export function transferJunction(path: Path, badges: readonly TransferBadge[], station: PathPoint, osi?: PathPoint) {
     const band = transferRibbon(path);
-    const empty = { outer: '', inner: '', clip: band?.frame ?? '', visible: [] as boolean[] };
+    const empty = {
+        outer: '',
+        inner: '',
+        clip: band?.frame ?? '',
+        visible: [] as boolean[],
+        channel: '',
+        outerCap: '',
+        innerCap: '',
+    };
     if (!band || !badges.length) return empty;
     const bandOuterPad = BAND_WIDTH / 2;
     // Leave a rim-width halo around both paint limits. The artificial edges where
@@ -332,12 +349,77 @@ export function transferJunction(path: Path, badges: readonly TransferBadge[], s
             const d = Math.hypot(x - osi.x, y - osi.y) - (ICON_FULL_WIDTH * GZMTR_2024_SCALE) / 2.9;
             outer = Math.min(outer, d - ICON_STROKE * 1.1 * GZMTR_2024_SCALE);
         }
-        return outer > SMOOTHNESS;
+        return outer > (badges.length > 1 ? SMOOTHNESS - 1.5 : SMOOTHNESS + 3.5);
     });
+
+    let channel = '';
+    let outerCap = '';
+    let innerCap = '';
+    if (badges.length > 1) {
+        const points = band.points;
+        const atEnd =
+            Math.hypot(points[0].x - station.x, points[0].y - station.y) >=
+            Math.hypot(points[points.length - 1].x - station.x, points[points.length - 1].y - station.y);
+        let index = atEnd ? visible.lastIndexOf(true) : visible.indexOf(true);
+        if (index >= 0) {
+            index = atEnd ? Math.max(0, index - 1) : Math.min(points.length - 1, index + 1);
+            const segment = [points[index]];
+            let cursor = index;
+            let remaining = SMOOTHNESS + 3.75 * GRID;
+            while (remaining > 0) {
+                const next = atEnd ? cursor - 1 : cursor + 1;
+                if (next < 0 || next >= points.length) break;
+                const dx = points[next].x - points[cursor].x;
+                const dy = points[next].y - points[cursor].y;
+                const distance = Math.hypot(dx, dy);
+                if (distance > remaining) {
+                    const t = remaining / distance;
+                    segment.push(makePoint(points[cursor].x + dx * t, points[cursor].y + dy * t));
+                    break;
+                }
+                segment.push(points[next]);
+                remaining -= distance;
+                cursor = next;
+            }
+            channel = `M ${segment
+                .map(point => `${formatNumber(point.x - station.x)} ${formatNumber(point.y - station.y)}`)
+                .join(' L ')}`;
+
+            if (segment.length > 1) {
+                const end = segment[segment.length - 1];
+                const previous = segment[segment.length - 2];
+                const dx = end.x - previous.x;
+                const dy = end.y - previous.y;
+                const length = Math.hypot(dx, dy) || 1;
+                const tx = dx / length;
+                const ty = dy / length;
+                const nx = -ty;
+                const ny = tx;
+                if (Math.abs(dx) < 1e-6 && dy < 0) {
+                    const cap = (width: number, extra: number) => {
+                        const left = makePoint(end.x - nx * width, end.y - ny * width);
+                        const right = makePoint(end.x + nx * width + tx * extra, end.y + ny * width + ty * extra);
+                        const base = makePoint(end.x + nx * width, end.y + ny * width);
+                        return `M ${formatNumber(left.x - station.x)} ${formatNumber(left.y - station.y)} L ${formatNumber(
+                            right.x - station.x
+                        )} ${formatNumber(right.y - station.y)} L ${formatNumber(base.x - station.x)} ${formatNumber(
+                            base.y - station.y
+                        )} Z`;
+                    };
+                    outerCap = cap(BAND_WIDTH / 2, BAND_WIDTH / 2);
+                    innerCap = cap(CHANNEL_WIDTH / 2, CHANNEL_WIDTH / 2);
+                }
+            }
+        }
+    }
+
     return {
         clip: band.frame + ' ' + contourPath(clipValues, width, height, left + station.x, top + station.y),
         outer: contourPath(outerValues, width, height, left, top),
         inner: contourPath(innerValues, width, height, left, top),
         visible,
+        channel,
+        outerCap,
+        innerCap,
     };
 }
