@@ -14,7 +14,7 @@ import ConfirmOverwriteDialog from './confirm-overwrite-dialog';
 
 const RMP_GALLERY_CHANNEL_NAME = 'RMP_GALLERY_CHANNEL';
 const RMP_GALLERY_CHANNEL_EVENT = 'OPEN_TEMPLATE';
-const CHN = new BroadcastChannel(RMP_GALLERY_CHANNEL_NAME);
+const RMP_GALLERY_CHANNEL_ACK_EVENT = 'OPEN_TEMPLATE_ACK';
 
 const styles: SystemStyleObject = {
     h: '80%',
@@ -89,16 +89,15 @@ export default function RmpGalleryAppClip(props: RmpGalleryAppClipProps) {
 
     const fetchAndApplyWork = async (id: string, host?: string) => {
         const urlPrefix = host ? `https://${host}` : '';
-        const work = (await (
-            (
-                await Promise.allSettled([
-                    fetch(`${urlPrefix}/rmp-gallery/resources/real_world/${id}.json`),
-                    fetch(`${urlPrefix}/rmp-gallery/resources/fantasy/${id}.json`),
-                ])
-            ).filter(rep => rep.status === 'fulfilled') as PromiseFulfilledResult<Response>[]
-        )
-            .find(rep => rep.value.status === 200)
-            ?.value.json()) as RMPSave | undefined;
+        let work: RMPSave | undefined;
+        try {
+            const rep = await fetch(`${urlPrefix}/rmp-gallery/resources/real_world/${id}.json`);
+            if (rep.status === 200) {
+                work = (await rep.json()) as RMPSave;
+            }
+        } catch {
+            work = undefined;
+        }
         if (work) {
             setWorkToLoad(work);
             setVersionToLoad(work.version);
@@ -155,6 +154,14 @@ export default function RmpGalleryAppClip(props: RmpGalleryAppClipProps) {
         }
     };
 
+    const loadWorkFromParam = (param: string) => {
+        const firstDotIndex = param.indexOf('.');
+        const id = firstDotIndex === -1 ? param : param.substring(0, firstDotIndex);
+        const host = firstDotIndex === -1 ? undefined : param.substring(firstDotIndex + 1);
+        if (host === 'org') fetchAndApplyShare(id);
+        else fetchAndApplyWork(id, host);
+    };
+
     // A one time url match to see if it is a work share link and apply the work if needed.
     //
     // Since rmt will pass all params in `searchParams` here,
@@ -168,26 +175,26 @@ export default function RmpGalleryAppClip(props: RmpGalleryAppClipProps) {
         const searchParams = url.searchParams;
         if (searchParams.size > 0) {
             const params = searchParams.keys().next()['value'] as string;
-            const firstDotIndex = params.indexOf('.');
-            const id = params.substring(0, firstDotIndex === -1 ? undefined : firstDotIndex);
-            let host: string | undefined = undefined;
-            if (firstDotIndex !== -1) host = params.substring(firstDotIndex + 1);
-            if (host === 'org') fetchAndApplyShare(id);
-            else fetchAndApplyWork(id, host);
+            loadWorkFromParam(params);
             // clear the search params in rmt, otherwise it will be preserved and re-imported every time
             rmgRuntime.updateAppMetadata({ search: '' });
         }
     }, []);
 
+    // Instantiate per mount so React StrictMode cleanup does not close a shared module-level channel.
     React.useEffect(() => {
-        CHN.onmessage = e => {
-            const { event, data: id } = e.data;
-            if (event === RMP_GALLERY_CHANNEL_EVENT) {
-                fetchAndApplyWork(id);
+        const channel = new BroadcastChannel(RMP_GALLERY_CHANNEL_NAME);
+        channel.onmessage = e => {
+            const { event, data, requestId } = e.data ?? {};
+            if (event === RMP_GALLERY_CHANNEL_EVENT && typeof data === 'string') {
+                if (typeof requestId === 'string') {
+                    channel.postMessage({ event: RMP_GALLERY_CHANNEL_ACK_EVENT, requestId });
+                }
+                loadWorkFromParam(data);
                 onClose();
             }
         };
-        return () => CHN.close();
+        return () => channel.close();
     }, []);
 
     return (
