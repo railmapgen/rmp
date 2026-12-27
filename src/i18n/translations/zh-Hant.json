@@ -1034,6 +1034,8 @@
                 "done": "完成",
                 "cameraZoom": "顯示倍率",
                 "cameraZoomFull": "全螢幕（Full）",
+                "cameraZoomAuto": "自動",
+                "cameraZoomCustom": "自訂",
                 "lineInformationHint": "修改畫面標註中使用的路綫名稱、顏色和日期。",
                 "editPositionsHint": "在預覽區域新增、排列並設定畫面標註模組。",
                 "chooseFixedResources": "選擇固定資源",

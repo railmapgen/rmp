@@ -128,9 +128,10 @@ export interface TimelineLabelEntry extends TimelineTimedEntry {
 }
 
 export const TIMELINE_CAMERA_ZOOM_LEVELS = [1, 2, 4, 8, 16] as const;
-export type TimelineCameraZoom = (typeof TIMELINE_CAMERA_ZOOM_LEVELS)[number];
+/** 'auto' frames every cluster moment with the parallel-group viewport logic. */
+export type TimelineCameraZoom = 'auto' | number;
 export const isTimelineCameraZoom = (value: unknown): value is TimelineCameraZoom =>
-    typeof value === 'number' && TIMELINE_CAMERA_ZOOM_LEVELS.includes(value as TimelineCameraZoom);
+    value === 'auto' || (typeof value === 'number' && Number.isFinite(value) && value > 0);
 
 export type TimelineLengthUnit = 'km' | 'mi';
 

@@ -999,7 +999,9 @@ const prepareVideoRenderer = async (
     }
 
     const fitToElementsZoom = getOverviewZoom(graph, cameraExcludeIds);
-    const currentZoom = fitToElementsZoom * (fixedOnly ? 1 : cameraZoom);
+    // Auto keeps the overview fit as the baseline; each cluster moment widens the
+    // viewport through the parallel-group focus logic below instead of a fixed multiplier.
+    const currentZoom = fitToElementsZoom * (fixedOnly || cameraZoom === 'auto' ? 1 : cameraZoom);
     const playbackSegments: PlaybackSegment[] = [];
     let previousEdgeForPause: LineId | undefined;
     sequence.steps.forEach(step => {
@@ -1957,7 +1959,9 @@ const prepareVideoRenderer = async (
         for (const id of baseStationKeys.keys()) {
             const variant = appearance.stations.get(id);
             const key = variant?.key ?? VIDEO_FRAME_BASE_VARIANT;
-            const signature = variant ? stationAppearanceSignature(variant.attrs as unknown as Record<string, unknown>) : '';
+            const signature = variant
+                ? stationAppearanceSignature(variant.attrs as unknown as Record<string, unknown>)
+                : '';
             const previousSignature = lastStationSignatures.get(id);
             const discreteChange = previousSignature !== undefined && previousSignature !== signature;
             lastStationSignatures.set(id, signature);

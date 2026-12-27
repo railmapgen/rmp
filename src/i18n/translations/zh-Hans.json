@@ -1034,6 +1034,8 @@
                 "done": "完成",
                 "cameraZoom": "显示倍率",
                 "cameraZoomFull": "全屏（Full）",
+                "cameraZoomAuto": "自动",
+                "cameraZoomCustom": "自定义",
                 "lineInformationHint": "修改画面标注中使用的线路名称、颜色和日期。",
                 "editPositionsHint": "在预览区域添加、排列并设置画面标注模块。",
                 "chooseFixedResources": "选择固定资源",

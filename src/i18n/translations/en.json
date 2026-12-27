@@ -1034,6 +1034,8 @@
                 "done": "Done",
                 "cameraZoom": "Zoom",
                 "cameraZoomFull": "Full",
+                "cameraZoomAuto": "Auto",
+                "cameraZoomCustom": "Custom",
                 "lineInformationHint": "Customize the line names, colours and dates shown in annotations.",
                 "editPositionsHint": "Add, arrange and configure annotation modules in the preview.",
                 "chooseFixedResources": "Choose fixed resources",

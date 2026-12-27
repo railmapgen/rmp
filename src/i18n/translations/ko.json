@@ -1034,6 +1034,8 @@
                 "done": "완료",
                 "cameraZoom": "확대 비율",
                 "cameraZoomFull": "전체 (Full)",
+                "cameraZoomAuto": "자동",
+                "cameraZoomCustom": "사용자 지정",
                 "lineInformationHint": "주석에 표시할 노선 이름, 색상, 날짜를 변경합니다.",
                 "editPositionsHint": "미리 보기에서 주석 모듈을 추가하고 배치 및 설정합니다.",
                 "chooseFixedResources": "고정 리소스 선택",

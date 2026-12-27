@@ -20,7 +20,12 @@ import {
     prepareTimelineProjectSync,
     reconcileTimelineAfterRmpSync,
 } from './timeline-project-io';
-import { TimelineAssetRecord, TimelineProjectRecord, TimelineProjectRevision, TIMELINE_PROJECT_VERSION } from './timeline-project';
+import {
+    TimelineAssetRecord,
+    TimelineProjectRecord,
+    TimelineProjectRevision,
+    TIMELINE_PROJECT_VERSION,
+} from './timeline-project';
 
 type Graph = MultiDirectedGraph<NodeAttributes, EdgeAttributes, GraphAttributes>;
 const makeStationAttributes = (name: string) =>

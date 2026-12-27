@@ -1036,6 +1036,8 @@
                 "done": "完了",
                 "cameraZoom": "表示倍率",
                 "cameraZoomFull": "全体（Full）",
+                "cameraZoomAuto": "自動",
+                "cameraZoomCustom": "カスタム",
                 "lineInformationHint": "注釈に表示する路線名、色、日付を変更します。",
                 "editPositionsHint": "事前確認画面で注釈部品を追加、配置、設定します。",
                 "chooseFixedResources": "固定資源を選択",

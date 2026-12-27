@@ -112,11 +112,17 @@ describe('authored video timeline playback', () => {
             track.push(keyframe(`move-${index}`, index * 10 + 10, -index * 10 - 10));
         }
         track.push({ id: 'final-hold', kind: 'pause', position: 'after', duration: 3 });
-        const animation = createVideoTimelinePlayback(graph, { version: TIMELINE_DOCUMENT_VERSION, track }, new Map(), new Map(), {
-            fps: 30,
-            drawingSpeed: 100,
-            nodeSeconds: 0.2,
-        });
+        const animation = createVideoTimelinePlayback(
+            graph,
+            { version: TIMELINE_DOCUMENT_VERSION, track },
+            new Map(),
+            new Map(),
+            {
+                fps: 30,
+                drawingSpeed: 100,
+                nodeSeconds: 0.2,
+            }
+        );
         const readGraph = vi.spyOn(graph, 'getNodeAttributes');
         const times = [500.75, 0, 20.5, 512, 100.125, -1, 515, 512.8, 300.1, 0.25, 700, NaN];
         for (const time of times) {

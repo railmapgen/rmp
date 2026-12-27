@@ -26,7 +26,11 @@ const makeGraph = () => {
     return graph;
 };
 
-const nodeEnter = (id: string, refId: NodeId, extra: Partial<Omit<TimelineElementEntry, 'kind' | 'refId'>> = {}): TimelineEntry => ({
+const nodeEnter = (
+    id: string,
+    refId: NodeId,
+    extra: Partial<Omit<TimelineElementEntry, 'kind' | 'refId'>> = {}
+): TimelineEntry => ({
     id,
     kind: 'node',
     refId,
@@ -34,7 +38,11 @@ const nodeEnter = (id: string, refId: NodeId, extra: Partial<Omit<TimelineElemen
     showAnimation: true,
     ...extra,
 });
-const nodeExit = (id: string, refId: NodeId, extra: Partial<Omit<TimelineElementEntry, 'kind' | 'refId'>> = {}): TimelineEntry => ({
+const nodeExit = (
+    id: string,
+    refId: NodeId,
+    extra: Partial<Omit<TimelineElementEntry, 'kind' | 'refId'>> = {}
+): TimelineEntry => ({
     id,
     kind: 'node',
     refId,
@@ -42,7 +50,11 @@ const nodeExit = (id: string, refId: NodeId, extra: Partial<Omit<TimelineElement
     showAnimation: true,
     ...extra,
 });
-const edgeEnter = (id: string, refId: LineId, extra: Partial<Omit<TimelineElementEntry, 'kind' | 'refId'>> = {}): TimelineEntry => ({
+const edgeEnter = (
+    id: string,
+    refId: LineId,
+    extra: Partial<Omit<TimelineElementEntry, 'kind' | 'refId'>> = {}
+): TimelineEntry => ({
     id,
     kind: 'edge',
     refId,
@@ -245,7 +257,11 @@ describe('document normalization and migration', () => {
         };
         const upgraded = upgradeTimelineDocument(v2);
         expect(upgraded.version).toBe(3);
-        expect((upgraded.track as TimelineEntry[]).every(entry => (entry as TimelineElementEntry).withPrevious === undefined)).toBe(true);
+        expect(
+            (upgraded.track as TimelineEntry[]).every(
+                entry => (entry as TimelineElementEntry).withPrevious === undefined
+            )
+        ).toBe(true);
         const before = playback(v2.track as TimelineEntry[]);
         const after = playback(upgraded.track as TimelineEntry[]);
         expect(after.cursorTimes).toEqual(before.cursorTimes);

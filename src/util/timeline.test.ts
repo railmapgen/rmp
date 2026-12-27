@@ -355,7 +355,9 @@ describe('timeline utilities', () => {
             speedMultiplier: 1.7,
             autoChangeStationType: false,
         };
-        expect(normalizeTimelineDocument({ version: TIMELINE_DOCUMENT_VERSION, track: [], settings }).settings).toEqual(settings);
+        expect(normalizeTimelineDocument({ version: TIMELINE_DOCUMENT_VERSION, track: [], settings }).settings).toEqual(
+            settings
+        );
         expect(
             normalizeTimelineDocument({
                 version: TIMELINE_DOCUMENT_VERSION,
@@ -378,19 +380,28 @@ describe('timeline utilities', () => {
             }).settings
         ).toEqual(DEFAULT_TIMELINE_SETTINGS);
         expect(
-            normalizeTimelineDocument({ version: TIMELINE_DOCUMENT_VERSION, track: [], settings: { ...settings, speedMultiplier: 10 } })
-                .settings?.speedMultiplier
+            normalizeTimelineDocument({
+                version: TIMELINE_DOCUMENT_VERSION,
+                track: [],
+                settings: { ...settings, speedMultiplier: 10 },
+            }).settings?.speedMultiplier
         ).toBe(2);
-        for (const cameraZoom of [1, 2, 4, 8, 16]) {
+        for (const cameraZoom of [1, 2, 4, 8, 16, 3, 100, 0.5, 'auto']) {
             expect(
-                normalizeTimelineDocument({ version: TIMELINE_DOCUMENT_VERSION, track: [], settings: { ...settings, cameraZoom } } as never)
-                    .settings?.cameraZoom
+                normalizeTimelineDocument({
+                    version: TIMELINE_DOCUMENT_VERSION,
+                    track: [],
+                    settings: { ...settings, cameraZoom },
+                } as never).settings?.cameraZoom
             ).toBe(cameraZoom);
         }
-        for (const cameraZoom of [0, 3, 100, '4', Number.NaN]) {
+        for (const cameraZoom of [0, -2, '4', Number.NaN]) {
             expect(
-                normalizeTimelineDocument({ version: TIMELINE_DOCUMENT_VERSION, track: [], settings: { ...settings, cameraZoom } } as never)
-                    .settings?.cameraZoom
+                normalizeTimelineDocument({
+                    version: TIMELINE_DOCUMENT_VERSION,
+                    track: [],
+                    settings: { ...settings, cameraZoom },
+                } as never).settings?.cameraZoom
             ).toBe(DEFAULT_TIMELINE_SETTINGS.cameraZoom);
         }
     });
@@ -441,7 +452,9 @@ describe('timeline utilities', () => {
             startTime: 0.125,
             endTime: 4.75,
         };
-        expect(normalizeTimelineDocument({ version: TIMELINE_DOCUMENT_VERSION, track: [], audioTrack: [clip] }).audioTrack).toEqual([clip]);
+        expect(
+            normalizeTimelineDocument({ version: TIMELINE_DOCUMENT_VERSION, track: [], audioTrack: [clip] }).audioTrack
+        ).toEqual([clip]);
         const invalid = normalizeTimelineDocument({
             version: TIMELINE_DOCUMENT_VERSION,
             track: [],
