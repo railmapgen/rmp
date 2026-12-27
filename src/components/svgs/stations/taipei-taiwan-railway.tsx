@@ -55,7 +55,7 @@ export const TaipeiTaiwanRailwayBadge = ({ color, opacity = 1 }: { color: Taipei
 
 const TaipeiTaiwanRailwayStation = (props: StationComponentProps) => {
     const attrs = { ...defaultAttrs, ...props.attrs[StationType.TaipeiTaiwanRailway] };
-    const opacity = resolveTaipeiOpacity(attrs.opacity, 0.45);
+    const opacity = resolveTaipeiOpacity(attrs.opacity, 0.25);
     const textOpacity = resolveTaipeiOpacity(attrs.textOpacity, 0.55);
     return (
         <g>

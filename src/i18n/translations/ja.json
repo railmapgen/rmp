@@ -852,6 +852,8 @@
             },
             "taipeiOpacity": {
                 "preset": "事前設定",
+                "lightRail": "軽軌",
+                "railway": "鉄道",
                 "opaque": "不透明"
             }
         }

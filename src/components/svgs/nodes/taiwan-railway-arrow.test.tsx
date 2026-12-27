@@ -26,9 +26,9 @@ describe('Taiwan Railway endpoint arrow', () => {
         );
         const arrows = container.querySelector('[data-taiwan-railway-arrow]')!;
         expect(arrows).toHaveAttribute('data-taiwan-railway-arrow', 'solid');
-        expect(arrows).toHaveAttribute('opacity', '0.45');
+        expect(arrows).toHaveAttribute('opacity', '0.25');
         expect(arrows.querySelectorAll('path')).toHaveLength(2);
-        expect(Array.from(arrows.querySelectorAll('path')).every(path => path.getAttribute('fill') === '#757575')).toBe(
+        expect(Array.from(arrows.querySelectorAll('path')).every(path => path.getAttribute('fill') === '#767475')).toBe(
             true
         );
         const hit = container.querySelector('#misc_node_connectable_misc_node_arrow')!;
@@ -71,57 +71,41 @@ describe('Taiwan Railway endpoint arrow', () => {
         });
     });
 
-    it.each(['opaque', 1] as const)('keeps opaque mode %s when the black border changes', opacity => {
+    it.each([
+        ['lightRail', '0.45'],
+        ['railway', '0.25'],
+        ['opaque', '1'],
+    ] as const)('keeps %s opacity %s consistent when the black border changes', (opacity, expected) => {
         const attrs = { ...taiwanRailwayArrow.defaultAttrs, opacity };
         const { container, rerender } = render(
             <svg>
                 <Component {...events} attrs={attrs} />
             </svg>
         );
-        expect(container.querySelector('[data-taiwan-railway-arrow]')).toHaveAttribute('opacity', '1');
+        expect(container.querySelector('[data-taiwan-railway-arrow]')).toHaveAttribute('opacity', expected);
         rerender(
             <svg>
                 <Component {...events} attrs={{ ...attrs, outlined: true }} />
             </svg>
         );
-        expect(container.querySelector('[data-taiwan-railway-arrow]')).toHaveAttribute('opacity', '1');
+        expect(container.querySelector('[data-taiwan-railway-arrow]')).toHaveAttribute('opacity', expected);
     });
 
-    it.each(['preset', undefined, 0.7] as const)('uses border-specific presets for %s', opacity => {
-        const attrs = { ...taiwanRailwayArrow.defaultAttrs, opacity };
-        const { container, rerender } = render(
-            <svg>
-                <Component {...events} attrs={attrs} />
-            </svg>
-        );
-        expect(container.querySelector('[data-taiwan-railway-arrow]')).toHaveAttribute('opacity', '0.45');
-        rerender(
-            <svg>
-                <Component {...events} attrs={{ ...attrs, outlined: true }} />
-            </svg>
-        );
-        expect(container.querySelector('[data-taiwan-railway-arrow]')).toHaveAttribute('opacity', '0.25');
-    });
-
-    it('maps legacy zero to the preset and keeps the arrow selectable and connectable', () => {
+    it('keeps the arrow selectable and connectable', () => {
         const handlePointerDown = vi.fn();
         const { container } = render(
             <svg>
-                <Component
-                    {...events}
-                    handlePointerDown={handlePointerDown}
-                    attrs={{ ...taiwanRailwayArrow.defaultAttrs, opacity: 0 }}
-                />
+                <Component {...events} handlePointerDown={handlePointerDown} attrs={taiwanRailwayArrow.defaultAttrs} />
             </svg>
         );
-        expect(container.querySelector('[data-taiwan-railway-arrow]')).toHaveAttribute('opacity', '0.45');
+        expect(container.querySelector('[data-taiwan-railway-arrow]')).toHaveAttribute('opacity', '0.25');
         const hit = container.querySelector('rect')!;
         expect(hit).toHaveAttribute('pointer-events', 'all');
         fireEvent.pointerDown(hit);
         expect(handlePointerDown).toHaveBeenCalledWith(events.id, expect.anything());
     });
 
-    it('exposes only preset and opaque choices while preserving mode through border changes', () => {
+    it('exposes lightRail, railway, and opaque choices while preserving mode through border changes', () => {
         const AttrsComponent = taiwanRailwayArrow.attrsComponent;
         const handleAttrsUpdate = vi.fn();
         const { getByRole, getAllByRole, queryByRole, unmount } = renderWithStore(
@@ -136,7 +120,7 @@ describe('Taiwan Railway endpoint arrow', () => {
         try {
             fireEvent.click(getByRole('checkbox'));
             expect(handleAttrsUpdate).toHaveBeenLastCalledWith(events.id, expect.objectContaining({ outlined: true }));
-            expect(handleAttrsUpdate.mock.calls.at(-1)![1].opacity).toBe('preset');
+            expect(handleAttrsUpdate.mock.calls.at(-1)![1].opacity).toBe('railway');
             const [rotation, opacity] = getAllByRole('combobox');
             fireEvent.change(rotation, { target: { value: '180' } });
             expect(handleAttrsUpdate).toHaveBeenLastCalledWith(events.id, expect.objectContaining({ rotate: 180 }));
@@ -144,10 +128,16 @@ describe('Taiwan Railway endpoint arrow', () => {
 
             expect(queryByRole('spinbutton')).toBeNull();
             expect(Array.from(opacity.querySelectorAll('option')).map(option => option.value)).toEqual([
-                'preset',
+                'lightRail',
+                'railway',
                 'opaque',
             ]);
-            expect(opacity).toHaveValue('preset');
+            expect(opacity).toHaveValue('railway');
+            fireEvent.change(opacity, { target: { value: 'lightRail' } });
+            expect(handleAttrsUpdate).toHaveBeenLastCalledWith(
+                events.id,
+                expect.objectContaining({ opacity: 'lightRail' })
+            );
             fireEvent.change(opacity, { target: { value: 'opaque' } });
             expect(handleAttrsUpdate).toHaveBeenLastCalledWith(
                 events.id,

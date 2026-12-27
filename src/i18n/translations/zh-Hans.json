@@ -850,6 +850,8 @@
             },
             "taipeiOpacity": {
                 "preset": "预设",
+                "lightRail": "轻轨",
+                "railway": "铁路",
                 "opaque": "不透明"
             }
         }

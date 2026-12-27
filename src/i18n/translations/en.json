@@ -850,6 +850,8 @@
             },
             "taipeiOpacity": {
                 "preset": "Preset",
+                "lightRail": "Light rail",
+                "railway": "Railway",
                 "opaque": "Opaque"
             }
         }

@@ -850,6 +850,8 @@
             },
             "taipeiOpacity": {
                 "preset": "프리셋",
+                "lightRail": "경전철",
+                "railway": "철도",
                 "opaque": "불투명"
             }
         }

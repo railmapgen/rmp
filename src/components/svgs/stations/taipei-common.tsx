@@ -34,6 +34,7 @@ const SECONDARY_EN_LINE_HEIGHT = 3.4;
 // Hanging baselines add internal leading, so a negative offset still leaves a visible language gap.
 const SECONDARY_LANGUAGE_GAP = -0.024;
 const SECONDARY_TEXT_TOP_INSET = 0.787;
+const SECONDARY_NEW_LINE_GAP = 0.5;
 export type TaipeiGlyphTheme = readonly [unknown, unknown, string, string];
 
 interface TaipeiNameTypography {
@@ -49,6 +50,7 @@ interface TaipeiNameTypography {
     secondaryEnLineHeight: number;
     secondaryLanguageGap: number;
     secondaryTextTopInset: number;
+    secondaryNewLineGap: number;
 }
 
 const getTaipeiNameTypography = (type: StationType): TaipeiNameTypography => {
@@ -69,6 +71,7 @@ const getTaipeiNameTypography = (type: StationType): TaipeiNameTypography => {
         secondaryEnLineHeight: SECONDARY_EN_LINE_HEIGHT * scale,
         secondaryLanguageGap: SECONDARY_LANGUAGE_GAP * scale,
         secondaryTextTopInset: SECONDARY_TEXT_TOP_INSET * scale,
+        secondaryNewLineGap: SECONDARY_NEW_LINE_GAP * scale,
     };
 };
 
@@ -171,7 +174,7 @@ export const TaipeiStationName = ({ id, type, attrs, width, height }: TaipeiStat
     const mainEnLineCount = (names[1] ?? '').split('\n').length;
     const mainNameBottom = names[1]
         ? typography.enBaseOffset + (mainEnLineCount - 1) * typography.enLineHeight + typography.enFontSize
-        : 0;
+        : typography.secondaryTopInline + typography.zhFontSize;
 
     // Small secondary name metrics (compact two-row block aligned to one main Chinese row).
     const secondaryZhHeight = secondaryZhLines.length
@@ -190,7 +193,9 @@ export const TaipeiStationName = ({ id, type, attrs, width, height }: TaipeiStat
         secondaryBaseHeight +
         Math.max(0, secondaryZhLines.length - 1) * typography.secondaryZhLineHeight +
         Math.max(0, secondaryEnLines.length - 1) * typography.secondaryEnLineHeight;
-    const smallSecondaryTop = secondaryNameOnNewLine ? mainNameBottom + 1.5 : typography.secondaryTopInline;
+    const smallSecondaryTop = secondaryNameOnNewLine
+        ? mainNameBottom + typography.secondaryNewLineGap
+        : typography.secondaryTopInline;
 
     // Same-size secondary name metrics (matches main zh/en font sizes and baselines).
     const sameSizeTopOffset =
@@ -198,7 +203,9 @@ export const TaipeiStationName = ({ id, type, attrs, width, height }: TaipeiStat
     const sameSizeBottomOffset = secondaryEnLines.length
         ? typography.enBaseOffset + (secondaryEnLines.length - 1) * typography.enLineHeight + typography.enFontSize
         : typography.secondaryTopInline + typography.zhFontSize;
-    const sameSizeOriginY = secondaryNameOnNewLine ? mainNameBottom + 1.5 - sameSizeTopOffset : 0;
+    const sameSizeOriginY = secondaryNameOnNewLine
+        ? mainNameBottom + typography.secondaryNewLineGap - sameSizeTopOffset
+        : 0;
 
     const dividerY1 = secondaryNameSameSize ? sameSizeOriginY + sameSizeTopOffset : smallSecondaryTop;
     const dividerY2 = secondaryNameSameSize
