@@ -131,7 +131,7 @@
                     "isRapid": "快速/直快车标识"
                 },
                 "shenzhenMetroNumLineBadge": {
-                    "displayName": "深圳地铁数字线路标识",
+                    "displayName": "深圳地铁数字线路标识（2025）",
                     "branch": "是否支线"
                 },
                 "shenzhenMetroLineBadge": {

@@ -131,7 +131,7 @@
                     "isRapid": "Is rapid or express train badge"
                 },
                 "shenzhenMetroNumLineBadge": {
-                    "displayName": "Shenzhen Metro num line badge",
+                    "displayName": "Shenzhen Metro num line badge (2025)",
                     "branch": "Is branch line"
                 },
                 "shenzhenMetroLineBadge": {

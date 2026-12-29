@@ -100,8 +100,6 @@ const shenzhenSkyshuttleAttrsComponent = (props: AttrsProps<ShenzhenSkyshuttleSt
 const shenzhenSkyshuttleStationIcon = (
     <svg viewBox="0 0 24 24" height={40} width={40} focusable={false}>
         <circle cx="12" cy="12" r="3.4" stroke="currentColor" strokeWidth="1.3" fill="none" />
-        <line x1="4" y1="12" x2="8.6" y2="12" stroke="currentColor" strokeWidth="1.3" />
-        <line x1="15.4" y1="12" x2="20" y2="12" stroke="currentColor" strokeWidth="1.3" />
     </svg>
 );
 
