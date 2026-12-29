@@ -190,7 +190,6 @@ const RayGuidedAngleField = ({ edgeId, value, otherAngle, inputAriaLabel, onComm
     const { t } = useTranslation();
     const [draft, setDraft] = useState(value.toString());
     const [errorReason, setErrorReason] = useState<'invalid' | 'conflict' | null>(null);
-    const hintColor = useColorModeValue('gray.600', 'gray.400');
     const errorColor = useColorModeValue('red.500', 'red.300');
 
     useEffect(() => {
@@ -217,15 +216,15 @@ const RayGuidedAngleField = ({ edgeId, value, otherAngle, inputAriaLabel, onComm
         }
     };
 
-    const helperText =
+    const errorText =
         errorReason === 'conflict'
             ? t('panel.details.lines.rayGuided.angleGapError')
             : errorReason === 'invalid'
               ? t('panel.details.lines.rayGuided.invalidAngleError')
-              : t('panel.details.lines.rayGuided.angleRangeHint');
+              : null;
 
     return (
-        <HStack width="100%" spacing={3} align="center">
+        <HStack width="100%" spacing={3} align="flex-start">
             <Box flexShrink={0}>
                 <RmgCircularSlider
                     defaultValue={value}
@@ -245,7 +244,7 @@ const RayGuidedAngleField = ({ edgeId, value, otherAngle, inputAriaLabel, onComm
                     size={120}
                 />
             </Box>
-            <VStack flex={1} minW={0} spacing={1} align="stretch">
+            <VStack flex={1} minW={0} spacing={1} align="stretch" pt="44px">
                 <InputGroup size="sm">
                     <Input
                         aria-label={inputAriaLabel}
@@ -289,9 +288,11 @@ const RayGuidedAngleField = ({ edgeId, value, otherAngle, inputAriaLabel, onComm
                     />
                     <InputRightAddon px={2}>°</InputRightAddon>
                 </InputGroup>
-                <Text fontSize="xs" lineHeight="short" whiteSpace="normal" color={errorReason ? errorColor : hintColor}>
-                    {helperText}
-                </Text>
+                {errorText && (
+                    <Text fontSize="xs" lineHeight="short" whiteSpace="normal" color={errorColor}>
+                        {errorText}
+                    </Text>
+                )}
             </VStack>
         </HStack>
     );

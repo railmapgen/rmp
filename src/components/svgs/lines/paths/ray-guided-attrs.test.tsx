@@ -67,6 +67,7 @@ describe('RayGuided path attributes', () => {
         expect(screen.getByRole('textbox', { name: 'Start angle' })).toHaveValue('15');
         expect(screen.getByRole('textbox', { name: 'End angle' })).toHaveValue('105.5');
         expect(screen.getByRole('button', { name: 'Swap start and end angles' })).toBeInTheDocument();
+        expect(screen.queryByText('0°–359.99°')).not.toBeInTheDocument();
     });
 
     it('commits normalized decimal, negative, and wrapped angles on Enter and Blur without firing mid-typing', () => {
