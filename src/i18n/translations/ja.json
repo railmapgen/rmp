@@ -645,7 +645,11 @@
                     "displayName": "90°回転する垂直経路"
                 },
                 "rayGuided": {
-                    "displayName": "任意角度経路"
+                    "displayName": "任意角度経路",
+                    "angleRangeHint": "0°–359.99°",
+                    "angleGapError": "角度差は5°より大きくしてください（180°差は平行とみなされます）。",
+                    "invalidAngleError": "有効な角度を入力してください。",
+                    "swapAngles": "開始点と終了点の角度を入れ替え"
                 },
                 "bezier": {
                     "displayName": "ベジェ曲線",

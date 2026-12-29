@@ -643,7 +643,11 @@
                     "displayName": "Chemin perpendiculaire tourné à 90°"
                 },
                 "rayGuided": {
-                    "displayName": "Chemin à angle libre"
+                    "displayName": "Chemin à angle libre",
+                    "angleRangeHint": "0°–359.99°",
+                    "angleGapError": "L'écart d'angle doit dépasser 5° (modulo 180°).",
+                    "invalidAngleError": "Veuillez saisir un angle valide.",
+                    "swapAngles": "Inverser les angles de début et de fin"
                 },
                 "bezier": {
                     "displayName": "Courbe de Bézier",
