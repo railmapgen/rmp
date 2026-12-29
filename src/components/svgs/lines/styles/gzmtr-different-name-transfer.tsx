@@ -157,7 +157,8 @@ function TransferBand({ id, path: input, newLine, handlePointerDown }: Props) {
     // Bake the centreline span that survives every junction clip. WebKit used to
     // evaluate the long composite clip-path differently and leave a grey stub.
     const keep = band.points.map((_, i) => junctions.every(end => !end.visible.length || end.visible[i]));
-    const visible = transferVisiblePath(band.points, keep);
+    // Without a junction nothing is cut away, so keep the authored path as-is.
+    const visible = clipped ? transferVisiblePath(band.points, keep) : path.d;
     // Keep the original clipped band as a fallback for timeline exports that omit a
     // station, where the full band must be restored instead of the baked span.
     let full = (

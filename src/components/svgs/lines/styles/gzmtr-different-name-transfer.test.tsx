@@ -67,12 +67,19 @@ describe('Guangzhou transfer line style', () => {
         const doc = renderDrawing(graph);
         const band = doc.getElementById('line_transfer')!;
         const centerline = getLines(graph)[0].line!.path.d;
-        expect(band.querySelector('path[stroke="white"]')!.getAttribute('d')).toBe(centerline);
+        // The clipped band is kept as a hidden fallback so timeline exports can restore the full band.
+        expect(band.querySelector('[data-transfer-full] path[stroke="white"]')!.getAttribute('d')).toBe(centerline);
+        // The band on screen is the baked span, drawn with the same geometry for both strokes.
+        const baked = band.querySelector('[data-transfer-baked]')!;
+        const bakedD = baked.querySelector('path[stroke="white"]')!.getAttribute('d')!;
+        expect(bakedD).toMatch(/^M -?[\d.]+ -?[\d.]+( L -?[\d.]+ -?[\d.]+)+$/);
+        expect(bakedD).not.toBe(centerline);
+        expect(baked.querySelector('path[stroke="#aaa"]')!.getAttribute('d')).toBe(bakedD);
         const mouths = doc.getElementById('line_transfer.post')!;
         for (const end of ['stn_a', 'stn_b']) {
-            const mouth = mouths.querySelector(`[data-transfer-mouth="${end}"]`)!;
-            expect(mouth.querySelector('path[fill="#aaa"]')!.getAttribute('d')).toContain('Q');
-            expect(mouth.querySelector('path[fill="white"]')!.getAttribute('d')).toContain('Q');
+            const mouth = `[data-transfer-mouth="${end}"]`;
+            expect(mouths.querySelector(`${mouth} path[fill="#aaa"]`)!.getAttribute('d')).toContain('Q');
+            expect(mouths.querySelector(`${mouth} path[fill="white"]`)!.getAttribute('d')).toContain('Q');
         }
     });
 
@@ -83,7 +90,8 @@ describe('Guangzhou transfer line style', () => {
         const line = doc.getElementById('line_transfer')!;
         const mouths = doc.getElementById('line_transfer.post')!;
         expect(line.querySelectorAll('clipPath')).toHaveLength(2);
-        expect(mouths.querySelectorAll('path[fill="white"]')).toHaveLength(2);
+        // One white mouth contour per junction; the straight end caps of a multi-badge station are not contours.
+        expect(mouths.querySelectorAll('path[fill="white"][d*="Q"]')).toHaveLength(2);
         expect(mouths.querySelector('[pointer-events="none"]')).not.toBeNull();
         expect(doc.getElementById('stn_a')!.compareDocumentPosition(mouths)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
         expect(doc.getElementById('stn_b')!.compareDocumentPosition(mouths)).toBe(Node.DOCUMENT_POSITION_PRECEDING);
@@ -142,7 +150,9 @@ describe('Guangzhou transfer line style', () => {
         graph.setNodeAttribute('stn_b', 'type', StationType.GzmtrBasic);
         const mixed = renderDrawing(graph);
         expect(mixed.getElementById('line_transfer')!.querySelectorAll('clipPath')).toHaveLength(1);
-        expect(mixed.getElementById('line_transfer.post')!.querySelectorAll('path[fill="white"]')).toHaveLength(1);
+        expect(mixed.getElementById('line_transfer.post')!.querySelectorAll('path[fill="white"][d*="Q"]')).toHaveLength(
+            1
+        );
         graph.setNodeAttribute('stn_a', 'visible', false);
         const hidden = renderDrawing(graph);
         expect(hidden.getElementById('line_transfer.post')!.querySelectorAll('path')).toHaveLength(0);
