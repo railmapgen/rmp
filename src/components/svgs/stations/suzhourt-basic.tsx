@@ -14,7 +14,7 @@ import {
     StationComponentProps,
     StationType,
 } from '../../../constants/stations';
-import { getLangStyle, TextLanguage } from '../../../util/fonts';
+import { getFontStyle, TextFont } from '../../../util/fonts';
 import {
     NameLayout,
     getPreciseNameOffsetsSelectState,
@@ -129,7 +129,7 @@ const SuzhouRTBasicStation = (props: StationComponentProps) => {
                         lineHeight={NAME_SZ_BASIC.zh.size}
                         grow="up"
                         baseOffset={NAME_SZ_BASIC.zh.baseOffset}
-                        {...getLangStyle(TextLanguage.zh)}
+                        {...getFontStyle(TextFont.zh)}
                     />
                     <MultilineText
                         text={names[1].split('\n')}
@@ -137,7 +137,7 @@ const SuzhouRTBasicStation = (props: StationComponentProps) => {
                         lineHeight={NAME_SZ_BASIC.en.size}
                         grow="down"
                         baseOffset={NAME_SZ_BASIC.en.baseOffset}
-                        {...getLangStyle(TextLanguage.en)}
+                        {...getFontStyle(TextFont.en)}
                         fill="gray"
                     />
                 </g>
@@ -157,7 +157,7 @@ const SuzhouRTBasicStation = (props: StationComponentProps) => {
                             grow="bidirectional"
                             baseOffset={NAME_SZ_BASIC.zh.baseOffset}
                             dominantBaseline="central"
-                            {...getLangStyle(TextLanguage.zh)}
+                            {...getFontStyle(TextFont.zh)}
                         />
                     </g>
                     <g
@@ -170,7 +170,7 @@ const SuzhouRTBasicStation = (props: StationComponentProps) => {
                             lineHeight={NAME_SZ_BASIC.en.size}
                             grow="up"
                             baseOffset={NAME_SZ_BASIC.en.baseOffset}
-                            {...getLangStyle(TextLanguage.en)}
+                            {...getFontStyle(TextFont.en)}
                             dominantBaseline="central"
                             fill="gray"
                         />

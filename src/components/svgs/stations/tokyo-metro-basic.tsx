@@ -13,7 +13,7 @@ import {
     StationComponentProps,
     StationType,
 } from '../../../constants/stations';
-import { getLangStyle, TextLanguage } from '../../../util/fonts';
+import { getFontStyle, TextFont } from '../../../util/fonts';
 import {
     NameLayout,
     getPreciseNameOffsetsSelectState,
@@ -64,7 +64,7 @@ export const TokyoMetroBasicSvg = (props: TokyoMetroBasicSvgProps) => {
                 x={0}
                 y={lineCode.length === 1 ? -0.75 : -1.5}
                 textAnchor="middle"
-                {...getLangStyle(TextLanguage.tokyo_en)}
+                {...getFontStyle(TextFont.tokyo_en)}
                 fontSize={lineCode.length === 1 ? 7 : 4.5}
                 fill="black"
             >
@@ -74,7 +74,7 @@ export const TokyoMetroBasicSvg = (props: TokyoMetroBasicSvgProps) => {
                 x={stationCode.length === 1 ? 0 : -0.4 / stationCode.length}
                 y={5}
                 textAnchor="middle"
-                {...getLangStyle(TextLanguage.tokyo_en)}
+                {...getFontStyle(TextFont.tokyo_en)}
                 fontSize={6}
                 letterSpacing="-0.4"
                 fill="black"
@@ -168,7 +168,7 @@ const TokyoMetroBasicStation = (props: StationComponentProps) => {
                             fontSize={10}
                             lineHeight={10}
                             grow={nameOffsetY === 'bottom' ? 'down' : 'up'}
-                            {...getLangStyle(TextLanguage.jreast_ja)}
+                            {...getFontStyle(TextFont.jreast_ja)}
                             fill={'black'}
                         />
                     </g>
@@ -181,7 +181,7 @@ const TokyoMetroBasicStation = (props: StationComponentProps) => {
                             grow="bidirectional"
                             baseOffset={0}
                             baseDY={0}
-                            {...getLangStyle(TextLanguage.jreast_ja)}
+                            {...getFontStyle(TextFont.jreast_ja)}
                             fill={'black'}
                         />
                     </g>

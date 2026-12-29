@@ -14,7 +14,7 @@ import {
     StationComponentProps,
     StationType,
 } from '../../../constants/stations';
-import { getLangStyle, TextLanguage } from '../../../util/fonts';
+import { getFontStyle, TextFont } from '../../../util/fonts';
 import {
     NameLayout,
     getPreciseNameOffsetsSelectState,
@@ -108,7 +108,7 @@ const HzmetroBasicStation = (props: StationComponentProps) => {
                     grow="up"
                     baseOffset={1}
                     letterSpacing={2}
-                    {...getLangStyle(TextLanguage.zh)}
+                    {...getFontStyle(TextFont.zh)}
                 />
                 <MultilineText
                     y="2"
@@ -118,7 +118,7 @@ const HzmetroBasicStation = (props: StationComponentProps) => {
                     lineHeight={12}
                     grow="down"
                     baseOffset={1.5}
-                    {...getLangStyle(TextLanguage.en)}
+                    {...getFontStyle(TextFont.en)}
                 />
             </g>
         </g>

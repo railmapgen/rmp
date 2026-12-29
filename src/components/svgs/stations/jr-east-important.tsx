@@ -13,7 +13,7 @@ import {
     StationComponentProps,
     StationType,
 } from '../../../constants/stations';
-import { getLangStyle, TextLanguage } from '../../../util/fonts';
+import { getFontStyle, TextFont } from '../../../util/fonts';
 import {
     NameLayout,
     getPreciseNameOffsetsSelectState,
@@ -116,7 +116,7 @@ const JREastImportantStation = (props: StationComponentProps) => {
                     <text
                         ref={textJAEl}
                         y="-1"
-                        {...getLangStyle(TextLanguage.jreast_ja)}
+                        {...getFontStyle(TextFont.jreast_ja)}
                         textAnchor="middle"
                         fontSize={NAME_JRE_IMPORTANT.ja.size}
                         fill="white"
@@ -127,7 +127,7 @@ const JREastImportantStation = (props: StationComponentProps) => {
                 ) : (
                     <text
                         ref={textJAEl}
-                        {...getLangStyle(TextLanguage.jreast_ja)}
+                        {...getFontStyle(TextFont.jreast_ja)}
                         textAnchor="middle"
                         writingMode="vertical-rl"
                         fontSize={NAME_JRE_IMPORTANT.ja.size}
@@ -170,7 +170,7 @@ const JREastImportantStation = (props: StationComponentProps) => {
                     lineHeight={NAME_JRE_IMPORTANT.en.size}
                     grow={nameOffsetY === 'top' ? 'up' : nameOffsetY === 'middle' ? 'bidirectional' : 'down'}
                     baseOffset={0}
-                    {...getLangStyle(TextLanguage.jreast_en)}
+                    {...getFontStyle(TextFont.jreast_en)}
                 />
             </g>
         </g>

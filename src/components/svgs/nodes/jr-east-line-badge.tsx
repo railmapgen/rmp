@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useSvgLayoutEffect } from '../../svg-layout';
 import { AttrsProps, CityCode } from '../../../constants/constants';
 import { MiscNodeType, Node, NodeComponentProps } from '../../../constants/nodes';
-import { getLangStyle, TextLanguage } from '../../../util/fonts';
+import { getFontStyle, TextFont } from '../../../util/fonts';
 import { ColorAttribute, ColorField } from '../../panels/details/color-field';
 import { MultilineText } from '../common/multiline-text';
 
@@ -114,7 +114,7 @@ const JREastLineBadge = (props: NodeComponentProps<JREastLineBadgeAttributes>) =
                 dominantBaseline="middle"
                 fill={color[3] === '#000' ? 'white' : color[2]}
                 fontSize={num > 9 ? 7 : 8}
-                {...getLangStyle(TextLanguage.jreast_en)}
+                {...getFontStyle(TextFont.jreast_en)}
             >
                 {num}
             </text>
@@ -127,7 +127,7 @@ const JREastLineBadge = (props: NodeComponentProps<JREastLineBadgeAttributes>) =
                 fontSize={FONT_SIZE_JA}
                 lineHeight={FONT_SIZE_JA}
                 grow="down"
-                {...getLangStyle(TextLanguage.jreast_ja)}
+                {...getFontStyle(TextFont.jreast_ja)}
             />
             <MultilineText
                 text={names[1].split('\n')}
@@ -139,7 +139,7 @@ const JREastLineBadge = (props: NodeComponentProps<JREastLineBadgeAttributes>) =
                 lineHeight={FONT_SIZE_EN}
                 baseOffset={0}
                 grow="down"
-                {...getLangStyle(TextLanguage.jreast_en)}
+                {...getFontStyle(TextFont.jreast_en)}
             />
         </g>
     );

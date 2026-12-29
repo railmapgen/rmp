@@ -13,7 +13,7 @@ import {
     StationComponentProps,
     StationType,
 } from '../../../constants/stations';
-import { getLangStyle, TextLanguage } from '../../../util/fonts';
+import { getFontStyle, TextFont } from '../../../util/fonts';
 import {
     NameLayout,
     getPreciseNameOffsetsSelectState,
@@ -145,7 +145,7 @@ const MRTBasicStationPost = (props: StationComponentProps) => {
                     fontSize={STATION_CODE_FONT_SIZE}
                     dx="-4"
                     dy="0.5"
-                    {...getLangStyle(TextLanguage.mrt)}
+                    {...getFontStyle(TextFont.mrt)}
                     fill={color[3]}
                     textAnchor="middle"
                     dominantBaseline="middle"
@@ -156,7 +156,7 @@ const MRTBasicStationPost = (props: StationComponentProps) => {
                     fontSize={STATION_CODE_FONT_SIZE}
                     dx="4"
                     dy="0.5"
-                    {...getLangStyle(TextLanguage.mrt)}
+                    {...getFontStyle(TextFont.mrt)}
                     fill={color[3]}
                     textAnchor="middle"
                     dominantBaseline="middle"
@@ -188,7 +188,7 @@ const MRTBasicStationPost = (props: StationComponentProps) => {
                     lineHeight={STATION_NAME_FONT_SIZE}
                     grow={nameOffsetY === 'top' ? 'up' : nameOffsetY === 'middle' ? 'bidirectional' : 'down'}
                     baseOffset={BASE_TEXT_OFFSET}
-                    {...getLangStyle(TextLanguage.mrt)}
+                    {...getFontStyle(TextFont.mrt)}
                 />
             </g>
         </g>
@@ -329,7 +329,7 @@ const mrtBasicStationIcon = (
             fontSize="3.5"
             dx="10"
             dy="13"
-            {...getLangStyle(TextLanguage.mrt)}
+            {...getFontStyle(TextFont.mrt)}
             fill="var(--chakra-colors-chakra-body-bg)"
             textAnchor="middle"
         >
@@ -339,7 +339,7 @@ const mrtBasicStationIcon = (
             fontSize="3.5"
             dx="15"
             dy="13"
-            {...getLangStyle(TextLanguage.mrt)}
+            {...getFontStyle(TextFont.mrt)}
             fill="var(--chakra-colors-chakra-body-bg)"
             textAnchor="middle"
         >

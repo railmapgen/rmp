@@ -4,7 +4,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { AttrsProps, CityCode } from '../../../constants/constants';
 import { MiscNodeType, Node, NodeComponentProps } from '../../../constants/nodes';
-import { getLangStyle, TextLanguage } from '../../../util/fonts';
+import { getFontStyle, TextFont } from '../../../util/fonts';
 import { ColorAttribute, ColorField } from '../../panels/details/color-field';
 
 const NUM_WIDTH = 11.84375;
@@ -38,7 +38,7 @@ const BjsubwayNumLineBadge = (props: NodeComponentProps<BjsubwayNumLineBadgeAttr
         >
             <rect fill={color[2]} x="0" width={NUM_WIDTH + 21} height="16" rx="2" />
             <text
-                {...getLangStyle(TextLanguage.en)}
+                {...getFontStyle(TextFont.en)}
                 textAnchor="middle"
                 x={NUM_WIDTH / 2 + 2}
                 y="13.5"
@@ -53,12 +53,12 @@ const BjsubwayNumLineBadge = (props: NodeComponentProps<BjsubwayNumLineBadgeAttr
                 y="8.5"
                 fontSize="7"
                 fill={fgColor}
-                {...getLangStyle(TextLanguage.zh)}
+                {...getFontStyle(TextFont.zh)}
             >
                 号线
             </text>
             <text
-                {...getLangStyle(TextLanguage.en)}
+                {...getFontStyle(TextFont.en)}
                 x={NUM_WIDTH + (num > 9 ? 6 : 4.5)}
                 y="13.5"
                 fontSize="4"

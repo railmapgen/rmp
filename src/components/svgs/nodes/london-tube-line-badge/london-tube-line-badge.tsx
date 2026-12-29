@@ -3,7 +3,7 @@ import { useSvgLayoutEffect } from '../../../svg-layout';
 import { AttrsProps } from '../../../../constants/constants';
 import { LINE_WIDTH } from '../../../../constants/lines';
 import { Node, NodeComponentProps } from '../../../../constants/nodes';
-import { getLangStyle, TextLanguage } from '../../../../util/fonts';
+import { getFontStyle, TextFont } from '../../../../util/fonts';
 import LineFlagItemsField from './london-tube-line-badge-field';
 import {
     createDefaultLondonTubeLineBadgeItem,
@@ -151,7 +151,7 @@ const LondonTubeLineBadge = (props: NodeComponentProps<LondonTubeLineBadgeAttrib
                                     {lines.map((line, lineIndex) => (
                                         <text
                                             key={`${line}-${lineIndex}`}
-                                            {...getLangStyle(TextLanguage.tube)}
+                                            {...getFontStyle(TextFont.tube)}
                                             y={walkingTitleYs[lineIndex]}
                                             fontSize={titleFontSize}
                                             dominantBaseline="central"
@@ -160,7 +160,7 @@ const LondonTubeLineBadge = (props: NodeComponentProps<LondonTubeLineBadgeAttrib
                                         </text>
                                     ))}
                                     <text
-                                        {...getLangStyle(TextLanguage.tube)}
+                                        {...getFontStyle(TextFont.tube)}
                                         y={walkingSubtitleY}
                                         fontSize={subtitleFontSize}
                                         dominantBaseline="central"
@@ -171,7 +171,7 @@ const LondonTubeLineBadge = (props: NodeComponentProps<LondonTubeLineBadgeAttrib
                             ) : lines.length > 1 ? (
                                 <>
                                     <text
-                                        {...getLangStyle(TextLanguage.tube)}
+                                        {...getFontStyle(TextFont.tube)}
                                         y={-DOUBLE_LINE_CENTER_OFFSET_RATIO * itemLineWidth}
                                         fontSize={titleFontSize}
                                         dominantBaseline="central"
@@ -179,7 +179,7 @@ const LondonTubeLineBadge = (props: NodeComponentProps<LondonTubeLineBadgeAttrib
                                         {lines[0]}
                                     </text>
                                     <text
-                                        {...getLangStyle(TextLanguage.tube)}
+                                        {...getFontStyle(TextFont.tube)}
                                         y={DOUBLE_LINE_CENTER_OFFSET_RATIO * itemLineWidth}
                                         fontSize={titleFontSize}
                                         dominantBaseline="central"
@@ -189,7 +189,7 @@ const LondonTubeLineBadge = (props: NodeComponentProps<LondonTubeLineBadgeAttrib
                                 </>
                             ) : (
                                 <text
-                                    {...getLangStyle(TextLanguage.tube)}
+                                    {...getFontStyle(TextFont.tube)}
                                     y={0}
                                     fontSize={titleFontSize}
                                     dominantBaseline="central"

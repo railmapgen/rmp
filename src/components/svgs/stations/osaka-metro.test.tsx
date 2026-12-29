@@ -3,7 +3,7 @@ import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { StationType } from '../../../constants/stations';
 import { render as renderWithProviders } from '../../../test-utils';
-import { Node2Font, TextLanguage } from '../../../util/fonts';
+import { Node2Font, TextFont } from '../../../util/fonts';
 import stations from './stations';
 
 const osakaMetroStation = stations[StationType.OsakaMetro];
@@ -51,6 +51,6 @@ describe('OsakaMetroStation', () => {
     });
 
     it('loads the station name and station code fonts', () => {
-        expect(Node2Font[StationType.OsakaMetro]).toEqual([TextLanguage.tokyo_ja, TextLanguage.berlin]);
+        expect(Node2Font[StationType.OsakaMetro]).toEqual([TextFont.tokyo_ja, TextFont.berlin]);
     });
 });
