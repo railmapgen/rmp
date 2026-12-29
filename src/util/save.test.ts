@@ -1304,4 +1304,16 @@ describe('Unit tests for param upgrade function', () => {
         expect(upgradedLegacy.mapStyle.roads.trunk).toEqual(DEFAULT_MAP_STYLE.roads.trunk);
         expect(upgradedLegacy.mapStyle.roads.motorway).toEqual(DEFAULT_MAP_STYLE.roads.motorway);
     });
+
+    it('85 -> 86', () => {
+        // Add Shenzhen stations, line styles, new line badge, and Skyshuttle facility icon.
+        const oldParam =
+            '{"graph":{"options":{"type":"directed","multi":true,"allowSelfLoops":true},"attributes":{},"nodes":[],"edges":[]},"svgViewBoxZoom":100,"svgViewBoxMin":{"x":0,"y":0},"version":85}';
+        const newParam = UPGRADE_COLLECTION[85](oldParam);
+        const graph = new MultiDirectedGraph() as MultiDirectedGraph<NodeAttributes, EdgeAttributes, GraphAttributes>;
+        expect(() => graph.import(JSON.parse(newParam))).not.toThrow();
+        const expectParam =
+            '{"graph":{"options":{"type":"directed","multi":true,"allowSelfLoops":true},"attributes":{},"nodes":[],"edges":[]},"svgViewBoxZoom":100,"svgViewBoxMin":{"x":0,"y":0},"version":86}';
+        expect(newParam).toEqual(expectParam);
+    });
 });

@@ -134,6 +134,11 @@
                     "displayName": "선전 지하철 숫자 노선 표지",
                     "branch": "지선입니다"
                 },
+                "shenzhenMetroLineBadge": {
+                    "displayName": "선전 지하철 노선 배지",
+                    "branch": "지선",
+                    "size": "크기"
+                },
                 "mrtDestinationNumbers": {
                     "displayName": "싱가포르 MRT 목적지 번호"
                 },
@@ -250,6 +255,7 @@
                     "intercity_shenzhen": "선전 시외 철도",
                     "ferry_shenzhen": "선전 페리",
                     "tram_shenzhen": "선전 트램",
+                    "skyshuttle_shenzhen": "선전 스카이셔틀",
                     "airport_shenzhen": "선전 공항",
                     "railway_wuhan": "우한 기차역",
                     "airport_wuhan": "우한 공항",
@@ -602,6 +608,25 @@
                 "taipeiTaiwanRailway": {
                     "displayName": "타이완 철도역 (타이베이)"
                 },
+                "shenzhenMetroBasic": {
+                    "displayName": "선전 지하철 일반역"
+                },
+                "shenzhenMetroInt": {
+                    "displayName": "선전 지하철 환승역",
+                    "width": "역 너비",
+                    "height": "역 높이"
+                },
+                "shenzhenTramBasic": {
+                    "displayName": "선전 트램 일반역"
+                },
+                "shenzhenTramInt": {
+                    "displayName": "선전 트램 환승역",
+                    "width": "역 너비",
+                    "height": "역 높이"
+                },
+                "shenzhenSkyshuttle": {
+                    "displayName": "선전 스카이셔틀 역"
+                },
                 "taipeiCommon": {
                     "nameOffset": "역명 위치",
                     "secondaryNameZh": "중국어 보조 이름",
@@ -834,6 +859,18 @@
                 "taipeiMaokongGondolaTransfer": {
                     "displayName": "마오콩 곤돌라 도보 연결선",
                     "showArrows": "화살표 표시"
+                },
+                "regionalBoundary": {
+                    "displayName": "지역 경계선"
+                },
+                "shenzhenMetroOutOfStation": {
+                    "displayName": "선전 지하철 개찰구 외 환승"
+                },
+                "shenzhenTram": {
+                    "displayName": "선전 트램"
+                },
+                "shenzhenSkyshuttle": {
+                    "displayName": "선전 스카이셔틀"
                 }
             },
             "edges": {},

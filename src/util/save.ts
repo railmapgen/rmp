@@ -56,7 +56,7 @@ export interface RMPSave extends ProjectSnapshot {
     images?: { id: string; base64: string }[];
 }
 
-export const CURRENT_VERSION = 85;
+export const CURRENT_VERSION = 86;
 
 /**
  * Temporary load-time repair for legacy saves where node `x`/`y` may be serialized as `null`.
@@ -1146,4 +1146,8 @@ export const UPGRADE_COLLECTION: { [version: number]: (param: string) => string 
             },
         });
     },
+    85: param =>
+        // Add Shenzhen Metro, Tram, and Skyshuttle stations/line styles, Regional Boundary, Out-of-Station transfer,
+        // the new square Shenzhen Metro line badge, and the Shenzhen Skyshuttle facility icon.
+        JSON.stringify({ ...JSON.parse(param), version: 86 }),
 };

@@ -134,6 +134,11 @@
                     "displayName": "Цифровое обозначение линии метро Шэньчжэня",
                     "branch": "Ответвление"
                 },
+                "shenzhenMetroLineBadge": {
+                    "displayName": "Значок линии метро Шэньчжэня",
+                    "branch": "Ветка",
+                    "size": "Размер"
+                },
                 "mrtDestinationNumbers": {
                     "displayName": "Номера направлений MRT Сингапура"
                 },
@@ -250,6 +255,7 @@
                     "intercity_shenzhen": "Междугородная ж/д Шэньчжэня",
                     "ferry_shenzhen": "Паром Шэньчжэня",
                     "tram_shenzhen": "Трамвай Шэньчжэня",
+                    "skyshuttle_shenzhen": "Skyshuttle Шэньчжэня",
                     "airport_shenzhen": "Аэропорт Шэньчжэня",
                     "railway_wuhan": "Железнодорожный вокзал Уханя",
                     "airport_wuhan": "Аэропорт Уханя",
@@ -602,6 +608,25 @@
                 "taipeiTaiwanRailway": {
                     "displayName": "Станция Taiwan Railway (Тайбэй)"
                 },
+                "shenzhenMetroBasic": {
+                    "displayName": "Обычная станция метро Шэньчжэня"
+                },
+                "shenzhenMetroInt": {
+                    "displayName": "Пересадочная станция метро Шэньчжэня",
+                    "width": "Ширина станции",
+                    "height": "Высота станции"
+                },
+                "shenzhenTramBasic": {
+                    "displayName": "Обычная станция трамвая Шэньчжэня"
+                },
+                "shenzhenTramInt": {
+                    "displayName": "Пересадочная станция трамвая Шэньчжэня",
+                    "width": "Ширина станции",
+                    "height": "Высота станции"
+                },
+                "shenzhenSkyshuttle": {
+                    "displayName": "Станция Skyshuttle Шэньчжэня"
+                },
                 "taipeiCommon": {
                     "nameOffset": "Позиция названия станции",
                     "secondaryNameZh": "Дополнительное название на китайском",
@@ -834,6 +859,18 @@
                 "taipeiMaokongGondolaTransfer": {
                     "displayName": "Пешеходный переход канатной дороги Маокун",
                     "showArrows": "Показать стрелки"
+                },
+                "regionalBoundary": {
+                    "displayName": "Региональная граница"
+                },
+                "shenzhenMetroOutOfStation": {
+                    "displayName": "Внестанционная пересадка метро Шэньчжэня"
+                },
+                "shenzhenTram": {
+                    "displayName": "Трамвай Шэньчжэня"
+                },
+                "shenzhenSkyshuttle": {
+                    "displayName": "Skyshuttle Шэньчжэня"
                 }
             },
             "edges": {},

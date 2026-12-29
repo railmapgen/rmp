@@ -134,6 +134,11 @@
                     "displayName": "Distintivo de línea numérico del metro de Shenzhen",
                     "branch": "Es un ramal"
                 },
+                "shenzhenMetroLineBadge": {
+                    "displayName": "Distintivo de línea del metro de Shenzhen",
+                    "branch": "Ramal",
+                    "size": "Tamaño"
+                },
                 "mrtDestinationNumbers": {
                     "displayName": "Números de destino del MRT de Singapur"
                 },
@@ -250,6 +255,7 @@
                     "intercity_shenzhen": "Interurbano de Shenzhen",
                     "ferry_shenzhen": "Ferry de Shenzhen",
                     "tram_shenzhen": "Tranvía de Shenzhen",
+                    "skyshuttle_shenzhen": "Skyshuttle de Shenzhen",
                     "airport_shenzhen": "Aeropuerto de Shenzhen",
                     "railway_wuhan": "Estación de tren de Wuhan",
                     "airport_wuhan": "Aeropuerto de Wuhan",
@@ -602,6 +608,25 @@
                 "taipeiTaiwanRailway": {
                     "displayName": "Estación de Taiwan Railway (Taipéi)"
                 },
+                "shenzhenMetroBasic": {
+                    "displayName": "Estación básica del metro de Shenzhen"
+                },
+                "shenzhenMetroInt": {
+                    "displayName": "Estación de correspondencia del metro de Shenzhen",
+                    "width": "Ancho de la estación",
+                    "height": "Alto de la estación"
+                },
+                "shenzhenTramBasic": {
+                    "displayName": "Estación básica del tranvía de Shenzhen"
+                },
+                "shenzhenTramInt": {
+                    "displayName": "Estación de correspondencia del tranvía de Shenzhen",
+                    "width": "Ancho de la estación",
+                    "height": "Alto de la estación"
+                },
+                "shenzhenSkyshuttle": {
+                    "displayName": "Estación de Skyshuttle de Shenzhen"
+                },
                 "taipeiCommon": {
                     "nameOffset": "Posición del nombre de estación",
                     "secondaryNameZh": "Nombre secundario en chino",
@@ -834,6 +859,18 @@
                 "taipeiMaokongGondolaTransfer": {
                     "displayName": "Conexión peatonal del teleférico de Maokong",
                     "showArrows": "Mostrar flechas"
+                },
+                "regionalBoundary": {
+                    "displayName": "Límite regional"
+                },
+                "shenzhenMetroOutOfStation": {
+                    "displayName": "Transbordo fuera de estación del metro de Shenzhen"
+                },
+                "shenzhenTram": {
+                    "displayName": "Tranvía de Shenzhen"
+                },
+                "shenzhenSkyshuttle": {
+                    "displayName": "Skyshuttle de Shenzhen"
                 }
             },
             "edges": {},

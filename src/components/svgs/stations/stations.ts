@@ -44,6 +44,11 @@ import taipeiMetroIntStation from './taipei-metro-int';
 import taipeiLightRailStation from './taipei-light-rail';
 import taipeiMaokongGondolaStation from './taipei-maokong-gondola';
 import taipeiTaiwanRailwayStation from './taipei-taiwan-railway';
+import shenzhenMetroBasicStation from './shenzhen-metro-basic';
+import shenzhenMetroIntStation from './shenzhen-metro-int';
+import shenzhenTramBasicStation from './shenzhen-tram-basic';
+import shenzhenTramIntStation from './shenzhen-tram-int';
+import shenzhenSkyshuttleStation from './shenzhen-skyshuttle';
 
 const stations = {
     [StationType.ShmetroBasic]: shmetroBasicStation,
@@ -91,6 +96,11 @@ const stations = {
     [StationType.TaipeiLightRail]: taipeiLightRailStation,
     [StationType.TaipeiMaokongGondola]: taipeiMaokongGondolaStation,
     [StationType.TaipeiTaiwanRailway]: taipeiTaiwanRailwayStation,
+    [StationType.ShenzhenMetroBasic]: shenzhenMetroBasicStation,
+    [StationType.ShenzhenMetroInt]: shenzhenMetroIntStation,
+    [StationType.ShenzhenTramBasic]: shenzhenTramBasicStation,
+    [StationType.ShenzhenTramInt]: shenzhenTramIntStation,
+    [StationType.ShenzhenSkyshuttle]: shenzhenSkyshuttleStation,
 };
 
 export default stations;

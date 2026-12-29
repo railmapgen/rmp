@@ -46,6 +46,11 @@ import type { TaipeiMetroIntStationAttributes } from '../components/svgs/station
 import type { TaipeiLightRailStationAttributes } from '../components/svgs/stations/taipei-light-rail';
 import type { TaipeiMaokongGondolaStationAttributes } from '../components/svgs/stations/taipei-maokong-gondola';
 import type { TaipeiTaiwanRailwayStationAttributes } from '../components/svgs/stations/taipei-taiwan-railway';
+import type { ShenzhenMetroBasicStationAttributes } from '../components/svgs/stations/shenzhen-metro-basic';
+import type { ShenzhenMetroIntStationAttributes } from '../components/svgs/stations/shenzhen-metro-int';
+import type { ShenzhenTramBasicStationAttributes } from '../components/svgs/stations/shenzhen-tram-basic';
+import type { ShenzhenTramIntStationAttributes } from '../components/svgs/stations/shenzhen-tram-int';
+import type { ShenzhenSkyshuttleStationAttributes } from '../components/svgs/stations/shenzhen-skyshuttle';
 
 export enum StationType {
     ShmetroBasic = 'shmetro-basic',
@@ -93,6 +98,11 @@ export enum StationType {
     TaipeiLightRail = 'taipei-light-rail',
     TaipeiMaokongGondola = 'taipei-maokong-gondola',
     TaipeiTaiwanRailway = 'taipei-taiwan-railway',
+    ShenzhenMetroBasic = 'shenzhen-metro-basic',
+    ShenzhenMetroInt = 'shenzhen-metro-int',
+    ShenzhenTramBasic = 'shenzhen-tram-basic',
+    ShenzhenTramInt = 'shenzhen-tram-int',
+    ShenzhenSkyshuttle = 'shenzhen-skyshuttle',
 }
 
 export interface ExternalStationAttributes {
@@ -141,6 +151,11 @@ export interface ExternalStationAttributes {
     [StationType.TaipeiLightRail]?: TaipeiLightRailStationAttributes;
     [StationType.TaipeiMaokongGondola]?: TaipeiMaokongGondolaStationAttributes;
     [StationType.TaipeiTaiwanRailway]?: TaipeiTaiwanRailwayStationAttributes;
+    [StationType.ShenzhenMetroBasic]?: ShenzhenMetroBasicStationAttributes;
+    [StationType.ShenzhenMetroInt]?: ShenzhenMetroIntStationAttributes;
+    [StationType.ShenzhenTramBasic]?: ShenzhenTramBasicStationAttributes;
+    [StationType.ShenzhenTramInt]?: ShenzhenTramIntStationAttributes;
+    [StationType.ShenzhenSkyshuttle]?: ShenzhenSkyshuttleStationAttributes;
 }
 
 /* ----- Below are core types for all stations, DO NOT TOUCH. ----- */

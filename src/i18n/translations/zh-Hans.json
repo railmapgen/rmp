@@ -134,6 +134,11 @@
                     "displayName": "深圳地铁数字线路标识",
                     "branch": "是否支线"
                 },
+                "shenzhenMetroLineBadge": {
+                    "displayName": "深圳地铁线路标识",
+                    "branch": "是否支线",
+                    "size": "大小"
+                },
                 "mrtDestinationNumbers": {
                     "displayName": "新加坡MRT终点数字"
                 },
@@ -250,6 +255,7 @@
                     "intercity_shenzhen": "深圳城际铁路",
                     "ferry_shenzhen": "深圳轮渡",
                     "tram_shenzhen": "深圳有轨电车",
+                    "skyshuttle_shenzhen": "深圳云巴",
                     "airport_shenzhen": "深圳机场",
                     "railway_wuhan": "武汉火车站",
                     "airport_wuhan": "武汉机场",
@@ -602,6 +608,25 @@
                 "taipeiTaiwanRailway": {
                     "displayName": "台铁车站（台北）"
                 },
+                "shenzhenMetroBasic": {
+                    "displayName": "深圳地铁基本车站"
+                },
+                "shenzhenMetroInt": {
+                    "displayName": "深圳地铁换乘车站",
+                    "width": "车站宽度",
+                    "height": "车站高度"
+                },
+                "shenzhenTramBasic": {
+                    "displayName": "深圳有轨电车基本车站"
+                },
+                "shenzhenTramInt": {
+                    "displayName": "深圳有轨电车换乘车站",
+                    "width": "车站宽度",
+                    "height": "车站高度"
+                },
+                "shenzhenSkyshuttle": {
+                    "displayName": "深圳云巴车站"
+                },
                 "taipeiCommon": {
                     "nameOffset": "站名位置",
                     "secondaryNameZh": "中文次要名称",
@@ -834,6 +859,18 @@
                 "taipeiMaokongGondolaTransfer": {
                     "displayName": "猫空缆车步行连接线",
                     "showArrows": "显示箭头"
+                },
+                "regionalBoundary": {
+                    "displayName": "地区边界线样式"
+                },
+                "shenzhenMetroOutOfStation": {
+                    "displayName": "深圳地铁出闸换乘样式"
+                },
+                "shenzhenTram": {
+                    "displayName": "深圳有轨电车样式"
+                },
+                "shenzhenSkyshuttle": {
+                    "displayName": "深圳云巴样式"
                 }
             },
             "edges": {},

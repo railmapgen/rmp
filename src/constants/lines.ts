@@ -49,6 +49,10 @@ import type { TaipeiMaokongGondolaAttributes } from '../components/svgs/lines/st
 import type { TaipeiMetroOutOfStationAttributes } from '../components/svgs/lines/styles/taipei-metro-out-of-station';
 import type { TaipeiTaiwanRailwayAttributes } from '../components/svgs/lines/styles/taipei-taiwan-railway';
 import type { TaipeiMaokongGondolaTransferAttributes } from '../components/svgs/lines/styles/taipei-maokong-gondola-transfer';
+import type { RegionalBoundaryAttributes } from '../components/svgs/lines/styles/regional-boundary';
+import type { ShenzhenMetroOutOfStationAttributes } from '../components/svgs/lines/styles/shenzhen-metro-out-of-station';
+import type { ShenzhenTramAttributes } from '../components/svgs/lines/styles/shenzhen-tram';
+import type { ShenzhenSkyshuttleAttributes } from '../components/svgs/lines/styles/shenzhen-skyshuttle';
 import type { Path, PathPoint } from './path';
 
 export enum LinePathType {
@@ -113,6 +117,10 @@ export enum LineStyleType {
     TaipeiMetroOutOfStation = 'taipei-metro-out-of-station',
     TaipeiTaiwanRailway = 'taipei-taiwan-railway',
     TaipeiMaokongGondolaTransfer = 'taipei-maokong-gondola-transfer',
+    RegionalBoundary = 'regional-boundary',
+    ShenzhenMetroOutOfStation = 'shenzhen-metro-out-of-station',
+    ShenzhenTram = 'shenzhen-tram',
+    ShenzhenSkyshuttle = 'shenzhen-skyshuttle',
 }
 
 export const isVisibleLineStyle = (style: LineStyleType): boolean => style !== LineStyleType.Unknown;
@@ -159,6 +167,10 @@ export interface ExternalLineStyleAttributes {
     [LineStyleType.TaipeiMetroOutOfStation]?: TaipeiMetroOutOfStationAttributes;
     [LineStyleType.TaipeiTaiwanRailway]?: TaipeiTaiwanRailwayAttributes;
     [LineStyleType.TaipeiMaokongGondolaTransfer]?: TaipeiMaokongGondolaTransferAttributes;
+    [LineStyleType.RegionalBoundary]?: RegionalBoundaryAttributes;
+    [LineStyleType.ShenzhenMetroOutOfStation]?: ShenzhenMetroOutOfStationAttributes;
+    [LineStyleType.ShenzhenTram]?: ShenzhenTramAttributes;
+    [LineStyleType.ShenzhenSkyshuttle]?: ShenzhenSkyshuttleAttributes;
 }
 
 export const LINE_WIDTH = 5;
