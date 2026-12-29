@@ -56,7 +56,7 @@ export interface RMPSave extends ProjectSnapshot {
     images?: { id: string; base64: string }[];
 }
 
-export const CURRENT_VERSION = 85;
+export const CURRENT_VERSION = 86;
 
 /**
  * Temporary load-time repair for legacy saves where node `x`/`y` may be serialized as `null`.
@@ -1146,4 +1146,7 @@ export const UPGRADE_COLLECTION: { [version: number]: (param: string) => string 
             },
         });
     },
+    85: param =>
+        // Support decimal and 0-359 stored angles on ray-guided paths.
+        JSON.stringify({ ...JSON.parse(param), version: 86 }),
 };
