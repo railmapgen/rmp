@@ -361,6 +361,7 @@ export default function DownloadActions() {
                     </Badge>
                 </MenuItem>
                 <MenuItem
+                    id="download_image"
                     icon={<MdImage />}
                     onClick={() => {
                         setIsCanvasSizeSupported(undefined);
