@@ -81,7 +81,7 @@ describe('map export attribution', () => {
                 false,
                 true,
                 'embed',
-                [fonts.TextLanguage.tube],
+                [fonts.TextFont.tube],
                 false,
                 2,
                 undefined,
@@ -94,7 +94,7 @@ describe('map export attribution', () => {
 
             expect(loadFacility).toHaveBeenCalledOnce();
             expect(loadFonts).toHaveBeenCalledOnce();
-            expect(loadFonts).toHaveBeenCalledWith([fonts.TextLanguage.tube]);
+            expect(loadFonts).toHaveBeenCalledWith([fonts.TextFont.tube]);
             expect(laterFrame.getElementById('airport')?.querySelector('path')).not.toBeNull();
             expect(laterFrame.querySelectorAll('use[href="#airport"]')).toHaveLength(2);
             for (const use of laterFrame.querySelectorAll('use')) {
@@ -130,7 +130,7 @@ describe('map export attribution', () => {
                 false,
                 true,
                 'none',
-                [fonts.TextLanguage.zh, fonts.TextLanguage.en],
+                [fonts.TextFont.zh, fonts.TextFont.en],
                 false,
                 2
             );

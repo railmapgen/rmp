@@ -14,7 +14,7 @@ import {
     StationComponentProps,
     StationType,
 } from '../../../constants/stations';
-import { getLangStyle, TextLanguage } from '../../../util/fonts';
+import { getFontStyle, TextFont } from '../../../util/fonts';
 import {
     NameLayout,
     getPreciseNameOffsetsSelectState,
@@ -132,7 +132,7 @@ const GuangdongIntercityRailwayStation = (props: StationComponentProps) => {
                     lineHeight={13.13}
                     grow="up"
                     baseOffset={1}
-                    {...getLangStyle(TextLanguage.zh)}
+                    {...getFontStyle(TextFont.zh)}
                 />
                 <MultilineText
                     text={names[1].split('\n')}
@@ -141,7 +141,7 @@ const GuangdongIntercityRailwayStation = (props: StationComponentProps) => {
                     lineHeight={5.83}
                     grow="down"
                     baseOffset={1.5}
-                    {...getLangStyle(TextLanguage.en)}
+                    {...getFontStyle(TextFont.en)}
                 />
             </g>
             {secondaryNames.join('') !== '' && (
@@ -156,7 +156,7 @@ const GuangdongIntercityRailwayStation = (props: StationComponentProps) => {
                         dx={-(secondaryTextWidth + 5) / 2}
                         textAnchor="end"
                         dominantBaseline="middle"
-                        {...getLangStyle(TextLanguage.zh)}
+                        {...getFontStyle(TextFont.zh)}
                     >
                         （
                     </text>
@@ -165,7 +165,7 @@ const GuangdongIntercityRailwayStation = (props: StationComponentProps) => {
                         dx={(secondaryTextWidth + 5) / 2}
                         textAnchor="start"
                         dominantBaseline="middle"
-                        {...getLangStyle(TextLanguage.zh)}
+                        {...getFontStyle(TextFont.zh)}
                     >
                         ）
                     </text>

@@ -65,7 +65,7 @@ export default function VideoExportModal({ isOpen, onClose }: VideoExportModalPr
     const savedVideoOptions = useTimelineSelector(state => state.runtime.videoOptions);
     const timeline = active.revision.timeline;
     const settings = getTimelineSettings(timeline);
-    const { graph, languages, getAudio } = useTimelineProjectContext();
+    const { graph, fonts, getAudio } = useTimelineProjectContext();
     const { getImage } = useSvgRenderContext();
     const isAllowAppTelemetry = rmgRuntime.isAllowAnalytics();
     const { t } = useTranslation();
@@ -161,7 +161,7 @@ export default function VideoExportModal({ isOpen, onClose }: VideoExportModalPr
             result = await exportVideo(
                 graph,
                 timeline,
-                languages,
+                fonts,
                 options,
                 'white',
                 progress => setVideoProgress(progress * 100),
