@@ -63,6 +63,8 @@ export const BasicToIntStationTypeMap: Partial<Record<StationType, StationType>>
     [StationType.WuhanRTInt]: StationType.WuhanRTBasic,
     [StationType.CsmetroInt]: StationType.CsmetroBasic,
     [StationType.HzmetroInt]: StationType.HzmetroBasic,
+    [StationType.ShenzhenMetroInt]: StationType.ShenzhenMetroBasic,
+    [StationType.ShenzhenTramInt]: StationType.ShenzhenTramBasic,
 };
 
 export type VideoExportResolution = '720p' | '1080p' | '2k' | '4k';

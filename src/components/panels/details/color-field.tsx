@@ -37,6 +37,7 @@ const dynamicColorInjectionStationKeys = [
     StationType.WuhanRTBasic,
     StationType.CsmetroBasic,
     StationType.HzmetroBasic,
+    StationType.ShenzhenMetroBasic,
 ] as const;
 const dynamicColorInjectionMiscNodeKeys = [
     MiscNodeType.Text,
@@ -55,6 +56,7 @@ const dynamicColorInjectionMiscNodeKeys = [
     MiscNodeType.ChongqingRTNumLineBadge2021,
     MiscNodeType.ChongqingRTTextLineBadge2021,
     MiscNodeType.ShenzhenMetroNumLineBadge,
+    MiscNodeType.ShenzhenMetroLineBadge,
     MiscNodeType.MRTDestinationNumbers,
     MiscNodeType.MRTLineBadge,
     MiscNodeType.JREastLineBadge,
