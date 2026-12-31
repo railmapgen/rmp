@@ -136,8 +136,7 @@
                 },
                 "shenzhenMetroLineBadge": {
                     "displayName": "Distintivo de línea del metro de Shenzhen",
-                    "branch": "Ramal",
-                    "tram": "Tranvía"
+                    "branch": "Ramal"
                 },
                 "mrtDestinationNumbers": {
                     "displayName": "Números de destino del MRT de Singapur"

@@ -136,8 +136,7 @@
                 },
                 "shenzhenMetroLineBadge": {
                     "displayName": "深圳地铁线路标识",
-                    "branch": "是否支线",
-                    "tram": "有轨电车"
+                    "branch": "是否支线"
                 },
                 "mrtDestinationNumbers": {
                     "displayName": "新加坡MRT终点数字"

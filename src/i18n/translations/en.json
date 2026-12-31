@@ -136,8 +136,7 @@
                 },
                 "shenzhenMetroLineBadge": {
                     "displayName": "Shenzhen Metro line badge",
-                    "branch": "Branch",
-                    "tram": "Tram"
+                    "branch": "Branch"
                 },
                 "mrtDestinationNumbers": {
                     "displayName": "Singapore MRT destination numbers"

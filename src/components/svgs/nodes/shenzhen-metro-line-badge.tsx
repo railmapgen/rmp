@@ -7,8 +7,7 @@ import { MiscNodeType, Node, NodeComponentProps } from '../../../constants/nodes
 import { getLangStyle, TextLanguage } from '../../../util/fonts';
 import { ColorAttribute, ColorField } from '../../panels/details/color-field';
 
-export const SHENZHEN_LINE_BADGE_BASE_SIZE = 27;
-export const SHENZHEN_LINE_BADGE_TRAM_SIZE = 14;
+export const SHENZHEN_LINE_BADGE_SIZE = 27;
 export const SHENZHEN_LINE_BADGE_RADIUS = 1.8;
 
 const ShenzhenMetroLineBadge = (props: NodeComponentProps<ShenzhenMetroLineBadgeAttributes>) => {
@@ -17,7 +16,6 @@ const ShenzhenMetroLineBadge = (props: NodeComponentProps<ShenzhenMetroLineBadge
         num = defaultShenzhenMetroLineBadgeAttributes.num,
         color = defaultShenzhenMetroLineBadgeAttributes.color,
         isBranch = defaultShenzhenMetroLineBadgeAttributes.isBranch,
-        tram = defaultShenzhenMetroLineBadgeAttributes.tram,
     } = attrs ?? defaultShenzhenMetroLineBadgeAttributes;
 
     const onPointerDown = React.useCallback(
@@ -37,21 +35,19 @@ const ShenzhenMetroLineBadge = (props: NodeComponentProps<ShenzhenMetroLineBadge
     const numStr = String(num);
     const isTwoDigit = numStr.length === 2;
     const isThreeOrMoreDigits = numStr.length >= 3;
-    const scale = tram ? SHENZHEN_LINE_BADGE_TRAM_SIZE / SHENZHEN_LINE_BADGE_BASE_SIZE : 1;
 
     return (
         <g
-            transform={`scale(${scale})`}
             onPointerDown={onPointerDown}
             onPointerMove={onPointerMove}
             onPointerUp={onPointerUp}
             style={{ cursor: 'move' }}
         >
             <rect
-                x={-SHENZHEN_LINE_BADGE_BASE_SIZE / 2}
-                y={-SHENZHEN_LINE_BADGE_BASE_SIZE / 2}
-                width={SHENZHEN_LINE_BADGE_BASE_SIZE}
-                height={SHENZHEN_LINE_BADGE_BASE_SIZE}
+                x={-SHENZHEN_LINE_BADGE_SIZE / 2}
+                y={-SHENZHEN_LINE_BADGE_SIZE / 2}
+                width={SHENZHEN_LINE_BADGE_SIZE}
+                height={SHENZHEN_LINE_BADGE_SIZE}
                 rx={SHENZHEN_LINE_BADGE_RADIUS}
                 ry={SHENZHEN_LINE_BADGE_RADIUS}
                 fill={color[2]}
@@ -122,14 +118,12 @@ const ShenzhenMetroLineBadge = (props: NodeComponentProps<ShenzhenMetroLineBadge
 export interface ShenzhenMetroLineBadgeAttributes extends ColorAttribute {
     num: number;
     isBranch: boolean;
-    tram: boolean;
 }
 
 const defaultShenzhenMetroLineBadgeAttributes: ShenzhenMetroLineBadgeAttributes = {
     num: 1,
     color: [CityCode.Shenzhen, 'sz1', '#00B140', MonoColour.white],
     isBranch: false,
-    tram: false,
 };
 
 const shenzhenMetroLineBadgeAttrsComponent = (props: AttrsProps<ShenzhenMetroLineBadgeAttributes>) => {
@@ -169,17 +163,6 @@ const shenzhenMetroLineBadgeAttrsComponent = (props: AttrsProps<ShenzhenMetroLin
             isChecked: attrs.isBranch ?? defaultShenzhenMetroLineBadgeAttributes.isBranch,
             onChange: (val: boolean) => {
                 attrs.isBranch = val;
-                handleAttrsUpdate(id, attrs);
-            },
-            minW: 'full',
-        },
-        {
-            type: 'switch',
-            label: t('panel.details.nodes.shenzhenMetroLineBadge.tram'),
-            oneLine: true,
-            isChecked: attrs.tram ?? defaultShenzhenMetroLineBadgeAttributes.tram,
-            onChange: (val: boolean) => {
-                attrs.tram = val;
                 handleAttrsUpdate(id, attrs);
             },
             minW: 'full',

@@ -136,8 +136,7 @@
                 },
                 "shenzhenMetroLineBadge": {
                     "displayName": "Значок линии метро Шэньчжэня",
-                    "branch": "Ветка",
-                    "tram": "Трамвай"
+                    "branch": "Ветка"
                 },
                 "mrtDestinationNumbers": {
                     "displayName": "Номера направлений MRT Сингапура"
