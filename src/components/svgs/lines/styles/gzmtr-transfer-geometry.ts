@@ -175,6 +175,7 @@ export function transferJunction(path: Path, badges: readonly TransferBadge[], s
         clip: band?.frame ?? '',
         visible: [] as boolean[],
         channel: '',
+        whiteChannel: '',
         outerCap: '',
         innerCap: '',
     };
@@ -349,7 +350,7 @@ export function transferJunction(path: Path, badges: readonly TransferBadge[], s
             const d = Math.hypot(x - osi.x, y - osi.y) - (ICON_FULL_WIDTH * GZMTR_2024_SCALE) / 2.9;
             outer = Math.min(outer, d - ICON_STROKE * 1.1 * GZMTR_2024_SCALE);
         }
-        return outer > (badges.length > 1 ? SMOOTHNESS - 1.5 : SMOOTHNESS + 3.5);
+        return outer > (badges.length > 1 ? SMOOTHNESS - 1.5 : SMOOTHNESS + 1.5);
     });
 
     let channel = '';
@@ -395,28 +396,29 @@ export function transferJunction(path: Path, badges: readonly TransferBadge[], s
                 const ty = dy / length;
                 const nx = -ty;
                 const ny = tx;
-                if (Math.abs(dx) < 1e-6 && dy < 0) {
-                    const cap = (width: number, extra: number) => {
-                        const left = makePoint(end.x - nx * width, end.y - ny * width);
-                        const right = makePoint(end.x + nx * width + tx * extra, end.y + ny * width + ty * extra);
-                        const base = makePoint(end.x + nx * width, end.y + ny * width);
-                        return `M ${formatNumber(left.x - station.x)} ${formatNumber(left.y - station.y)} L ${formatNumber(
-                            right.x - station.x
-                        )} ${formatNumber(right.y - station.y)} L ${formatNumber(base.x - station.x)} ${formatNumber(
-                            base.y - station.y
-                        )} Z`;
-                    };
-                    outerCap = cap(BAND_WIDTH / 2, BAND_WIDTH / 2);
-                    innerCap = cap(CHANNEL_WIDTH / 2, CHANNEL_WIDTH / 2);
-                }
+                // Close the cut end of the channel in whatever direction the band leaves the station.
+                const cap = (width: number, extra: number) => {
+                    const left = makePoint(end.x - nx * width, end.y - ny * width);
+                    const right = makePoint(end.x + nx * width + tx * extra, end.y + ny * width + ty * extra);
+                    const base = makePoint(end.x + nx * width, end.y + ny * width);
+                    return `M ${formatNumber(left.x - station.x)} ${formatNumber(left.y - station.y)} L ${formatNumber(
+                        right.x - station.x
+                    )} ${formatNumber(right.y - station.y)} L ${formatNumber(base.x - station.x)} ${formatNumber(
+                        base.y - station.y
+                    )} Z`;
+                };
+                outerCap = cap(BAND_WIDTH / 2, BAND_WIDTH / 2);
+                innerCap = cap(CHANNEL_WIDTH / 2, CHANNEL_WIDTH / 2);
             }
         }
     }
 
     return {
         clip: band.frame + ' ' + contourPath(clipValues, width, height, left + station.x, top + station.y),
-        outer: contourPath(outerValues, width, height, left, top),
-        inner: contourPath(innerValues, width, height, left, top),
+        // A single-line pill keeps its own closed outline: the band stops outside it and
+        // the mouth must not paint a grey bridge across the gap it has to show.
+        outer: badges.length === 1 ? '' : contourPath(outerValues, width, height, left, top),
+        inner: badges.length === 1 ? '' : contourPath(innerValues, width, height, left, top),
         visible,
         channel,
         outerCap,
