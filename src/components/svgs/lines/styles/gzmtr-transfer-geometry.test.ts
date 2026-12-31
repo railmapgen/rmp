@@ -88,7 +88,6 @@ describe('Guangzhou different-name transfer', () => {
         expect(single.outer).toContain('Q');
         expect(single.inner).toContain('Q');
         expect(single.channel).toBeTruthy();
-        expect(single.outerCap).toBeTruthy();
     });
 
     it('does not add a mouth to an empty icon or a collapsed path', () => {

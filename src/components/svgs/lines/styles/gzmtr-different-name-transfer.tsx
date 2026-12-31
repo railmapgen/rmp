@@ -219,7 +219,6 @@ function TransferMouths({ id, path, newLine }: Props) {
                                 strokeLinecap="butt"
                             />
                         )}
-                        {end.outerCap && <path d={end.outerCap} fill="#aaa" />}
                     </g>
                 ))}
             {junctions
@@ -236,7 +235,6 @@ function TransferMouths({ id, path, newLine }: Props) {
                                 strokeLinecap="butt"
                             />
                         )}
-                        {end.innerCap && <path d={end.innerCap} fill="white" />}
                     </g>
                 ))}
         </g>
@@ -258,6 +256,8 @@ function TransferAttrs() {
 const gzmtrDifferentNameTransfer: LineStyle<LineStyleAttributes> = {
     component: TransferBand,
     postComponent: TransferMouths,
+    // The contours repaint the station rim they join, so they must sit above stations of any z-index.
+    postAboveAll: true,
     // The style refreshes the ribbon and both contours together during node drags.
     pathGenerator: () => ({}),
     defaultAttrs: {},

@@ -83,7 +83,7 @@ describe('Guangzhou transfer line style', () => {
         }
     });
 
-    it('paints only the connected mouths at the line z-index and leaves the station hit targets available', () => {
+    it('paints the mouths above the stations they open and leaves the station hit targets available', () => {
         const graph = drawing();
         graph.setNodeAttribute('stn_b', 'zIndex', 1);
         const doc = renderDrawing(graph);
@@ -93,8 +93,9 @@ describe('Guangzhou transfer line style', () => {
         // One white mouth contour per junction; the straight end caps of a multi-badge station are not contours.
         expect(mouths.querySelectorAll('path[fill="white"][d*="Q"]')).toHaveLength(2);
         expect(mouths.querySelector('[pointer-events="none"]')).not.toBeNull();
+        // The contours repaint the rim they cut, so they stay above a station with a larger zIndex too.
         expect(doc.getElementById('stn_a')!.compareDocumentPosition(mouths)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
-        expect(doc.getElementById('stn_b')!.compareDocumentPosition(mouths)).toBe(Node.DOCUMENT_POSITION_PRECEDING);
+        expect(doc.getElementById('stn_b')!.compareDocumentPosition(mouths)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     });
 
     it.each([true, false])('matches an anchored, uneven capsule layout (topHeavy=%s)', topHeavy => {
