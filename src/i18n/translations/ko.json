@@ -137,7 +137,7 @@
                 "shenzhenMetroLineBadge": {
                     "displayName": "선전 지하철 노선 배지",
                     "branch": "지선",
-                    "size": "크기"
+                    "tram": "노면 전차"
                 },
                 "mrtDestinationNumbers": {
                     "displayName": "싱가포르 MRT 목적지 번호"

@@ -51,7 +51,7 @@ describe('Shenzhen Metro line badge', () => {
         expect(handlePointerDown).toHaveBeenCalledWith(events.id, expect.anything());
     });
 
-    it('horizontally condenses multi-digit numbers and respects dark foreground color', () => {
+    it('horizontally condenses multi-digit numbers, scales down in tram mode, and respects dark foreground color', () => {
         const Component = shenzhenMetroLineBadge.component;
         const { container } = render(
             <svg>
@@ -60,14 +60,14 @@ describe('Shenzhen Metro line badge', () => {
                     attrs={{
                         ...shenzhenMetroLineBadge.defaultAttrs,
                         num: 14,
-                        size: 17,
+                        tram: true,
                         color: [CityCode.Shenzhen, 'sz14', '#E8CC64', MonoColour.black],
                     }}
                 />
             </svg>
         );
 
-        expect(container.querySelector('svg > g')!.getAttribute('transform')).toBe(`scale(${17 / 27})`);
+        expect(container.querySelector('svg > g')!.getAttribute('transform')).toBe(`scale(${14 / 27})`);
         const text = container.querySelector('text')!;
         expect(text.textContent).toBe('14');
         expect(text.getAttribute('transform')).toBe('translate(0, 8.4) scale(0.96, 1)');

@@ -8,14 +8,8 @@ import { getLangStyle, TextLanguage } from '../../../util/fonts';
 import { ColorAttribute, ColorField } from '../../panels/details/color-field';
 
 export const SHENZHEN_LINE_BADGE_BASE_SIZE = 27;
+export const SHENZHEN_LINE_BADGE_TRAM_SIZE = 14;
 export const SHENZHEN_LINE_BADGE_RADIUS = 1.8;
-
-const isPositiveFiniteNumber = (val: string): boolean => {
-    const trimmed = val.trim();
-    if (!trimmed) return false;
-    const num = Number(trimmed);
-    return Number.isFinite(num) && num > 0;
-};
 
 const ShenzhenMetroLineBadge = (props: NodeComponentProps<ShenzhenMetroLineBadgeAttributes>) => {
     const { id, attrs, handlePointerDown, handlePointerMove, handlePointerUp } = props;
@@ -23,7 +17,7 @@ const ShenzhenMetroLineBadge = (props: NodeComponentProps<ShenzhenMetroLineBadge
         num = defaultShenzhenMetroLineBadgeAttributes.num,
         color = defaultShenzhenMetroLineBadgeAttributes.color,
         isBranch = defaultShenzhenMetroLineBadgeAttributes.isBranch,
-        size = defaultShenzhenMetroLineBadgeAttributes.size,
+        tram = defaultShenzhenMetroLineBadgeAttributes.tram,
     } = attrs ?? defaultShenzhenMetroLineBadgeAttributes;
 
     const onPointerDown = React.useCallback(
@@ -43,7 +37,7 @@ const ShenzhenMetroLineBadge = (props: NodeComponentProps<ShenzhenMetroLineBadge
     const numStr = String(num);
     const isTwoDigit = numStr.length === 2;
     const isThreeOrMoreDigits = numStr.length >= 3;
-    const scale = size / SHENZHEN_LINE_BADGE_BASE_SIZE;
+    const scale = tram ? SHENZHEN_LINE_BADGE_TRAM_SIZE / SHENZHEN_LINE_BADGE_BASE_SIZE : 1;
 
     return (
         <g
@@ -128,14 +122,14 @@ const ShenzhenMetroLineBadge = (props: NodeComponentProps<ShenzhenMetroLineBadge
 export interface ShenzhenMetroLineBadgeAttributes extends ColorAttribute {
     num: number;
     isBranch: boolean;
-    size: number;
+    tram: boolean;
 }
 
 const defaultShenzhenMetroLineBadgeAttributes: ShenzhenMetroLineBadgeAttributes = {
     num: 1,
     color: [CityCode.Shenzhen, 'sz1', '#00B140', MonoColour.white],
     isBranch: false,
-    size: SHENZHEN_LINE_BADGE_BASE_SIZE,
+    tram: false,
 };
 
 const shenzhenMetroLineBadgeAttrsComponent = (props: AttrsProps<ShenzhenMetroLineBadgeAttributes>) => {
@@ -158,19 +152,6 @@ const shenzhenMetroLineBadgeAttrsComponent = (props: AttrsProps<ShenzhenMetroLin
             minW: 'full',
         },
         {
-            type: 'input',
-            label: t('panel.details.nodes.shenzhenMetroLineBadge.size'),
-            variant: 'number',
-            value: String(attrs.size ?? defaultShenzhenMetroLineBadgeAttributes.size),
-            validator: isPositiveFiniteNumber,
-            onChange: val => {
-                if (!isPositiveFiniteNumber(val)) return;
-                attrs.size = Number(val);
-                handleAttrsUpdate(id, attrs);
-            },
-            minW: 'full',
-        },
-        {
             type: 'custom',
             label: t('color'),
             component: (
@@ -188,6 +169,17 @@ const shenzhenMetroLineBadgeAttrsComponent = (props: AttrsProps<ShenzhenMetroLin
             isChecked: attrs.isBranch ?? defaultShenzhenMetroLineBadgeAttributes.isBranch,
             onChange: (val: boolean) => {
                 attrs.isBranch = val;
+                handleAttrsUpdate(id, attrs);
+            },
+            minW: 'full',
+        },
+        {
+            type: 'switch',
+            label: t('panel.details.nodes.shenzhenMetroLineBadge.tram'),
+            oneLine: true,
+            isChecked: attrs.tram ?? defaultShenzhenMetroLineBadgeAttributes.tram,
+            onChange: (val: boolean) => {
+                attrs.tram = val;
                 handleAttrsUpdate(id, attrs);
             },
             minW: 'full',

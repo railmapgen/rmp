@@ -137,7 +137,7 @@
                 "shenzhenMetroLineBadge": {
                     "displayName": "Badge de ligne du métro de Shenzhen",
                     "branch": "Branche",
-                    "size": "Taille"
+                    "tram": "Tramway"
                 },
                 "mrtDestinationNumbers": {
                     "displayName": "Numéros de destination du MRT de Singapour"

@@ -139,7 +139,7 @@
                 "shenzhenMetroLineBadge": {
                     "displayName": "深圳地下鉄路線バッジ",
                     "branch": "支線",
-                    "size": "サイズ"
+                    "tram": "路面電車"
                 },
                 "mrtDestinationNumbers": {
                     "displayName": "シンガポールMRTの目的地番号"
