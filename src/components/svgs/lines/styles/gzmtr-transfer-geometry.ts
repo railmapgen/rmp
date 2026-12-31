@@ -350,7 +350,7 @@ export function transferJunction(path: Path, badges: readonly TransferBadge[], s
             const d = Math.hypot(x - osi.x, y - osi.y) - (ICON_FULL_WIDTH * GZMTR_2024_SCALE) / 2.9;
             outer = Math.min(outer, d - ICON_STROKE * 1.1 * GZMTR_2024_SCALE);
         }
-        return outer > (badges.length > 1 ? SMOOTHNESS - 1.5 : SMOOTHNESS + 1.5);
+        return outer > (badges.length > 1 ? SMOOTHNESS - 1.5 : SMOOTHNESS + 1);
     });
 
     let channel = '';
