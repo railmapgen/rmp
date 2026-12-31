@@ -42,7 +42,6 @@ import taipeiMaokongGondolaTransfer from './styles/taipei-maokong-gondola-transf
 import regionalBoundary from './styles/regional-boundary';
 import shenzhenMetroOutOfStation from './styles/shenzhen-metro-out-of-station';
 import shenzhenTram from './styles/shenzhen-tram';
-import shenzhenSkyshuttle from './styles/shenzhen-skyshuttle';
 import unknownLineStyle from './styles/unknown';
 
 /**
@@ -93,5 +92,4 @@ export const lineStyles = {
     [LineStyleType.RegionalBoundary]: regionalBoundary,
     [LineStyleType.ShenzhenMetroOutOfStation]: shenzhenMetroOutOfStation,
     [LineStyleType.ShenzhenTram]: shenzhenTram,
-    [LineStyleType.ShenzhenSkyshuttle]: shenzhenSkyshuttle,
 };

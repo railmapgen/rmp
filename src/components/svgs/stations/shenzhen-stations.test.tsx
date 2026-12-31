@@ -11,7 +11,6 @@ import { dynamicColorInjection } from '../../panels/details/color-field';
 import { getCapsuleLabelExtents, getRotatedCapsuleHalfExtents } from './shenzhen-common';
 import shenzhenMetroBasicStation from './shenzhen-metro-basic';
 import shenzhenMetroIntStation from './shenzhen-metro-int';
-import shenzhenSkyshuttleStation from './shenzhen-skyshuttle';
 import shenzhenTramBasicStation from './shenzhen-tram-basic';
 import shenzhenTramIntStation from './shenzhen-tram-int';
 
@@ -91,7 +90,7 @@ describe('Shenzhen station resources', () => {
         expect(core.parentElement!.getAttribute('transform')).toBe('rotate(90)');
     });
 
-    it('renders Shenzhen Tram basic/interchange and Skyshuttle stations with calibrated gray dimensions', () => {
+    it('renders Shenzhen Tram basic/interchange stations with calibrated gray dimensions', () => {
         const tramBasic = renderStation(
             shenzhenTramBasicStation,
             StationType.ShenzhenTramBasic,
@@ -117,17 +116,6 @@ describe('Shenzhen station resources', () => {
         expect(tramIntCore.getAttribute('stroke')).toBe('#B4B4B5');
         expect(tramIntCore.getAttribute('stroke-width')).toBe('0.95');
         expect(tramIntCore.parentElement!.getAttribute('transform')).toBe('rotate(135)');
-
-        const skyshuttle = renderStation(
-            shenzhenSkyshuttleStation,
-            StationType.ShenzhenSkyshuttle,
-            { names: ['比亚迪北', 'BYD North'] },
-            'stn_sz_skyshuttle'
-        );
-        const skyCore = skyshuttle.container.querySelector('#stn_core_stn_sz_skyshuttle')!;
-        expect(skyCore.getAttribute('r')).toBe('2.45');
-        expect(skyCore.getAttribute('stroke')).toBe('#B4B4B5');
-        expect(skyCore.getAttribute('stroke-width')).toBe('0.95');
     });
 
     it('computes exact rotated capsule bounds across 0, 45, and 90 degrees', () => {
@@ -170,7 +158,6 @@ describe('Shenzhen station resources', () => {
         expect(dynamicColorInjection.has(StationType.ShenzhenMetroBasic)).toBe(true);
         expect(dynamicColorInjection.has(StationType.ShenzhenTramBasic)).toBe(false);
         expect(dynamicColorInjection.has(StationType.ShenzhenTramInt)).toBe(false);
-        expect(dynamicColorInjection.has(StationType.ShenzhenSkyshuttle)).toBe(false);
 
         const graph = new MultiDirectedGraph<NodeAttributes, EdgeAttributes, GraphAttributes>();
         graph.addNode('stn_1', {

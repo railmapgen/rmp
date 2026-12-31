@@ -626,9 +626,6 @@
                     "width": "駅の幅",
                     "height": "駅の高さ"
                 },
-                "shenzhenSkyshuttle": {
-                    "displayName": "深圳スカイシャトル駅"
-                },
                 "taipeiCommon": {
                     "nameOffset": "駅名の位置",
                     "secondaryNameZh": "中国語副名称",
@@ -870,9 +867,6 @@
                 },
                 "shenzhenTram": {
                     "displayName": "深圳路面電車"
-                },
-                "shenzhenSkyshuttle": {
-                    "displayName": "深圳スカイシャトル"
                 }
             },
             "edges": {},

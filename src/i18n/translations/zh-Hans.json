@@ -624,9 +624,6 @@
                     "width": "车站宽度",
                     "height": "车站高度"
                 },
-                "shenzhenSkyshuttle": {
-                    "displayName": "深圳云巴车站"
-                },
                 "taipeiCommon": {
                     "nameOffset": "站名位置",
                     "secondaryNameZh": "中文次要名称",
@@ -868,9 +865,6 @@
                 },
                 "shenzhenTram": {
                     "displayName": "深圳有轨电车样式"
-                },
-                "shenzhenSkyshuttle": {
-                    "displayName": "深圳云巴样式"
                 }
             },
             "edges": {},

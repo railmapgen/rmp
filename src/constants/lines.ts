@@ -52,7 +52,6 @@ import type { TaipeiMaokongGondolaTransferAttributes } from '../components/svgs/
 import type { RegionalBoundaryAttributes } from '../components/svgs/lines/styles/regional-boundary';
 import type { ShenzhenMetroOutOfStationAttributes } from '../components/svgs/lines/styles/shenzhen-metro-out-of-station';
 import type { ShenzhenTramAttributes } from '../components/svgs/lines/styles/shenzhen-tram';
-import type { ShenzhenSkyshuttleAttributes } from '../components/svgs/lines/styles/shenzhen-skyshuttle';
 import type { Path, PathPoint } from './path';
 
 export enum LinePathType {
@@ -120,7 +119,6 @@ export enum LineStyleType {
     RegionalBoundary = 'regional-boundary',
     ShenzhenMetroOutOfStation = 'shenzhen-metro-out-of-station',
     ShenzhenTram = 'shenzhen-tram',
-    ShenzhenSkyshuttle = 'shenzhen-skyshuttle',
 }
 
 export const isVisibleLineStyle = (style: LineStyleType): boolean => style !== LineStyleType.Unknown;
@@ -170,7 +168,6 @@ export interface ExternalLineStyleAttributes {
     [LineStyleType.RegionalBoundary]?: RegionalBoundaryAttributes;
     [LineStyleType.ShenzhenMetroOutOfStation]?: ShenzhenMetroOutOfStationAttributes;
     [LineStyleType.ShenzhenTram]?: ShenzhenTramAttributes;
-    [LineStyleType.ShenzhenSkyshuttle]?: ShenzhenSkyshuttleAttributes;
 }
 
 export const LINE_WIDTH = 5;

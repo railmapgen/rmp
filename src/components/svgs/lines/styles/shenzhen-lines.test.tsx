@@ -7,7 +7,6 @@ import { makeLinearPath, makePoint } from '../../../../constants/path';
 import { dynamicColorInjection } from '../../../panels/details/color-field';
 import regionalBoundary from './regional-boundary';
 import shenzhenMetroOutOfStation from './shenzhen-metro-out-of-station';
-import shenzhenSkyshuttle from './shenzhen-skyshuttle';
 import shenzhenTram from './shenzhen-tram';
 
 const path = makeLinearPath(makePoint(0, 0), makePoint(100, 0));
@@ -60,10 +59,9 @@ describe('Shenzhen and regional boundary line styles', () => {
         expect(shenzhenMetroOutOfStation.metadata.supportsReconcile).toBe(true);
     });
 
-    it.each([
-        [LineStyleType.ShenzhenTram, shenzhenTram],
-        [LineStyleType.ShenzhenSkyshuttle, shenzhenSkyshuttle],
-    ] as const)('renders %s at calibrated 3.5 width and #B4B4B5 default gray', (styleType, style) => {
+    it('renders ShenzhenTram at calibrated 3.5 width and #B4B4B5 default gray', () => {
+        const style = shenzhenTram;
+        const styleType = LineStyleType.ShenzhenTram;
         const Component = style.component;
         const { container } = render(
             <svg>

@@ -48,7 +48,6 @@ import shenzhenMetroBasicStation from './shenzhen-metro-basic';
 import shenzhenMetroIntStation from './shenzhen-metro-int';
 import shenzhenTramBasicStation from './shenzhen-tram-basic';
 import shenzhenTramIntStation from './shenzhen-tram-int';
-import shenzhenSkyshuttleStation from './shenzhen-skyshuttle';
 
 const stations = {
     [StationType.ShmetroBasic]: shmetroBasicStation,
@@ -100,7 +99,6 @@ const stations = {
     [StationType.ShenzhenMetroInt]: shenzhenMetroIntStation,
     [StationType.ShenzhenTramBasic]: shenzhenTramBasicStation,
     [StationType.ShenzhenTramInt]: shenzhenTramIntStation,
-    [StationType.ShenzhenSkyshuttle]: shenzhenSkyshuttleStation,
 };
 
 export default stations;

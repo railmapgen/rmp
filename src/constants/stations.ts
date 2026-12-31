@@ -50,7 +50,6 @@ import type { ShenzhenMetroBasicStationAttributes } from '../components/svgs/sta
 import type { ShenzhenMetroIntStationAttributes } from '../components/svgs/stations/shenzhen-metro-int';
 import type { ShenzhenTramBasicStationAttributes } from '../components/svgs/stations/shenzhen-tram-basic';
 import type { ShenzhenTramIntStationAttributes } from '../components/svgs/stations/shenzhen-tram-int';
-import type { ShenzhenSkyshuttleStationAttributes } from '../components/svgs/stations/shenzhen-skyshuttle';
 
 export enum StationType {
     ShmetroBasic = 'shmetro-basic',
@@ -102,7 +101,6 @@ export enum StationType {
     ShenzhenMetroInt = 'shenzhen-metro-int',
     ShenzhenTramBasic = 'shenzhen-tram-basic',
     ShenzhenTramInt = 'shenzhen-tram-int',
-    ShenzhenSkyshuttle = 'shenzhen-skyshuttle',
 }
 
 export interface ExternalStationAttributes {
@@ -155,7 +153,6 @@ export interface ExternalStationAttributes {
     [StationType.ShenzhenMetroInt]?: ShenzhenMetroIntStationAttributes;
     [StationType.ShenzhenTramBasic]?: ShenzhenTramBasicStationAttributes;
     [StationType.ShenzhenTramInt]?: ShenzhenTramIntStationAttributes;
-    [StationType.ShenzhenSkyshuttle]?: ShenzhenSkyshuttleStationAttributes;
 }
 
 /* ----- Below are core types for all stations, DO NOT TOUCH. ----- */

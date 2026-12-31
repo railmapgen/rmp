@@ -624,9 +624,6 @@
                     "width": "역 너비",
                     "height": "역 높이"
                 },
-                "shenzhenSkyshuttle": {
-                    "displayName": "선전 스카이셔틀 역"
-                },
                 "taipeiCommon": {
                     "nameOffset": "역명 위치",
                     "secondaryNameZh": "중국어 보조 이름",
@@ -868,9 +865,6 @@
                 },
                 "shenzhenTram": {
                     "displayName": "선전 트램"
-                },
-                "shenzhenSkyshuttle": {
-                    "displayName": "선전 스카이셔틀"
                 }
             },
             "edges": {},
