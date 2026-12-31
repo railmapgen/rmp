@@ -160,24 +160,4 @@ describe('Guangzhou transfer line style', () => {
             'M 0 0 L 0 50'
         );
     });
-
-    it('stops the band outside a single-line pill instead of bridging its rim', () => {
-        const graph = drawing();
-        const attrs = structuredClone(gzmtrInt2024.defaultAttrs);
-        // One badge only: the pill keeps its closed outline, so nothing may paint over it.
-        attrs.transfer = [[attrs.transfer[0][0]]];
-        attrs.columns = 2;
-        graph.setNodeAttribute('stn_a', StationType.GzmtrInt2024, attrs);
-        const doc = renderDrawing(graph);
-        const baked = doc
-            .getElementById('line_transfer')!
-            .querySelector('[data-transfer-baked] path[stroke="white"]')!
-            .getAttribute('d')!;
-        const points = baked.match(/-?[\d.]+ -?[\d.]+/g)!.map(pair => pair.split(' ').map(Number));
-        const nearest = Math.min(...points.map(([x, y]) => Math.hypot(x, y)));
-        // The cut stays clear of the capsule, so the rendered juncture is a real gap.
-        expect(nearest).toBeGreaterThan(11);
-        // And no mouth is painted, because a grey bridge would close that gap again.
-        expect(doc.querySelector('[data-transfer-mouth="stn_a"]')).toBeNull();
-    });
 });

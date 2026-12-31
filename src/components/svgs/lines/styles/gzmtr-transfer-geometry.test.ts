@@ -23,14 +23,11 @@ function fillsPoint(d: string, point: PathPoint) {
 
 const origin = makePoint(0, 0);
 const badge = { ...origin, foshan: false };
-// A far-away second badge keeps the mouth contours on the shared pill path while the
-// assertions stay anchored to the capsule at the origin.
-const remote = { ...badge, x: 1000 };
 
 describe('Guangzhou different-name transfer', () => {
     it('rounds both outer shoulders, opens the original grey rim, and leaves the badge face intact', () => {
         const path = makeLinearPath(origin, makePoint(0, -40));
-        const { outer, inner } = transferJunction(path, [badge, remote], origin);
+        const { outer, inner } = transferJunction(path, [badge], origin);
         const halfBand = BAND_WIDTH / 2;
         const blend = (5 * SMOOTHNESS) / 32;
         for (const side of [-1, 1]) {
@@ -61,7 +58,7 @@ describe('Guangzhou different-name transfer', () => {
             shoulder.y - normal.y * (BAND_WIDTH / 2 + blend)
         );
         const along = (d: number) => makePoint(centre.x + d * tangent.x, centre.y + d * tangent.y);
-        const { outer, inner } = transferJunction(makeLinearPath(along(-10), along(40)), [badge, remote], origin);
+        const { outer, inner } = transferJunction(makeLinearPath(along(-10), along(40)), [badge], origin);
         const length = Math.hypot(normal.x, normal.y - 1);
         const inset = (d: number) =>
             makePoint(shoulder.x - (d * normal.x) / length, shoulder.y - (d * (normal.y - 1)) / length);
@@ -85,10 +82,13 @@ describe('Guangzhou different-name transfer', () => {
         expect(straight.inner).not.toEqual(end.inner);
     });
 
-    it('leaves a single-line pill alone so the band can stop outside its closed rim', () => {
+    it('opens the rim of a single-line pill the same way as a multi-badge station', () => {
         const path = makeLinearPath(origin, makePoint(0, -40));
-        expect(transferJunction(path, [badge], origin)).toMatchObject({ outer: '', inner: '' });
-        expect(transferJunction(makeLinearPath(origin, makePoint(0, 40)), [badge], origin).outer).toBe('');
+        const single = transferJunction(path, [badge], origin);
+        expect(single.outer).toContain('Q');
+        expect(single.inner).toContain('Q');
+        expect(single.channel).toBeTruthy();
+        expect(single.outerCap).toBeTruthy();
     });
 
     it('does not add a mouth to an empty icon or a collapsed path', () => {

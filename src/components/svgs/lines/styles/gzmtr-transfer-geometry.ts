@@ -350,75 +350,71 @@ export function transferJunction(path: Path, badges: readonly TransferBadge[], s
             const d = Math.hypot(x - osi.x, y - osi.y) - (ICON_FULL_WIDTH * GZMTR_2024_SCALE) / 2.9;
             outer = Math.min(outer, d - ICON_STROKE * 1.1 * GZMTR_2024_SCALE);
         }
-        return outer > (badges.length > 1 ? SMOOTHNESS - 1.5 : SMOOTHNESS + 1);
+        return outer > SMOOTHNESS - 1.5;
     });
 
     let channel = '';
     let outerCap = '';
     let innerCap = '';
-    if (badges.length > 1) {
-        const points = band.points;
-        const atEnd =
-            Math.hypot(points[0].x - station.x, points[0].y - station.y) >=
-            Math.hypot(points[points.length - 1].x - station.x, points[points.length - 1].y - station.y);
-        let index = atEnd ? visible.lastIndexOf(true) : visible.indexOf(true);
-        if (index >= 0) {
-            index = atEnd ? Math.max(0, index - 1) : Math.min(points.length - 1, index + 1);
-            const segment = [points[index]];
-            let cursor = index;
-            let remaining = SMOOTHNESS + 3.75 * GRID;
-            while (remaining > 0) {
-                const next = atEnd ? cursor - 1 : cursor + 1;
-                if (next < 0 || next >= points.length) break;
-                const dx = points[next].x - points[cursor].x;
-                const dy = points[next].y - points[cursor].y;
-                const distance = Math.hypot(dx, dy);
-                if (distance > remaining) {
-                    const t = remaining / distance;
-                    segment.push(makePoint(points[cursor].x + dx * t, points[cursor].y + dy * t));
-                    break;
-                }
-                segment.push(points[next]);
-                remaining -= distance;
-                cursor = next;
+    const points = band.points;
+    const atEnd =
+        Math.hypot(points[0].x - station.x, points[0].y - station.y) >=
+        Math.hypot(points[points.length - 1].x - station.x, points[points.length - 1].y - station.y);
+    let index = atEnd ? visible.lastIndexOf(true) : visible.indexOf(true);
+    if (index >= 0) {
+        index = atEnd ? Math.max(0, index - 1) : Math.min(points.length - 1, index + 1);
+        const segment = [points[index]];
+        let cursor = index;
+        let remaining = SMOOTHNESS + 3.75 * GRID;
+        while (remaining > 0) {
+            const next = atEnd ? cursor - 1 : cursor + 1;
+            if (next < 0 || next >= points.length) break;
+            const dx = points[next].x - points[cursor].x;
+            const dy = points[next].y - points[cursor].y;
+            const distance = Math.hypot(dx, dy);
+            if (distance > remaining) {
+                const t = remaining / distance;
+                segment.push(makePoint(points[cursor].x + dx * t, points[cursor].y + dy * t));
+                break;
             }
-            channel = `M ${segment
-                .map(point => `${formatNumber(point.x - station.x)} ${formatNumber(point.y - station.y)}`)
-                .join(' L ')}`;
+            segment.push(points[next]);
+            remaining -= distance;
+            cursor = next;
+        }
+        channel = `M ${segment
+            .map(point => `${formatNumber(point.x - station.x)} ${formatNumber(point.y - station.y)}`)
+            .join(' L ')}`;
 
-            if (segment.length > 1) {
-                const end = segment[segment.length - 1];
-                const previous = segment[segment.length - 2];
-                const dx = end.x - previous.x;
-                const dy = end.y - previous.y;
-                const length = Math.hypot(dx, dy) || 1;
-                const tx = dx / length;
-                const ty = dy / length;
-                const nx = -ty;
-                const ny = tx;
-                // Close the cut end of the channel in whatever direction the band leaves the station.
-                const cap = (width: number, extra: number) => {
-                    const left = makePoint(end.x - nx * width, end.y - ny * width);
-                    const right = makePoint(end.x + nx * width + tx * extra, end.y + ny * width + ty * extra);
-                    const base = makePoint(end.x + nx * width, end.y + ny * width);
-                    return `M ${formatNumber(left.x - station.x)} ${formatNumber(left.y - station.y)} L ${formatNumber(
-                        right.x - station.x
-                    )} ${formatNumber(right.y - station.y)} L ${formatNumber(base.x - station.x)} ${formatNumber(
-                        base.y - station.y
-                    )} Z`;
-                };
-                outerCap = cap(BAND_WIDTH / 2, BAND_WIDTH / 2);
-                innerCap = cap(CHANNEL_WIDTH / 2, CHANNEL_WIDTH / 2);
-            }
+        if (segment.length > 1) {
+            const end = segment[segment.length - 1];
+            const previous = segment[segment.length - 2];
+            const dx = end.x - previous.x;
+            const dy = end.y - previous.y;
+            const length = Math.hypot(dx, dy) || 1;
+            const tx = dx / length;
+            const ty = dy / length;
+            const nx = -ty;
+            const ny = tx;
+            // Close the cut end of the channel in whatever direction the band leaves the station.
+            const cap = (width: number, extra: number) => {
+                const left = makePoint(end.x - nx * width, end.y - ny * width);
+                const right = makePoint(end.x + nx * width + tx * extra, end.y + ny * width + ty * extra);
+                const base = makePoint(end.x + nx * width, end.y + ny * width);
+                return `M ${formatNumber(left.x - station.x)} ${formatNumber(left.y - station.y)} L ${formatNumber(
+                    right.x - station.x
+                )} ${formatNumber(right.y - station.y)} L ${formatNumber(base.x - station.x)} ${formatNumber(
+                    base.y - station.y
+                )} Z`;
+            };
+            outerCap = cap(BAND_WIDTH / 2, BAND_WIDTH / 2);
+            innerCap = cap(CHANNEL_WIDTH / 2, CHANNEL_WIDTH / 2);
         }
     }
 
     return {
         clip: band.frame + ' ' + contourPath(clipValues, width, height, left + station.x, top + station.y),
-        // A single-line pill keeps its own closed outline: the band stops outside it and
-        // the mouth must not paint a grey bridge across the gap it has to show.
-        outer: badges.length === 1 ? '' : contourPath(outerValues, width, height, left, top),
-        inner: badges.length === 1 ? '' : contourPath(innerValues, width, height, left, top),
+        outer: contourPath(outerValues, width, height, left, top),
+        inner: contourPath(innerValues, width, height, left, top),
         visible,
         channel,
         outerCap,
