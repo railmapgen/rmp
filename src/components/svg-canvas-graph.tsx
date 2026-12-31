@@ -49,7 +49,6 @@ import {
 } from '../util/snap-lines';
 import { LineCreationPreview, type LineDrawingGesture } from './line-creation-preview';
 import { Overlay } from './overlay';
-import { AttributesWithColor, dynamicColorInjection } from './panels/details/color-field';
 import SnapPointGuideLines from './snap-point-guide-lines';
 import SvgLayer from './svg-layer';
 import { SvgRenderProvider, type SvgRenderContextValue } from './svg-render-context';
@@ -425,8 +424,8 @@ const SvgCanvas = () => {
                     : structuredClone(linePaths[type].defaultAttrs);
                 if (pathAttrs) {
                     const styleAttr = structuredClone(lineStyles[style].defaultAttrs);
-                    if ('color' in styleAttr && dynamicColorInjection.has(style))
-                        (styleAttr as AttributesWithColor).color = theme;
+                    // TODO: there should be some way for a style to disable auto theme injection
+                    if ('color' in styleAttr && style !== LineStyleType.River) styleAttr.color = theme;
                     const parallelIndex =
                         autoParallel && supportsParallelLinePath(type)
                             ? makeParallelIndex(graph.current, type, source, target, 'from')
@@ -531,7 +530,7 @@ const SvgCanvas = () => {
             const attr = isStation
                 ? structuredClone(stations[stnType as StationType].defaultAttrs)
                 : structuredClone(miscNodes[stnType as MiscNodeType].defaultAttrs);
-            if ('color' in attr && dynamicColorInjection.has(stnType)) (attr as AttributesWithColor).color = theme;
+            if ('color' in attr) attr.color = theme;
             graph.current.addNode(id, {
                 visible: true,
                 zIndex: 0,
