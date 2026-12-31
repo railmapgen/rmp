@@ -9,7 +9,7 @@ import {
     StationComponentProps,
     StationType,
 } from '../../../constants/stations';
-import { getLangStyle, TextLanguage } from '../../../util/fonts';
+import { getFontStyle, TextFont } from '../../../util/fonts';
 import {
     NameLayout,
     getPreciseNameOffsetsSelectState,
@@ -204,7 +204,7 @@ export const ShenzhenStationName = ({
                 grow="up"
                 baseOffset={typo.zhBaseOffset}
                 fill={SHENZHEN_TEXT_COLOR}
-                {...getLangStyle(TextLanguage.zh)}
+                {...getFontStyle(TextFont.zh)}
             />
             {enLines.length > 0 && (
                 <MultilineText
@@ -214,7 +214,7 @@ export const ShenzhenStationName = ({
                     grow="down"
                     baseOffset={typo.enBaseOffset}
                     fill={SHENZHEN_TEXT_COLOR}
-                    {...getLangStyle(TextLanguage.en)}
+                    {...getFontStyle(TextFont.en)}
                 />
             )}
         </g>

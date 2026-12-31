@@ -13,7 +13,7 @@ import {
     StationComponentProps,
     StationType,
 } from '../../../constants/stations';
-import { getLangStyle, TextLanguage } from '../../../util/fonts';
+import { getFontStyle, TextFont } from '../../../util/fonts';
 import {
     NameLayout,
     getPreciseNameOffsetsSelectState,
@@ -180,7 +180,7 @@ const ChengduRTIntStation = (props: StationComponentProps) => {
                         lineHeight={LINE_HEIGHT.en}
                         text={names[1].split('\n')}
                         fontSize={LINE_HEIGHT.en}
-                        {...getLangStyle(TextLanguage.en)}
+                        {...getFontStyle(TextFont.en)}
                         dominantBaseline="central"
                     />
                 ) : (
@@ -189,7 +189,7 @@ const ChengduRTIntStation = (props: StationComponentProps) => {
                         lineWidth={LINE_HEIGHT.en}
                         text={names[1].split('\n')}
                         fontSize={LINE_HEIGHT.en}
-                        {...getLangStyle(TextLanguage.en)}
+                        {...getFontStyle(TextFont.en)}
                         dominantBaseline="central"
                     />
                 )}

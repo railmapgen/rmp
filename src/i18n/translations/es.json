@@ -664,7 +664,10 @@
                     "displayName": "Ruta perpendicular rotada de 90°"
                 },
                 "rayGuided": {
-                    "displayName": "Ruta de ángulo libre"
+                    "displayName": "Ruta de ángulo libre",
+                    "angleGapError": "La diferencia de ángulo debe superar 5° (módulo 180°).",
+                    "invalidAngleError": "Introduce un ángulo válido.",
+                    "swapAngles": "Intercambiar ángulos inicial y final"
                 },
                 "bezier": {
                     "displayName": "Curva de Bézier",

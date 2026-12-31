@@ -664,7 +664,10 @@
                     "displayName": "90°旋轉垂直線段"
                 },
                 "rayGuided": {
-                    "displayName": "任意角度線段"
+                    "displayName": "任意角度線段",
+                    "angleGapError": "起止角度夾角需大於 5°（相差 180° 視為平行）。",
+                    "invalidAngleError": "請輸入有效的角度值。",
+                    "swapAngles": "互換起止角度"
                 },
                 "bezier": {
                     "displayName": "貝塞爾曲線",

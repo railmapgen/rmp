@@ -664,7 +664,10 @@
                     "displayName": "90° 수직 경로 회전"
                 },
                 "rayGuided": {
-                    "displayName": "임의 각도 선분"
+                    "displayName": "임의 각도 선분",
+                    "angleGapError": "시작·끝 각도 차이는 5°보다 커야 합니다(180° 차이는 평행으로 간주).",
+                    "invalidAngleError": "유효한 각도를 입력하세요.",
+                    "swapAngles": "시작·끝 각도 맞바꾸기"
                 },
                 "bezier": {
                     "displayName": "베지어 곡선",

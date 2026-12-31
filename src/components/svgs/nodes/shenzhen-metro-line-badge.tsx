@@ -4,7 +4,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { AttrsProps, CityCode } from '../../../constants/constants';
 import { MiscNodeType, Node, NodeComponentProps } from '../../../constants/nodes';
-import { getLangStyle, TextLanguage } from '../../../util/fonts';
+import { getFontStyle, TextFont } from '../../../util/fonts';
 import { ColorAttribute, ColorField } from '../../panels/details/color-field';
 
 export const SHENZHEN_LINE_BADGE_SIZE = 27;
@@ -55,7 +55,7 @@ const ShenzhenMetroLineBadge = (props: NodeComponentProps<ShenzhenMetroLineBadge
             {isBranch ? (
                 <>
                     <text
-                        {...getLangStyle(TextLanguage.en)}
+                        {...getFontStyle(TextFont.en)}
                         transform="translate(-4.9, 8.0) scale(0.88, 1)"
                         textAnchor="middle"
                         fontSize={23.5}
@@ -64,7 +64,7 @@ const ShenzhenMetroLineBadge = (props: NodeComponentProps<ShenzhenMetroLineBadge
                         {numStr}
                     </text>
                     <text
-                        {...getLangStyle(TextLanguage.zh)}
+                        {...getFontStyle(TextFont.zh)}
                         x={6.5}
                         y={7.5}
                         textAnchor="middle"
@@ -76,7 +76,7 @@ const ShenzhenMetroLineBadge = (props: NodeComponentProps<ShenzhenMetroLineBadge
                 </>
             ) : isThreeOrMoreDigits ? (
                 <text
-                    {...getLangStyle(TextLanguage.en)}
+                    {...getFontStyle(TextFont.en)}
                     transform="translate(0, 8.0) scale(0.68, 1)"
                     textAnchor="middle"
                     fontSize={23.5}
@@ -87,7 +87,7 @@ const ShenzhenMetroLineBadge = (props: NodeComponentProps<ShenzhenMetroLineBadge
                 </text>
             ) : isTwoDigit ? (
                 <text
-                    {...getLangStyle(TextLanguage.en)}
+                    {...getFontStyle(TextFont.en)}
                     transform="translate(0, 8.4) scale(0.96, 1)"
                     textAnchor="middle"
                     fontSize={24.5}
@@ -97,14 +97,7 @@ const ShenzhenMetroLineBadge = (props: NodeComponentProps<ShenzhenMetroLineBadge
                     {numStr}
                 </text>
             ) : (
-                <text
-                    {...getLangStyle(TextLanguage.en)}
-                    x={0}
-                    y={8.0}
-                    textAnchor="middle"
-                    fontSize={23.5}
-                    fill={fgColor}
-                >
+                <text {...getFontStyle(TextFont.en)} x={0} y={8.0} textAnchor="middle" fontSize={23.5} fill={fgColor}>
                     {numStr}
                 </text>
             )}

@@ -664,7 +664,10 @@
                     "displayName": "90° rotate perpendicular path"
                 },
                 "rayGuided": {
-                    "displayName": "Arbitrary angle path"
+                    "displayName": "Arbitrary angle path",
+                    "angleGapError": "Angle difference must exceed 5° (mod 180°).",
+                    "invalidAngleError": "Enter a valid angle.",
+                    "swapAngles": "Swap start and end angles"
                 },
                 "bezier": {
                     "displayName": "Bezier curve",

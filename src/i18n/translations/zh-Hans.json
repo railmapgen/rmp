@@ -664,7 +664,10 @@
                     "displayName": "90°旋转垂直线段"
                 },
                 "rayGuided": {
-                    "displayName": "任意角度线段"
+                    "displayName": "任意角度线段",
+                    "angleGapError": "起止角度夹角需大于 5°（相差 180° 视为平行）。",
+                    "invalidAngleError": "请输入有效的角度值。",
+                    "swapAngles": "互换起止角度"
                 },
                 "bezier": {
                     "displayName": "贝塞尔曲线",
