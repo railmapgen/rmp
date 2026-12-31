@@ -857,8 +857,8 @@
                     "displayName": "Liaison piétonne de la télécabine de Maokong",
                     "showArrows": "Afficher les flèches"
                 },
-                "regionalBoundary": {
-                    "displayName": "Limite régionale"
+                "shenzhenRegionalBoundary": {
+                    "displayName": "Limite régionale de Shenzhen"
                 },
                 "shenzhenMetroOutOfStation": {
                     "displayName": "Correspondance hors station du métro de Shenzhen"

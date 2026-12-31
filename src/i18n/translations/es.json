@@ -857,8 +857,8 @@
                     "displayName": "Conexión peatonal del teleférico de Maokong",
                     "showArrows": "Mostrar flechas"
                 },
-                "regionalBoundary": {
-                    "displayName": "Límite regional"
+                "shenzhenRegionalBoundary": {
+                    "displayName": "Límite regional de Shenzhen"
                 },
                 "shenzhenMetroOutOfStation": {
                     "displayName": "Transbordo fuera de estación del metro de Shenzhen"

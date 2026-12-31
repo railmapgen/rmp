@@ -3,13 +3,12 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { AttrsProps, CanvasType, CategoriesType, CityCode } from '../../../constants/constants';
 import { defaultStationAttributes, Station, StationComponentProps, StationType } from '../../../constants/stations';
-import { ColorAttribute, ColorField } from '../../panels/details/color-field';
 import { SameStyleLineEndpointOverlay } from '../common/same-style-line-endpoint-overlay';
 import {
     getShenzhenStationNameFields,
     SHENZHEN_LIGHT_RAIL_BASIC_R,
     SHENZHEN_LIGHT_RAIL_BASIC_STROKE_WIDTH,
-    SHENZHEN_LIGHT_RAIL_COLOR,
+    SHENZHEN_LIGHT_RAIL_STROKE,
     ShenzhenStationName,
     ShenzhenStationNameAttributes,
 } from './shenzhen-common';
@@ -20,7 +19,6 @@ const ShenzhenTramBasicStation = (props: StationComponentProps) => {
         ...defaultShenzhenTramBasicStationAttributes,
         ...(attrs[StationType.ShenzhenTramBasic] ?? {}),
     };
-    const { color = defaultShenzhenTramBasicStationAttributes.color } = stationAttrs;
 
     const onPointerDown = React.useCallback(
         (e: React.PointerEvent<SVGElement>) => handlePointerDown(id, e),
@@ -42,7 +40,7 @@ const ShenzhenTramBasicStation = (props: StationComponentProps) => {
             <circle
                 id={`stn_core_${id}`}
                 r={SHENZHEN_LIGHT_RAIL_BASIC_R}
-                stroke={color[2]}
+                stroke={SHENZHEN_LIGHT_RAIL_STROKE}
                 strokeWidth={SHENZHEN_LIGHT_RAIL_BASIC_STROKE_WIDTH}
                 fill="white"
                 onPointerDown={onPointerDown}
@@ -65,11 +63,10 @@ const ShenzhenTramBasicStation = (props: StationComponentProps) => {
 /**
  * ShenzhenTramBasicStation specific props.
  */
-export interface ShenzhenTramBasicStationAttributes extends ShenzhenStationNameAttributes, ColorAttribute {}
+export interface ShenzhenTramBasicStationAttributes extends ShenzhenStationNameAttributes {}
 
 const defaultShenzhenTramBasicStationAttributes: ShenzhenTramBasicStationAttributes = {
     ...defaultStationAttributes,
-    color: SHENZHEN_LIGHT_RAIL_COLOR,
     nameOffsetX: 'right',
     nameOffsetY: 'middle',
 };
@@ -77,22 +74,10 @@ const defaultShenzhenTramBasicStationAttributes: ShenzhenTramBasicStationAttribu
 const shenzhenTramBasicAttrsComponent = (props: AttrsProps<ShenzhenTramBasicStationAttributes>) => {
     const { t } = useTranslation();
 
-    const fields: RmgFieldsField[] = [
-        ...getShenzhenStationNameFields(props, t, [
-            defaultShenzhenTramBasicStationAttributes.names[0],
-            defaultShenzhenTramBasicStationAttributes.names[1] ?? 'Stn',
-        ]),
-        {
-            type: 'custom',
-            label: t('color'),
-            component: (
-                <ColorField
-                    type={StationType.ShenzhenTramBasic}
-                    defaultTheme={defaultShenzhenTramBasicStationAttributes.color}
-                />
-            ),
-        },
-    ];
+    const fields: RmgFieldsField[] = getShenzhenStationNameFields(props, t, [
+        defaultShenzhenTramBasicStationAttributes.names[0],
+        defaultShenzhenTramBasicStationAttributes.names[1] ?? 'Stn',
+    ]);
 
     return <RmgFields fields={fields} />;
 };

@@ -1,22 +1,11 @@
-import { RmgFields, RmgFieldsField } from '@railmapgen/rmg-components';
-import { MonoColour } from '@railmapgen/rmg-palette-resources';
 import React from 'react';
-import { useTranslation } from 'react-i18next';
-import { AttrsProps, CityCode } from '../../../../constants/constants';
-import {
-    LinePathAttributes,
-    LinePathType,
-    LineStyle,
-    LineStyleComponentProps,
-    LineStyleType,
-} from '../../../../constants/lines';
-import { ColorAttribute, ColorField } from '../../../panels/details/color-field';
+import { LinePathAttributes, LinePathType, LineStyle, LineStyleComponentProps } from '../../../../constants/lines';
 
+export const SHENZHEN_TRAM_STROKE = '#B4B4B5';
 export const SHENZHEN_TRAM_LINE_WIDTH = 3.5;
 
 const ShenzhenTram = (props: LineStyleComponentProps<ShenzhenTramAttributes>) => {
-    const { id, path, styleAttrs, newLine, handlePointerDown } = props;
-    const { color = defaultShenzhenTramAttributes.color } = styleAttrs ?? defaultShenzhenTramAttributes;
+    const { id, path, newLine, handlePointerDown } = props;
 
     const onPointerDown = React.useCallback(
         (e: React.PointerEvent<SVGElement>) => handlePointerDown(id, e),
@@ -27,7 +16,7 @@ const ShenzhenTram = (props: LineStyleComponentProps<ShenzhenTramAttributes>) =>
         <path
             d={path.d}
             fill="none"
-            stroke={color[2]}
+            stroke={SHENZHEN_TRAM_STROKE}
             strokeWidth={SHENZHEN_TRAM_LINE_WIDTH}
             strokeLinecap="round"
             cursor="pointer"
@@ -40,27 +29,11 @@ const ShenzhenTram = (props: LineStyleComponentProps<ShenzhenTramAttributes>) =>
 /**
  * ShenzhenTram specific props.
  */
-export interface ShenzhenTramAttributes extends LinePathAttributes, ColorAttribute {}
+export interface ShenzhenTramAttributes extends LinePathAttributes {}
 
-const defaultShenzhenTramAttributes: ShenzhenTramAttributes = {
-    color: [CityCode.Other, 'other', '#B4B4B5', MonoColour.white],
-};
+const defaultShenzhenTramAttributes: ShenzhenTramAttributes = {};
 
-const shenzhenTramAttrsComponent = (_props: AttrsProps<ShenzhenTramAttributes>) => {
-    const { t } = useTranslation();
-
-    const fields: RmgFieldsField[] = [
-        {
-            type: 'custom',
-            label: t('color'),
-            component: (
-                <ColorField type={LineStyleType.ShenzhenTram} defaultTheme={defaultShenzhenTramAttributes.color} />
-            ),
-        },
-    ];
-
-    return <RmgFields fields={fields} />;
-};
+const shenzhenTramAttrsComponent = () => <></>;
 
 const shenzhenTram: LineStyle<ShenzhenTramAttributes> = {
     component: ShenzhenTram,

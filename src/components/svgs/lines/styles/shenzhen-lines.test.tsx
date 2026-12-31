@@ -1,12 +1,10 @@
 import { render } from '@testing-library/react';
-import { MonoColour } from '@railmapgen/rmg-palette-resources';
 import { describe, expect, it } from 'vitest';
-import { CityCode } from '../../../../constants/constants';
 import { LinePathType, LineStyleType } from '../../../../constants/lines';
 import { makeLinearPath, makePoint } from '../../../../constants/path';
 import { dynamicColorInjection } from '../../../panels/details/color-field';
-import regionalBoundary from './regional-boundary';
 import shenzhenMetroOutOfStation from './shenzhen-metro-out-of-station';
+import shenzhenRegionalBoundary from './shenzhen-regional-boundary';
 import shenzhenTram from './shenzhen-tram';
 
 const path = makeLinearPath(makePoint(0, 0), makePoint(100, 0));
@@ -18,12 +16,12 @@ const baseProps = {
     handlePointerDown: () => undefined,
 };
 
-describe('Shenzhen and regional boundary line styles', () => {
-    it('renders RegionalBoundary with double-dash-dot municipal pattern and calibrated stroke width', () => {
-        const Component = regionalBoundary.component;
-        const { container, rerender } = render(
+describe('Shenzhen line styles', () => {
+    it('renders ShenzhenRegionalBoundary with fixed #C8C8C8 double-dash-dot pattern and calibrated stroke width', () => {
+        const Component = shenzhenRegionalBoundary.component;
+        const { container } = render(
             <svg>
-                <Component {...baseProps} styleAttrs={regionalBoundary.defaultAttrs} />
+                <Component {...baseProps} styleAttrs={shenzhenRegionalBoundary.defaultAttrs} />
             </svg>
         );
         const line = container.querySelector('path')!;
@@ -31,17 +29,8 @@ describe('Shenzhen and regional boundary line styles', () => {
         expect(line.getAttribute('stroke-width')).toBe('1.9');
         expect(line.getAttribute('stroke-dasharray')).toBe('10.15 4.55 10.15 4.55 2.75 4.55');
         expect(line.getAttribute('stroke-linecap')).toBe('butt');
-
-        rerender(
-            <svg>
-                <Component
-                    {...baseProps}
-                    styleAttrs={{ color: [CityCode.Other, 'other', '#999999', MonoColour.black] }}
-                />
-            </svg>
-        );
-        expect(line.getAttribute('stroke')).toBe('#999999');
-        expect(regionalBoundary.metadata.supportsReconcile).toBe(true);
+        expect(shenzhenRegionalBoundary.metadata.supportsReconcile).toBe(true);
+        expect(dynamicColorInjection.has(LineStyleType.ShenzhenRegionalBoundary)).toBe(false);
     });
 
     it('renders ShenzhenMetroOutOfStation with calibrated gray short dashes', () => {
@@ -59,24 +48,18 @@ describe('Shenzhen and regional boundary line styles', () => {
         expect(shenzhenMetroOutOfStation.metadata.supportsReconcile).toBe(true);
     });
 
-    it('renders ShenzhenTram at calibrated 3.5 width and #B4B4B5 default gray', () => {
-        const style = shenzhenTram;
-        const styleType = LineStyleType.ShenzhenTram;
-        const Component = style.component;
+    it('renders ShenzhenTram with fixed #B4B4B5 gray and calibrated 3.5 width', () => {
+        const Component = shenzhenTram.component;
         const { container } = render(
             <svg>
-                <Component {...baseProps} styleAttrs={style.defaultAttrs} />
+                <Component {...baseProps} styleAttrs={shenzhenTram.defaultAttrs} />
             </svg>
         );
         const line = container.querySelector('path')!;
         expect(line.getAttribute('stroke')).toBe('#B4B4B5');
         expect(line.getAttribute('stroke-width')).toBe('3.5');
         expect(line.getAttribute('stroke-linecap')).toBe('round');
-        expect(style.metadata.supportsReconcile).toBe(true);
-        expect(dynamicColorInjection.has(styleType)).toBe(false);
-    });
-
-    it('keeps RegionalBoundary outside dynamic color injection so metro themes do not overwrite gray defaults', () => {
-        expect(dynamicColorInjection.has(LineStyleType.RegionalBoundary)).toBe(false);
+        expect(shenzhenTram.metadata.supportsReconcile).toBe(true);
+        expect(dynamicColorInjection.has(LineStyleType.ShenzhenTram)).toBe(false);
     });
 });

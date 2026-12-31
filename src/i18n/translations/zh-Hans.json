@@ -857,8 +857,8 @@
                     "displayName": "猫空缆车步行连接线",
                     "showArrows": "显示箭头"
                 },
-                "regionalBoundary": {
-                    "displayName": "地区边界线样式"
+                "shenzhenRegionalBoundary": {
+                    "displayName": "深圳地区边界线"
                 },
                 "shenzhenMetroOutOfStation": {
                     "displayName": "深圳地铁出闸换乘样式"

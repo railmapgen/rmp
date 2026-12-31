@@ -857,8 +857,8 @@
                     "displayName": "마오콩 곤돌라 도보 연결선",
                     "showArrows": "화살표 표시"
                 },
-                "regionalBoundary": {
-                    "displayName": "지역 경계선"
+                "shenzhenRegionalBoundary": {
+                    "displayName": "선전 지역 경계선"
                 },
                 "shenzhenMetroOutOfStation": {
                     "displayName": "선전 지하철 개찰구 외 환승"

@@ -857,8 +857,8 @@
                     "displayName": "Maokong Gondola walking connection",
                     "showArrows": "Show arrows"
                 },
-                "regionalBoundary": {
-                    "displayName": "Regional boundary"
+                "shenzhenRegionalBoundary": {
+                    "displayName": "Shenzhen regional boundary"
                 },
                 "shenzhenMetroOutOfStation": {
                     "displayName": "Shenzhen Metro out-of-station transfer"

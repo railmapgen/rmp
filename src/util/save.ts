@@ -1147,7 +1147,7 @@ export const UPGRADE_COLLECTION: { [version: number]: (param: string) => string 
         });
     },
     85: param =>
-        // Add Shenzhen Metro and Tram stations/line styles, Regional Boundary, Out-of-Station transfer,
+        // Add Shenzhen Metro and Tram stations/line styles, Shenzhen Regional Boundary, Out-of-Station transfer,
         // the new square Shenzhen Metro line badge, and the Shenzhen Skyshuttle facility icon (Skyshuttle reuses the Tram styles).
         JSON.stringify({ ...JSON.parse(param), version: 86 }),
 };

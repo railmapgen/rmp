@@ -9,14 +9,13 @@ import {
     StationComponentProps,
     StationType,
 } from '../../../constants/stations';
-import { ColorAttribute, ColorField } from '../../panels/details/color-field';
 import { RotateField } from '../../panels/details/rotate-field';
 import { SameStyleLineEndpointOverlay } from '../common/same-style-line-endpoint-overlay';
 import {
     getCapsuleLabelExtents,
     getShenzhenStationNameFields,
     isPositiveFiniteNumber,
-    SHENZHEN_LIGHT_RAIL_COLOR,
+    SHENZHEN_LIGHT_RAIL_STROKE,
     SHENZHEN_TRAM_INT_HEIGHT,
     SHENZHEN_TRAM_INT_STROKE_WIDTH,
     SHENZHEN_TRAM_INT_WIDTH,
@@ -31,7 +30,6 @@ const ShenzhenTramIntStation = (props: StationComponentProps) => {
         ...(attrs[StationType.ShenzhenTramInt] ?? {}),
     };
     const {
-        color = defaultShenzhenTramIntStationAttributes.color,
         rotate = defaultShenzhenTramIntStationAttributes.rotate,
         width = defaultShenzhenTramIntStationAttributes.width,
         height = defaultShenzhenTramIntStationAttributes.height,
@@ -71,7 +69,7 @@ const ShenzhenTramIntStation = (props: StationComponentProps) => {
                     height={height}
                     rx={radius}
                     ry={radius}
-                    stroke={color[2]}
+                    stroke={SHENZHEN_LIGHT_RAIL_STROKE}
                     strokeWidth={SHENZHEN_TRAM_INT_STROKE_WIDTH}
                     fill="white"
                     onPointerDown={onPointerDown}
@@ -95,7 +93,7 @@ const ShenzhenTramIntStation = (props: StationComponentProps) => {
 /**
  * ShenzhenTramIntStation specific props.
  */
-export interface ShenzhenTramIntStationAttributes extends ShenzhenStationNameAttributes, ColorAttribute {
+export interface ShenzhenTramIntStationAttributes extends ShenzhenStationNameAttributes {
     rotate: Rotate;
     width: number;
     height: number;
@@ -103,7 +101,6 @@ export interface ShenzhenTramIntStationAttributes extends ShenzhenStationNameAtt
 
 const defaultShenzhenTramIntStationAttributes: ShenzhenTramIntStationAttributes = {
     ...defaultStationAttributes,
-    color: SHENZHEN_LIGHT_RAIL_COLOR,
     nameOffsetX: 'right',
     nameOffsetY: 'bottom',
     rotate: 0,
@@ -156,16 +153,6 @@ const shenzhenTramIntAttrsComponent = (props: AttrsProps<ShenzhenTramIntStationA
                 />
             ),
             minW: 'full',
-        },
-        {
-            type: 'custom',
-            label: t('color'),
-            component: (
-                <ColorField
-                    type={StationType.ShenzhenTramInt}
-                    defaultTheme={defaultShenzhenTramIntStationAttributes.color}
-                />
-            ),
         },
     ];
 

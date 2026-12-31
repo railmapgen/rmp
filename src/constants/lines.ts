@@ -49,7 +49,7 @@ import type { TaipeiMaokongGondolaAttributes } from '../components/svgs/lines/st
 import type { TaipeiMetroOutOfStationAttributes } from '../components/svgs/lines/styles/taipei-metro-out-of-station';
 import type { TaipeiTaiwanRailwayAttributes } from '../components/svgs/lines/styles/taipei-taiwan-railway';
 import type { TaipeiMaokongGondolaTransferAttributes } from '../components/svgs/lines/styles/taipei-maokong-gondola-transfer';
-import type { RegionalBoundaryAttributes } from '../components/svgs/lines/styles/regional-boundary';
+import type { ShenzhenRegionalBoundaryAttributes } from '../components/svgs/lines/styles/shenzhen-regional-boundary';
 import type { ShenzhenMetroOutOfStationAttributes } from '../components/svgs/lines/styles/shenzhen-metro-out-of-station';
 import type { ShenzhenTramAttributes } from '../components/svgs/lines/styles/shenzhen-tram';
 import type { Path, PathPoint } from './path';
@@ -116,7 +116,7 @@ export enum LineStyleType {
     TaipeiMetroOutOfStation = 'taipei-metro-out-of-station',
     TaipeiTaiwanRailway = 'taipei-taiwan-railway',
     TaipeiMaokongGondolaTransfer = 'taipei-maokong-gondola-transfer',
-    RegionalBoundary = 'regional-boundary',
+    ShenzhenRegionalBoundary = 'shenzhen-regional-boundary',
     ShenzhenMetroOutOfStation = 'shenzhen-metro-out-of-station',
     ShenzhenTram = 'shenzhen-tram',
 }
@@ -165,7 +165,7 @@ export interface ExternalLineStyleAttributes {
     [LineStyleType.TaipeiMetroOutOfStation]?: TaipeiMetroOutOfStationAttributes;
     [LineStyleType.TaipeiTaiwanRailway]?: TaipeiTaiwanRailwayAttributes;
     [LineStyleType.TaipeiMaokongGondolaTransfer]?: TaipeiMaokongGondolaTransferAttributes;
-    [LineStyleType.RegionalBoundary]?: RegionalBoundaryAttributes;
+    [LineStyleType.ShenzhenRegionalBoundary]?: ShenzhenRegionalBoundaryAttributes;
     [LineStyleType.ShenzhenMetroOutOfStation]?: ShenzhenMetroOutOfStationAttributes;
     [LineStyleType.ShenzhenTram]?: ShenzhenTramAttributes;
 }

@@ -30,7 +30,7 @@ export const SHENZHEN_METRO_INT_HEIGHT = 7.6;
 export const SHENZHEN_METRO_INT_STROKE_WIDTH = 1.55;
 export const SHENZHEN_METRO_INT_STROKE = '#231815';
 
-export const SHENZHEN_LIGHT_RAIL_COLOR: Theme = [CityCode.Other, 'other', '#B4B4B5', MonoColour.white];
+export const SHENZHEN_LIGHT_RAIL_STROKE = '#B4B4B5';
 export const SHENZHEN_LIGHT_RAIL_BASIC_R = 2.45;
 export const SHENZHEN_LIGHT_RAIL_BASIC_STROKE_WIDTH = 0.95;
 

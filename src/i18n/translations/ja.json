@@ -859,8 +859,8 @@
                     "displayName": "猫空索道徒歩連絡線",
                     "showArrows": "矢印を表示"
                 },
-                "regionalBoundary": {
-                    "displayName": "地域境界線"
+                "shenzhenRegionalBoundary": {
+                    "displayName": "深圳地域境界線"
                 },
                 "shenzhenMetroOutOfStation": {
                     "displayName": "深圳地下鉄改札外乗換"
