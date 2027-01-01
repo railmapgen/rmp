@@ -14,7 +14,7 @@ import {
     StationComponentProps,
     StationType,
 } from '../../../constants/stations';
-import { getLangStyle, TextLanguage } from '../../../util/fonts';
+import { getFontStyle, TextFont } from '../../../util/fonts';
 import {
     NameLayout,
     getPreciseNameOffsetsSelectState,
@@ -23,6 +23,13 @@ import {
 import { MultilineText, NAME_DY } from '../common/multiline-text';
 import { SecondaryNameText } from './secondary-name';
 import { NAME_DY_SH_BASIC } from './shmetro-basic';
+
+type GuangdongIntercityRailwayStationColor = 'blue' | 'gray';
+
+const GUANGDONG_INTERCITY_RAILWAY_STATION_COLORS: Record<GuangdongIntercityRailwayStationColor, string> = {
+    blue: '#2559a8',
+    gray: '#515151',
+};
 
 const GuangdongIntercityRailwayStation = (props: StationComponentProps) => {
     const { id, attrs, handlePointerDown, handlePointerMove, handlePointerUp } = props;
@@ -33,7 +40,11 @@ const GuangdongIntercityRailwayStation = (props: StationComponentProps) => {
         nameOffsetY = defaultGuangdongIntercityRailwayStationAttributes.nameOffsetY,
         secondaryNames = defaultGuangdongIntercityRailwayStationAttributes.secondaryNames,
         interchange = defaultGuangdongIntercityRailwayStationAttributes.interchange,
+        color = defaultGuangdongIntercityRailwayStationAttributes.color,
     } = attrs[StationType.GuangdongIntercityRailway] ?? defaultGuangdongIntercityRailwayStationAttributes;
+    const strokeColor =
+        GUANGDONG_INTERCITY_RAILWAY_STATION_COLORS[color] ??
+        GUANGDONG_INTERCITY_RAILWAY_STATION_COLORS[defaultGuangdongIntercityRailwayStationAttributes.color];
 
     const onPointerDown = React.useCallback(
         (e: React.PointerEvent<SVGElement>) => handlePointerDown(id, e),
@@ -90,8 +101,8 @@ const GuangdongIntercityRailwayStation = (props: StationComponentProps) => {
 
     return (
         <g>
-            <circle r={5} stroke="#2559a8" strokeWidth="1.5" fill="white" />
-            {interchange && <circle r={2.5} stroke="#2559a8" strokeWidth="1" fill="white" />}
+            <circle r={5} stroke={strokeColor} strokeWidth="1.5" fill="white" />
+            {interchange && <circle r={2.5} stroke={strokeColor} strokeWidth="1" fill="white" />}
 
             {/* Below is an overlay element that has all event hooks but can not be seen. */}
             <circle
@@ -121,7 +132,7 @@ const GuangdongIntercityRailwayStation = (props: StationComponentProps) => {
                     lineHeight={13.13}
                     grow="up"
                     baseOffset={1}
-                    {...getLangStyle(TextLanguage.zh)}
+                    {...getFontStyle(TextFont.zh)}
                 />
                 <MultilineText
                     text={names[1].split('\n')}
@@ -130,7 +141,7 @@ const GuangdongIntercityRailwayStation = (props: StationComponentProps) => {
                     lineHeight={5.83}
                     grow="down"
                     baseOffset={1.5}
-                    {...getLangStyle(TextLanguage.en)}
+                    {...getFontStyle(TextFont.en)}
                 />
             </g>
             {secondaryNames.join('') !== '' && (
@@ -145,7 +156,7 @@ const GuangdongIntercityRailwayStation = (props: StationComponentProps) => {
                         dx={-(secondaryTextWidth + 5) / 2}
                         textAnchor="end"
                         dominantBaseline="middle"
-                        {...getLangStyle(TextLanguage.zh)}
+                        {...getFontStyle(TextFont.zh)}
                     >
                         （
                     </text>
@@ -154,7 +165,7 @@ const GuangdongIntercityRailwayStation = (props: StationComponentProps) => {
                         dx={(secondaryTextWidth + 5) / 2}
                         textAnchor="start"
                         dominantBaseline="middle"
-                        {...getLangStyle(TextLanguage.zh)}
+                        {...getFontStyle(TextFont.zh)}
                     >
                         ）
                     </text>
@@ -173,6 +184,7 @@ export interface GuangdongIntercityRailwayStationAttributes extends StationAttri
     nameOffsetY: NameOffsetY;
     secondaryNames: [string, string];
     interchange: boolean;
+    color: GuangdongIntercityRailwayStationColor;
 }
 
 const defaultGuangdongIntercityRailwayStationAttributes: GuangdongIntercityRailwayStationAttributes = {
@@ -181,6 +193,7 @@ const defaultGuangdongIntercityRailwayStationAttributes: GuangdongIntercityRailw
     nameOffsetY: 'top',
     secondaryNames: ['', ''],
     interchange: false,
+    color: 'blue',
 };
 
 const guangdongIntercityRailwayAttrsComponent = (props: AttrsProps<GuangdongIntercityRailwayStationAttributes>) => {
@@ -271,6 +284,20 @@ const guangdongIntercityRailwayAttrsComponent = (props: AttrsProps<GuangdongInte
             isChecked: attrs.interchange,
             onChange: val => {
                 attrs.interchange = val;
+                handleAttrsUpdate(id, attrs);
+            },
+            minW: 'full',
+        },
+        {
+            type: 'select',
+            label: t('panel.details.stations.guangdongIntercityRailway.color'),
+            value: attrs.color ?? defaultGuangdongIntercityRailwayStationAttributes.color,
+            options: {
+                blue: t('panel.details.stations.guangdongIntercityRailway.blue'),
+                gray: t('panel.details.stations.guangdongIntercityRailway.gray'),
+            },
+            onChange: val => {
+                attrs.color = val as GuangdongIntercityRailwayStationColor;
                 handleAttrsUpdate(id, attrs);
             },
             minW: 'full',

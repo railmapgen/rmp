@@ -41,7 +41,7 @@ import { MiscNodeType } from '../constants/nodes';
 import { StationType } from '../constants/stations';
 import { DEFAULT_MAP_STYLE } from '../map/map-style';
 import { ParamState, ProjectSnapshot } from '../redux/param/param-slice';
-import { TextLanguage } from './fonts';
+import { TextFont } from './fonts';
 import { reconcileLineDefinitions } from './line-definitions';
 
 /**
@@ -56,7 +56,7 @@ export interface RMPSave extends ProjectSnapshot {
     images?: { id: string; base64: string }[];
 }
 
-export const CURRENT_VERSION = 82;
+export const CURRENT_VERSION = 87;
 
 /**
  * Temporary load-time repair for legacy saves where node `x`/`y` may be serialized as `null`.
@@ -807,7 +807,7 @@ export const UPGRADE_COLLECTION: { [version: number]: (param: string) => string 
         return JSON.stringify({ ...p, version: 54, graph: graph.export() });
     },
     54: param => {
-        // Bump save version to update TextLanguage in Text (mtr__zh -> mtr_zh, mtr__en -> mtr_en).
+        // Bump save version to update TextFont in Text (mtr__zh -> mtr_zh, mtr__en -> mtr_en).
         const p = JSON.parse(param);
         const graph = new MultiDirectedGraph() as MultiDirectedGraph<NodeAttributes, EdgeAttributes, GraphAttributes>;
         graph.import(p?.graph);
@@ -816,8 +816,8 @@ export const UPGRADE_COLLECTION: { [version: number]: (param: string) => string 
             .forEach(node => {
                 graph.getNodeAttribute(node, 'type');
                 const attr = graph.getNodeAttribute(node, MiscNodeType.Text) as TextAttributes;
-                if ((attr.language as string) === 'mtr__zh') attr.language = TextLanguage.mtr_zh;
-                else if ((attr.language as string) === 'mtr__en') attr.language = TextLanguage.mtr_en;
+                if ((attr.language as string) === 'mtr__zh') attr.language = TextFont.mtr_zh;
+                else if ((attr.language as string) === 'mtr__en') attr.language = TextFont.mtr_en;
                 graph.mergeNodeAttributes(node, { [MiscNodeType.Text]: attr });
             });
         return JSON.stringify({ ...p, version: 55, graph: graph.export() });
@@ -1107,4 +1107,50 @@ export const UPGRADE_COLLECTION: { [version: number]: (param: string) => string 
     81: param =>
         // Add Taiwan Railway (Taipei) station and Taipei style improvements.
         JSON.stringify({ ...JSON.parse(param), version: 82 }),
+    82: param =>
+        // Support Guangzhou different-name transfer edges.
+        JSON.stringify({ ...JSON.parse(param), version: 83 }),
+    83: param => {
+        // Guangdong intercity railway stations now offer a blue/gray colour choice.
+        const save = JSON.parse(param) as RMPSave;
+        const graph = new MultiDirectedGraph<NodeAttributes, EdgeAttributes, GraphAttributes>();
+        graph.import(save.graph);
+        graph.forEachNode((node, attrs) => {
+            if (attrs.type !== StationType.GuangdongIntercityRailway) return;
+            const station = attrs[StationType.GuangdongIntercityRailway] as
+                | GuangdongIntercityRailwayStationAttributes
+                | undefined;
+            if (!station || station.color) return;
+            graph.setNodeAttribute(node, StationType.GuangdongIntercityRailway, { ...station, color: 'blue' });
+        });
+        return JSON.stringify({ ...save, version: 84, graph: graph.export() });
+    },
+    84: param => {
+        // Add trunk and motorway road styles introduced in #1671.
+        // Sets explicit v85 literal defaults instead of calling a generic normalizer
+        // so each version bump records its exact schema delta.
+        const save = JSON.parse(param) as Partial<RMPSave>;
+        if (!save.mapStyle) {
+            return JSON.stringify({ ...save, version: 85 });
+        }
+        return JSON.stringify({
+            ...save,
+            version: 85,
+            mapStyle: {
+                ...save.mapStyle,
+                roads: {
+                    ...save.mapStyle.roads,
+                    trunk: { enabled: true, casingColor: '#d97c60', color: '#f9b29c', widthScale: 1 },
+                    motorway: { enabled: true, casingColor: '#c25c70', color: '#e892a2', widthScale: 1 },
+                },
+            },
+        });
+    },
+    85: param =>
+        // Support decimal and 0-359 stored angles on ray-guided paths.
+        JSON.stringify({ ...JSON.parse(param), version: 86 }),
+    86: param =>
+        // Add Shenzhen Metro and Tram stations/line styles, Shenzhen Regional Boundary, Out-of-Station transfer,
+        // the new square Shenzhen Metro line badge, and the Shenzhen Skyshuttle facility icon (Skyshuttle reuses the Tram styles).
+        JSON.stringify({ ...JSON.parse(param), version: 87 }),
 };

@@ -131,8 +131,12 @@
                     "isRapid": "Is rapid or express train badge"
                 },
                 "shenzhenMetroNumLineBadge": {
-                    "displayName": "Shenzhen Metro num line badge",
+                    "displayName": "Shenzhen Metro num line badge (2025)",
                     "branch": "Is branch line"
+                },
+                "shenzhenMetroLineBadge": {
+                    "displayName": "Shenzhen Metro line badge",
+                    "branch": "Branch"
                 },
                 "mrtDestinationNumbers": {
                     "displayName": "Singapore MRT destination numbers"
@@ -250,6 +254,7 @@
                     "intercity_shenzhen": "Intercity Shenzhen",
                     "ferry_shenzhen": "Ferry Shenzhen",
                     "tram_shenzhen": "Tram Shenzhen",
+                    "skyshuttle_shenzhen": "Skyshuttle Shenzhen",
                     "airport_shenzhen": "Airport Shenzhen",
                     "railway_wuhan": "Railway Wuhan",
                     "airport_wuhan": "Airport Wuhan",
@@ -498,7 +503,10 @@
                 "guangdongIntercityRailway": {
                     "displayName": "Guangdong Intercity Railway station",
                     "secondaryNameZh": "Secondary name in Chinese",
-                    "secondaryNameEn": "Secondary name in English"
+                    "secondaryNameEn": "Secondary name in English",
+                    "color": "Color",
+                    "blue": "Blue",
+                    "gray": "Gray"
                 },
                 "chongqingRTBasic": {
                     "displayName": "Chongqing Rail Transit basic station",
@@ -599,6 +607,22 @@
                 "taipeiTaiwanRailway": {
                     "displayName": "Taiwan Railway station (Taipei)"
                 },
+                "shenzhenMetroBasic": {
+                    "displayName": "Shenzhen Metro basic station"
+                },
+                "shenzhenMetroInt": {
+                    "displayName": "Shenzhen Metro interchange station",
+                    "width": "Station width",
+                    "height": "Station height"
+                },
+                "shenzhenTramBasic": {
+                    "displayName": "Shenzhen Tram basic station"
+                },
+                "shenzhenTramInt": {
+                    "displayName": "Shenzhen Tram interchange station",
+                    "width": "Station width",
+                    "height": "Station height"
+                },
                 "taipeiCommon": {
                     "nameOffset": "Station name position",
                     "secondaryNameZh": "Secondary name in Chinese",
@@ -640,7 +664,10 @@
                     "displayName": "90° rotate perpendicular path"
                 },
                 "rayGuided": {
-                    "displayName": "Arbitrary angle path"
+                    "displayName": "Arbitrary angle path",
+                    "angleGapError": "Angle difference must exceed 5° (mod 180°).",
+                    "invalidAngleError": "Enter a valid angle.",
+                    "swapAngles": "Swap start and end angles"
                 },
                 "bezier": {
                     "displayName": "Bezier curve",
@@ -731,6 +758,10 @@
                 },
                 "mrtSentosaExpress": {
                     "displayName": "Singapore MRT Sentosa Express style"
+                },
+                "gzmtrDifferentNameTransfer": {
+                    "displayName": "Guangzhou Metro different-name interchange",
+                    "officialLayoutHint": "To replicate the official Taojin–Jianshe 6th Road look, set the horizontal spacing between the two stations to 21.6 and set the line's offset from / offset to to ±10.8."
                 },
                 "mrtTapeOut": {
                     "displayName": "Singapore MRT tap out to transfer style"
@@ -831,6 +862,15 @@
                 "taipeiMaokongGondolaTransfer": {
                     "displayName": "Maokong Gondola walking connection",
                     "showArrows": "Show arrows"
+                },
+                "shenzhenRegionalBoundary": {
+                    "displayName": "Shenzhen regional boundary"
+                },
+                "shenzhenMetroOutOfStation": {
+                    "displayName": "Shenzhen Metro out-of-station transfer"
+                },
+                "shenzhenTram": {
+                    "displayName": "Shenzhen Tram"
                 }
             },
             "edge": {},
@@ -1258,12 +1298,21 @@
             "svgVersion": "Version",
             "svg1.1": "1.1 (compatible with Adobe Illustrator)",
             "svg2": "2 (compatible with modern browsers)",
+            "svgFonts": "Fonts",
+            "svgFontOptions": {
+                "embed": "Embed fonts",
+                "none": "Do not include font data"
+            },
+            "svgFontHelpers": {
+                "embed": "Packages font data into the SVG for consistent display in modern browsers, with a larger file size.",
+                "none": "Omits font data for a smaller file. Devices without these fonts installed will fall back to system fonts, so display may vary.",
+                "svg11": "SVG 1.1 (Adobe Illustrator) does not support embedded fonts, so font data is omitted."
+            },
             "transparent": "Transparency",
             "scale": "Scale",
             "disabledScaleOptions": "Image too large for this browser.",
             "disabledScaleOptionsSolution": "<link1>Subscribe to $t(RMP_EXPORT)</link1> and <link2>download</link2> our desktop app to render large images.",
             "imageTooBig": "The image is too big for your browser to generate!",
-            "isSystemFontsOnly": "Use system font only (font display may vary).",
             "shareInfo1": "I will attach ",
             "shareInfo2": " and its link when I share this image.",
             "termsAndConditions": "Terms and conditions",
@@ -1488,7 +1537,9 @@
                 "path": "Walking path",
                 "local": "Local road",
                 "collector": "Collector",
-                "arterial": "Arterial"
+                "arterial": "Arterial",
+                "trunk": "Trunk",
+                "motorway": "Motorway"
             },
             "rails": {
                 "title": "Railways",

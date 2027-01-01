@@ -73,7 +73,7 @@ export default function VideoExportModal({ isOpen, onClose }: VideoExportModalPr
     const savedVideoOptions = useTimelineSelector(state => state.runtime.videoOptions);
     const timeline = active.revision.timeline;
     const settings = getTimelineSettings(timeline);
-    const { graph, languages, getAudio } = useTimelineProjectContext();
+    const { graph, fonts, getAudio } = useTimelineProjectContext();
     const { getImage } = useSvgRenderContext();
     const isAllowAppTelemetry = rmgRuntime.isAllowAnalytics();
     const { t } = useTranslation();
@@ -95,7 +95,6 @@ export default function VideoExportModal({ isOpen, onClose }: VideoExportModalPr
         return [...unavailable].filter(id => renderedIds.has(id)).length;
     }, [availabilityGraph, mapEnabled, isSubscriber, timeline.fixedResources, timeline.track]);
     const [isTransparent, setIsTransparent] = React.useState(savedVideoOptions?.isTransparent ?? false);
-    const [isSystemFontsOnly, setIsSystemFontsOnly] = React.useState(savedVideoOptions?.isSystemFontsOnly ?? false);
 
     const fixUnavailableLines = () => {
         // Store revisions may be frozen by immer; clone before mutating attributes.
@@ -148,19 +147,10 @@ export default function VideoExportModal({ isOpen, onClose }: VideoExportModalPr
                 resolution: effectiveResolution,
                 fps: effectiveFps,
                 isTransparent,
-                isSystemFontsOnly,
                 hideWatermark: effectiveHideWatermark,
             })
         );
-    }, [
-        dispatch,
-        videoFormat,
-        effectiveResolution,
-        effectiveFps,
-        isTransparent,
-        isSystemFontsOnly,
-        effectiveHideWatermark,
-    ]);
+    }, [dispatch, videoFormat, effectiveResolution, effectiveFps, isTransparent, effectiveHideWatermark]);
 
     const handleClose = () => {
         if (!isVideoGenerating) {
@@ -192,7 +182,6 @@ export default function VideoExportModal({ isOpen, onClose }: VideoExportModalPr
                 resolution: effectiveResolution,
                 isTransparent,
                 autoChangeStationType: settings.autoChangeStationType,
-                isSystemFontsOnly,
                 quality: videoQuality,
                 hideWatermark: effectiveHideWatermark,
             };
@@ -200,7 +189,7 @@ export default function VideoExportModal({ isOpen, onClose }: VideoExportModalPr
             result = await exportVideo(
                 graph,
                 timeline,
-                languages,
+                fonts,
                 options,
                 'white',
                 progress => setVideoProgress(progress * 100),
@@ -412,14 +401,6 @@ export default function VideoExportModal({ isOpen, onClose }: VideoExportModalPr
                                         </AlertDescription>
                                     </Alert>
                                 )}
-                                <Checkbox
-                                    mt={3}
-                                    size="sm"
-                                    isChecked={isSystemFontsOnly}
-                                    onChange={e => setIsSystemFontsOnly(e.target.checked)}
-                                >
-                                    <Text>{t('header.download.isSystemFontsOnly')}</Text>
-                                </Checkbox>
                             </Box>
 
                             <Box>

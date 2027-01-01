@@ -20,6 +20,7 @@ import type { ChongqingRTTextLineBadgeAttributes } from '../components/svgs/node
 import type { ChongqingRTNumLineBadge2021Attributes } from '../components/svgs/nodes/chongqingrt-num-line-badge-2021';
 import type { ChongqingRTTextLineBadge2021Attributes } from '../components/svgs/nodes/chongqingrt-text-line-badge-2021';
 import type { ShenzhenMetroNumLineBadgeAttributes } from '../components/svgs/nodes/shenzhenmetro-num-line-badge';
+import type { ShenzhenMetroLineBadgeAttributes } from '../components/svgs/nodes/shenzhen-metro-line-badge';
 import type { MRTDestinationNumbersAttributes } from '../components/svgs/nodes/mrt-dest-num';
 import type { MRTLineBadgeAttributes } from '../components/svgs/nodes/mrt-line-badge';
 import type { JREastLineBadgeAttributes } from '../components/svgs/nodes/jr-east-line-badge';
@@ -56,6 +57,7 @@ export enum MiscNodeType {
     ChongqingRTNumLineBadge2021 = 'chongqingrt-num-line-badge-2021',
     ChongqingRTTextLineBadge2021 = 'chongqingrt-text-line-badge-2021',
     ShenzhenMetroNumLineBadge = 'shenzhen-metro-num-line-badge',
+    ShenzhenMetroLineBadge = 'shenzhen-metro-line-badge',
     MRTDestinationNumbers = 'mrt-num-line-badge',
     MRTLineBadge = 'mrt-line-badge',
     JREastLineBadge = 'jr-east-line-badge',
@@ -92,6 +94,7 @@ export interface MiscNodeAttributes {
     [MiscNodeType.ChongqingRTNumLineBadge2021]?: ChongqingRTNumLineBadge2021Attributes;
     [MiscNodeType.ChongqingRTTextLineBadge2021]?: ChongqingRTTextLineBadge2021Attributes;
     [MiscNodeType.ShenzhenMetroNumLineBadge]?: ShenzhenMetroNumLineBadgeAttributes;
+    [MiscNodeType.ShenzhenMetroLineBadge]?: ShenzhenMetroLineBadgeAttributes;
     [MiscNodeType.MRTDestinationNumbers]?: MRTDestinationNumbersAttributes;
     [MiscNodeType.MRTLineBadge]?: MRTLineBadgeAttributes;
     [MiscNodeType.JREastLineBadge]?: JREastLineBadgeAttributes;

@@ -133,7 +133,11 @@
                     "isRapid": "快速・直快列車記号"
                 },
                 "shenzhenMetroNumLineBadge": {
-                    "displayName": "深圳地下鉄数字路線記号",
+                    "displayName": "深圳地下鉄数字路線記号（2025）",
+                    "branch": "支線"
+                },
+                "shenzhenMetroLineBadge": {
+                    "displayName": "深圳地下鉄路線バッジ",
                     "branch": "支線"
                 },
                 "mrtDestinationNumbers": {
@@ -252,6 +256,7 @@
                     "intercity_shenzhen": "深圳都市間鉄道",
                     "ferry_shenzhen": "深圳連絡船",
                     "tram_shenzhen": "深圳路面電車",
+                    "skyshuttle_shenzhen": "深圳スカイシャトル",
                     "airport_shenzhen": "深圳空港",
                     "railway_wuhan": "武漢鉄道駅",
                     "airport_wuhan": "武漢空港",
@@ -500,7 +505,10 @@
                 "guangdongIntercityRailway": {
                     "displayName": "広東都市間鉄道駅",
                     "secondaryNameZh": "中国語副名称",
-                    "secondaryNameEn": "英語副名称"
+                    "secondaryNameEn": "英語副名称",
+                    "color": "色",
+                    "blue": "青色",
+                    "gray": "灰色"
                 },
                 "chongqingRTBasic": {
                     "displayName": "重慶軌道交通基本駅",
@@ -601,6 +609,22 @@
                 "taipeiTaiwanRailway": {
                     "displayName": "台湾鉄道駅（台北）"
                 },
+                "shenzhenMetroBasic": {
+                    "displayName": "深圳地下鉄基本駅"
+                },
+                "shenzhenMetroInt": {
+                    "displayName": "深圳地下鉄乗換駅",
+                    "width": "駅の幅",
+                    "height": "駅の高さ"
+                },
+                "shenzhenTramBasic": {
+                    "displayName": "深圳路面電車基本駅"
+                },
+                "shenzhenTramInt": {
+                    "displayName": "深圳路面電車乗換駅",
+                    "width": "駅の幅",
+                    "height": "駅の高さ"
+                },
                 "taipeiCommon": {
                     "nameOffset": "駅名の位置",
                     "secondaryNameZh": "中国語副名称",
@@ -642,7 +666,10 @@
                     "displayName": "90°回転する垂直経路"
                 },
                 "rayGuided": {
-                    "displayName": "任意角度経路"
+                    "displayName": "任意角度経路",
+                    "angleGapError": "角度差は5°より大きくしてください（180°差は平行とみなされます）。",
+                    "invalidAngleError": "有効な角度を入力してください。",
+                    "swapAngles": "開始点と終了点の角度を入れ替え"
                 },
                 "bezier": {
                     "displayName": "ベジェ曲線",
@@ -733,6 +760,10 @@
                 },
                 "mrtSentosaExpress": {
                     "displayName": "シンガポール MRT セントーサ・エクスプレス様式"
+                },
+                "gzmtrDifferentNameTransfer": {
+                    "displayName": "広州地下鉄の異名駅乗換",
+                    "officialLayoutHint": "公式の淘金－建設六馬路の表現を再現するには、2駅間の水平距離を 21.6 にし、線分の補正値（From / To）を ±10.8 に設定してください。"
                 },
                 "mrtTapeOut": {
                     "displayName": "シンガポールMRT改札外乗換様式"
@@ -833,6 +864,15 @@
                 "taipeiMaokongGondolaTransfer": {
                     "displayName": "猫空索道徒歩連絡線",
                     "showArrows": "矢印を表示"
+                },
+                "shenzhenRegionalBoundary": {
+                    "displayName": "深圳地域境界線"
+                },
+                "shenzhenMetroOutOfStation": {
+                    "displayName": "深圳地下鉄改札外乗換"
+                },
+                "shenzhenTram": {
+                    "displayName": "深圳路面電車"
                 }
             },
             "edges": {},
@@ -1260,12 +1300,21 @@
             "svgVersion": "版",
             "svg1.1": "1.1（Adobe Illustratorと互換性あり）",
             "svg2": "2（現代の閲覧器に対応）",
+            "svgFonts": "書体",
+            "svgFontOptions": {
+                "embed": "書体を埋め込む",
+                "none": "書体資料を含めない"
+            },
+            "svgFontHelpers": {
+                "embed": "必要な書体資料を SVG に同梱します。現代の閲覧器で一貫して表示されますが、容量が大きくなります。",
+                "none": "書体資料を含めないため容量を抑えられますが、該当書体がない端末では端末標準書体に代替され表示が異なる場合があります。",
+                "svg11": "SVG 1.1（Adobe Illustrator）は書体の埋め込みに対応していないため、書体資料を含めない設定に自動的に切り替わります。"
+            },
             "transparent": "透明性",
             "scale": "拡縮率",
             "disabledScaleOptions": "画像がこの閲覧器には大きすぎます。",
             "disabledScaleOptionsSolution": "<link1>「$t(RMP_EXPORT)」を定期契約</link1>し、卓上版応用工具を<link2>取得</link2>すると、大きな画像を描画できます。",
             "imageTooBig": "画像が大きすぎて閲覧器で生成できません！",
-            "isSystemFontsOnly": "端末標準書体のみを使用します（書体表示が異なる場合があります）。",
             "shareInfo1": "この画像を共有する際、",
             "shareInfo2": " とその接続先を添付します。",
             "termsAndConditions": "利用規約",
@@ -1490,7 +1539,9 @@
                 "path": "歩道",
                 "local": "生活道路",
                 "collector": "補助幹線道路",
-                "arterial": "幹線道路"
+                "arterial": "幹線道路",
+                "trunk": "主要幹線道路",
+                "motorway": "高速道路"
             },
             "rails": {
                 "title": "鉄道",

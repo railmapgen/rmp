@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { TextLanguage } from './fonts';
+import { TextFont } from './fonts';
 
 const runtime = vi.hoisted(() => ({
     loadFont: vi.fn(),
@@ -50,8 +50,8 @@ describe('font preparation', () => {
     });
 
     it('resolves bundled font files from the application base instead of the current route', async () => {
-        await fonts.loadFont(TextLanguage.mrt);
-        await fonts.loadFont(TextLanguage.tube);
+        await fonts.loadFont(TextFont.mrt);
+        await fonts.loadFont(TextFont.tube);
 
         expect(runtime.loadFont).toHaveBeenNthCalledWith(1, 'LTAIdentity', {
             configs: [
@@ -79,9 +79,9 @@ describe('font preparation', () => {
             .mockResolvedValueOnce({ configs: [] })
             .mockResolvedValueOnce(font);
 
-        await expect(fonts.loadFont(TextLanguage.mrt)).rejects.toThrow('Font service unavailable');
-        await expect(fonts.loadFont(TextLanguage.mrt)).rejects.toThrow('Unable to load font LTAIdentity');
-        await expect(fonts.loadFont(TextLanguage.mrt)).resolves.toBeUndefined();
+        await expect(fonts.loadFont(TextFont.mrt)).rejects.toThrow('Font service unavailable');
+        await expect(fonts.loadFont(TextFont.mrt)).rejects.toThrow('Unable to load font LTAIdentity');
+        await expect(fonts.loadFont(TextFont.mrt)).resolves.toBeUndefined();
         expect(runtime.loadFont).toHaveBeenCalledTimes(3);
         expect(runtime.getLoadedFonts).not.toHaveBeenCalled();
         expect(document.fonts.delete).not.toHaveBeenCalled();
@@ -93,7 +93,7 @@ describe('font preparation', () => {
         const getReady = vi.fn(() => browserReady.promise);
         Object.defineProperty(document.fonts, 'ready', { configurable: true, get: getReady });
         const complete = vi.fn();
-        const preparation = fonts.waitForFonts([TextLanguage.mrt, TextLanguage.mrt]).then(complete);
+        const preparation = fonts.waitForFonts([TextFont.mrt, TextFont.mrt]).then(complete);
 
         await vi.waitFor(() => expect(getReady).toHaveBeenCalledOnce());
         expect(loadedFonts.LTAIdentity.configs[0].font.load).not.toHaveBeenCalled();
@@ -106,7 +106,7 @@ describe('font preparation', () => {
 
     it('propagates font registration and browser layout failures', async () => {
         runtime.loadFont.mockRejectedValueOnce(new Error('Font service unavailable'));
-        await expect(fonts.waitForFonts([TextLanguage.mrt])).rejects.toThrow('Font service unavailable');
+        await expect(fonts.waitForFonts([TextFont.mrt])).rejects.toThrow('Font service unavailable');
 
         const browserReady = deferred();
         Object.defineProperty(document.fonts, 'ready', { configurable: true, value: browserReady.promise });
@@ -119,8 +119,8 @@ describe('font preparation', () => {
         const registration = deferred<ReturnType<typeof makeFont>>();
         runtime.loadFont.mockReturnValue(registration.promise);
         const controller = new AbortController();
-        const cancelled = fonts.waitForFonts([TextLanguage.mrt], controller.signal);
-        const waiting = fonts.waitForFonts([TextLanguage.mrt]);
+        const cancelled = fonts.waitForFonts([TextFont.mrt], controller.signal);
+        const waiting = fonts.waitForFonts([TextFont.mrt]);
         const rejection = expect(cancelled).rejects.toMatchObject({ name: 'AbortError' });
 
         controller.abort();
@@ -133,20 +133,21 @@ describe('font preparation', () => {
         const controller = new AbortController();
         controller.abort();
 
-        await expect(fonts.waitForFonts([TextLanguage.mrt], controller.signal)).rejects.toMatchObject({
+        await expect(fonts.waitForFonts([TextFont.mrt], controller.signal)).rejects.toMatchObject({
             name: 'AbortError',
         });
         expect(runtime.loadFont).not.toHaveBeenCalled();
     });
 
     it('registers shared families from the manifest without downloading their subsets', async () => {
-        for (const language of [TextLanguage.zh, TextLanguage.en, TextLanguage.taipei]) {
+        for (const language of [TextFont.zh, TextFont.en, TextFont.jreast_en, TextFont.taipei]) {
             await fonts.loadFont(language);
         }
 
         expect(runtime.loadFont.mock.calls).toEqual([
             ['Noto Sans CJK SC', undefined],
-            ['Inter', undefined],
+            ['RMG Sans', undefined],
+            ['RMG Sans', undefined],
             ['Taipei Sans TC Beta', undefined],
         ]);
         for (const font of Object.values(loadedFonts)) expect(font.configs[0].font.load).not.toHaveBeenCalled();
@@ -157,9 +158,53 @@ describe('font preparation', () => {
             '@font-face { src: url("data:font/woff2;base64,Zm9udA=="); unicode-range: U+0-FF; font-weight: 400; }';
         runtime.getFontCSS.mockResolvedValue(css);
 
-        const style = await fonts.makeBase64EncodedFontsStyle([TextLanguage.jreast_ja, TextLanguage.tokyo_ja]);
-        expect(style.textContent).toBe(css);
+        const style = await fonts.makeBase64EncodedFontsStyle([
+            TextFont.jreast_ja,
+            TextFont.tokyo_ja,
+            TextFont.en,
+            TextFont.jreast_en,
+        ]);
+        expect(style.textContent).toBe(`${css}\n${css}`);
         expect(runtime.loadFont).not.toHaveBeenCalled();
-        expect(runtime.getFontCSS.mock.calls).toEqual([['M PLUS 2']]);
+        expect(runtime.getFontCSS.mock.calls).toEqual([['M PLUS 2'], ['RMG Sans']]);
+    });
+
+    it('merges fontFamily fallback stacks in priority order with generic fallbacks last', () => {
+        expect(fonts.getFontStyle(TextFont.en, TextFont.zh)).toEqual({
+            fontFamily: "'RMG Sans', 'Noto Sans CJK SC', sans-serif",
+            style: { fontSynthesis: 'none' },
+        });
+        expect(fonts.getFontStyle(TextFont.en, TextFont.en)).toEqual({
+            fontFamily: "'RMG Sans', sans-serif",
+        });
+        expect(fonts.getFontStyle(TextFont.en, TextFont.mtr_zh)).toEqual({
+            fontFamily: "'RMG Sans', GenYoMinTW-SB, Vegur-Bold, sans-serif, serif",
+            style: { fontSynthesis: 'none' },
+        });
+    });
+
+    it('reports whether font synthesis is disabled from FONT_PRESETS', () => {
+        for (const font of [TextFont.zh, TextFont.mtr_zh, TextFont.jreast_ja, TextFont.tokyo_ja, TextFont.taipei]) {
+            expect(fonts.isFontSynthesisDisabled(font)).toBe(true);
+        }
+        for (const font of [
+            TextFont.en,
+            TextFont.mtr_en,
+            TextFont.berlin,
+            TextFont.mrt,
+            TextFont.jreast_en,
+            TextFont.tokyo_en,
+            TextFont.tube,
+        ]) {
+            expect(fonts.isFontSynthesisDisabled(font)).toBe(false);
+        }
+    });
+
+    it('deduplicates shared font resources in waitForFonts', async () => {
+        await fonts.waitForFonts([TextFont.en, TextFont.zh, TextFont.jreast_en]);
+        expect(runtime.loadFont.mock.calls).toEqual([
+            ['RMG Sans', undefined],
+            ['Noto Sans CJK SC', undefined],
+        ]);
     });
 });

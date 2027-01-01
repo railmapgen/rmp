@@ -41,6 +41,7 @@ const renderStation = (
                         nameOffsetY: 'top',
                         secondaryNames: ['广州南', 'Guangzhounan'],
                         interchange: false,
+                        color: 'blue',
                     },
                 }}
                 handlePointerDown={vi.fn()}

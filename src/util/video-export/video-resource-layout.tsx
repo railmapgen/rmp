@@ -10,15 +10,14 @@ import { RenderGraph, SvgRenderProvider } from '../../components/svg-render-cont
 import { Id } from '../../constants/constants';
 import { MiscNodeType } from '../../constants/nodes';
 import i18n from '../../i18n/config';
-import { DEFAULT_LANGUAGES, Node2Font, TextLanguage, waitForFonts } from '../fonts';
+import { DEFAULT_FONTS, Node2Font, TextFont, waitForFonts } from '../fonts';
 import { Element as RenderElement } from '../process-elements';
 import { throwIfVideoExportAborted, waitForVideoExportOperation } from './video-export-control';
 
 interface LayoutOptions {
-    languages?: TextLanguage[];
+    fonts?: TextFont[];
     mapEnabled?: boolean;
     isSubscriber?: boolean;
-    isSystemFontsOnly?: boolean;
     signal?: AbortSignal;
     maxEntries?: number;
     maxBytes?: number;
@@ -63,19 +62,19 @@ const resourceTree = (graph: RenderGraph, elements: RenderElement[], options: La
 export const renderStaticVideoElements = (graph: RenderGraph, elements: RenderElement[], options: LayoutOptions) =>
     renderToStaticMarkup(resourceTree(graph, elements, options));
 
-export const getVideoResourceLanguages = (elements: RenderElement[], initial: TextLanguage[] = []) => {
+export const getVideoResourceFonts = (elements: RenderElement[], initial: TextFont[] = []) => {
     // Seed default shared fonts so station and text labels always have their web fonts registered.
-    const languages = new Set([...DEFAULT_LANGUAGES, ...initial]);
+    const fonts = new Set([...DEFAULT_FONTS, ...initial]);
     for (const element of elements) {
         const attrs = element.station ?? element.miscNode;
         if (!attrs) continue;
-        for (const language of Node2Font[attrs.type] ?? []) languages.add(language);
+        for (const font of Node2Font[attrs.type] ?? []) fonts.add(font);
         if (attrs.type === MiscNodeType.Text || attrs.type === MiscNodeType.I18nText) {
-            const language = attrs[attrs.type]?.language;
-            if (language) languages.add(language);
+            const font = attrs[attrs.type]?.language;
+            if (font) fonts.add(font);
         }
     }
-    return [...languages];
+    return [...fonts];
 };
 
 const validateGeometry = (root: SVGElement) => {
@@ -179,29 +178,9 @@ export const createVideoResourceLayout = (options: LayoutOptions = {}) => {
 
     const measure = async (graph: RenderGraph, elements: RenderElement[]) => {
         throwIfVideoExportAborted(signal);
-        // A font subset download may never settle (offline browsers, blocked CDN).
-        // Fall back to system fonts for layout instead of failing preview/export.
-        let fontsUnavailable = false;
-        const settle = async (operation: PromiseLike<unknown> | undefined, timeoutMs = 10_000) => {
-            try {
-                await waitForVideoExportOperation(operation ?? Promise.resolve(), signal, timeoutMs);
-            } catch (error) {
-                if (signal?.aborted || (error instanceof DOMException && error.name === 'AbortError')) throw error;
-                // Only a stalled font/registry wait is tolerated; genuine layout
-                // failures must still reject so callers can show a real error.
-                if (!(error instanceof Error) || !/timed out/i.test(error.message)) throw error;
-                fontsUnavailable = true;
-            }
-        };
-        await settle(
-            waitForFonts(
-                options.isSystemFontsOnly ? [] : getVideoResourceLanguages(elements, options.languages),
-                signal
-            ),
-            20_000
-        );
+        await waitForVideoExportOperation(waitForFonts(getVideoResourceFonts(elements, options.fonts), signal), signal);
         throwIfVideoExportAborted(signal);
-        const layoutOptions = { ...options, isSystemFontsOnly: options.isSystemFontsOnly || fontsUnavailable };
+        const layoutOptions = options;
         const epoch = fontEpoch;
         const language = i18n.language;
         const output = document.createElementNS(namespace, 'svg');
@@ -274,14 +253,11 @@ export const createVideoResourceLayout = (options: LayoutOptions = {}) => {
                         )
                     );
                     registry.seal();
-                    if (!layoutOptions.isSystemFontsOnly) {
-                        // Force layout so the browser triggers on-demand subset downloads for mounted text,
-                        // and wait until they settle before preview/export measures getBBox() or embeds CSS.
-                        host.getBoundingClientRect();
-                        await settle(Promise.resolve(document.fonts?.ready));
-                        if (fontsUnavailable) layoutOptions.isSystemFontsOnly = true;
-                    }
-                    await settle(registry.ready);
+                    // Force layout so the browser triggers on-demand subset downloads for mounted text,
+                    // and wait until they settle before preview/export measures getBBox() or embeds CSS.
+                    host.getBoundingClientRect();
+                    await waitForVideoExportOperation(Promise.resolve(document.fonts?.ready), signal);
+                    await waitForVideoExportOperation(registry.ready, signal);
                     throwIfVideoExportAborted(signal);
                     const content = shadow.querySelector<SVGGElement>('[data-layout-content]');
                     if (!content) throw new Error('SVG layout root was not mounted');

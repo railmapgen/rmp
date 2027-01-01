@@ -1,3 +1,4 @@
+import type { MapStyle } from '../map/map-style';
 import { normalizeTimelineDocument, type TimelineDocumentLike } from '../util/timeline';
 import { TIMELINE_PROJECT_VERSION } from './timeline-project';
 
@@ -14,14 +15,26 @@ export const TIMELINE_PROJECT_UPGRADE_COLLECTION: Record<number, (project: RawTi
                 timeline: normalizeTimelineDocument(project.revision.timeline as TimelineDocumentLike | undefined),
             },
         }),
-        2: project => ({
-            ...project,
-            version: 3,
-            revision: {
+        2: project => {
+            // Version 3 adds trunk and motorway road styles (#1671) and normalizes the
+            // timeline with the appearance/camera schema of #1651 in a single migration.
+            const mapStyle = project.revision.mapStyle as MapStyle | undefined;
+            const revision: Record<string, unknown> = {
                 ...project.revision,
                 timeline: normalizeTimelineDocument(project.revision.timeline as TimelineDocumentLike | undefined),
-            },
-        }),
+            };
+            if (mapStyle) {
+                revision.mapStyle = {
+                    ...mapStyle,
+                    roads: {
+                        ...mapStyle.roads,
+                        trunk: { enabled: true, casingColor: '#d97c60', color: '#f9b29c', widthScale: 1 },
+                        motorway: { enabled: true, casingColor: '#c25c70', color: '#e892a2', widthScale: 1 },
+                    },
+                };
+            }
+            return { ...project, version: 3, revision };
+        },
     };
 
 export const upgradeTimelineProject = (source: unknown): RawTimelineProject => {

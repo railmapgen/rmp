@@ -92,7 +92,7 @@ export const createMapAttribution = () => {
     text.setAttribute('x', String(ATTRIBUTION_PADDING_X));
     text.setAttribute('y', '-3');
     text.setAttribute('fill', '#222');
-    text.setAttribute('font-family', 'Arial, sans-serif');
+    text.setAttribute('font-family', "'RMG Sans', sans-serif");
     text.setAttribute('font-size', String(ATTRIBUTION_FONT_SIZE));
 
     link.append(background, text);

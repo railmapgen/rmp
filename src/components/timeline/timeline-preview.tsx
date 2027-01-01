@@ -10,7 +10,7 @@ import {
 } from '../../constants/timeline-overlays';
 import { MapStyle } from '../../map/map-style';
 import { TimelineGraph } from '../../timeline/timeline-project-context';
-import { TextLanguage } from '../../util/fonts';
+import { TextFont } from '../../util/fonts';
 import { TimelinePlaybackTiming } from '../../util/timeline-playback';
 import { createVideoPreviewRenderer, VideoExportOptions } from '../../util/video-export/video-export';
 import {
@@ -23,7 +23,7 @@ import TimelineOverlayCanvasControls from './timeline-overlay-canvas-controls';
 interface TimelinePreviewProps {
     document: TimelineDocument;
     graph: TimelineGraph;
-    languages: TextLanguage[];
+    fonts: TextFont[];
     time: number;
     options: VideoExportOptions;
     mapEnabled: boolean;
@@ -52,7 +52,7 @@ interface TimelinePreviewProps {
 export default function TimelinePreview({
     document: timeline,
     graph,
-    languages,
+    fonts,
     time,
     options,
     mapEnabled,
@@ -294,7 +294,7 @@ export default function TimelinePreview({
         void createVideoPreviewRenderer(
             graph,
             visualDocument,
-            languages,
+            fonts,
             options,
             {
                 mapEnabled,
@@ -345,7 +345,7 @@ export default function TimelinePreview({
     }, [
         graph,
         visualDocument,
-        languages,
+        fonts,
         options,
         mapEnabled,
         isSubscriber,

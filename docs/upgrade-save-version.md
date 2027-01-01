@@ -8,7 +8,9 @@ The save version needs to be upgraded to indicate that there are new changes. Th
 
 ## When to change
 
-You should do this when you have finished designing, coding, and testing your station/node/line style. Make this change just before submitting a pull request.
+You must upgrade the save version whenever the persisted save structure changes — not only when adding or changing a station, misc node, or line style, but also when adding, removing, renaming, or changing the shape of any persisted field (for example, top-level save fields, `mapStyle`, graph attributes, or node/edge attributes). Make this change just before submitting a pull request.
+
+Do not rely on runtime fallbacks or consumer-side normalizers to fill in missing fields from older saves. All persisted schema changes should go through the versioned upgrade chain so consumers can assume saves match `CURRENT_VERSION`.
 
 ## Where to change
 
@@ -68,6 +70,14 @@ export const UPGRADE_COLLECTION: { [version: number]: (param: string) => string 
 }
 ```
 
+#### Write explicit schema deltas, not idempotent normalizers
+
+Each upgrade function in `UPGRADE_COLLECTION` must clearly express the exact structural delta from version `N` to `N + 1`:
+
+- **Avoid calling generic idempotent `normalize*` helpers** inside a version upgrade. An idempotent catch-all normalizer hides what actually changed in that version and couples historical migrations to future schema changes.
+- **Use frozen literal defaults** for fields introduced in that version rather than referencing live `DEFAULT_*` constants that may evolve in later versions.
+- **Keep migrations one-shot and version-scoped**: each step transforms a valid `N` save into a valid `N + 1` save. Do not repeat broad normalization logic across runtime consumers or renderers.
+
 ### 3. Update the tests
 
 Don't forget to update the tests as well! Add them at the end of `src/util/save.test.ts`.
@@ -115,7 +125,7 @@ Finally, run `npm test` in the root directory to ensure that everything works as
 
 ## Timeline project versions
 
-Timeline projects have their own save format, independent of the painter's `CURRENT_VERSION`. The project envelope version is defined by `TIMELINE_PROJECT_VERSION` in `src/timeline/timeline-project.ts`, and the document version by `TIMELINE_DOCUMENT_VERSION` in `src/constants/timeline.ts`. Use these constants as the source of truth for current versions. Do not change the painter save version for a Timeline-only format change.
+Timeline projects have their own save format, independent of the painter's `CURRENT_VERSION`. The project envelope version is defined by `TIMELINE_PROJECT_VERSION` in `src/timeline/timeline-project.ts`, and the document version by `TIMELINE_DOCUMENT_VERSION` in `src/constants/timeline.ts`. Use these constants as the source of truth for current versions. Do not change the painter save version for a Timeline-only format change. Conversely, if a shared persisted field stored inside a Timeline project revision changes shape (such as `revision.mapStyle`), bump `TIMELINE_PROJECT_VERSION` and add a matching explicit per-version migration in `TIMELINE_PROJECT_UPGRADE_COLLECTION` as well—local projects loaded from IndexedDB only run the Timeline project upgrade chain, and project upgrades should follow the same explicit-delta rule rather than calling a generic idempotent normalizer.
 
 Ordered annotation instances are stored in `timeline.overlayModules`. Module types, defaults, settings normalization and editor field descriptions are registered in `src/constants/timeline-overlays.ts`. An explicitly empty module array remains empty. New projects include a timed-text module; caption text and timing continue to live in `labelTrack`.
 

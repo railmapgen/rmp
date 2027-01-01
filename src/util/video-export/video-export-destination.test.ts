@@ -1,3 +1,4 @@
+import rmgRuntime from '@railmapgen/rmg-runtime';
 import type { StreamTargetChunk } from 'mediabunny';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { VideoExportDestination } from './video-export-destination';
@@ -317,5 +318,18 @@ describe('video export destinations', () => {
         downloadVideoExportResult('Timeline.mp4', { kind: 'saved-file', fileName: 'Timeline.mp4', size: 42 });
         expect(click).toHaveBeenCalledOnce();
         expect(createURL).toHaveBeenCalledOnce();
+    });
+
+    it('delegates video download to rmgRuntime.downloadBlobAs in Tauri', () => {
+        const isTauriSpy = vi.spyOn(rmgRuntime, 'isTauri').mockReturnValue(true);
+        const downloadBlobAsSpy = vi.spyOn(rmgRuntime, 'downloadBlobAs').mockResolvedValue();
+        const file = new File(['video'], 'video.mp4');
+        const dispose = vi.fn();
+
+        downloadVideoExportResult('Timeline.mp4', { kind: 'temporary-file', file, dispose });
+
+        expect(isTauriSpy).toHaveBeenCalledOnce();
+        expect(downloadBlobAsSpy).toHaveBeenCalledExactlyOnceWith('Timeline.mp4', file);
+        expect(dispose).not.toHaveBeenCalled();
     });
 });

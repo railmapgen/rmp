@@ -89,7 +89,7 @@ export default function TimelinePage() {
     const annotationEditing = useTimelineSelector(state => state.runtime.annotationEditing);
     const fixedResourceEditing = useTimelineSelector(state => state.runtime.fixedResourceEditing);
     const editingLocked = annotationEditing || fixedResourceEditing;
-    const { graph, languages, getAudio } = useTimelineProjectContext();
+    const { graph, fonts, getAudio } = useTimelineProjectContext();
     const { getImage } = useSvgRenderContext();
     const { svgViewBoxMin, svgViewBoxZoom, mapEnabled, mapStyle } = active.revision;
     const { height: windowHeight } = useWindowSize();
@@ -748,7 +748,7 @@ export default function TimelinePage() {
                             document={timeline}
                             time={previewTime}
                             options={previewOptions}
-                            languages={languages}
+                            fonts={fonts}
                             svgViewBoxMin={svgViewBoxMin}
                             svgViewBoxZoom={svgViewBoxZoom}
                             onTimingChange={handleTimingChange}

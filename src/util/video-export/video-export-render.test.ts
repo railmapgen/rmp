@@ -68,7 +68,6 @@ const defaultOptions: VideoExportOptions = {
     resolution: '720p',
     isTransparent: false,
     autoChangeStationType: false,
-    isSystemFontsOnly: true,
     quality: 95,
     hideWatermark: true,
 };

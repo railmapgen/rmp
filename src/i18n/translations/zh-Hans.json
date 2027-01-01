@@ -131,7 +131,11 @@
                     "isRapid": "快速/直快车标识"
                 },
                 "shenzhenMetroNumLineBadge": {
-                    "displayName": "深圳地铁数字线路标识",
+                    "displayName": "深圳地铁数字线路标识（2025）",
+                    "branch": "是否支线"
+                },
+                "shenzhenMetroLineBadge": {
+                    "displayName": "深圳地铁线路标识",
                     "branch": "是否支线"
                 },
                 "mrtDestinationNumbers": {
@@ -250,6 +254,7 @@
                     "intercity_shenzhen": "深圳城际铁路",
                     "ferry_shenzhen": "深圳轮渡",
                     "tram_shenzhen": "深圳有轨电车",
+                    "skyshuttle_shenzhen": "深圳云巴",
                     "airport_shenzhen": "深圳机场",
                     "railway_wuhan": "武汉火车站",
                     "airport_wuhan": "武汉机场",
@@ -498,7 +503,10 @@
                 "guangdongIntercityRailway": {
                     "displayName": "广东城际铁路车站",
                     "secondaryNameZh": "中文次要名称",
-                    "secondaryNameEn": "英文次要名称"
+                    "secondaryNameEn": "英文次要名称",
+                    "color": "颜色",
+                    "blue": "蓝色",
+                    "gray": "灰色"
                 },
                 "chongqingRTBasic": {
                     "displayName": "重庆轨道交通基本车站",
@@ -599,6 +607,22 @@
                 "taipeiTaiwanRailway": {
                     "displayName": "台铁车站（台北）"
                 },
+                "shenzhenMetroBasic": {
+                    "displayName": "深圳地铁基本车站"
+                },
+                "shenzhenMetroInt": {
+                    "displayName": "深圳地铁换乘车站",
+                    "width": "车站宽度",
+                    "height": "车站高度"
+                },
+                "shenzhenTramBasic": {
+                    "displayName": "深圳有轨电车基本车站"
+                },
+                "shenzhenTramInt": {
+                    "displayName": "深圳有轨电车换乘车站",
+                    "width": "车站宽度",
+                    "height": "车站高度"
+                },
                 "taipeiCommon": {
                     "nameOffset": "站名位置",
                     "secondaryNameZh": "中文次要名称",
@@ -640,7 +664,10 @@
                     "displayName": "90°旋转垂直线段"
                 },
                 "rayGuided": {
-                    "displayName": "任意角度线段"
+                    "displayName": "任意角度线段",
+                    "angleGapError": "起止角度夹角需大于 5°（相差 180° 视为平行）。",
+                    "invalidAngleError": "请输入有效的角度值。",
+                    "swapAngles": "互换起止角度"
                 },
                 "bezier": {
                     "displayName": "贝塞尔曲线",
@@ -731,6 +758,10 @@
                 },
                 "mrtSentosaExpress": {
                     "displayName": "新加坡MRT圣淘沙捷运样式"
+                },
+                "gzmtrDifferentNameTransfer": {
+                    "displayName": "广州地铁异名换乘",
+                    "officialLayoutHint": "如需复刻官方淘金-建设六马路效果，请将两站水平间距设为 21.6，并将线段的起始点偏移和结束点偏移设为 ±10.8。"
                 },
                 "mrtTapeOut": {
                     "displayName": "新加坡MRT出站换乘样式"
@@ -831,6 +862,15 @@
                 "taipeiMaokongGondolaTransfer": {
                     "displayName": "猫空缆车步行连接线",
                     "showArrows": "显示箭头"
+                },
+                "shenzhenRegionalBoundary": {
+                    "displayName": "深圳地区边界线"
+                },
+                "shenzhenMetroOutOfStation": {
+                    "displayName": "深圳地铁出闸换乘样式"
+                },
+                "shenzhenTram": {
+                    "displayName": "深圳有轨电车样式"
                 }
             },
             "edges": {},
@@ -1258,12 +1298,21 @@
             "svgVersion": "版本",
             "svg1.1": "1.1（适用于Adobe Illustrator）",
             "svg2": "2（适用于现代浏览器）",
+            "svgFonts": "字体",
+            "svgFontOptions": {
+                "embed": "嵌入字体",
+                "none": "不携带字体数据"
+            },
+            "svgFontHelpers": {
+                "embed": "将所需字体数据打包进 SVG，在现代浏览器中显示一致，但文件较大。",
+                "none": "不携带字体数据，文件更小；未安装对应字体的设备会回退到系统字体，显示可能不一致。",
+                "svg11": "SVG 1.1（Adobe Illustrator）不支持嵌入字体，已自动切换为不携带字体数据。"
+            },
             "transparent": "透明背景",
             "scale": "缩放比例",
             "disabledScaleOptions": "图像对于此浏览器来说太大。",
             "disabledScaleOptionsSolution": "<link1>订阅「$t(RMP_EXPORT)」</link1>并<link2>下载</link2>我们的桌面应用程序以渲染大型图像。",
             "imageTooBig": "图像太大，无法在您的浏览器中生成！",
-            "isSystemFontsOnly": "仅用系统字体（字体显示可能不一致）。 ",
             "shareInfo1": "当我分享此图片时我会附上",
             "shareInfo2": "和它的链接。",
             "termsAndConditions": "条款及细则",
@@ -1488,7 +1537,9 @@
                 "path": "步道",
                 "local": "支路",
                 "collector": "次干路",
-                "arterial": "主干路"
+                "arterial": "主干路",
+                "trunk": "快速路",
+                "motorway": "高速"
             },
             "rails": {
                 "title": "铁路",

@@ -49,6 +49,9 @@ import type { TaipeiMaokongGondolaAttributes } from '../components/svgs/lines/st
 import type { TaipeiMetroOutOfStationAttributes } from '../components/svgs/lines/styles/taipei-metro-out-of-station';
 import type { TaipeiTaiwanRailwayAttributes } from '../components/svgs/lines/styles/taipei-taiwan-railway';
 import type { TaipeiMaokongGondolaTransferAttributes } from '../components/svgs/lines/styles/taipei-maokong-gondola-transfer';
+import type { ShenzhenRegionalBoundaryAttributes } from '../components/svgs/lines/styles/shenzhen-regional-boundary';
+import type { ShenzhenMetroOutOfStationAttributes } from '../components/svgs/lines/styles/shenzhen-metro-out-of-station';
+import type { ShenzhenTramAttributes } from '../components/svgs/lines/styles/shenzhen-tram';
 import type { Path, PathPoint } from './path';
 
 export enum LinePathType {
@@ -78,8 +81,8 @@ export enum LineStyleType {
     ShanghaiSuburbanRailway = 'sh-sub-rwy',
     ShmetroVirtualInt = 'shmetro-virtual-int',
     GzmtrVirtualInt = 'gzmtr-virtual-int',
-    GzmtrDifferentNameTransfer = 'gzmtr-different-name-transfer',
     GZMTRLoop = 'gzmtr-loop',
+    GzmtrDifferentNameTransfer = 'gzmtr-different-name-transfer',
     ChinaRailway = 'china-railway',
     BjsubwaySingleColor = 'bjsubway-single-color',
     BjsubwayTram = 'bjsubway-tram',
@@ -113,6 +116,9 @@ export enum LineStyleType {
     TaipeiMetroOutOfStation = 'taipei-metro-out-of-station',
     TaipeiTaiwanRailway = 'taipei-taiwan-railway',
     TaipeiMaokongGondolaTransfer = 'taipei-maokong-gondola-transfer',
+    ShenzhenRegionalBoundary = 'shenzhen-regional-boundary',
+    ShenzhenMetroOutOfStation = 'shenzhen-metro-out-of-station',
+    ShenzhenTram = 'shenzhen-tram',
 }
 
 export const isVisibleLineStyle = (style: LineStyleType): boolean => style !== LineStyleType.Unknown;
@@ -124,7 +130,6 @@ export interface ExternalLineStyleAttributes {
     [LineStyleType.ShmetroVirtualInt]?: ShmetroVirtualIntAttributes;
     [LineStyleType.ShanghaiSuburbanRailway]?: ShanghaiSuburbanRailwayAttributes;
     [LineStyleType.GzmtrVirtualInt]?: GzmtrVirtualIntAttributes;
-    [LineStyleType.GzmtrDifferentNameTransfer]?: LineStyleAttributes;
     [LineStyleType.GZMTRLoop]?: GZMTRLoopAttributes;
     [LineStyleType.ChinaRailway]?: ChinaRailwayAttributes;
     [LineStyleType.BjsubwaySingleColor]?: BjsubwaySingleColorAttributes;
@@ -139,6 +144,7 @@ export interface ExternalLineStyleAttributes {
     [LineStyleType.MRTUnderConstruction]?: MRTUnderConstructionAttributes;
     [LineStyleType.MRTSentosaExpress]?: MRTSentosaExpressAttributes;
     [LineStyleType.MRTTapeOut]?: MRTTapeOutAttributes;
+    [LineStyleType.GzmtrDifferentNameTransfer]?: LineStyleAttributes;
     [LineStyleType.JREastSingleColor]?: JREastSingleColorAttributes;
     [LineStyleType.JREastSingleColorPattern]?: JREastSingleColorPatternAttributes;
     [LineStyleType.LRTSingleColor]?: LRTSingleColorAttributes;
@@ -159,6 +165,9 @@ export interface ExternalLineStyleAttributes {
     [LineStyleType.TaipeiMetroOutOfStation]?: TaipeiMetroOutOfStationAttributes;
     [LineStyleType.TaipeiTaiwanRailway]?: TaipeiTaiwanRailwayAttributes;
     [LineStyleType.TaipeiMaokongGondolaTransfer]?: TaipeiMaokongGondolaTransferAttributes;
+    [LineStyleType.ShenzhenRegionalBoundary]?: ShenzhenRegionalBoundaryAttributes;
+    [LineStyleType.ShenzhenMetroOutOfStation]?: ShenzhenMetroOutOfStationAttributes;
+    [LineStyleType.ShenzhenTram]?: ShenzhenTramAttributes;
 }
 
 export const LINE_WIDTH = 5;

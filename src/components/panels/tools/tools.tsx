@@ -156,19 +156,19 @@ const ToolsPanel = () => {
     // Note: All line paths are always shown regardless of favorites filter
 
     const getFilteredLineStyles = React.useCallback(() => {
-        const allStyles = localizedLineStyles[i18n.language as LanguageCode] || [];
+        const allStyles = localizedLineStyles[i18n.language as LanguageCode] ?? localizedLineStyles.en ?? [];
         if (!showOnlyFavorites) return allStyles;
         return allStyles.filter(styleType => favorites.lineStyles.includes(styleType));
     }, [showOnlyFavorites, favorites.lineStyles, i18n.language]);
 
     const getFilteredStations = React.useCallback(() => {
-        const allStations = localizedStations[i18n.language as LanguageCode] || [];
+        const allStations = localizedStations[i18n.language as LanguageCode] ?? localizedStations.en ?? [];
         if (!showOnlyFavorites) return allStations;
         return allStations.filter(type => favorites.stations.includes(type));
     }, [showOnlyFavorites, favorites.stations, i18n.language]);
 
     const getFilteredMiscNodes = React.useCallback(() => {
-        const allMiscNodes = localizedMiscNodes[i18n.language as LanguageCode] || [];
+        const allMiscNodes = localizedMiscNodes[i18n.language as LanguageCode] ?? localizedMiscNodes.en ?? [];
         if (!showOnlyFavorites) return allMiscNodes;
         return allMiscNodes.filter(type => favorites.miscNodes.includes(type));
     }, [showOnlyFavorites, favorites.miscNodes, i18n.language]);

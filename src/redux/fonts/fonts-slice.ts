@@ -1,34 +1,34 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { DEFAULT_LANGUAGES, TextLanguage } from '../../util/fonts';
+import { DEFAULT_FONTS, TextFont } from '../../util/fonts';
 
 interface FontsState {
     /**
-     * List of languages that are used in the map.
-     * When added, the followings will try to load the font for the language (if available).
+     * List of text font presets that are used in the map.
+     * When added, the followings will try to load the font for the preset (if available).
      *   1. useFonts hook
      *   2. loadFonts in download (image rendering)
      */
-    languages: TextLanguage[];
+    fonts: TextFont[];
 }
 
 const initialState: FontsState = {
     // Register default Chinese/English shared fonts on startup before node-specific fonts are discovered.
-    languages: [...DEFAULT_LANGUAGES],
+    fonts: [...DEFAULT_FONTS],
 };
 
 const fontSlice = createSlice({
     name: 'fonts',
     initialState,
     reducers: {
-        loadFont: (state, action: PayloadAction<TextLanguage>) => {
-            state.languages = [...new Set(state.languages).add(action.payload)];
+        loadFont: (state, action: PayloadAction<TextFont>) => {
+            state.fonts = [...new Set(state.fonts).add(action.payload)];
         },
-        loadFonts: (state, action: PayloadAction<TextLanguage[]>) => {
-            const fonts = new Set(state.languages);
+        loadFonts: (state, action: PayloadAction<TextFont[]>) => {
+            const fonts = new Set(state.fonts);
             for (const fontName of action.payload) {
                 fonts.add(fontName);
             }
-            state.languages = [...fonts];
+            state.fonts = [...fonts];
         },
     },
 });

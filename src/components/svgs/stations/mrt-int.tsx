@@ -13,7 +13,7 @@ import {
     StationComponentProps,
     StationType,
 } from '../../../constants/stations';
-import { getLangStyle, TextLanguage } from '../../../util/fonts';
+import { getFontStyle, TextFont } from '../../../util/fonts';
 import {
     NameLayout,
     getPreciseNameOffsetsSelectState,
@@ -188,7 +188,7 @@ const MRTIntStationPost = (props: StationComponentProps) => {
                                         1
                                     }
                                     dy="0.5"
-                                    {...getLangStyle(TextLanguage.mrt)}
+                                    {...getFontStyle(TextFont.mrt)}
                                     fill={int[3]}
                                     textAnchor="middle"
                                     dominantBaseline="middle"
@@ -199,7 +199,7 @@ const MRTIntStationPost = (props: StationComponentProps) => {
                                     fontSize={STATION_CODE_FONT_SIZE}
                                     dx={5 + (width / arr.length / 2) * (j * 2 + 1) - width / 2 + 1}
                                     dy="0.5"
-                                    {...getLangStyle(TextLanguage.mrt)}
+                                    {...getFontStyle(TextFont.mrt)}
                                     fill={int[3]}
                                     textAnchor="middle"
                                     dominantBaseline="middle"
@@ -235,7 +235,7 @@ const MRTIntStationPost = (props: StationComponentProps) => {
                     lineHeight={STATION_NAME_FONT_SIZE}
                     grow={nameOffsetY === 'top' ? 'up' : nameOffsetY === 'middle' ? 'bidirectional' : 'down'}
                     baseOffset={0}
-                    {...getLangStyle(TextLanguage.mrt)}
+                    {...getFontStyle(TextFont.mrt)}
                 />
             </g>
         </g>
@@ -348,7 +348,7 @@ const mrtIntStationIcon = (
             fontSize="3"
             dx="5"
             dy="13.25"
-            {...getLangStyle(TextLanguage.mrt)}
+            {...getFontStyle(TextFont.mrt)}
             fill="var(--chakra-colors-chakra-body-bg)"
             textAnchor="middle"
         >
@@ -358,7 +358,7 @@ const mrtIntStationIcon = (
             fontSize="3"
             dx="9.5"
             dy="13.25"
-            {...getLangStyle(TextLanguage.mrt)}
+            {...getFontStyle(TextFont.mrt)}
             fill="var(--chakra-colors-chakra-body-bg)"
             textAnchor="middle"
         >
@@ -368,7 +368,7 @@ const mrtIntStationIcon = (
             fontSize="3"
             dx="14.5"
             dy="13.25"
-            {...getLangStyle(TextLanguage.mrt)}
+            {...getFontStyle(TextFont.mrt)}
             fill="var(--chakra-colors-chakra-body-bg)"
             textAnchor="middle"
         >
@@ -378,7 +378,7 @@ const mrtIntStationIcon = (
             fontSize="3"
             dx="19"
             dy="13.25"
-            {...getLangStyle(TextLanguage.mrt)}
+            {...getFontStyle(TextFont.mrt)}
             fill="var(--chakra-colors-chakra-body-bg)"
             textAnchor="middle"
         >

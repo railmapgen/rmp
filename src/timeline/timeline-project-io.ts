@@ -5,7 +5,6 @@ import { LineDefinition } from '../constants/line-definitions';
 import { MiscNodeType } from '../constants/nodes';
 import { image_endpoint } from '../constants/server';
 import { createEmptyTimelineDocument, TimelineDocument } from '../constants/timeline';
-import { DEFAULT_MAP_STYLE, normalizeMapStyle } from '../map/map-style';
 import { blobToBase64 } from '../util/binary';
 import { reconcileLineDefinitions } from '../util/line-definitions';
 import { yieldLineCalculation } from '../util/line-export';
@@ -129,7 +128,7 @@ export const parseRmpTimelineSource = async (
             rmpVersion: save.version,
             graph: graph.export(),
             mapEnabled: !!save.mapEnabled,
-            mapStyle: normalizeMapStyle(save.mapStyle ?? DEFAULT_MAP_STYLE),
+            mapStyle: save.mapStyle,
             svgViewBoxZoom: typeof save.svgViewBoxZoom === 'number' ? save.svgViewBoxZoom : 100,
             svgViewBoxMin:
                 typeof save.svgViewBoxMin?.x === 'number' && typeof save.svgViewBoxMin?.y === 'number'
@@ -202,7 +201,6 @@ const normalizeTimelineProjectFile = (raw: unknown): TimelineProjectFile => {
         revision: {
             ...structuredClone(validRevision),
             graph: graph.export(),
-            mapStyle: normalizeMapStyle(validRevision.mapStyle),
             timeline: normalizeTimelineDocument(validRevision.timeline),
         },
         assets: file.assets.filter(

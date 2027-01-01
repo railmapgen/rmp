@@ -28,10 +28,17 @@ const jaStationType = [
     StationType.OsakaMetro,
 ];
 
+// French, Spanish, and Russian reuse the English/European-first order so users in those locales
+// see European and international systems before East Asian defaults.
+const enStationOrder = [...enStationType, ...defaultStationType.filter(station => !enStationType.includes(station))];
+
 export const localizedStations: { [k in LanguageCode]?: StationType[] } = {
     'zh-Hans': defaultStationType,
     'zh-Hant': defaultStationType,
-    en: [...enStationType, ...defaultStationType.filter(station => !enStationType.includes(station))],
+    en: enStationOrder,
+    fr: enStationOrder,
+    es: enStationOrder,
+    ru: enStationOrder,
     ja: [...jaStationType, ...defaultStationType.filter(station => !jaStationType.includes(station))],
     ko: defaultStationType,
 };
@@ -56,6 +63,11 @@ const enMiscNodeType = [
     MiscNodeType.MRTLineBadge,
 ];
 const jaMiscNodeType = [MiscNodeType.JREastLineBadge];
+const enMiscNodeOrder = [
+    ...alwaysFrontMiscNodeType,
+    ...enMiscNodeType,
+    ...defaultMiscNodeType.filter(misc => ![...enMiscNodeType, ...alwaysFrontMiscNodeType].includes(misc)),
+];
 
 export const localizedMiscNodes: { [k in LanguageCode]?: MiscNodeType[] } = {
     'zh-Hans': [
@@ -66,11 +78,10 @@ export const localizedMiscNodes: { [k in LanguageCode]?: MiscNodeType[] } = {
         ...alwaysFrontMiscNodeType,
         ...defaultMiscNodeType.filter(misc => !alwaysFrontMiscNodeType.includes(misc)),
     ],
-    en: [
-        ...alwaysFrontMiscNodeType,
-        ...enMiscNodeType,
-        ...defaultMiscNodeType.filter(misc => ![...enMiscNodeType, ...alwaysFrontMiscNodeType].includes(misc)),
-    ],
+    en: enMiscNodeOrder,
+    fr: enMiscNodeOrder,
+    es: enMiscNodeOrder,
+    ru: enMiscNodeOrder,
     ja: [
         ...alwaysFrontMiscNodeType,
         ...jaMiscNodeType,
@@ -99,6 +110,11 @@ const enLineStyle = [
     LineStyleType.MTRPaidArea,
 ];
 const jaLineStyle = [LineStyleType.JREastSingleColor, LineStyleType.JREastSingleColorPattern];
+const enLineStyleOrder = [
+    ...alwaysFrontLineStyle,
+    ...enLineStyle,
+    ...defaultLineStyle.filter(lineStyle => ![...enLineStyle, ...alwaysFrontLineStyle].includes(lineStyle)),
+];
 
 export const localizedLineStyles: { [k in LanguageCode]?: LineStyleType[] } = {
     'zh-Hans': [
@@ -109,11 +125,10 @@ export const localizedLineStyles: { [k in LanguageCode]?: LineStyleType[] } = {
         ...alwaysFrontLineStyle,
         ...defaultLineStyle.filter(lineStyle => !alwaysFrontLineStyle.includes(lineStyle)),
     ],
-    en: [
-        ...alwaysFrontLineStyle,
-        ...enLineStyle,
-        ...defaultLineStyle.filter(lineStyle => ![...enLineStyle, ...alwaysFrontLineStyle].includes(lineStyle)),
-    ],
+    en: enLineStyleOrder,
+    fr: enLineStyleOrder,
+    es: enLineStyleOrder,
+    ru: enLineStyleOrder,
     ja: [
         ...alwaysFrontLineStyle,
         ...jaLineStyle,

@@ -1,3 +1,4 @@
+import rmgRuntime from '@railmapgen/rmg-runtime';
 import type { StreamTargetChunk, Target } from 'mediabunny';
 import type { VideoExportFileWorkerReply, VideoExportFileWorkerRequest } from './video-export-file-worker';
 
@@ -314,7 +315,12 @@ export const prepareVideoExportDestination = async (
 /** A completed temporary file stays available for large downloads; the next export removes files older than 24 h. */
 export const downloadVideoExportResult = (fileName: string, result: VideoExportResult): void => {
     if (result.kind === 'saved-file') return;
-    const url = URL.createObjectURL(result.kind === 'temporary-file' ? result.file : result.blob);
+    const blob = result.kind === 'temporary-file' ? result.file : result.blob;
+    if (rmgRuntime.isTauri()) {
+        void rmgRuntime.downloadBlobAs(fileName, blob);
+        return;
+    }
+    const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     try {
         link.href = url;

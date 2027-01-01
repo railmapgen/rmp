@@ -107,10 +107,7 @@ interface RuntimeState {
     /** Selected timeline item id: a track entry, audio or label clip. */
     selectedTimelineId?: string;
     viewport?: { x: number; y: number; zoom: number };
-    videoOptions?: Pick<
-        VideoExportOptions,
-        'format' | 'resolution' | 'fps' | 'isTransparent' | 'isSystemFontsOnly' | 'hideWatermark'
-    >;
+    videoOptions?: Pick<VideoExportOptions, 'format' | 'resolution' | 'fps' | 'isTransparent' | 'hideWatermark'>;
 }
 const runtimeSlice = createSlice({
     name: 'timelineRuntime',

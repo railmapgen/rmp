@@ -13,7 +13,7 @@ import {
     StationComponentProps,
     StationType,
 } from '../../../constants/stations';
-import { getLangStyle, TextLanguage } from '../../../util/fonts';
+import { getFontStyle, TextFont } from '../../../util/fonts';
 import {
     NameLayout,
     getPreciseNameOffsetsSelectState,
@@ -307,7 +307,7 @@ const TokyoMetroIntStation = (props: StationComponentProps) => {
                             fontSize={fontSize}
                             lineHeight={fontSize}
                             grow={nameOffsetY === 'top' || mereOffset === 'up' ? 'up' : 'down'}
-                            {...getLangStyle(TextLanguage.jreast_ja)}
+                            {...getFontStyle(TextFont.jreast_ja)}
                             fill={'black'}
                             fontWeight={importance !== 'default' ? 'bold' : 'normal'}
                         />
@@ -319,7 +319,7 @@ const TokyoMetroIntStation = (props: StationComponentProps) => {
                             fontSize={fontSize}
                             lineWidth={fontSize}
                             grow="bidirectional"
-                            {...getLangStyle(TextLanguage.jreast_ja)}
+                            {...getFontStyle(TextFont.jreast_ja)}
                             fill={'black'}
                             fontWeight={importance !== 'default' ? 'bold' : 'normal'}
                         />

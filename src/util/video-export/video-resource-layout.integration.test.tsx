@@ -20,6 +20,7 @@ vi.mock('../fonts', async importOriginal => ({
     ...(await importOriginal<typeof import('../fonts')>()),
     waitForFonts: vi.fn(async () => undefined),
     loadFont: vi.fn(async () => undefined),
+    makeBase64EncodedFontsStyle: vi.fn(async () => document.createElement('style')),
 }));
 
 vi.mock('./video-encoder', async importOriginal => ({
@@ -41,7 +42,6 @@ const options: VideoExportOptions = {
     speedMultiplier: 8,
     autoChangeStationType: false,
     resolution: '720p',
-    isSystemFontsOnly: true,
     hideWatermark: true,
 };
 

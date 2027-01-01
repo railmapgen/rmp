@@ -10,7 +10,7 @@ import {
     StationComponentProps,
     StationType,
 } from '../../../constants/stations';
-import { getLangStyle, TextLanguage } from '../../../util/fonts';
+import { getFontStyle, TextFont } from '../../../util/fonts';
 import {
     getPreciseNameOffsetsSelectState,
     NameLayout,
@@ -30,7 +30,7 @@ const SECONDARY_ZH_FONT_SIZE = 4.7;
 const SECONDARY_EN_FONT_SIZE = 2.67;
 const SECONDARY_ZH_LINE_HEIGHT = 5;
 const SECONDARY_EN_LINE_HEIGHT = 3.4;
-// Align the bundled Taipei/Arial glyph bounds with one 8-unit Chinese station-name row.
+// Align the bundled Taipei/RMG Sans glyph bounds with one 8-unit Chinese station-name row.
 // Hanging baselines add internal leading, so a negative offset still leaves a visible language gap.
 const SECONDARY_LANGUAGE_GAP = -0.024;
 const SECONDARY_TEXT_TOP_INSET = 0.787;
@@ -97,7 +97,7 @@ export const TaipeiMetroBadge = ({
             strokeWidth={0.75}
             fill={filled ? color[2] : 'white'}
         />
-        <g {...getLangStyle(TextLanguage.en)} fontWeight="bold" textAnchor="middle" fill={filled ? color[3] : 'black'}>
+        <g {...getFontStyle(TextFont.en)} fontWeight="bold" textAnchor="middle" fill={filled ? color[3] : 'black'}>
             <text y={-0.5} fontSize={lineCode.length > 2 ? 4 : 5.5}>
                 {lineCode}
             </text>
@@ -136,7 +136,7 @@ const measureTaipeiNameWidth = (
         ...names.flatMap((name, index) => {
             const fontSize = fontSizes[index];
             if (context) {
-                const font = getLangStyle(index === 0 ? TextLanguage.taipei : TextLanguage.en);
+                const font = getFontStyle(index === 0 ? TextFont.taipei : TextFont.en);
                 context.font = `${fontSize}px ${font.fontFamily}`;
             }
             return name
@@ -315,7 +315,7 @@ export const TaipeiStationName = ({ id, type, attrs, width, height }: TaipeiStat
                         lineHeight={typography.zhLineHeight}
                         grow="up"
                         baseOffset={0}
-                        {...getLangStyle(TextLanguage.taipei)}
+                        {...getFontStyle(TextFont.taipei)}
                         fill="black"
                     />
                 </g>
@@ -325,7 +325,7 @@ export const TaipeiStationName = ({ id, type, attrs, width, height }: TaipeiStat
                     lineHeight={typography.enLineHeight}
                     grow="down"
                     baseOffset={typography.enBaseOffset}
-                    {...getLangStyle(TextLanguage.en)}
+                    {...getFontStyle(TextFont.en)}
                     fill="black"
                 />
             </g>
@@ -348,7 +348,7 @@ export const TaipeiStationName = ({ id, type, attrs, width, height }: TaipeiStat
                                     lineHeight={typography.zhLineHeight}
                                     grow="up"
                                     baseOffset={0}
-                                    {...getLangStyle(TextLanguage.taipei)}
+                                    {...getFontStyle(TextFont.taipei)}
                                     fill="#808080"
                                 />
                             )}
@@ -359,7 +359,7 @@ export const TaipeiStationName = ({ id, type, attrs, width, height }: TaipeiStat
                                     lineHeight={typography.enLineHeight}
                                     grow="down"
                                     baseOffset={typography.enBaseOffset}
-                                    {...getLangStyle(TextLanguage.en)}
+                                    {...getFontStyle(TextFont.en)}
                                     fill="#808080"
                                 />
                             )}
@@ -376,7 +376,7 @@ export const TaipeiStationName = ({ id, type, attrs, width, height }: TaipeiStat
                                     lineHeight={typography.secondaryZhLineHeight}
                                     grow="down"
                                     baseOffset={0}
-                                    {...getLangStyle(TextLanguage.taipei)}
+                                    {...getFontStyle(TextFont.taipei)}
                                     fill="#808080"
                                 />
                             )}
@@ -387,7 +387,7 @@ export const TaipeiStationName = ({ id, type, attrs, width, height }: TaipeiStat
                                     lineHeight={typography.secondaryEnLineHeight}
                                     grow="down"
                                     baseOffset={secondaryEnY}
-                                    {...getLangStyle(TextLanguage.en)}
+                                    {...getFontStyle(TextFont.en)}
                                     fill="#808080"
                                 />
                             )}
