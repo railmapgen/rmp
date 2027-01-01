@@ -1157,13 +1157,16 @@ const prepareVideoRenderer = async (
                     if (extra)
                         nextZoom = camera.target
                             ? (cameraTargetAt(camera.target, time, state)?.zoom ?? currentZoom)
-                            : fitFocusZoom(extra);
+                            : cameraZoom === 'auto'
+                              ? fitFocusZoom(extra)
+                              : currentZoom;
                 }
             } else if (cameraZoom !== 1 && !fixedOnly) {
-                // Without camera entries the whole timeline is a focus-follow;
-                // still widen the viewport for simultaneous / instant groups.
+                // Without camera entries the whole timeline is a focus-follow.
+                // Auto widens the viewport for simultaneous / instant groups; a
+                // fixed multiplier keeps its zoom and only recenters on the group.
                 const extra = focusBoundsAt(frameTime);
-                if (extra) nextZoom = fitFocusZoom(extra);
+                if (extra && cameraZoom === 'auto') nextZoom = fitFocusZoom(extra);
             }
             // Damp zoom changes while groups are on screen to avoid a jump at
             // group boundaries; outside groups zoom follows the authored camera.
@@ -1514,7 +1517,9 @@ const prepareVideoRenderer = async (
         if (mode === 'overview') return cameraOverviewAt(time, state)?.zoom ?? currentZoom;
         if (!target) {
             const bounds = focusBoundsAt(time);
-            return bounds ? fitFocusZoom(bounds) : currentZoom;
+            // Fixed multiplier stays locked at its baseline zoom during focus
+            // segments; only auto derives the zoom from the framed bounds.
+            return bounds && cameraZoom === 'auto' ? fitFocusZoom(bounds) : currentZoom;
         }
         return cameraTargetAt(target, time, state)?.zoom ?? currentZoom;
     };
