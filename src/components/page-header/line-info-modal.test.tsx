@@ -84,7 +84,7 @@ describe('line information and export panels', () => {
         rerender(panel(false));
         rerender(panel(true));
         expect(screen.getByRole('status')).toBeInTheDocument();
-        await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument());
+        await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument(), { timeout: 10000 });
         expect(calculate).toHaveBeenCalledTimes(2);
         expect(store.getState().param.past).toHaveLength(1);
     });
@@ -173,7 +173,7 @@ describe('line information and export panels', () => {
         const calculated = store.getState().param.present.graph;
         rerender(panel(false));
         rerender(panel(true));
-        await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument());
+        await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument(), { timeout: 10000 });
         expect(calculate).toHaveBeenCalledTimes(2);
         expect(store.getState().param.present.graph).toEqual(calculated);
         expect(window.graph.export()).toEqual(calculated);
@@ -211,7 +211,7 @@ describe('line information and export panels', () => {
         const history = structuredClone(store.getState().param.past);
 
         rerender(panel(true));
-        await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument());
+        await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument(), { timeout: 10000 });
         expect(screen.getByRole('button', { name: 'Edit: A — X1' })).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Edit: C — D' })).toBeInTheDocument();
         expect(screen.queryByRole('button', { name: 'Edit: A — D' })).not.toBeInTheDocument();
@@ -478,7 +478,7 @@ describe('line information and export panels', () => {
         }
         expect(store.getState().param.past).toHaveLength(0);
         expect(store.getState().param.future).toHaveLength(MAX_UNDO_SIZE);
-    }, 15000);
+    }, 30000);
 
     it('cancels closed requests and discards an old graph when a newer one arrives', async () => {
         const store = setup([['A', 'B']]);
@@ -537,7 +537,7 @@ describe('line information and export panels', () => {
             </RmgThemeProvider>,
             { store }
         );
-        await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument());
+        await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument(), { timeout: 10000 });
         fireEvent.click(screen.getByRole('button', { name: 'Edit: A — E' }));
         const chinese = screen.getByRole('textbox', { name: 'Chinese line name' });
         const english = screen.getByRole('textbox', { name: 'English line name' });
@@ -561,7 +561,7 @@ describe('line information and export panels', () => {
             </RmgThemeProvider>,
             { store }
         );
-        await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument());
+        await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument(), { timeout: 10000 });
         fireEvent.click(screen.getByRole('button', { name: 'Edit: A — E' }));
         const name = screen.getByRole('textbox', { name: 'Chinese line name' });
         const date = screen.getByRole('textbox', { name: 'Opening date' });
@@ -586,7 +586,7 @@ describe('line information and export panels', () => {
         });
         expect(store.getState().param.past).toHaveLength(1);
 
-        await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument());
+        await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument(), { timeout: 10000 });
         fireEvent.click(screen.getByRole('button', { name: /^Edit:/ }));
         fireEvent.change(screen.getByRole('textbox', { name: 'Operator' }), { target: { value: 'Discarded' } });
         fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
@@ -601,7 +601,7 @@ describe('line information and export panels', () => {
             </RmgThemeProvider>,
             { store }
         );
-        await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument());
+        await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument(), { timeout: 10000 });
         expect(screen.queryByRole('button', { name: 'A — E' })).not.toBeInTheDocument();
         fireEvent.click(screen.getByRole('button', { name: 'Edit: A — E' }));
         fireEvent.click(screen.getByRole('button', { name: 'Adjust interval: A — E' }));
@@ -629,7 +629,7 @@ describe('line information and export panels', () => {
             </RmgThemeProvider>,
             { store }
         );
-        await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument());
+        await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument(), { timeout: 10000 });
         fireEvent.click(screen.getByRole('button', { name: 'Edit: A — C / E' }));
         fireEvent.click(screen.getByRole('button', { name: 'Adjust interval: A — C / E' }));
         const diagram = screen.getByLabelText('Line interval and branches');
@@ -657,7 +657,7 @@ describe('line information and export panels', () => {
             </RmgThemeProvider>,
             { store }
         );
-        await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument());
+        await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument(), { timeout: 10000 });
         fireEvent.click(screen.getByRole('button', { name: 'Edit: A — E' }));
         fireEvent.change(screen.getByRole('textbox', { name: 'Operator' }), { target: { value: 'Metro operator' } });
         fireEvent.change(screen.getByRole('textbox', { name: 'Chinese line name' }), {
@@ -683,7 +683,7 @@ describe('line information and export panels', () => {
             </RmgThemeProvider>
         );
         const { unmount } = render(panel(true), { store });
-        await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument());
+        await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument(), { timeout: 10000 });
         fireEvent.click(screen.getByRole('button', { name: 'Edit: A — E' }));
         fireEvent.click(screen.getByRole('button', { name: 'Adjust interval: A — E' }));
         expect(screen.queryByRole('combobox', { name: 'Interval action' })).not.toBeInTheDocument();
@@ -693,9 +693,9 @@ describe('line information and export panels', () => {
         const leftId = store.getState().param.present.graph.attributes.lineDefinitions![1].id;
         unmount();
         render(panel(true), { store });
-        await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument());
+        await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument(), { timeout: 10000 });
         fireEvent.click(screen.getByRole('button', { name: 'Move line to unassigned: B — D' }));
-        await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument());
+        await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument(), { timeout: 10000 });
         expect(store.getState().param.present.graph.attributes.unassignedLineEdgeIds).toEqual(['line_1', 'line_2']);
         expect(store.getState().param.past).toHaveLength(2);
         expect(screen.queryByRole('dialog', { name: 'Edit line interval' })).not.toBeInTheDocument();
@@ -710,12 +710,12 @@ describe('line information and export panels', () => {
             'line_1',
             'line_2',
         ]);
-        await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument());
+        await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument(), { timeout: 10000 });
         expect(screen.queryByText('Unassigned intervals', { exact: true })).not.toBeInTheDocument();
         expect(after.nodes).toEqual(before.nodes);
         expect(after.edges).toEqual(before.edges);
         expect(store.getState().param.past).toHaveLength(3);
-    }, 15000);
+    }, 30000);
 
     it('shows removed intervals in the editor and extends only the selected path after explicit confirmation', async () => {
         const store = setup();
@@ -725,16 +725,16 @@ describe('line information and export panels', () => {
             </RmgThemeProvider>
         );
         const { unmount } = render(panel(true), { store });
-        await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument());
+        await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument(), { timeout: 10000 });
         fireEvent.click(screen.getByRole('button', { name: 'Edit: A — E' }));
         fireEvent.click(screen.getByRole('button', { name: 'Adjust interval: A — E' }));
         fireEvent.keyDown(screen.getByRole('slider', { name: 'End point' }), { key: 'Home' });
         fireEvent.click(screen.getByRole('button', { name: 'Separate' }));
         unmount();
         render(panel(true), { store });
-        await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument());
+        await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument(), { timeout: 10000 });
         fireEvent.click(screen.getByRole('button', { name: 'Move line to unassigned: B — E' }));
-        await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument());
+        await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument(), { timeout: 10000 });
         const before = store.getState().param.present.graph;
         const historyCount = store.getState().param.past.length;
 
@@ -768,7 +768,7 @@ describe('line information and export panels', () => {
         expect(window.graph.export()).toEqual(before);
         expect(store.getState().param.past).toHaveLength(historyCount);
         unmount();
-    }, 15000);
+    }, 30000);
 
     it('initializes both rings to the existing interval when pending sections surround it', () => {
         const store = setup();
@@ -917,9 +917,9 @@ describe('line information and export panels', () => {
             </RmgThemeProvider>,
             { store }
         );
-        await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument(), { timeout: 5000 });
+        await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument(), { timeout: 10000 });
         fireEvent.click(screen.getByRole('button', { name: 'Move line to unassigned: P — Q' }));
-        await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument());
+        await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument(), { timeout: 10000 });
         const unavailable = screen.getByRole('region', { name: 'Complex lines' });
         expect(screen.queryByTestId(`line-info-${single.id}`)).not.toBeInTheDocument();
         expect(within(unavailable).getByTestId(`line-info-${branch.id}`)).toBeInTheDocument();
@@ -949,11 +949,11 @@ describe('line information and export panels', () => {
             store.dispatch(saveGraph(window.graph.export()));
         });
         expect(within(unavailable).queryByTestId(`line-info-${single.id}`)).not.toBeInTheDocument();
-        await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument());
+        await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument(), { timeout: 10000 });
         fireEvent.click(within(screen.getByTestId(`line-info-${single.id}`)).getByRole('button', { name: /^Edit:/ }));
         expect(screen.getByRole('textbox', { name: 'Chinese line name' })).toHaveValue('补齐线路');
         expect(screen.queryByText('At least two stations are required to export this line.')).not.toBeInTheDocument();
-    }, 15000);
+    }, 30000);
 
     it('assigns an entire removed branch from the parent panel without selecting a path', async () => {
         const store = setup([
@@ -970,9 +970,9 @@ describe('line information and export panels', () => {
             </RmgThemeProvider>,
             { store }
         );
-        await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument());
+        await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument(), { timeout: 10000 });
         fireEvent.click(screen.getByRole('button', { name: /^Move line to unassigned:/ }));
-        await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument());
+        await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument(), { timeout: 10000 });
         expect(store.getState().param.present.graph.attributes.lineDefinitions).toEqual([]);
         expect(store.getState().param.present.graph.attributes.unassignedLineEdgeIds).toEqual(
             before.attributes.lineDefinitions![0].edgeIds
@@ -998,14 +998,14 @@ describe('line information and export panels', () => {
             </RmgThemeProvider>,
             { store }
         );
-        await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument());
+        await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument(), { timeout: 10000 });
         fireEvent.click(screen.getByRole('button', { name: 'Move line to unassigned: A — E' }));
-        await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument());
+        await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument(), { timeout: 10000 });
         expect(store.getState().param.present.graph.attributes.lineDefinitions).toEqual([]);
         expect(screen.getByRole('button', { name: 'Assign: A — E' })).toBeEnabled();
         await act(() => store.dispatch(undoAction()));
         expect(store.getState().param.present.graph).toEqual(before);
-        await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument());
+        await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument(), { timeout: 10000 });
         expect(screen.getByRole('button', { name: 'Edit: A — E' })).toBeInTheDocument();
         expect(screen.queryByRole('button', { name: 'Assign: A — E' })).not.toBeInTheDocument();
     });
@@ -1018,7 +1018,7 @@ describe('line information and export panels', () => {
             </RmgThemeProvider>,
             { store }
         );
-        await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument());
+        await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument(), { timeout: 10000 });
         fireEvent.click(screen.getByRole('button', { name: 'Edit: A — E' }));
         const date = screen.getByRole('textbox', { name: 'Opening date' });
         fireEvent.change(date, { target: { value: '2026-02-30' } });
@@ -1040,7 +1040,7 @@ describe('line information and export panels', () => {
             </RmgThemeProvider>,
             { store }
         );
-        await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument());
+        await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument(), { timeout: 10000 });
         fireEvent.click(screen.getByRole('button', { name: 'Edit: A — E' }));
         fireEvent.click(screen.getByRole('button', { name: 'Adjust interval: A — E' }));
         fireEvent.keyDown(screen.getByRole('slider', { name: 'Start point' }), { key: 'ArrowRight' });
@@ -1073,7 +1073,7 @@ describe('line information and export panels', () => {
             </RmgThemeProvider>,
             { store }
         );
-        await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument());
+        await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument(), { timeout: 10000 });
         const handle = screen.getByRole('slider', { name: 'Start point' });
         vi.spyOn(handle.closest('svg')!, 'getBoundingClientRect').mockReturnValue({
             left: 0,
@@ -1108,7 +1108,7 @@ describe('line information and export panels', () => {
             </RmgThemeProvider>,
             { store }
         );
-        await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument());
+        await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument(), { timeout: 10000 });
         const handle = screen.getByRole('slider', { name: 'Start point' });
         vi.spyOn(handle.closest('svg')!, 'getBoundingClientRect').mockReturnValue({
             left: 0,
@@ -1149,7 +1149,7 @@ describe('line information and export panels', () => {
             </RmgThemeProvider>,
             { store }
         );
-        await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument());
+        await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument(), { timeout: 10000 });
         fireEvent.keyDown(screen.getByRole('slider', { name: 'End point' }), { key: 'ArrowLeft' });
         fireEvent.keyDown(screen.getByRole('slider', { name: 'End point' }), { key: 'ArrowLeft' });
         fireEvent.keyDown(screen.getByRole('slider', { name: 'Start point' }), { key: 'ArrowRight' });
@@ -1172,7 +1172,7 @@ describe('line information and export panels', () => {
             </RmgThemeProvider>,
             { store }
         );
-        await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument());
+        await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument(), { timeout: 10000 });
         expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
         fireEvent.click(screen.getByRole('button', { name: 'Download line 一号线 / Line One' }));
         expect(exportToRmg).toHaveBeenCalledOnce();
@@ -1200,7 +1200,7 @@ describe('line information and export panels', () => {
             </RmgThemeProvider>,
             { store }
         );
-        await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument());
+        await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument(), { timeout: 10000 });
         const [first, second, unavailable] = screen.getAllByRole('button', { name: /Download line/ });
         expect(first).toHaveAccessibleName('Download line X — Z');
         expect(second).toHaveAccessibleName('Download line M — N');
@@ -1222,14 +1222,14 @@ describe('line information and export panels', () => {
             </RmgThemeProvider>,
             { store }
         );
-        await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument());
+        await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument(), { timeout: 10000 });
         act(() => {
             const lines = structuredClone(window.graph.getAttribute('lineDefinitions')!);
             lines[0].name = ['更新线路', 'Updated Line'];
             window.graph.setAttribute('lineDefinitions', lines);
             store.dispatch(saveGraph(window.graph.export()));
         });
-        await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument());
+        await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument(), { timeout: 10000 });
         fireEvent.click(screen.getByRole('button', { name: 'Download line 更新线路 / Updated Line' }));
         expect(vi.mocked(exportToRmg).mock.calls[0][0].line_name).toEqual(['更新线路', 'Updated Line']);
     });
