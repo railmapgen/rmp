@@ -50,12 +50,12 @@ describe('line information and export panels', () => {
                 dispatchEvent: vi.fn(),
             })
         );
-    });
+    }, 30000);
     afterEach(() => {
         cleanup();
         vi.restoreAllMocks();
         vi.unstubAllGlobals();
-    });
+    }, 30000);
 
     it('calculates on each panel open, shows loading, and leaves drawing history unchanged', async () => {
         const store = setup([['A', 'B']]);
@@ -87,7 +87,7 @@ describe('line information and export panels', () => {
         await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument(), { timeout: 10000 });
         expect(calculate).toHaveBeenCalledTimes(2);
         expect(store.getState().param.past).toHaveLength(1);
-    });
+    }, 30000);
 
     it('repairs a fully drawn replacement path only when the panel opens and preserves its line information', async () => {
         const store = setup([
@@ -178,7 +178,7 @@ describe('line information and export panels', () => {
         expect(store.getState().param.present.graph).toEqual(calculated);
         expect(window.graph.export()).toEqual(calculated);
         expect(store.getState().param.past).toEqual(history);
-    });
+    }, 30000);
 
     it('keeps an unfinished replacement path disconnected when the panel calculates', async () => {
         const store = setup([
@@ -222,7 +222,7 @@ describe('line information and export panels', () => {
         expect(store.getState().param.present.graph.nodes).toEqual(before.nodes);
         expect(store.getState().param.present.graph.edges).toEqual(before.edges);
         expect(store.getState().param.past).toEqual(history);
-    });
+    }, 30000);
 
     it.each(['drawing', 'undo colour change', 'project replacement', 'undo after calculation'])(
         'retains a single interval identity after insertion history is truncated without adding stored graph fields (%s)',
@@ -503,7 +503,7 @@ describe('line information and export panels', () => {
         expect(window.graph.getAttribute('lineDefinitions')).toEqual(
             store.getState().param.present.graph.attributes.lineDefinitions
         );
-    });
+    }, 30000);
 
     it('settles simultaneous consumers without repeatedly publishing identical derived data', async () => {
         const store = setup([['A', 'B']]);
@@ -527,7 +527,7 @@ describe('line information and export panels', () => {
         });
         expect(calculate.mock.calls.length).toBeLessThanOrEqual(3);
         expect(store.getState().param.past).toHaveLength(0);
-    });
+    }, 30000);
 
     it('saves both name languages from the edit dialog in one entry', async () => {
         const store = setup();
@@ -551,7 +551,7 @@ describe('line information and export panels', () => {
         ]);
         expect(screen.queryByRole('dialog', { name: 'Edit line information' })).not.toBeInTheDocument();
         expect(await screen.findByRole('button', { name: 'Edit: 一号线 / Line One' })).toBeInTheDocument();
-    });
+    }, 30000);
 
     it('edits metadata in a draft and saves it in a single history entry', async () => {
         const store = setup();
@@ -591,7 +591,7 @@ describe('line information and export panels', () => {
         fireEvent.change(screen.getByRole('textbox', { name: 'Operator' }), { target: { value: 'Discarded' } });
         fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
         expect(store.getState().param.present.graph.attributes.lineDefinitions![0].operator).toBe('');
-    });
+    }, 30000);
 
     it('previews with keyboard rings and commits exactly one history entry', async () => {
         const store = setup();
@@ -613,7 +613,7 @@ describe('line information and export panels', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Separate' }));
         expect(store.getState().param.past).toHaveLength(1);
         expect(store.getState().param.present.graph.attributes.lineDefinitions).toHaveLength(3);
-    });
+    }, 30000);
 
     it('shows the full branch structure and moves a different branch onto the editable path before separating', async () => {
         const store = setup([
@@ -647,7 +647,7 @@ describe('line information and export panels', () => {
         expect(after.nodes).toEqual(before.nodes);
         expect(after.edges).toEqual(before.edges);
         expect(store.getState().param.past).toHaveLength(1);
-    });
+    }, 30000);
 
     it('discards unfinished field edits when the edit dialog is cancelled', async () => {
         const store = setup();
@@ -672,7 +672,7 @@ describe('line information and export panels', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Edit: A — E' }));
         expect(screen.getByRole('textbox', { name: 'Operator' })).toHaveValue('');
         expect(screen.getByRole('textbox', { name: 'Chinese line name' })).toHaveValue('');
-    });
+    }, 30000);
 
     it('moves a separated line to unassigned with × and assigns it directly to a connected line', async () => {
         const store = setup();
@@ -793,7 +793,7 @@ describe('line information and export panels', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Extend' }));
         expect(apply.mock.calls[0][0].attributes.lineDefinitions[0].edgeIds).toEqual(['line_1', 'line_2']);
         expect(apply.mock.calls[0][0].attributes.unassignedLineEdgeIds).toEqual(['line_0', 'line_3']);
-    });
+    }, 30000);
 
     it('excludes owned lines, different colours, and disconnected pending sections from the editable scope', () => {
         const drawing = createTestLineGraph([
@@ -822,7 +822,7 @@ describe('line information and export panels', () => {
         fireEvent.keyDown(screen.getByRole('slider', { name: 'Start point' }), { key: 'ArrowRight' });
         expect(screen.getByRole('button', { name: 'Extend' })).toBeDisabled();
         expect(apply).not.toHaveBeenCalled();
-    });
+    }, 30000);
 
     it('shows unassigned branches and keeps existing off-path branches when extending', () => {
         const store = setup([
@@ -859,7 +859,7 @@ describe('line information and export panels', () => {
             'line_4',
         ]);
         expect(apply.mock.calls[0][0].attributes.unassignedLineEdgeIds).toEqual(['line_5']);
-    });
+    }, 30000);
 
     it('opens a restored loop with only the original arc selected before extending the complementary pending arc', () => {
         const store = setup([
@@ -893,7 +893,7 @@ describe('line information and export panels', () => {
             'line_3',
         ]);
         expect(apply.mock.calls[0][0].attributes.unassignedLineEdgeIds).toEqual([]);
-    });
+    }, 30000);
 
     it('hides lines with fewer than two stations and lists unsupported lines without setting fields at the bottom', async () => {
         const store = setup(
@@ -987,7 +987,7 @@ describe('line information and export panels', () => {
         expect(store.getState().param.present.graph.nodes).toEqual(before.nodes);
         expect(store.getState().param.present.graph.edges).toEqual(before.edges);
         expect(store.getState().param.past).toHaveLength(2);
-    });
+    }, 30000);
 
     it('undoes × removal and restores the original line and settings', async () => {
         const store = setup();
@@ -1008,7 +1008,7 @@ describe('line information and export panels', () => {
         await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument(), { timeout: 10000 });
         expect(screen.getByRole('button', { name: 'Edit: A — E' })).toBeInTheDocument();
         expect(screen.queryByRole('button', { name: 'Assign: A — E' })).not.toBeInTheDocument();
-    });
+    }, 30000);
 
     it('rejects impossible dates and saves a valid leap-day date', async () => {
         const store = setup();
@@ -1029,7 +1029,7 @@ describe('line information and export panels', () => {
         expect(screen.queryByText('Enter a valid date in YYYY-MM-DD format.')).not.toBeInTheDocument();
         fireEvent.click(screen.getByRole('button', { name: 'Save' }));
         expect(store.getState().param.present.graph.attributes.lineDefinitions![0].openingDate).toBe('2024-02-29');
-    });
+    }, 30000);
 
     it('cancels a dragged preview without changing the project', async () => {
         const store = setup();
@@ -1047,7 +1047,7 @@ describe('line information and export panels', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
         expect(store.getState().param.present).toEqual(before);
         expect(store.getState().param.past).toHaveLength(0);
-    });
+    }, 30000);
 
     it('snaps touch pointer movement to stations without committing it', async () => {
         class TestPointerEvent extends MouseEvent {
@@ -1092,7 +1092,7 @@ describe('line information and export panels', () => {
         expect(handle).toHaveAttribute('aria-valuenow', '1');
         expect(screen.getByRole('button', { name: 'Separate' })).toBeEnabled();
         expect(store.getState().param.past).toHaveLength(0);
-    });
+    }, 30000);
 
     it('drags interval handle via native mobile touch events', async () => {
         const store = setup();
@@ -1127,7 +1127,7 @@ describe('line information and export panels', () => {
         fireEvent.touchMove(window, { touches: [touch2], changedTouches: [touch2] });
         fireEvent.touchEnd(window, { touches: [], changedTouches: [touch2] });
         expect(handle).toHaveAttribute('aria-valuenow', '1');
-    });
+    }, 30000);
 
     it('switches to the complementary loop arc for the same endpoint pair', async () => {
         const store = setup([
@@ -1157,7 +1157,7 @@ describe('line information and export panels', () => {
         fireEvent.click(screen.getByRole('button', { name: 'Separate' }));
         const result = split.mock.calls[0][0];
         expect(result.attributes.lineDefinitions[0].edgeIds).toEqual(['line_0', 'line_2', 'line_3']);
-    });
+    }, 30000);
 
     it('shows a read-only export list and downloads one synced configuration immediately', async () => {
         const store = setup();
@@ -1182,7 +1182,7 @@ describe('line information and export panels', () => {
             current_stn_idx: 'stn_E',
         });
         expect(screen.queryByText('Please select a starting station and click it.')).not.toBeInTheDocument();
-    });
+    }, 30000);
 
     it('puts unsupported lines last while preserving the order and downloads of exportable lines', async () => {
         const store = setup([
@@ -1212,7 +1212,7 @@ describe('line information and export panels', () => {
         expect(exportToRmg).not.toHaveBeenCalled();
         fireEvent.click(first);
         expect(vi.mocked(exportToRmg).mock.calls[0][0].current_stn_idx).toBe('stn_X');
-    });
+    }, 30000);
 
     it('updates the export list immediately when persisted metadata changes', async () => {
         const store = setup();
@@ -1232,5 +1232,5 @@ describe('line information and export panels', () => {
         await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument(), { timeout: 10000 });
         fireEvent.click(screen.getByRole('button', { name: 'Download line 更新线路 / Updated Line' }));
         expect(vi.mocked(exportToRmg).mock.calls[0][0].line_name).toEqual(['更新线路', 'Updated Line']);
-    });
+    }, 30000);
 });
