@@ -1994,6 +1994,8 @@ const prepareVideoRenderer = async (
         const key = JSON.stringify([
             autoChangeStationType ? [...visibleEdges] : [],
             [...nodeAppearance].map(([id, attrs]) => [id, attrs]),
+            // Polygon corners move with position keyframes, so the fill geometry must follow them.
+            [...movingNodes].map(id => (graph.hasNode(id) ? frameGraph.getNodeAttributes(id) : undefined)),
         ]);
         if (key === fillStateKey) return;
         const fillGraph = autoChangeStationType ? frameGraph.copy() : frameGraph;

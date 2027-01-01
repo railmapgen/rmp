@@ -1,10 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { createEmptyTimelineDocument, TimelineDocument } from '../constants/timeline';
+import { createEmptyTimelineDocument, TimelineDocument, TimelineElementEntry } from '../constants/timeline';
 import { createTestLineGraph } from '../test-utils';
 import { emptyLineDefinition } from './line-definitions';
 import { getTimelineImportLines, populateTimelineFromLineInformation } from './timeline-line-import';
 
-const refs = (document: TimelineDocument) => document.track.map(entry => entry.refId);
+const elementEntries = (document: TimelineDocument): TimelineElementEntry[] =>
+    document.track.filter((entry): entry is TimelineElementEntry => entry.kind === 'node' || entry.kind === 'edge');
+const refs = (document: TimelineDocument) => elementEntries(document).map(entry => entry.refId);
+const importCues = (document: TimelineDocument) =>
+    document.track.filter(entry => entry.kind === 'camera' || entry.kind === 'pause');
 
 describe('Timeline import from line information', () => {
     it('orders opening dates, follows saved origins and enters shared stations only once', () => {
@@ -44,9 +48,11 @@ describe('Timeline import from line information', () => {
             'line_4',
             'stn_Y',
         ]);
-        expect(
-            document.track.every(entry => (entry.kind === 'node' || entry.kind === 'edge') && entry.phase === 'enter')
-        ).toBe(true);
+        expect(elementEntries(document).every(entry => entry.phase === 'enter')).toBe(true);
+        // Imported lines hold an overview camera on a pause and return to focus before the next line.
+        expect(importCues(document).some(entry => entry.kind === 'camera' && entry.mode === 'overview')).toBe(true);
+        expect(importCues(document).some(entry => entry.kind === 'camera' && entry.mode === 'focus')).toBe(true);
+        expect(importCues(document).some(entry => entry.kind === 'pause')).toBe(true);
         expect(new Set(document.track.map(entry => entry.id)).size).toBe(document.track.length);
         expect(graph.getAttribute('lineDefinitions')).toEqual([undated, late, early]);
     });
@@ -208,7 +214,9 @@ describe('Timeline import from line information', () => {
 
         const document = populateTimelineFromLineInformation(graph);
 
-        expect(document.track).toHaveLength(length * 2 - 1);
+        expect(elementEntries(document)).toHaveLength(length * 2 - 1);
+        // A single imported line ends with one overview camera hold and its pause.
+        expect(importCues(document).map(entry => entry.kind)).toEqual(['camera', 'pause']);
         expect(refs(document).slice(0, 5)).toEqual(['misc_node_0', 'line_0', 'misc_node_1', 'line_1', 'misc_node_2']);
         expect(refs(document).at(-1)).toBe(`misc_node_${length - 1}`);
     });

@@ -294,9 +294,11 @@ describe('TimelineWindowHeader', () => {
         fireEvent.click(within(dialog).getByRole('button', { name: 'Import Rail Map Painter data' }));
 
         await waitFor(() => expect(store.getState().project.past).toHaveLength(1));
-        expect(store.getState().project.active!.revision.timeline.track.map(entry => entry.refId)).toEqual(
+        const track = store.getState().project.active!.revision.timeline.track;
+        expect(track.filter(entry => entry.kind === 'node' || entry.kind === 'edge').map(entry => entry.refId)).toEqual(
             apply ? ['stn_C', 'line_1', 'stn_B', 'line_0', 'stn_A'] : ['stn_A']
         );
+        if (apply) expect(track.some(entry => entry.kind === 'camera')).toBe(true);
         if (!apply) expect(store.getState().project.active!.revision.timeline.track[0].id).toBe('manual-entry');
     });
 
