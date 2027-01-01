@@ -405,6 +405,11 @@ export interface LineStyle<T extends LineStyleAttributes> extends LineBase<T> {
      */
     postComponent?: React.FC<LineStyleComponentProps<T>>;
     /**
+     * Paint the post component after every layer, including elements with a larger zIndex.
+     * Use it for overlays that must stay above the nodes they annotate.
+     */
+    postAboveAll?: boolean;
+    /**
      * A React component that allows user to change the attributes.
      * Will be displayed in the details panel.
      */

@@ -57,7 +57,16 @@ function makeRibbon(path: Path) {
     const points = [path.commands[0].to];
     for (const segment of getOpenPathPrimitives(path)) {
         if (segment.kind === 'line') {
-            points.push(segment.end);
+            const distance = Math.hypot(segment.end.x - segment.start.x, segment.end.y - segment.start.y);
+            const steps = Math.max(1, Math.ceil(distance / 2));
+            for (let i = 1; i <= steps; i++) {
+                points.push(
+                    makePoint(
+                        segment.start.x + ((segment.end.x - segment.start.x) * i) / steps,
+                        segment.start.y + ((segment.end.y - segment.start.y) * i) / steps
+                    )
+                );
+            }
             continue;
         }
         const curve = primitiveToBezier(segment);
@@ -84,6 +93,24 @@ export function transferRibbon(path: Path) {
 
 export interface TransferBadge extends PathPoint {
     foshan: boolean;
+}
+
+/** Build an explicit path from the centreline points that survive every junction clip. */
+export function transferVisiblePath(points: readonly PathPoint[], keep: readonly boolean[]) {
+    const runs: PathPoint[][] = [];
+    let run: PathPoint[] = [];
+    for (const [i, point] of points.entries()) {
+        if (keep[i]) run.push(point);
+        else if (run.length) {
+            runs.push(run);
+            run = [];
+        }
+    }
+    if (run.length) runs.push(run);
+    return runs
+        .filter(segment => segment.length > 1)
+        .map(segment => `M ${segment.map(p => `${formatNumber(p.x)} ${formatNumber(p.y)}`).join(' L ')}`)
+        .join(' ');
 }
 
 // Offset the eight straight sides of svg-assets' Foshan station number, including its miter joins.
@@ -142,7 +169,13 @@ function contourPath(values: number[], width: number, height: number, left: numb
 /** Paint only the mouth of the passage over the original station shell. */
 export function transferJunction(path: Path, badges: readonly TransferBadge[], station: PathPoint, osi?: PathPoint) {
     const band = transferRibbon(path);
-    const empty = { outer: '', inner: '', clip: band?.frame ?? '' };
+    const empty = {
+        outer: '',
+        inner: '',
+        clip: band?.frame ?? '',
+        visible: [] as boolean[],
+        channel: '',
+    };
     if (!band || !badges.length) return empty;
     const bandOuterPad = BAND_WIDTH / 2;
     // Leave a rim-width halo around both paint limits. The artificial edges where
@@ -288,9 +321,71 @@ export function transferJunction(path: Path, badges: readonly TransferBadge[], s
             innerValues.push(Math.min(inset, -innerLimits[index]));
         }
     }
+    // Sample the resolved centreline against the same station shell used for the clip.
+    // The band is drawn from this explicit span so an exported SVG does not depend on
+    // how each engine evaluates a long composite clip-path (WebKit leaves a grey stub).
+    const visible = band.points.map(point => {
+        const x = point.x - station.x;
+        const y = point.y - station.y;
+        let outer = reach;
+        for (const shape of shapes) {
+            if (shape.outer) {
+                outer = Math.min(outer, distancesOnRow(shape.outer, y, reach)(x));
+            } else {
+                const pill =
+                    Math.hypot(Math.max(0, Math.abs(x - shape.badge.x) - HALF_HEIGHT), y - shape.badge.y) - HALF_HEIGHT;
+                outer = Math.min(outer, pill - STATION_OUTER_PAD);
+            }
+        }
+        if (layoutMaxY > layoutMinY) {
+            const dx = Math.abs(x - layoutMidX) - 12 * GZMTR_2024_SCALE;
+            const dy = Math.max(layoutMinY - y, y - layoutMaxY);
+            const bridge = Math.hypot(Math.max(dx, 0), Math.max(dy, 0)) + Math.min(0, Math.max(dx, dy));
+            outer = Math.min(outer, bridge);
+        }
+        if (osi) {
+            const d = Math.hypot(x - osi.x, y - osi.y) - (ICON_FULL_WIDTH * GZMTR_2024_SCALE) / 2.9;
+            outer = Math.min(outer, d - ICON_STROKE * 1.1 * GZMTR_2024_SCALE);
+        }
+        return outer > SMOOTHNESS - 1.5;
+    });
+
+    let channel = '';
+    const points = band.points;
+    const atEnd =
+        Math.hypot(points[0].x - station.x, points[0].y - station.y) >=
+        Math.hypot(points[points.length - 1].x - station.x, points[points.length - 1].y - station.y);
+    let index = atEnd ? visible.lastIndexOf(true) : visible.indexOf(true);
+    if (index >= 0) {
+        index = atEnd ? Math.max(0, index - 1) : Math.min(points.length - 1, index + 1);
+        const segment = [points[index]];
+        let cursor = index;
+        let remaining = SMOOTHNESS + 3.75 * GRID;
+        while (remaining > 0) {
+            const next = atEnd ? cursor - 1 : cursor + 1;
+            if (next < 0 || next >= points.length) break;
+            const dx = points[next].x - points[cursor].x;
+            const dy = points[next].y - points[cursor].y;
+            const distance = Math.hypot(dx, dy);
+            if (distance > remaining) {
+                const t = remaining / distance;
+                segment.push(makePoint(points[cursor].x + dx * t, points[cursor].y + dy * t));
+                break;
+            }
+            segment.push(points[next]);
+            remaining -= distance;
+            cursor = next;
+        }
+        channel = `M ${segment
+            .map(point => `${formatNumber(point.x - station.x)} ${formatNumber(point.y - station.y)}`)
+            .join(' L ')}`;
+    }
+
     return {
         clip: band.frame + ' ' + contourPath(clipValues, width, height, left + station.x, top + station.y),
         outer: contourPath(outerValues, width, height, left, top),
         inner: contourPath(innerValues, width, height, left, top),
+        visible,
+        channel,
     };
 }

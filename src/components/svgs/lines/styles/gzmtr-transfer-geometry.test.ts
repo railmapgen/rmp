@@ -82,6 +82,14 @@ describe('Guangzhou different-name transfer', () => {
         expect(straight.inner).not.toEqual(end.inner);
     });
 
+    it('opens the rim of a single-line pill the same way as a multi-badge station', () => {
+        const path = makeLinearPath(origin, makePoint(0, -40));
+        const single = transferJunction(path, [badge], origin);
+        expect(single.outer).toContain('Q');
+        expect(single.inner).toContain('Q');
+        expect(single.channel).toBeTruthy();
+    });
+
     it('does not add a mouth to an empty icon or a collapsed path', () => {
         const path = makeLinearPath(origin, makePoint(20, 0));
         expect(transferJunction(path, [], origin)).toMatchObject({ outer: '', inner: '' });

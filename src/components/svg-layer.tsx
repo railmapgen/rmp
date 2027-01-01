@@ -50,6 +50,7 @@ const SvgLayer = React.memo(
                 { pre: [] as React.JSX.Element[], main: [] as React.JSX.Element[], post: [] as React.JSX.Element[] },
             ])
         );
+        const pinnedPosts: React.JSX.Element[] = [];
         for (const element of elements) {
             const isSelected = selected.has(element.id);
             const isHighlighted = highlighted?.has(element.id);
@@ -111,7 +112,7 @@ const SvgLayer = React.memo(
 
                 const PostStyleComponent = lineStyles[style]?.postComponent as StyleComponent | undefined;
                 if (PostStyleComponent) {
-                    layers[element.line!.attr.zIndex].post.push(
+                    (lineStyles[style]?.postAboveAll ? pinnedPosts : layers[element.line!.attr.zIndex].post).push(
                         <g
                             key={`${id}.post`}
                             id={`${id}.post`}
@@ -273,7 +274,8 @@ const SvgLayer = React.memo(
 
         const jsxElements = Array.from({ length: 21 }, (_, i) => (i - 10).toString())
             .map(zIndex => [...layers[zIndex].pre, ...layers[zIndex].main, ...layers[zIndex].post])
-            .flat();
+            .flat()
+            .concat(pinnedPosts);
 
         return jsxElements;
     },

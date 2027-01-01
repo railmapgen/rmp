@@ -21,6 +21,7 @@ import {
     GZMTR_2024_SCALE,
     transferJunction,
     transferRibbon,
+    transferVisiblePath,
 } from './gzmtr-transfer-geometry';
 
 type Props = LineStyleComponentProps<LineStyleAttributes>;
@@ -30,7 +31,9 @@ function absentStationRules(id: string) {
     const value = id.replace(/[^\w-]/gu, c => `\\${c.codePointAt(0)!.toString(16)} `);
     const svg = `svg:not(:has(g[id="${value}"]))`;
     return `${svg} [data-transfer-clip="${value}"] { clip-path: none }
-            ${svg} [data-transfer-mouth="${value}"] { display: none }`;
+            ${svg} [data-transfer-mouth="${value}"] { display: none }
+            ${svg} [data-transfer-full~="${value}"] { display: inline }
+            ${svg} [data-transfer-baked~="${value}"] { display: none }`;
 }
 
 /** Locate the badges and out-of-station interchange marker relative to the station anchor for the contour calculation. */
@@ -143,23 +146,31 @@ function useTransfer(id: LineId, input: Path, preview: boolean) {
     return transferView(graph, id, drag?.input === input ? drag.path : input, context.graphRefresh);
 }
 
-/** End both strokes flush with the path and clip the band and its hit target where a station junction takes over. */
+/** Draw the band as an explicit visible span so export does not depend on cross-browser clip-path evaluation. */
 function TransferBand({ id, path: input, newLine, handlePointerDown }: Props) {
-    const scope = React.useId();
+    const scope = React.useId().replace(/[^a-zA-Z0-9_-]/g, '_');
     const { path, junctions } = useTransfer(id, input, newLine);
     const band = transferRibbon(path);
     if (!band) return null;
     const clipped = junctions.length > 0;
-    let body = (
-        <g fill="none" strokeLinecap="butt" strokeLinejoin="round" mask={clipped ? `url(#${scope})` : undefined}>
+    const ids = junctions.map(end => end.id).join(' ');
+    // Bake the centreline span that survives every junction clip. WebKit used to
+    // evaluate the long composite clip-path differently and leave a grey stub.
+    const keep = band.points.map((_, i) => junctions.every(end => !end.visible.length || end.visible[i]));
+    // Without a junction nothing is cut away, so keep the authored path as-is.
+    const visible = clipped ? transferVisiblePath(band.points, keep) : path.d;
+    // Keep the original clipped band as a fallback for timeline exports that omit a
+    // station, where the full band must be restored instead of the baked span.
+    let full = (
+        <g fill="none" strokeLinecap="butt" strokeLinejoin="round" data-transfer-full={ids || undefined}>
             <path d={path.d} stroke="#aaa" strokeWidth={BAND_WIDTH} />
             <path d={path.d} stroke="white" strokeWidth={CHANNEL_WIDTH} />
         </g>
     );
     for (const end of junctions)
-        body = (
+        full = (
             <g data-transfer-clip={end.id} clipPath={`url(#${scope}-${end.id})`}>
-                {body}
+                {full}
             </g>
         );
     return (
@@ -168,26 +179,19 @@ function TransferBand({ id, path: input, newLine, handlePointerDown }: Props) {
             pointerEvents={newLine ? 'none' : undefined}
             cursor="pointer"
         >
-            {body}
+            {clipped && full}
+            <g fill="none" strokeLinecap="butt" strokeLinejoin="round" data-transfer-baked={ids || undefined}>
+                <path d={visible} stroke="#aaa" strokeWidth={BAND_WIDTH} />
+                <path d={visible} stroke="white" strokeWidth={CHANNEL_WIDTH} />
+            </g>
             {clipped && (
                 <defs>
-                    <style>{junctions.map(end => absentStationRules(end.id)).join('\n')}</style>
+                    <style>{`[data-transfer-full] { display: none }\n${junctions.map(end => absentStationRules(end.id)).join('\n')}`}</style>
                     {junctions.map(end => (
                         <clipPath id={`${scope}-${end.id}`} key={end.id}>
                             <path d={end.clip} clipRule="evenodd" />
                         </clipPath>
                     ))}
-                    {/* Composite the strokes before antialiasing their common cut at each mouth. */}
-                    <mask
-                        id={scope}
-                        maskUnits="userSpaceOnUse"
-                        x={band.bounds.left - 1}
-                        y={band.bounds.top - 1}
-                        width={band.bounds.right - band.bounds.left + 2}
-                        height={band.bounds.bottom - band.bounds.top + 2}
-                    >
-                        <path d={band.frame} fill="white" />
-                    </mask>
                 </defs>
             )}
         </g>
@@ -197,14 +201,42 @@ function TransferBand({ id, path: input, newLine, handlePointerDown }: Props) {
 /** Paint the grey and white junction contours over stations at the line's z-index while keeping stations clickable. */
 function TransferMouths({ id, path, newLine }: Props) {
     const { junctions } = useTransfer(id, path, newLine);
+    // The svg layer already paints this post group after the main groups of the same zIndex,
+    // so the mouths cover stations at or below the line without reordering the React tree.
     return (
         <g pointerEvents="none">
-            {junctions.map(end => (
-                <g key={end.id} data-transfer-mouth={end.id} transform={`translate(${end.x} ${end.y})`}>
-                    <path d={end.outer} fill="#aaa" />
-                    <path d={end.inner} fill="white" />
-                </g>
-            ))}
+            {junctions
+                .filter(end => end.outer)
+                .map(end => (
+                    <g key={`outer-${end.id}`} data-transfer-mouth={end.id} transform={`translate(${end.x} ${end.y})`}>
+                        <path d={end.outer} fill="#aaa" />
+                        {end.channel && (
+                            <path
+                                d={end.channel}
+                                fill="none"
+                                stroke="#aaa"
+                                strokeWidth={BAND_WIDTH}
+                                strokeLinecap="butt"
+                            />
+                        )}
+                    </g>
+                ))}
+            {junctions
+                .filter(end => end.inner)
+                .map(end => (
+                    <g key={`inner-${end.id}`} data-transfer-mouth={end.id} transform={`translate(${end.x} ${end.y})`}>
+                        <path d={end.inner} fill="white" />
+                        {end.channel && (
+                            <path
+                                d={end.channel}
+                                fill="none"
+                                stroke="white"
+                                strokeWidth={CHANNEL_WIDTH}
+                                strokeLinecap="butt"
+                            />
+                        )}
+                    </g>
+                ))}
         </g>
     );
 }
@@ -224,6 +256,8 @@ function TransferAttrs() {
 const gzmtrDifferentNameTransfer: LineStyle<LineStyleAttributes> = {
     component: TransferBand,
     postComponent: TransferMouths,
+    // The contours repaint the station rim they join, so they must sit above stations of any z-index.
+    postAboveAll: true,
     // The style refreshes the ribbon and both contours together during node drags.
     pathGenerator: () => ({}),
     defaultAttrs: {},
