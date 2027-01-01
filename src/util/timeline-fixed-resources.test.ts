@@ -28,7 +28,7 @@ describe('Timeline fixed resources', () => {
         expect(normalizeTimelineFixedResources(null)).toEqual([]);
         expect(createEmptyTimelineDocument().fixedResources).toEqual([]);
         const document = normalizeTimelineDocument({
-            version: 2,
+            version: 3,
             track: [],
             fixedResources: ['stn_A', 'stn_A', 'line_0'],
         });

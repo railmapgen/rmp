@@ -98,7 +98,7 @@ const LANG_STYLE: Record<TextLanguage, FontStyle> = {
         fontSynthesis: 'none',
     },
     en: {
-        fontFamily: 'Inter, sans-serif',
+        fontFamily: "'RMG Sans', sans-serif",
     },
     berlin: {
         fontFamily: 'Roboto, sans-serif',
@@ -192,7 +192,7 @@ const Railway: FontFaceConfig = { source: getBundledFontSource('Railway-PlyE.otf
 
 const FONTS: Partial<Record<TextLanguage, { config: FontFaceConfig | undefined; name: string }>> = {
     zh: { config: undefined, name: 'Noto Sans CJK SC' },
-    en: { config: undefined, name: 'Inter' },
+    en: { config: undefined, name: 'RMG Sans' },
     mtr_zh: { config: undefined, name: 'GenYoMinTW-SB' },
     mtr_en: { config: undefined, name: 'Vegur-Bold' },
     mrt: { config: LTAIdentity, name: 'LTAIdentity' },
@@ -211,8 +211,8 @@ export const loadFont = async (lang: TextLanguage): Promise<void> => {
     if (!fontObj) return;
 
     const { config, name } = fontObj;
-    const loadedFont = await rmgRuntime.loadFont(name, config && { configs: [config] });
-    if (!loadedFont?.configs.length) throw new Error(`Unable to load font ${name}`);
+    const loadedFont = await rmgRuntime.loadFont(name, config && { configs: [config] }).catch(() => undefined);
+    if (!loadedFont?.configs?.length) throw new Error(`Unable to load font ${name}`);
 };
 
 /** Wait for font registration and browser layout without cancelling shared work. */

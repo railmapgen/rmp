@@ -688,6 +688,10 @@
                 "gzmtrLoop": {
                     "displayName": "광저우 지하철 순환선 스타일"
                 },
+                "gzmtrDifferentNameTransfer": {
+                    "displayName": "광저우 지하철 이명역 환승",
+                    "officialLayoutHint": "공식 타오진-젠서류마루 효과를 재현하려면 두 역의 수평 간격을 21.6으로 설정하고 선분의 시작점·끝점 오프셋을 ±10.8로 설정하세요."
+                },
                 "chinaRailway": {
                     "displayName": "중국 철도 스타일"
                 },

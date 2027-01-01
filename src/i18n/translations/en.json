@@ -688,6 +688,10 @@
                 "gzmtrLoop": {
                     "displayName": "Guangzhou Metro loop style"
                 },
+                "gzmtrDifferentNameTransfer": {
+                    "displayName": "Guangzhou Metro different-name interchange",
+                    "officialLayoutHint": "To replicate the official Taojin–Jianshe 6th Road look, set the horizontal spacing between the two stations to 21.6 and set the line's offset from / offset to to ±10.8."
+                },
                 "chinaRailway": {
                     "displayName": "China Railway style"
                 },

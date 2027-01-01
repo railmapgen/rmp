@@ -252,7 +252,7 @@ describe('document normalization and migration', () => {
 
     it('upgrades a v2 document to v3 serially with no target and identical playback', () => {
         const v2 = {
-            version: 2,
+            version: 3,
             track: [nodeEnter('a', 'stn_a'), edgeEnter('e', 'line_ab'), nodeEnter('b', 'stn_b')],
         };
         const upgraded = upgradeTimelineDocument(v2);

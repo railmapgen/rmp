@@ -12,7 +12,7 @@ const makeDB = () => new TimelineProjectDB(`RmpTimelineDB-test-${Date.now()}-${M
 const makeProject = (id: string, zoom = 100): TimelineProjectRecord => ({
     id,
     name: `Project ${id}`,
-    version: 2,
+    version: 3,
     createdAt: 1,
     updatedAt: zoom,
     revision: {

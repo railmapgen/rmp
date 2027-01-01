@@ -14,6 +14,14 @@ export const TIMELINE_PROJECT_UPGRADE_COLLECTION: Record<number, (project: RawTi
                 timeline: normalizeTimelineDocument(project.revision.timeline as TimelineDocumentLike | undefined),
             },
         }),
+        2: project => ({
+            ...project,
+            version: 3,
+            revision: {
+                ...project.revision,
+                timeline: normalizeTimelineDocument(project.revision.timeline as TimelineDocumentLike | undefined),
+            },
+        }),
     };
 
 export const upgradeTimelineProject = (source: unknown): RawTimelineProject => {

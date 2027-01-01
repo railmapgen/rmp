@@ -49,7 +49,7 @@ const renderDefaultModal = (
     const record: TimelineProjectRecord = {
         id: 'video-export-result-test',
         name: 'Video export test',
-        version: 2,
+        version: 3,
         createdAt: 1,
         updatedAt: 1,
         revision: {
@@ -87,7 +87,7 @@ describe('VideoExportModal Timeline settings', () => {
         const record: TimelineProjectRecord = {
             id: 'video-export-test',
             name: 'Video export test',
-            version: 2,
+            version: 3,
             createdAt: 1,
             updatedAt: 1,
             revision: {

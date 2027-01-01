@@ -29,7 +29,7 @@ import {
 const makeProject = (): TimelineProjectRecord => ({
     id: 'history',
     name: 'History',
-    version: 2,
+    version: 3,
     createdAt: 1,
     updatedAt: 1,
     revision: {

@@ -10,6 +10,7 @@ import dualColor from './styles/dual-color';
 import generic from './styles/generic';
 import guangdongIntercityRailway from './styles/guangdong-intercity-railway';
 import gzmtrLoop from './styles/gzmtr-loop';
+import gzmtrDifferentNameTransfer from './styles/gzmtr-different-name-transfer';
 import gzmtrVirtualInt from './styles/gzmtr-virtual-int';
 import jrEastSingleColorPattern from './styles/jr-east-single-color-pattern';
 import jrEastSingleColor from './styles/jr-east-single-color';
@@ -50,6 +51,7 @@ export const lineStyles = {
     [LineStyleType.ShmetroVirtualInt]: shmetroVirtualInt,
     [LineStyleType.ShanghaiSuburbanRailway]: shanghaiSuburbanRailway,
     [LineStyleType.GzmtrVirtualInt]: gzmtrVirtualInt,
+    [LineStyleType.GzmtrDifferentNameTransfer]: gzmtrDifferentNameTransfer,
     [LineStyleType.GZMTRLoop]: gzmtrLoop,
     [LineStyleType.ChinaRailway]: chinaRailway,
     [LineStyleType.BjsubwaySingleColor]: bjsubwaySingleColor,

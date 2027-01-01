@@ -213,7 +213,7 @@ const renderPage = (track: TimelineEntry[] = []) => {
     const record: TimelineProjectRecord = {
         id: 'preview-options',
         name: 'Preview options',
-        version: 2,
+        version: 3,
         createdAt: 1,
         updatedAt: 1,
         revision: {
