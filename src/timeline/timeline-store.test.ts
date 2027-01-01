@@ -113,7 +113,7 @@ describe('Timeline session history', () => {
         store.dispatch(openProject(legacy as unknown as TimelineProjectRecord));
         const active = store.getState().project.active!;
         expect(active.version).toBe(3);
-        expect(active.revision.timeline.version).toBe(2);
+        expect(active.revision.timeline.version).toBe(3);
         expect(active.revision.timeline.overlayModules?.map(module => module.type)).toEqual(['date', 'timed-text']);
         expect(legacy).toEqual(before);
     });

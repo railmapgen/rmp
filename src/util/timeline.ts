@@ -639,7 +639,8 @@ export const normalizeTimelineDocument = (source?: TimelineDocumentLike | null):
     ]);
     const unknownDocumentFields: Record<string, unknown> = {};
     for (const key of Object.keys(raw)) {
-        if (!documentKnownKeys.has(key)) unknownDocumentFields[key] = raw[key];
+        // `mode` belonged to the retired beta document; keep newer unknown fields.
+        if (key !== 'mode' && !documentKnownKeys.has(key)) unknownDocumentFields[key] = raw[key];
     }
 
     const normalized: TimelineDocument = {

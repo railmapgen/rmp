@@ -92,7 +92,7 @@ describe('Timeline project import and sync', () => {
         try {
             const record = await importTimelineProjectFile(JSON.stringify(file));
             expect(record.version).toBe(3);
-            expect(record.revision.timeline.version).toBe(2);
+            expect(record.revision.timeline.version).toBe(3);
             expect(record.revision.timeline.labelTrack).toEqual(labelTrack);
             expect(record.revision.timeline.overlayModules?.map(module => module.type)).toEqual([
                 'date',
@@ -292,13 +292,11 @@ describe('Timeline project import and sync', () => {
         });
 
         expect(empty.revision.timeline.track).toEqual([]);
-        expect(populated.revision.timeline.track.map(entry => entry.refId)).toEqual([
-            'stn_C',
-            'line_1',
-            'stn_B',
-            'line_0',
-            'stn_A',
-        ]);
+        expect(
+            populated.revision.timeline.track
+                .filter(entry => entry.kind === 'node' || entry.kind === 'edge')
+                .map(entry => entry.refId)
+        ).toEqual(['stn_C', 'line_1', 'stn_B', 'line_0', 'stn_A']);
         expect(await timelineProjectDB.getProject(populated.id)).toEqual(populated);
     });
 

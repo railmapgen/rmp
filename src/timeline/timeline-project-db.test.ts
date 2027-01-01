@@ -44,7 +44,7 @@ describe('TimelineProjectDB', () => {
         await db.createProject(legacy as unknown as TimelineProjectRecord, []);
         const upgraded = (await db.getProject('legacy'))!;
         expect(upgraded.version).toBe(3);
-        expect(upgraded.revision.timeline.version).toBe(2);
+        expect(upgraded.revision.timeline.version).toBe(3);
         expect(upgraded.revision.timeline.overlayModules?.map(module => module.type)).toEqual([
             'date',
             'line-length',

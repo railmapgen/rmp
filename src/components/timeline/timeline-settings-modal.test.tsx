@@ -51,7 +51,7 @@ describe('Timeline settings', () => {
         }
         render(<Harness />);
         const zoom = screen.getByRole('combobox', { name: 'Zoom' });
-        expect(zoom).toHaveValue('2');
+        expect(zoom).toHaveValue('4');
         fireEvent.change(zoom, { target: { value: '16' } });
         const slider = screen.getByRole('slider');
         fireEvent.keyDown(slider, { key: 'End' });

@@ -138,7 +138,7 @@ describe('registered Timeline overlays', () => {
             ],
         };
         const migrated = normalizeTimelineDocument(legacy);
-        expect(migrated.version).toBe(2);
+        expect(migrated.version).toBe(3);
         expect(migrated.track).toEqual(legacy.track);
         expect(migrated.labelTrack).toEqual(legacy.labelTrack);
         expect(migrated.overlayModules?.map(module => module.type)).toEqual(['date', 'timed-text']);

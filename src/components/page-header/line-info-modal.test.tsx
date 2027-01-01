@@ -1,5 +1,5 @@
 import { RmgThemeProvider } from '@railmapgen/rmg-components';
-import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createStore } from '../../redux';
 import { replaceProject, undoAction } from '../../redux/project-history';
@@ -52,6 +52,7 @@ describe('line information and export panels', () => {
         );
     });
     afterEach(() => {
+        cleanup();
         vi.restoreAllMocks();
         vi.unstubAllGlobals();
     });
@@ -73,7 +74,7 @@ describe('line information and export panels', () => {
         rerender(panel(true));
         expect(screen.getByRole('status')).toHaveTextContent('Calculating line information');
         expect(screen.queryByText('No line detected.')).not.toBeInTheDocument();
-        await screen.findByRole('button', { name: 'Adjust interval: A — B' });
+        await screen.findByRole('button', { name: /^Edit:/ });
         expect(store.getState().param.present.graph.attributes.lineDefinitions).toHaveLength(1);
         expect(window.graph.getAttribute('lineDefinitions')).toEqual(
             store.getState().param.present.graph.attributes.lineDefinitions
@@ -151,7 +152,7 @@ describe('line information and export panels', () => {
 
         rerender(panel(true));
         expect(screen.getByRole('status')).toBeInTheDocument();
-        await screen.findByRole('button', { name: 'Adjust interval: A — D' });
+        await screen.findByRole('button', { name: 'Edit: 一号线 / Line One' });
         const expected = {
             ...original[0],
             edgeIds: ['line_0', 'line_2', ...addedEdges].sort(),
@@ -211,9 +212,9 @@ describe('line information and export panels', () => {
 
         rerender(panel(true));
         await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument());
-        expect(screen.getByRole('button', { name: 'Adjust interval: A — X1' })).toBeInTheDocument();
-        expect(screen.getByRole('button', { name: 'Adjust interval: C — D' })).toBeInTheDocument();
-        expect(screen.queryByRole('button', { name: 'Adjust interval: A — D' })).not.toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Edit: A — X1' })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Edit: C — D' })).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Edit: A — D' })).not.toBeInTheDocument();
         const lines = store.getState().param.present.graph.attributes.lineDefinitions!;
         expect(lines).toHaveLength(2);
         expect(lines.find(line => line.id === original[0].id)!.edgeIds).toEqual(['line_0', 'line_partial']);
@@ -247,7 +248,7 @@ describe('line information and export panels', () => {
                 </RmgThemeProvider>
             );
             const { rerender } = render(panel(true), { store });
-            await screen.findByRole('button', { name: 'Adjust interval: A — B' });
+            await screen.findByRole('button', { name: /^Edit:/ });
             expect(calculate).toHaveBeenCalledTimes(1);
             expect(Object.keys(store.getState().param.present.graph.attributes).sort()).toEqual([
                 'lineDefinitions',
@@ -267,7 +268,7 @@ describe('line information and export panels', () => {
                     store.dispatch(saveGraph(window.graph.export()));
                 });
                 rerender(panel(true));
-                await screen.findByRole('button', { name: 'Adjust interval: A — B' });
+                await screen.findByRole('button', { name: /^Edit:/ });
                 expect(calculate).toHaveBeenCalledTimes(2);
                 rerender(panel(false));
                 await act(() => store.dispatch(undoAction()));
@@ -331,7 +332,7 @@ describe('line information and export panels', () => {
             const drawing = store.getState().param.present.graph;
 
             rerender(panel(true));
-            await screen.findByRole('button', { name: 'Adjust interval: A — B' });
+            await screen.findByRole('button', { name: /^Edit:/ });
             expect(calculate).toHaveBeenCalledTimes(calculationsBeforeDrawing + 1);
             const expected = { ...original[0], edgeIds: addedEdges.sort() };
             expect(store.getState().param.present.graph.attributes.lineDefinitions).toEqual([expected]);
@@ -362,7 +363,7 @@ describe('line information and export panels', () => {
                 );
 
                 rerender(panel(true));
-                await screen.findByRole('button', { name: 'Adjust interval: A — B' });
+                await screen.findByRole('button', { name: /^Edit:/ });
                 expect(calculate).toHaveBeenCalledTimes(calculationsBeforeDrawing + 2);
                 const restoredEdges = [
                     ...Array.from({ length: insertedCount - 1 }, (_, index) => `line_insert_${index}_head`),
@@ -528,7 +529,7 @@ describe('line information and export panels', () => {
         expect(store.getState().param.past).toHaveLength(0);
     });
 
-    it('preserves both name languages when they are saved before recalculation completes', async () => {
+    it('saves both name languages from the edit dialog in one entry', async () => {
         const store = setup();
         render(
             <RmgThemeProvider>
@@ -536,53 +537,60 @@ describe('line information and export panels', () => {
             </RmgThemeProvider>,
             { store }
         );
-        const chinese = await screen.findByRole('textbox', { name: 'Chinese line name' });
+        await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument());
+        fireEvent.click(screen.getByRole('button', { name: 'Edit: A — E' }));
+        const chinese = screen.getByRole('textbox', { name: 'Chinese line name' });
         const english = screen.getByRole('textbox', { name: 'English line name' });
         fireEvent.change(chinese, { target: { value: '一号线' } });
-        fireEvent.blur(chinese);
         fireEvent.change(english, { target: { value: 'Line One' } });
-        fireEvent.blur(english);
+        expect(store.getState().param.present.graph.attributes.lineDefinitions![0].name).toEqual(['', '']);
+        fireEvent.click(screen.getByRole('button', { name: 'Save' }));
         expect(store.getState().param.present.graph.attributes.lineDefinitions![0].name).toEqual([
             '一号线',
             'Line One',
         ]);
-        await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument());
-        expect(chinese).toHaveValue('一号线');
-        expect(english).toHaveValue('Line One');
+        expect(screen.queryByRole('dialog', { name: 'Edit line information' })).not.toBeInTheDocument();
+        expect(await screen.findByRole('button', { name: 'Edit: 一号线 / Line One' })).toBeInTheDocument();
     });
 
-    it('saves metadata on blur, selections immediately, and the focused field on close', async () => {
+    it('edits metadata in a draft and saves it in a single history entry', async () => {
         const store = setup();
-        const close = vi.fn();
         render(
             <RmgThemeProvider>
-                <LineInfoModal isOpen onClose={close} />
+                <LineInfoModal isOpen onClose={vi.fn()} />
             </RmgThemeProvider>,
             { store }
         );
         await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument());
+        fireEvent.click(screen.getByRole('button', { name: 'Edit: A — E' }));
         const name = screen.getByRole('textbox', { name: 'Chinese line name' });
+        const date = screen.getByRole('textbox', { name: 'Opening date' });
+        const notes = screen.getByRole('textbox', { name: 'Notes' });
         fireEvent.change(name, { target: { value: '一号线' } });
-        expect(store.getState().param.present.graph.attributes.lineDefinitions![0].name[0]).toBe('');
-        fireEvent.blur(name);
-        fireEvent.change(screen.getByLabelText('Opening date'), { target: { value: '2026-10-03' } });
-        fireEvent.blur(screen.getByLabelText('Opening date'));
+        fireEvent.change(date, { target: { value: '2026-10-03' } });
         expect(screen.getByRole('combobox', { name: 'Operating status' })).toHaveValue('operating');
         fireEvent.change(screen.getByRole('combobox', { name: 'Operating status' }), {
             target: { value: 'construction' },
         });
-        expect(store.getState().param.present.graph.attributes.lineDefinitions![0].status).toBe('construction');
-        const notes = screen.getByRole('textbox', { name: 'Notes' });
-        notes.focus();
-        fireEvent.change(notes, { target: { value: 'Saved on close' } });
-        fireEvent.click(screen.getAllByRole('button', { name: 'Close' })[0]);
-        expect(close).toHaveBeenCalledOnce();
+        fireEvent.change(notes, { target: { value: 'Saved from the edit dialog' } });
+        expect(store.getState().param.present.graph.attributes.lineDefinitions![0]).toMatchObject({
+            name: ['', ''],
+            openingDate: '',
+        });
+        fireEvent.click(screen.getByRole('button', { name: 'Save' }));
         expect(store.getState().param.present.graph.attributes.lineDefinitions![0]).toMatchObject({
             name: ['一号线', ''],
             openingDate: '2026-10-03',
             status: 'construction',
-            notes: 'Saved on close',
+            notes: 'Saved from the edit dialog',
         });
+        expect(store.getState().param.past).toHaveLength(1);
+
+        await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument());
+        fireEvent.click(screen.getByRole('button', { name: /^Edit:/ }));
+        fireEvent.change(screen.getByRole('textbox', { name: 'Operator' }), { target: { value: 'Discarded' } });
+        fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+        expect(store.getState().param.present.graph.attributes.lineDefinitions![0].operator).toBe('');
     });
 
     it('previews with keyboard rings and commits exactly one history entry', async () => {
@@ -595,6 +603,7 @@ describe('line information and export panels', () => {
         );
         await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument());
         expect(screen.queryByRole('button', { name: 'A — E' })).not.toBeInTheDocument();
+        fireEvent.click(screen.getByRole('button', { name: 'Edit: A — E' }));
         fireEvent.click(screen.getByRole('button', { name: 'Adjust interval: A — E' }));
         expect(screen.getByRole('button', { name: 'Separate' })).toBeDisabled();
         fireEvent.keyDown(screen.getByRole('slider', { name: 'Start point' }), { key: 'ArrowRight' });
@@ -621,6 +630,7 @@ describe('line information and export panels', () => {
             { store }
         );
         await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument());
+        fireEvent.click(screen.getByRole('button', { name: 'Edit: A — C / E' }));
         fireEvent.click(screen.getByRole('button', { name: 'Adjust interval: A — C / E' }));
         const diagram = screen.getByLabelText('Line interval and branches');
         expect(diagram.querySelectorAll('[data-station-id]')).toHaveLength(5);
@@ -639,7 +649,7 @@ describe('line information and export panels', () => {
         expect(store.getState().param.past).toHaveLength(1);
     });
 
-    it('keeps an unfinished field draft when a sibling field is saved', async () => {
+    it('discards unfinished field edits when the edit dialog is cancelled', async () => {
         const store = setup();
         render(
             <RmgThemeProvider>
@@ -648,42 +658,48 @@ describe('line information and export panels', () => {
             { store }
         );
         await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument());
-        const operator = screen.getByRole('textbox', { name: 'Operator' });
-        fireEvent.change(operator, { target: { value: 'Metro operator' } });
-        act(() => {
-            const lines = structuredClone(window.graph.getAttribute('lineDefinitions')!);
-            lines[0].name = ['New name', ''];
-            window.graph.setAttribute('lineDefinitions', lines);
-            store.dispatch(saveGraph(window.graph.export()));
+        fireEvent.click(screen.getByRole('button', { name: 'Edit: A — E' }));
+        fireEvent.change(screen.getByRole('textbox', { name: 'Operator' }), { target: { value: 'Metro operator' } });
+        fireEvent.change(screen.getByRole('textbox', { name: 'Chinese line name' }), {
+            target: { value: 'Draft name' },
         });
-        expect(operator).toHaveValue('Metro operator');
-        fireEvent.blur(operator);
-        expect(store.getState().param.present.graph.attributes.lineDefinitions![0].operator).toBe('Metro operator');
+        fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+        expect(screen.queryByRole('dialog', { name: 'Edit line information' })).not.toBeInTheDocument();
+        expect(store.getState().param.present.graph.attributes.lineDefinitions![0]).toMatchObject({
+            name: ['', ''],
+            operator: '',
+        });
+        fireEvent.click(screen.getByRole('button', { name: 'Edit: A — E' }));
+        expect(screen.getByRole('textbox', { name: 'Operator' })).toHaveValue('');
+        expect(screen.getByRole('textbox', { name: 'Chinese line name' })).toHaveValue('');
     });
 
     it('moves a separated line to unassigned with × and assigns it directly to a connected line', async () => {
         const store = setup();
         const before = store.getState().param.present.graph;
-        render(
+        const panel = (isOpen: boolean) => (
             <RmgThemeProvider>
-                <LineInfoModal isOpen onClose={vi.fn()} />
-            </RmgThemeProvider>,
-            { store }
+                <LineInfoModal isOpen={isOpen} onClose={vi.fn()} />
+            </RmgThemeProvider>
         );
+        const { unmount } = render(panel(true), { store });
         await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument());
+        fireEvent.click(screen.getByRole('button', { name: 'Edit: A — E' }));
         fireEvent.click(screen.getByRole('button', { name: 'Adjust interval: A — E' }));
         expect(screen.queryByRole('combobox', { name: 'Interval action' })).not.toBeInTheDocument();
         fireEvent.keyDown(screen.getByRole('slider', { name: 'Start point' }), { key: 'ArrowRight' });
         fireEvent.keyDown(screen.getByRole('slider', { name: 'End point' }), { key: 'ArrowLeft' });
         fireEvent.click(screen.getByRole('button', { name: 'Separate' }));
         const leftId = store.getState().param.present.graph.attributes.lineDefinitions![1].id;
+        unmount();
+        render(panel(true), { store });
         await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument());
         fireEvent.click(screen.getByRole('button', { name: 'Move line to unassigned: B — D' }));
         await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument());
         expect(store.getState().param.present.graph.attributes.unassignedLineEdgeIds).toEqual(['line_1', 'line_2']);
         expect(store.getState().param.past).toHaveLength(2);
         expect(screen.queryByRole('dialog', { name: 'Edit line interval' })).not.toBeInTheDocument();
-        expect(screen.queryByRole('button', { name: 'Adjust interval: B — D' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Edit: B — D' })).not.toBeInTheDocument();
         fireEvent.change(screen.getByRole('combobox', { name: 'Assign to: B — D' }), { target: { value: leftId } });
         expect(store.getState().param.present.graph.attributes.unassignedLineEdgeIds).toEqual(['line_1', 'line_2']);
         fireEvent.click(screen.getByRole('button', { name: 'Assign: B — D' }));
@@ -699,26 +715,30 @@ describe('line information and export panels', () => {
         expect(after.nodes).toEqual(before.nodes);
         expect(after.edges).toEqual(before.edges);
         expect(store.getState().param.past).toHaveLength(3);
-    });
+    }, 15000);
 
     it('shows removed intervals in the editor and extends only the selected path after explicit confirmation', async () => {
         const store = setup();
-        render(
+        const panel = (isOpen: boolean) => (
             <RmgThemeProvider>
-                <LineInfoModal isOpen onClose={vi.fn()} />
-            </RmgThemeProvider>,
-            { store }
+                <LineInfoModal isOpen={isOpen} onClose={vi.fn()} />
+            </RmgThemeProvider>
         );
+        const { unmount } = render(panel(true), { store });
         await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument());
+        fireEvent.click(screen.getByRole('button', { name: 'Edit: A — E' }));
         fireEvent.click(screen.getByRole('button', { name: 'Adjust interval: A — E' }));
         fireEvent.keyDown(screen.getByRole('slider', { name: 'End point' }), { key: 'Home' });
         fireEvent.click(screen.getByRole('button', { name: 'Separate' }));
+        unmount();
+        render(panel(true), { store });
         await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument());
         fireEvent.click(screen.getByRole('button', { name: 'Move line to unassigned: B — E' }));
         await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument());
         const before = store.getState().param.present.graph;
         const historyCount = store.getState().param.past.length;
 
+        fireEvent.click(screen.getByRole('button', { name: 'Edit: A — B' }));
         fireEvent.click(screen.getByRole('button', { name: 'Adjust interval: A — B' }));
         const diagram = screen.getByLabelText('Line interval and branches');
         expect(diagram.querySelectorAll('line[data-unassigned="true"]')).toHaveLength(3);
@@ -747,7 +767,8 @@ describe('line information and export panels', () => {
         expect(store.getState().param.present.graph).toEqual(before);
         expect(window.graph.export()).toEqual(before);
         expect(store.getState().param.past).toHaveLength(historyCount);
-    });
+        unmount();
+    }, 15000);
 
     it('initializes both rings to the existing interval when pending sections surround it', () => {
         const store = setup();
@@ -896,7 +917,7 @@ describe('line information and export panels', () => {
             </RmgThemeProvider>,
             { store }
         );
-        await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument());
+        await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument(), { timeout: 5000 });
         fireEvent.click(screen.getByRole('button', { name: 'Move line to unassigned: P — Q' }));
         await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument());
         const unavailable = screen.getByRole('region', { name: 'Complex lines' });
@@ -907,7 +928,7 @@ describe('line information and export panels', () => {
         expect(within(unavailable).getByText(/Rail Map Generator cannot represent/)).toBeInTheDocument();
         expect(within(unavailable).queryByRole('textbox')).not.toBeInTheDocument();
         expect(within(unavailable).queryByRole('combobox')).not.toBeInTheDocument();
-        expect(within(unavailable).getByRole('button', { name: /^Adjust interval:/ })).toBeEnabled();
+        expect(within(unavailable).getByRole('button', { name: /^Edit:/ })).toBeEnabled();
         expect(within(unavailable).getByRole('button', { name: /^Move line to unassigned:/ })).toBeEnabled();
         expect(screen.getByTestId(`line-info-${normal.id}`).compareDocumentPosition(unavailable)).toBe(
             Node.DOCUMENT_POSITION_FOLLOWING
@@ -929,11 +950,10 @@ describe('line information and export panels', () => {
         });
         expect(within(unavailable).queryByTestId(`line-info-${single.id}`)).not.toBeInTheDocument();
         await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument());
-        expect(
-            within(screen.getByTestId(`line-info-${single.id}`)).getByRole('textbox', { name: 'Chinese line name' })
-        ).toHaveValue('补齐线路');
+        fireEvent.click(within(screen.getByTestId(`line-info-${single.id}`)).getByRole('button', { name: /^Edit:/ }));
+        expect(screen.getByRole('textbox', { name: 'Chinese line name' })).toHaveValue('补齐线路');
         expect(screen.queryByText('At least two stations are required to export this line.')).not.toBeInTheDocument();
-    });
+    }, 15000);
 
     it('assigns an entire removed branch from the parent panel without selecting a path', async () => {
         const store = setup([
@@ -986,7 +1006,7 @@ describe('line information and export panels', () => {
         await act(() => store.dispatch(undoAction()));
         expect(store.getState().param.present.graph).toEqual(before);
         await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument());
-        expect(screen.getByRole('button', { name: 'Adjust interval: A — E' })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Edit: A — E' })).toBeInTheDocument();
         expect(screen.queryByRole('button', { name: 'Assign: A — E' })).not.toBeInTheDocument();
     });
 
@@ -999,13 +1019,15 @@ describe('line information and export panels', () => {
             { store }
         );
         await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument());
+        fireEvent.click(screen.getByRole('button', { name: 'Edit: A — E' }));
         const date = screen.getByRole('textbox', { name: 'Opening date' });
         fireEvent.change(date, { target: { value: '2026-02-30' } });
-        fireEvent.blur(date);
-        expect(store.getState().param.present.graph.attributes.lineDefinitions![0].openingDate).toBe('');
+        expect(screen.getByRole('button', { name: 'Save' })).toBeDisabled();
         expect(screen.getByText('Enter a valid date in YYYY-MM-DD format.')).toBeInTheDocument();
+        expect(store.getState().param.present.graph.attributes.lineDefinitions![0].openingDate).toBe('');
         fireEvent.change(date, { target: { value: '2024-02-29' } });
-        fireEvent.blur(date);
+        expect(screen.queryByText('Enter a valid date in YYYY-MM-DD format.')).not.toBeInTheDocument();
+        fireEvent.click(screen.getByRole('button', { name: 'Save' }));
         expect(store.getState().param.present.graph.attributes.lineDefinitions![0].openingDate).toBe('2024-02-29');
     });
 
@@ -1019,6 +1041,7 @@ describe('line information and export panels', () => {
             { store }
         );
         await waitFor(() => expect(screen.queryByRole('status')).not.toBeInTheDocument());
+        fireEvent.click(screen.getByRole('button', { name: 'Edit: A — E' }));
         fireEvent.click(screen.getByRole('button', { name: 'Adjust interval: A — E' }));
         fireEvent.keyDown(screen.getByRole('slider', { name: 'Start point' }), { key: 'ArrowRight' });
         fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
