@@ -45,6 +45,23 @@ const renderRmpApp = async () => {
     );
 };
 
+const clearHostBottomSafeArea = () => {
+    try {
+        const frame = window.frameElement;
+        if (frame?.id.startsWith('rmg-home:frame-') && frame.parentElement) {
+            frame.parentElement.style.paddingBottom = '0px';
+        }
+    } catch {
+        // Ignore cross-origin host restrictions.
+    }
+};
+
+// Clear RMT's bottom safe-area inset on RMP's tab container before mounting so the
+// canvas extends behind the iOS Home Indicator while keeping RMT's top safe-area inset.
+if (!isTimelineHash(window.location.hash)) {
+    clearHostBottomSafeArea();
+}
+
 // top-level await is not possible here
 // also wait for the rmgRuntime to be ready for info.json
 rmgRuntime.ready().then(async () => {
