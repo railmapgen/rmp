@@ -13,7 +13,7 @@ import {
     StationComponentProps,
     StationType,
 } from '../../../constants/stations';
-import { getLangStyle, TextLanguage } from '../../../util/fonts';
+import { getFontStyle, TextFont } from '../../../util/fonts';
 import {
     NameLayout,
     getPreciseNameOffsetsSelectState,
@@ -185,7 +185,7 @@ const WuhanRTIntStation = (props: StationComponentProps) => {
                     grow="up"
                     baseOffset={1}
                     fontWeight="bold"
-                    {...getLangStyle(TextLanguage.zh)}
+                    {...getFontStyle(TextFont.zh)}
                 />
                 <MultilineText
                     text={names[1].split('\n')}
@@ -195,7 +195,7 @@ const WuhanRTIntStation = (props: StationComponentProps) => {
                     grow="down"
                     baseOffset={1.5}
                     fontWeight="bold"
-                    {...getLangStyle(TextLanguage.en)}
+                    {...getFontStyle(TextFont.en)}
                 />
             </g>
         </g>

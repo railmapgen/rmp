@@ -19,6 +19,7 @@ import chongqingRTTextLineBadge from './chongqingrt-text-line-badge';
 import chongqingRTNumLineBadge2021 from './chongqingrt-num-line-badge-2021';
 import chongqingRTTextLineBadge2021 from './chongqingrt-text-line-badge-2021';
 import shenzhenMetroNumLineBadge from './shenzhenmetro-num-line-badge';
+import shenzhenMetroLineBadge from './shenzhen-metro-line-badge';
 import mrtDestinationNumbers from './mrt-dest-num';
 import mrtLineBadge from './mrt-line-badge';
 import jrEastLineBadge from './jr-east-line-badge';
@@ -54,6 +55,7 @@ const miscNodes = {
     [MiscNodeType.ChongqingRTNumLineBadge2021]: chongqingRTNumLineBadge2021,
     [MiscNodeType.ChongqingRTTextLineBadge2021]: chongqingRTTextLineBadge2021,
     [MiscNodeType.ShenzhenMetroNumLineBadge]: shenzhenMetroNumLineBadge,
+    [MiscNodeType.ShenzhenMetroLineBadge]: shenzhenMetroLineBadge,
     [MiscNodeType.MRTDestinationNumbers]: mrtDestinationNumbers,
     [MiscNodeType.MRTLineBadge]: mrtLineBadge,
     [MiscNodeType.JREastLineBadge]: jrEastLineBadge,

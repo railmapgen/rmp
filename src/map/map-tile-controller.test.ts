@@ -119,7 +119,7 @@ const createMapSourceFixture = (options?: {
     const overviewBits = overviewXs.reduce((bits, x) => bits | (1 << (x - OVERVIEW_TILE.x)), 0);
     const bundleFormat = options?.declaredBundleFormat ?? (options?.bundleSide === undefined ? 'RMPB1' : 'RMPB2');
     const routing = decodeMapRouting({
-        formatVersion: 1,
+        formatVersion: 2,
         ownerZoom: 8,
         regions: [{ id: 'fixture', ownerId: 1, origin: new URL(BASE_URL).origin }],
         runs: [
@@ -129,6 +129,7 @@ const createMapSourceFixture = (options?: {
                 ownerId: 1,
             },
         ],
+        overlays: [],
     });
     const manifest = {
         formatVersion: 3,
@@ -222,7 +223,7 @@ const createRegionalMapSourceFixture = (options?: {
     const chinaZoomed = ZOOMED_TILE;
     const japanZoomed = { ...ZOOMED_TILE, x: (OVERVIEW_TILE.x + 1) * 32 };
     const routing = decodeMapRouting({
-        formatVersion: 1,
+        formatVersion: 2,
         ownerZoom: 8,
         regions: [
             { id: 'china', ownerId: 1, origin: new URL(BASE_URL).origin },
@@ -232,6 +233,7 @@ const createRegionalMapSourceFixture = (options?: {
             { start: chinaOverview.y * 256 + chinaOverview.x, length: 1, ownerId: 1 },
             { start: japanOverview.y * 256 + japanOverview.x, length: 1, ownerId: 2 },
         ],
+        overlays: [],
     });
     const responses = new Map<string, BodyInit>();
 
@@ -1115,6 +1117,424 @@ describe('MapTileController', () => {
         controller.updateStyle('.road { stroke: #abcdef; }');
         await vi.waitFor(() => expect(rasterizer.render).toHaveBeenCalledTimes(2));
         await vi.waitFor(() => expect(root.querySelector('[data-map-raster]')).not.toBeNull());
+
+        controller.dispose();
+        svg.remove();
+    });
+
+    const createBorderOverlayFixture = (options?: {
+        delayOverlayManifest?: () => Promise<void>;
+        failOverlayOverviewBundle?: boolean;
+        primaryHasZoomed?: boolean;
+    }) => {
+        const SEA_BASE_URL = 'https://sea.tiles.example/';
+        const borderOverview = OVERVIEW_TILE;
+        const borderZoomed = ZOOMED_TILE;
+        const routing = decodeMapRouting({
+            formatVersion: 2,
+            ownerZoom: 8,
+            regions: [
+                { id: 'china', ownerId: 1, origin: new URL(BASE_URL).origin },
+                { id: 'asia-southeast', ownerId: 6, origin: new URL(SEA_BASE_URL).origin },
+            ],
+            runs: [{ start: borderOverview.y * 256 + borderOverview.x, length: 1, ownerId: 1 }],
+            overlays: [{ index: borderOverview.y * 256 + borderOverview.x, ownerIds: [6] }],
+        });
+
+        const makeSvgBundle = (zoom: number, x: number, y: number, body: string) => {
+            const level = zoom === 8 ? 'overview' : 'zoomed';
+            const payload = new TextEncoder().encode(
+                `<svg xmlns="http://www.w3.org/2000/svg" data-level="${level}" data-z="${zoom}" data-x="${x}" data-y="${y}" viewBox="0 0 256 256">${body}</svg>`
+            );
+            const buffer = new ArrayBuffer(32 + payload.length);
+            const bytes = new Uint8Array(buffer);
+            bytes.set([...'RMPB'].map(char => char.charCodeAt(0)));
+            bytes[4] = 1;
+            bytes[5] = zoom;
+            bytes[6] = 1;
+            bytes[7] = 1;
+            const view = new DataView(buffer);
+            view.setUint32(8, x, true);
+            view.setUint32(12, y, true);
+            view.setUint32(16, 32, true);
+            view.setUint32(28, payload.length, true);
+            bytes.set(payload, 32);
+            return buffer;
+        };
+
+        const responses = new Map<string, BodyInit>();
+        const addBorderSource = (
+            baseUrl: string,
+            overviewBody: string,
+            zoomedBody: string | undefined,
+            zoomedAvailTile: { zoom: number; x: number; y: number }
+        ) => {
+            const manifest = {
+                formatVersion: 3,
+                projection: { name: 'WebMercatorQuad', tileSize: 256 },
+                attribution: 'OpenStreetMap contributors / ODbL',
+                levels: [
+                    {
+                        name: 'overview',
+                        zoom: borderOverview.zoom,
+                        bundleFormat: 'RMPB1',
+                        bundleIndex: 'bundle-index/z8.json',
+                        bundleTemplate: 'bundles/overview/8/{side}/{x}/{y}.rmpb',
+                        availability: 'availability/z8.bin',
+                        tileBounds: {
+                            minX: borderOverview.x,
+                            minY: borderOverview.y,
+                            maxX: borderOverview.x,
+                            maxY: borderOverview.y,
+                        },
+                    },
+                    {
+                        name: 'zoomed',
+                        zoom: borderZoomed.zoom,
+                        bundleFormat: 'RMPB1',
+                        bundleIndex: 'bundle-index/z13.json',
+                        bundleTemplate: 'bundles/zoomed/13/{side}/{x}/{y}.rmpb',
+                        availability: 'availability/z13.bin',
+                        tileBounds: {
+                            minX: zoomedAvailTile.x,
+                            minY: zoomedAvailTile.y,
+                            maxX: zoomedAvailTile.x,
+                            maxY: zoomedAvailTile.y,
+                        },
+                    },
+                ],
+            };
+            responses.set(`${baseUrl}manifest.json`, JSON.stringify(manifest));
+            responses.set(
+                `${baseUrl}availability/z8.bin`,
+                availability(borderOverview.zoom, borderOverview.x, borderOverview.y)
+            );
+            responses.set(
+                `${baseUrl}availability/z13.bin`,
+                availability(zoomedAvailTile.zoom, zoomedAvailTile.x, zoomedAvailTile.y)
+            );
+            responses.set(
+                `${baseUrl}bundle-index/z8.json`,
+                JSON.stringify({
+                    formatVersion: 1,
+                    level: 'overview',
+                    zoom: borderOverview.zoom,
+                    bundles: [{ side: 1, x: borderOverview.x, y: borderOverview.y }],
+                })
+            );
+            responses.set(
+                `${baseUrl}bundle-index/z13.json`,
+                JSON.stringify({
+                    formatVersion: 1,
+                    level: 'zoomed',
+                    zoom: borderZoomed.zoom,
+                    bundles: [{ side: 1, x: zoomedAvailTile.x, y: zoomedAvailTile.y }],
+                })
+            );
+            responses.set(
+                `${baseUrl}bundles/overview/8/1/${borderOverview.x}/${borderOverview.y}.rmpb`,
+                makeSvgBundle(borderOverview.zoom, borderOverview.x, borderOverview.y, overviewBody)
+            );
+            if (zoomedBody !== undefined) {
+                responses.set(
+                    `${baseUrl}bundles/zoomed/13/1/${zoomedAvailTile.x}/${zoomedAvailTile.y}.rmpb`,
+                    makeSvgBundle(zoomedAvailTile.zoom, zoomedAvailTile.x, zoomedAvailTile.y, zoomedBody)
+                );
+            }
+        };
+
+        const primaryZoomedTile =
+            options?.primaryHasZoomed === false
+                ? { zoom: borderZoomed.zoom, x: borderOverview.x * 32, y: borderOverview.y * 32 }
+                : borderZoomed;
+        addBorderSource(
+            BASE_URL,
+            '<g class="area area-water"><path d="M0 0L10 0L10 10Z"/></g><g class="road road-arterial casing"><path d="M0 2L5 2"/></g><g class="road road-arterial detail"><path d="M0 2L5 2"/></g><g class="labels label-place-major"><text x="100" y="100">东兴市</text></g>',
+            '<g class="road road-arterial detail"><path d="M0 1L1 1"/></g>',
+            primaryZoomedTile
+        );
+        addBorderSource(
+            SEA_BASE_URL,
+            '<g class="area area-water"><path d="M5 0L15 0L15 10Z"/></g><g class="road road-arterial casing"><path d="M5 2L10 2"/></g><g class="road road-arterial detail"><path d="M5 2L10 2"/></g><g class="labels label-place-major"><text x="100" y="100">Đông Hưng</text><text x="200" y="200">Hà Nội</text></g>',
+            '<g class="labels label-place-major"><text x="120" y="120">Hà Nội</text></g>',
+            borderZoomed
+        );
+
+        const fetcherMock = vi.fn(async (input: URL | RequestInfo) => {
+            const requestUrl = new URL(input instanceof URL ? input.href : String(input));
+            requestUrl.searchParams.delete('rmp-source-epoch');
+            if (requestUrl.href === `${SEA_BASE_URL}manifest.json` && options?.delayOverlayManifest) {
+                await options.delayOverlayManifest();
+            }
+            if (
+                options?.failOverlayOverviewBundle &&
+                requestUrl.href === `${SEA_BASE_URL}bundles/overview/8/1/${borderOverview.x}/${borderOverview.y}.rmpb`
+            ) {
+                return new Response(null, { status: 503 });
+            }
+            const body = responses.get(requestUrl.href);
+            return body === undefined ? new Response(null, { status: 404 }) : new Response(body, { status: 200 });
+        });
+
+        return {
+            SEA_BASE_URL,
+            borderOverview,
+            borderZoomed,
+            fetcher: fetcherMock as typeof fetch,
+            fetcherMock,
+            routing,
+        };
+    };
+
+    it('merges primary and overlay SVGs in semantic layer order for live viewports and exports', async () => {
+        stubAnimationFrame();
+        const { borderOverview, fetcher, routing } = createBorderOverlayFixture();
+        const { svg, root } = createSvgRoot();
+        const controller = new MapTileController({
+            root,
+            routing,
+            getViewportSize: () => ({ width: 100, height: 100 }),
+            fetch: fetcher,
+            rasterCache: null,
+            rasterEnabled: false,
+        });
+        const initialViewport = makeOverviewViewport(100, 100);
+        controller.updateViewport(initialViewport);
+        await controller.initialize();
+
+        const selector = `[data-tile-key="8/${borderOverview.x}/${borderOverview.y}"]`;
+        await vi.waitFor(() => {
+            const tile = root.querySelector<SVGSVGElement>(selector);
+            expect(tile?.querySelectorAll('.road-arterial.detail > path')).toHaveLength(2);
+        });
+        const mounted = root.querySelector<SVGSVGElement>(selector)!;
+        expect(Array.from(mounted.children).map(child => child.getAttribute('class'))).toEqual([
+            'area area-water',
+            'road road-arterial casing',
+            'road road-arterial detail',
+            'labels label-place-major',
+        ]);
+        expect(mounted.querySelectorAll('.area-water > path')).toHaveLength(1);
+        expect(Array.from(mounted.querySelectorAll('text')).map(node => node.textContent)).toEqual([
+            '东兴市',
+            'Hà Nội',
+        ]);
+
+        const commonTileSize = MAP_TILE_SIZE * 2 ** (MAP_COMMON_ZOOM - borderOverview.zoom);
+        const min = worldPixelToGraph({ x: borderOverview.x * commonTileSize, y: borderOverview.y * commonTileSize });
+        const exportRoot = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        await renderMapLayerForExport(root, exportRoot, {
+            xMin: min.x,
+            yMin: min.y,
+            xMax: min.x + commonTileSize - 1,
+            yMax: min.y + commonTileSize - 1,
+        });
+        const exported = exportRoot.querySelector<SVGSVGElement>(selector)!;
+        expect(exported.querySelectorAll('.area-water > path')).toHaveLength(1);
+        expect(Array.from(exported.querySelectorAll('text')).map(node => node.textContent)).toEqual([
+            '东兴市',
+            'Hà Nội',
+        ]);
+
+        controller.dispose();
+        svg.remove();
+    });
+
+    it('loads an overlay-only z13 tile inside a conflict cell without fetching the primary bundle', async () => {
+        stubAnimationFrame();
+        const { borderZoomed, fetcher, fetcherMock, routing, SEA_BASE_URL } = createBorderOverlayFixture({
+            primaryHasZoomed: false,
+        });
+        const { svg, root } = createSvgRoot();
+        const controller = new MapTileController({
+            root,
+            routing,
+            getViewportSize: () => ({ width: 100, height: 100 }),
+            fetch: fetcher,
+            rasterCache: null,
+            rasterEnabled: false,
+        });
+        controller.updateViewport({ x: -390, y: -390, zoom: MAP_ZOOMED_SWITCH_THRESHOLD });
+        await controller.initialize();
+
+        const selector = `[data-tile-key="13/${borderZoomed.x}/${borderZoomed.y}"]`;
+        await vi.waitFor(() => expect(root.querySelector(selector)).not.toBeNull());
+        expect(root.querySelector(selector)?.textContent).toContain('Hà Nội');
+        const requestedUrls = fetcherMock.mock.calls.map(([input]) => {
+            const url = new URL(input instanceof URL ? input.href : String(input));
+            url.searchParams.delete('rmp-source-epoch');
+            return url.href;
+        });
+        expect(requestedUrls).toContain(`${SEA_BASE_URL}bundles/zoomed/13/1/${borderZoomed.x}/${borderZoomed.y}.rmpb`);
+        expect(requestedUrls.some(url => url.startsWith(`${BASE_URL}bundles/zoomed/`))).toBe(false);
+
+        controller.dispose();
+        svg.remove();
+    });
+
+    it('upgrades a mounted primary border tile in place when a slower overlay source arrives', async () => {
+        stubAnimationFrame();
+        let releaseOverlay: () => void = () => undefined;
+        const overlayGate = new Promise<void>(resolve => {
+            releaseOverlay = resolve;
+        });
+        const { borderOverview, fetcher, routing } = createBorderOverlayFixture({
+            delayOverlayManifest: () => overlayGate,
+        });
+        const { svg, root } = createSvgRoot();
+        const controller = new MapTileController({
+            root,
+            routing,
+            getViewportSize: () => ({ width: 100, height: 100 }),
+            fetch: fetcher,
+            rasterCache: null,
+            rasterEnabled: false,
+        });
+        controller.updateViewport(makeOverviewViewport(100, 100));
+        const initPromise = controller.initialize();
+
+        const selector = `[data-tile-key="8/${borderOverview.x}/${borderOverview.y}"]`;
+        await vi.waitFor(() => expect(root.querySelector(selector)).not.toBeNull());
+        expect(Array.from(root.querySelectorAll(`${selector} text`)).map(node => node.textContent)).toEqual(['东兴市']);
+
+        releaseOverlay();
+        await initPromise;
+        await vi.waitFor(() =>
+            expect(Array.from(root.querySelectorAll(`${selector} text`)).map(node => node.textContent)).toEqual([
+                '东兴市',
+                'Hà Nội',
+            ])
+        );
+        expect(root.querySelectorAll(selector)).toHaveLength(1);
+
+        controller.dispose();
+        svg.remove();
+    });
+
+    it('degrades to healthy source on partial border bundle failure without caching partial rasters', async () => {
+        stubAnimationFrame();
+        const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+        const { borderOverview, fetcher, routing, SEA_BASE_URL } = createBorderOverlayFixture({
+            failOverlayOverviewBundle: true,
+        });
+        const sessions = new Map<string, MapSourceSession>([
+            [
+                `${BASE_URL}manifest.json`,
+                { sourceKey: `${BASE_URL}manifest.json`, epoch: 'cn-1', expiresAt: 10_000, refreshSource: false },
+            ],
+            [
+                `${SEA_BASE_URL}manifest.json`,
+                { sourceKey: `${SEA_BASE_URL}manifest.json`, epoch: 'sea-1', expiresAt: 10_000, refreshSource: false },
+            ],
+        ]);
+        const rasterCache = {
+            getSourceSession: vi.fn(async (sourceKey: string) => sessions.get(sourceKey)!),
+            confirmSourceSession: vi.fn(async (session: MapSourceSession) => session),
+            getRaster: vi.fn(async () => undefined),
+            putRaster: vi.fn(async () => undefined),
+        };
+        const rasterizer = {
+            render: vi.fn(async () => new Blob(['raster'], { type: 'image/webp' })),
+            dispose: vi.fn(),
+        };
+        const loading: boolean[] = [];
+        const { svg, root } = createSvgRoot();
+        const controller = new MapTileController({
+            root,
+            routing,
+            getViewportSize: () => ({ width: 100, height: 100 }),
+            onLoadingChange: value => loading.push(value),
+            fetch: fetcher,
+            rasterCache,
+            rasterizer,
+            rasterIdleDelayMs: 0,
+            now: () => 1_000,
+        });
+        controller.updateViewport(makeOverviewViewport(100, 100));
+        await controller.initialize();
+
+        const selector = `[data-tile-key="8/${borderOverview.x}/${borderOverview.y}"]`;
+        await vi.waitFor(() => expect(root.querySelector(selector)).not.toBeNull());
+        await vi.waitFor(() => expect(loading.at(-1)).toBe(false));
+        expect(Array.from(root.querySelectorAll(`${selector} text`)).map(node => node.textContent)).toEqual(['东兴市']);
+        expect(consoleError).toHaveBeenCalledWith(
+            `Map tile source failed: 8/${borderOverview.x}/${borderOverview.y} (asia-southeast)`,
+            expect.any(Error)
+        );
+        await new Promise(resolve => setTimeout(resolve, 10));
+        expect(rasterizer.render).not.toHaveBeenCalled();
+        expect(rasterCache.putRaster).not.toHaveBeenCalled();
+
+        controller.dispose();
+        svg.remove();
+    });
+
+    it('isolates composite border rasters with a composite session key, epoch, and min expiresAt', async () => {
+        stubAnimationFrame();
+        const NativeUrl = URL;
+        class TestUrl extends NativeUrl {}
+        TestUrl.createObjectURL = vi.fn(() => 'blob:composite-raster');
+        TestUrl.revokeObjectURL = vi.fn();
+        vi.stubGlobal('URL', TestUrl);
+        vi.spyOn(console, 'info').mockImplementation(() => undefined);
+
+        const { borderOverview, fetcher, routing, SEA_BASE_URL } = createBorderOverlayFixture();
+        const sessions = new Map<string, MapSourceSession>([
+            [
+                `${BASE_URL}manifest.json`,
+                { sourceKey: `${BASE_URL}manifest.json`, epoch: 'cn-1', expiresAt: 15_000, refreshSource: false },
+            ],
+            [
+                `${SEA_BASE_URL}manifest.json`,
+                { sourceKey: `${SEA_BASE_URL}manifest.json`, epoch: 'sea-2', expiresAt: 12_000, refreshSource: false },
+            ],
+        ]);
+        const rasterCache = {
+            getSourceSession: vi.fn(async (sourceKey: string) => sessions.get(sourceKey)!),
+            confirmSourceSession: vi.fn(async (session: MapSourceSession) => session),
+            getRaster: vi.fn(async () => undefined),
+            putRaster: vi.fn(async () => undefined),
+        };
+        const rasterizer = {
+            render: vi.fn(async () => new Blob(['composite'], { type: 'image/webp' })),
+            dispose: vi.fn(),
+        };
+        const { svg, root } = createSvgRoot();
+        const controller = new MapTileController({
+            root,
+            routing,
+            getViewportSize: () => ({ width: 100, height: 100 }),
+            fetch: fetcher,
+            rasterCache,
+            rasterizer,
+            rasterIdleDelayMs: 0,
+            now: () => 1_000,
+        });
+        controller.updateViewport(makeOverviewViewport(100, 100));
+        await controller.initialize();
+
+        await vi.waitFor(() => expect(rasterCache.putRaster).toHaveBeenCalledOnce());
+        const expectedSession: MapSourceSession = {
+            sourceKey: `composite:${BASE_URL}manifest.json+${SEA_BASE_URL}manifest.json`,
+            epoch: `${BASE_URL}manifest.json@cn-1|${SEA_BASE_URL}manifest.json@sea-2`,
+            expiresAt: 12_000,
+            refreshSource: false,
+        };
+        expect(rasterCache.getRaster).toHaveBeenCalledWith(
+            expectedSession,
+            expect.any(String),
+            '',
+            `8/${borderOverview.x}/${borderOverview.y}`,
+            1_000
+        );
+        expect(rasterCache.putRaster).toHaveBeenCalledWith(
+            expectedSession,
+            expect.any(String),
+            '',
+            `8/${borderOverview.x}/${borderOverview.y}`,
+            expect.any(Blob),
+            1_000
+        );
 
         controller.dispose();
         svg.remove();

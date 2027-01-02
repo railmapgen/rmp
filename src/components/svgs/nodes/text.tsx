@@ -7,17 +7,10 @@ import { useSvgLayoutEffect } from '../../svg-layout';
 import { AttrsProps, CityCode } from '../../../constants/constants';
 import { MiscNodeType, Node, NodeComponentProps } from '../../../constants/nodes';
 import { Rotate } from '../../../constants/stations';
-import { getLangStyle, TextLanguage } from '../../../util/fonts';
+import { getFontStyle, isFontSynthesisDisabled, TextFont } from '../../../util/fonts';
 import { ColorAttribute, ColorField } from '../../panels/details/color-field';
 import { MultilineText } from '../common/multiline-text';
 import { useSvgRenderContext } from '../../svg-render-context';
-
-const languageWithoutSynthesis: Set<TextLanguage> = new Set([
-    TextLanguage.zh,
-    TextLanguage.mtr_zh,
-    TextLanguage.jreast_ja,
-    TextLanguage.taipei,
-]);
 
 const Text = (props: NodeComponentProps<TextAttributes>) => {
     const { ensureFont } = useSvgRenderContext();
@@ -97,7 +90,7 @@ const Text = (props: NodeComponentProps<TextAttributes>) => {
                 lineHeight={lineHeight}
                 grow="down" // this will be ignored
                 className={outline > 0 ? 'rmp-name-outline' : ''}
-                {...getLangStyle(language)}
+                {...getFontStyle(language)}
                 strokeWidth={outline > 0 ? outline : undefined}
                 fontSize={fontSize}
                 textAnchor={textAnchor}
@@ -119,7 +112,7 @@ export interface TextAttributes extends ColorAttribute {
     lineHeight: number;
     textAnchor: React.SVGProps<SVGTextElement>['textAnchor'];
     dominantBaseline: React.SVGProps<SVGTextElement>['dominantBaseline'];
-    language: TextLanguage;
+    language: TextFont;
     rotate: number;
     italic: string | number;
     bold: string | number;
@@ -132,7 +125,7 @@ export const defaultTextAttributes: TextAttributes = {
     lineHeight: 16,
     textAnchor: 'middle',
     dominantBaseline: 'middle',
-    language: TextLanguage.en,
+    language: TextFont.en,
     color: [CityCode.Shanghai, 'jsr', '#000000', MonoColour.white],
     rotate: 0,
     italic: 'normal',
@@ -223,9 +216,9 @@ const textAttrsComponent = (props: AttrsProps<TextAttributes>) => {
                 tokyo_en: t('panel.details.nodes.text.tokyo_en'),
                 tube: t('panel.details.nodes.text.tube'),
                 taipei: t('panel.details.nodes.text.taipei'),
-            } as { [key in TextLanguage]: string },
+            } as Partial<Record<TextFont, string>>,
             onChange: val => {
-                attrs.language = val.toString() as TextLanguage;
+                attrs.language = val.toString() as TextFont;
                 handleAttrsUpdate(id, attrs);
             },
             minW: 'full',
@@ -246,7 +239,7 @@ const textAttrsComponent = (props: AttrsProps<TextAttributes>) => {
         {
             type: 'custom',
             label: '',
-            hidden: !languageWithoutSynthesis.has(attrs.language ?? defaultTextAttributes.language),
+            hidden: !isFontSynthesisDisabled(attrs.language ?? defaultTextAttributes.language),
             component: (
                 <Alert status="warning">
                     <AlertIcon />

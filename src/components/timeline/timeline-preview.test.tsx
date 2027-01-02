@@ -37,7 +37,7 @@ const timeline = {
 const props = {
     graph,
     document: timeline,
-    languages: [],
+    fonts: [],
     time: 0,
     options: videoPreviewDefaultOptions,
     mapEnabled: false,

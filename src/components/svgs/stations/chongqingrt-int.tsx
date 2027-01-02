@@ -15,7 +15,7 @@ import {
     StationComponentProps,
     StationType,
 } from '../../../constants/stations';
-import { getLangStyle, TextLanguage } from '../../../util/fonts';
+import { getFontStyle, TextFont } from '../../../util/fonts';
 import {
     NameLayout,
     getPreciseNameOffsetsSelectState,
@@ -212,7 +212,7 @@ const ChongqingRTIntStation = (props: StationComponentProps) => {
                     fontSize={LINE_HEIGHT.zh}
                     lineHeight={LINE_HEIGHT.zh}
                     grow="up"
-                    {...getLangStyle(TextLanguage.zh)}
+                    {...getFontStyle(TextFont.zh)}
                     baseOffset={1}
                     ref={zhRef}
                 />
@@ -221,7 +221,7 @@ const ChongqingRTIntStation = (props: StationComponentProps) => {
                     fontSize={LINE_HEIGHT.en}
                     lineHeight={LINE_HEIGHT.en}
                     grow="down"
-                    {...getLangStyle(TextLanguage.en)}
+                    {...getFontStyle(TextFont.en)}
                     baseOffset={1}
                     ref={elRef}
                     transform={`translate(${nameOffsetX == 'right' ? elOffset : -elOffset}, 0)`}

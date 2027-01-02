@@ -22,7 +22,7 @@ import { compileMapStyleCss, DEFAULT_MAP_STYLE, MapStyle } from '../../map/map-s
 import { renderMapLayerForExport } from '../../map/map-tile-controller';
 import { positionMapAttribution } from '../../map/map-attribution';
 import { isMapZoomed } from '../../map/map-config';
-import { TextLanguage } from '../fonts';
+import { TextFont } from '../fonts';
 import { changeStationType, checkAndChangeStationIntType } from '../change-types';
 import { getRmpWatermarkUrl, makeRenderReadySVGElement } from '../download';
 import { calculateCanvasSize } from '../helpers';
@@ -45,11 +45,7 @@ import { createVideoFrameScene, VIDEO_FRAME_BASE_VARIANT } from './video-frame-s
 import { renderVideoSVGToCanvas } from './video-export-rasterizer';
 import { throwIfVideoExportAborted } from './video-export-control';
 import type { VideoExportDestinationFactory, VideoExportResult } from './video-export-destination';
-import {
-    createVideoResourceLayout,
-    getVideoResourceLanguages,
-    renderStaticVideoElements,
-} from './video-resource-layout';
+import { createVideoResourceLayout, getVideoResourceFonts, renderStaticVideoElements } from './video-resource-layout';
 
 export const BasicToIntStationTypeMap: Partial<Record<StationType, StationType>> = {
     [StationType.ShmetroInt]: StationType.ShmetroBasic,
@@ -67,6 +63,8 @@ export const BasicToIntStationTypeMap: Partial<Record<StationType, StationType>>
     [StationType.WuhanRTInt]: StationType.WuhanRTBasic,
     [StationType.CsmetroInt]: StationType.CsmetroBasic,
     [StationType.HzmetroInt]: StationType.HzmetroBasic,
+    [StationType.ShenzhenMetroInt]: StationType.ShenzhenMetroBasic,
+    [StationType.ShenzhenTramInt]: StationType.ShenzhenTramBasic,
 };
 
 export type VideoExportResolution = '720p' | '1080p' | '2k' | '4k';
@@ -327,7 +325,7 @@ const measureRenderedEdgeLengths = async (
     graph: MultiDirectedGraph<NodeAttributes, EdgeAttributes, GraphAttributes>,
     edgeIds: LineId[],
     resourceLayout: ReturnType<typeof createVideoResourceLayout>,
-    languages: TextLanguage[],
+    fonts: TextFont[],
     renderGeometry = false,
     sourceCanvas?: SVGSVGElement,
     mapEnabled = false,
@@ -345,7 +343,7 @@ const measureRenderedEdgeLengths = async (
         mapEnabled && !deferMap,
         true,
         'embed',
-        languages,
+        fonts,
         false,
         2,
         markup === undefined ? undefined : clone => applyVideoFrameGeometry(graph, clone, markup, imageAssets),
@@ -774,7 +772,7 @@ const renderVideoElementsGeometry = (
 export const exportVideo = async (
     graph: MultiDirectedGraph<NodeAttributes, EdgeAttributes, GraphAttributes>,
     timeline: TimelineDocument,
-    languages: TextLanguage[],
+    fonts: TextFont[],
     options: VideoExportOptions,
     bgColor: string,
     onProgress?: (progress: number) => void,
@@ -812,7 +810,7 @@ export const exportVideo = async (
             return await renderVideo(
                 graph,
                 timeline,
-                languages,
+                fonts,
                 exportOptions,
                 bgColor,
                 source,
@@ -830,7 +828,7 @@ export const exportVideo = async (
             return await renderVideo(
                 graph,
                 timeline,
-                languages,
+                fonts,
                 exportOptions,
                 bgColor,
                 source,
@@ -857,7 +855,7 @@ const DefaultVideoEnvironment: VideoExportEnvironment = {
 const createPreparedVideoRenderer = async (
     graph: MultiDirectedGraph<NodeAttributes, EdgeAttributes, GraphAttributes>,
     timeline: TimelineDocument,
-    languages: TextLanguage[],
+    fonts: TextFont[],
     options: VideoExportOptions,
     source: ReturnType<typeof createVideoExportCanvas>,
     environment: VideoExportEnvironment,
@@ -866,7 +864,7 @@ const createPreparedVideoRenderer = async (
     background = '#fff'
 ) => {
     const layout = createVideoResourceLayout({
-        languages,
+        fonts,
         mapEnabled: environment.mapEnabled,
         isSubscriber: environment.isSubscriber,
         signal: exportRuntime?.signal ?? previewSignal,
@@ -875,7 +873,7 @@ const createPreparedVideoRenderer = async (
         const renderer = await prepareVideoRenderer(
             graph,
             timeline,
-            languages,
+            fonts,
             options,
             source,
             environment,
@@ -900,7 +898,7 @@ const createPreparedVideoRenderer = async (
 const prepareVideoRenderer = async (
     graph: MultiDirectedGraph<NodeAttributes, EdgeAttributes, GraphAttributes>,
     timeline: TimelineDocument,
-    languages: TextLanguage[],
+    fonts: TextFont[],
     options: VideoExportOptions,
     source: ReturnType<typeof createVideoExportCanvas>,
     environment: VideoExportEnvironment,
@@ -908,7 +906,7 @@ const prepareVideoRenderer = async (
     exportRuntime?: VideoExportRuntime,
     background = '#fff'
 ) => {
-    languages = getVideoResourceLanguages(getNodes(graph), languages);
+    fonts = getVideoResourceFonts(getNodes(graph), fonts);
     const { fps, speedMultiplier, resolution, autoChangeStationType, hideWatermark } = {
         ...options,
         ...timeline.settings,
@@ -996,7 +994,7 @@ const prepareVideoRenderer = async (
         graph,
         [...new Set([...sequence.edges, ...fixedEdges])],
         resourceLayout,
-        languages,
+        fonts,
         renderGeometry,
         source.canvas,
         environment.mapEnabled,
@@ -1976,7 +1974,7 @@ export const videoPreviewDefaultOptions: VideoExportOptions = {
 export const createVideoPreviewRenderer = async (
     graph: MultiDirectedGraph<NodeAttributes, EdgeAttributes, GraphAttributes>,
     timeline: TimelineDocument,
-    languages: TextLanguage[],
+    fonts: TextFont[],
     options: VideoExportOptions = videoPreviewDefaultOptions,
     environment: VideoExportEnvironment = DefaultVideoEnvironment,
     signal?: AbortSignal
@@ -1992,7 +1990,7 @@ export const createVideoPreviewRenderer = async (
         const renderer = await createPreparedVideoRenderer(
             graph,
             timeline,
-            languages,
+            fonts,
             options,
             source,
             environment,
@@ -2016,7 +2014,7 @@ export const createVideoPreviewRenderer = async (
 const renderVideo = async (
     graph: MultiDirectedGraph<NodeAttributes, EdgeAttributes, GraphAttributes>,
     timeline: TimelineDocument,
-    languages: TextLanguage[],
+    fonts: TextFont[],
     options: VideoExportOptions,
     bgColor: string,
     source: ReturnType<typeof createVideoExportCanvas>,
@@ -2030,7 +2028,7 @@ const renderVideo = async (
     const renderer = await createPreparedVideoRenderer(
         graph,
         timeline,
-        languages,
+        fonts,
         options,
         source,
         environment,
