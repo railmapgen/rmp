@@ -1,4 +1,4 @@
-import { Box, Button, Heading, HStack, VStack } from '@chakra-ui/react';
+import { Box, Button, Heading, HStack, useBreakpointValue, VStack } from '@chakra-ui/react';
 import { RmgSidePanel, RmgSidePanelBody, RmgSidePanelFooter, RmgSidePanelHeader } from '@railmapgen/rmg-components';
 import { nanoid } from 'nanoid';
 import React from 'react';
@@ -35,8 +35,20 @@ import LineExtremitiesSection from './line-extremities-section';
 import NodePositionSection from './node-position-section';
 import { LineSpecificAttributes, NodeSpecificAttributes } from './specific-attrs';
 
-const DetailsPanel = ({ side = 'right' }: { side?: 'left' | 'right' }) => {
+const DetailsPanel = ({
+    side = 'right',
+    hideDuplicate = false,
+    hideRemove = false,
+    actionsAtRight = false,
+}: {
+    side?: 'left' | 'right';
+    hideDuplicate?: boolean;
+    hideRemove?: boolean;
+    actionsAtRight?: boolean;
+}) => {
     const { t } = useTranslation();
+    const isWideScreen = useBreakpointValue({ base: false, lg: true }) ?? false;
+    const showActionsAtRight = actionsAtRight && isWideScreen;
     const dispatch = useRootDispatch();
     const graph = React.useRef(window.graph);
     const hardRefresh = React.useCallback(() => {
@@ -175,71 +187,94 @@ const DetailsPanel = ({ side = 'right' }: { side?: 'left' | 'right' }) => {
         }
     };
 
-    return (
-        <RmgSidePanel
-            isOpen={isDetailsOpen === 'show'}
-            width={300}
-            header="Dummy header"
-            alwaysOverlay
-            sx={side === 'left' ? { right: 'unset', left: 0, zIndex: 20 } : undefined}
-        >
-            <RmgSidePanelHeader onClose={handleClose}>{t('panel.details.header')}</RmgSidePanelHeader>
-            <RmgSidePanelBody>
-                <InfoSection />
-
-                {selected.size === 1 && graph.current.hasNode(selectedFirst) && <NodePositionSection />}
-                {selected.size === 1 && graph.current.hasEdge(selectedFirst) && <LineExtremitiesSection />}
-
-                {selected.size === 1 && (
-                    <Box p={1}>
-                        <Heading as="h5" size="sm">
-                            {t('panel.details.specificAttrsTitle')}
-                        </Heading>
-
-                        {window.graph.hasNode(selectedFirst) && <NodeSpecificAttributes />}
-                        {window.graph.hasEdge(selectedFirst) && <LineSpecificAttributes />}
-                    </Box>
+    const footerActions = (
+        <VStack spacing={2} align="stretch" width="100%">
+            <HStack>
+                {selected.size === 1 && graph.current.hasNode(selectedFirst) && !hideDuplicate && (
+                    <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => handleDuplicate(selectedFirst)}
+                        isDisabled={
+                            graph.current.getNodeAttributes(selectedFirst).type === MiscNodeType.Master &&
+                            isMasterDisabled
+                        }
+                        flex={1}
+                    >
+                        {t('panel.details.footer.duplicate')}
+                    </Button>
                 )}
-            </RmgSidePanelBody>
-            <RmgSidePanelFooter>
-                <VStack spacing={2} align="stretch" width="100%">
-                    <HStack>
-                        {selected.size === 1 && graph.current.hasNode(selectedFirst) && (
-                            <Button
-                                size="sm"
-                                variant="outline"
-                                onClick={() => handleDuplicate(selectedFirst)}
-                                isDisabled={
-                                    graph.current.getNodeAttributes(selectedFirst).type === MiscNodeType.Master &&
-                                    isMasterDisabled
-                                }
-                                flex={1}
-                            >
-                                {t('panel.details.footer.duplicate')}
-                            </Button>
-                        )}
-                        <Button size="sm" variant="outline" onClick={() => handleCopy(selected)} flex={1}>
-                            {t('copy')}
-                        </Button>
-                        <Button size="sm" variant="outline" onClick={() => handleRemove(selected)} flex={1}>
-                            {t('remove')}
-                        </Button>
-                    </HStack>
+                <Button size="sm" variant="outline" onClick={() => handleCopy(selected)} flex={1}>
+                    {t('copy')}
+                </Button>
+                {!hideRemove && (
+                    <Button size="sm" variant="outline" onClick={() => handleRemove(selected)} flex={1}>
+                        {t('remove')}
+                    </Button>
+                )}
+            </HStack>
 
-                    <Button size="sm" variant="outline" onClick={handleCopyAttrs} isDisabled={!canCopyAttrs}>
-                        {t('copyAttrs')}
-                    </Button>
-                    <Button size="sm" variant="outline" onClick={handlePasteAttrs}>
-                        {t('pasteAttrs')}
-                    </Button>
-                    {hasMultipleEdges && (
-                        <Button size="sm" variant="outline" onClick={handleReconcile}>
-                            {t('panel.details.info.reconcile')}
-                        </Button>
+            <Button size="sm" variant="outline" onClick={handleCopyAttrs} isDisabled={!canCopyAttrs}>
+                {t('copyAttrs')}
+            </Button>
+            <Button size="sm" variant="outline" onClick={handlePasteAttrs}>
+                {t('pasteAttrs')}
+            </Button>
+            {hasMultipleEdges && (
+                <Button size="sm" variant="outline" onClick={handleReconcile}>
+                    {t('panel.details.info.reconcile')}
+                </Button>
+            )}
+        </VStack>
+    );
+
+    return (
+        <>
+            <RmgSidePanel
+                isOpen={isDetailsOpen === 'show'}
+                width={300}
+                header="Dummy header"
+                alwaysOverlay
+                sx={side === 'left' ? { right: 'unset', left: 0, zIndex: 20 } : undefined}
+            >
+                <RmgSidePanelHeader onClose={handleClose}>{t('panel.details.header')}</RmgSidePanelHeader>
+                <RmgSidePanelBody>
+                    <InfoSection />
+
+                    {selected.size === 1 && graph.current.hasNode(selectedFirst) && <NodePositionSection />}
+                    {selected.size === 1 && graph.current.hasEdge(selectedFirst) && <LineExtremitiesSection />}
+
+                    {selected.size === 1 && (
+                        <Box p={1}>
+                            <Heading as="h5" size="sm">
+                                {t('panel.details.specificAttrsTitle')}
+                            </Heading>
+
+                            {window.graph.hasNode(selectedFirst) && <NodeSpecificAttributes />}
+                            {window.graph.hasEdge(selectedFirst) && <LineSpecificAttributes />}
+                        </Box>
                     )}
-                </VStack>
-            </RmgSidePanelFooter>
-        </RmgSidePanel>
+                </RmgSidePanelBody>
+                {!showActionsAtRight && <RmgSidePanelFooter>{footerActions}</RmgSidePanelFooter>}
+            </RmgSidePanel>
+            {showActionsAtRight && (
+                <Box
+                    position="absolute"
+                    top={2}
+                    right={2}
+                    zIndex={15}
+                    width="190px"
+                    p={2}
+                    borderRadius="md"
+                    borderWidth="1px"
+                    borderColor="chakra-border-color"
+                    bg="chakra-body-bg"
+                    boxShadow="md"
+                >
+                    {footerActions}
+                </Box>
+            )}
+        </>
     );
 };
 
