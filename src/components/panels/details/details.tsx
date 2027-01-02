@@ -228,53 +228,96 @@ const DetailsPanel = ({
         </VStack>
     );
 
-    return (
-        <>
-            <RmgSidePanel
-                isOpen={isDetailsOpen === 'show'}
-                width={300}
-                header="Dummy header"
-                alwaysOverlay
-                sx={side === 'left' ? { right: 'unset', left: 0, zIndex: 20 } : undefined}
-            >
-                <RmgSidePanelHeader onClose={handleClose}>{t('panel.details.header')}</RmgSidePanelHeader>
-                <RmgSidePanelBody>
-                    <InfoSection />
+    const panelSx = actionsAtRight
+        ? {
+              position: { base: 'fixed' as const, lg: 'absolute' as const },
+              inset: 0,
+              width: { base: '100vw', lg: '100%' },
+              maxW: 'none',
+              height: { base: '100dvh', lg: '100%' },
+              maxH: { base: '100dvh', lg: '100%' },
+              zIndex: { base: 100, lg: 20 },
+              bg: 'white',
+              _dark: { bg: 'gray.800' },
+              boxShadow: 'none',
+              '&.show-side-panel': {
+                  maxW: { base: '100vw', lg: '100%' },
+                  w: { base: '100vw', lg: '100%' },
+                  visibility: 'initial' as const,
+              },
+              '& .rmg-side-panel__inner': {
+                  flexDirection: 'column',
+                  w: { base: '100vw', lg: '100%' },
+                  h: '100%',
+              },
+              '& .rmg-side-panel__body': {
+                  display: 'flex',
+                  flex: 1,
+                  minH: 0,
+                  flexDirection: { base: 'column', lg: 'row' },
+                  p: { base: 1, lg: 0 },
+                  overflowY: { base: 'auto', lg: 'hidden' },
+                  overflowX: 'hidden',
+              },
+              '& .rmg-side-panel__footer': {
+                  display: 'flex',
+                  justifyContent: 'flex-end',
+                  flexShrink: 0,
+                  p: 2,
+                  bg: 'inherit',
+              },
+          }
+        : side === 'left'
+          ? { right: 'unset', left: 0, zIndex: 20 }
+          : undefined;
+    const detailsContent = (
+        <Box
+            flex={showActionsAtRight ? '1' : undefined}
+            minW={showActionsAtRight ? '0' : undefined}
+            minH={showActionsAtRight ? '0' : undefined}
+            overflowY={showActionsAtRight ? 'auto' : undefined}
+            p={showActionsAtRight ? 1 : undefined}
+        >
+            <InfoSection />
 
-                    {selected.size === 1 && graph.current.hasNode(selectedFirst) && <NodePositionSection />}
-                    {selected.size === 1 && graph.current.hasEdge(selectedFirst) && <LineExtremitiesSection />}
+            {selected.size === 1 && graph.current.hasNode(selectedFirst) && <NodePositionSection />}
+            {selected.size === 1 && graph.current.hasEdge(selectedFirst) && <LineExtremitiesSection />}
 
-                    {selected.size === 1 && (
-                        <Box p={1}>
-                            <Heading as="h5" size="sm">
-                                {t('panel.details.specificAttrsTitle')}
-                            </Heading>
+            {selected.size === 1 && (
+                <Box p={1}>
+                    <Heading as="h5" size="sm">
+                        {t('panel.details.specificAttrsTitle')}
+                    </Heading>
 
-                            {window.graph.hasNode(selectedFirst) && <NodeSpecificAttributes />}
-                            {window.graph.hasEdge(selectedFirst) && <LineSpecificAttributes />}
-                        </Box>
-                    )}
-                </RmgSidePanelBody>
-                {!showActionsAtRight && <RmgSidePanelFooter>{footerActions}</RmgSidePanelFooter>}
-            </RmgSidePanel>
-            {showActionsAtRight && (
-                <Box
-                    position="absolute"
-                    top={2}
-                    right={2}
-                    zIndex={15}
-                    width="190px"
-                    p={2}
-                    borderRadius="md"
-                    borderWidth="1px"
-                    borderColor="chakra-border-color"
-                    bg="chakra-body-bg"
-                    boxShadow="md"
-                >
-                    {footerActions}
+                    {window.graph.hasNode(selectedFirst) && <NodeSpecificAttributes />}
+                    {window.graph.hasEdge(selectedFirst) && <LineSpecificAttributes />}
                 </Box>
             )}
-        </>
+        </Box>
+    );
+
+    return (
+        <RmgSidePanel isOpen={isDetailsOpen === 'show'} width={300} header="Dummy header" alwaysOverlay sx={panelSx}>
+            <RmgSidePanelHeader onClose={handleClose}>{t('panel.details.header')}</RmgSidePanelHeader>
+            <RmgSidePanelBody>
+                {detailsContent}
+                {showActionsAtRight && (
+                    <Box
+                        width="200px"
+                        flexShrink={0}
+                        alignSelf="stretch"
+                        overflowY="auto"
+                        p={2}
+                        borderLeftWidth="1px"
+                        borderColor="chakra-border-color"
+                        bg="inherit"
+                    >
+                        {footerActions}
+                    </Box>
+                )}
+            </RmgSidePanelBody>
+            {!showActionsAtRight && <RmgSidePanelFooter>{footerActions}</RmgSidePanelFooter>}
+        </RmgSidePanel>
     );
 };
 
