@@ -329,29 +329,39 @@ const DetailsPanel = ({
         </VStack>
     );
 
+    const fillEditorSx = {
+        position: 'absolute' as const,
+        inset: 0,
+        width: '100%',
+        maxW: 'none',
+        height: '100%',
+        maxH: '100%',
+        zIndex: 20,
+        bg: 'white',
+        _dark: { bg: 'gray.800' },
+        boxShadow: 'none',
+        '&.show-side-panel': {
+            maxW: '100%',
+            w: '100%',
+            visibility: 'initial' as const,
+        },
+        '& .rmg-side-panel__inner': {
+            flexDirection: 'column',
+            w: '100%',
+            h: '100%',
+        },
+        '& .rmg-side-panel__footer': {
+            display: 'flex',
+            justifyContent: 'flex-end',
+            flexShrink: 0,
+            p: 2,
+            bg: 'inherit',
+        },
+    };
     const panelSx =
         layoutMode === 'full'
             ? {
-                  position: 'absolute' as const,
-                  inset: 0,
-                  width: '100%',
-                  maxW: 'none',
-                  height: '100%',
-                  maxH: '100%',
-                  zIndex: 20,
-                  bg: 'white',
-                  _dark: { bg: 'gray.800' },
-                  boxShadow: 'none',
-                  '&.show-side-panel': {
-                      maxW: '100%',
-                      w: '100%',
-                      visibility: 'initial' as const,
-                  },
-                  '& .rmg-side-panel__inner': {
-                      flexDirection: 'column',
-                      w: '100%',
-                      h: '100%',
-                  },
+                  ...fillEditorSx,
                   '& .rmg-side-panel__body': {
                       display: 'flex',
                       flex: 1,
@@ -361,39 +371,10 @@ const DetailsPanel = ({
                       overflowY: 'hidden',
                       overflowX: 'hidden',
                   },
-                  '& .rmg-side-panel__footer': {
-                      display: 'flex',
-                      justifyContent: 'flex-end',
-                      flexShrink: 0,
-                      p: 2,
-                      bg: 'inherit',
-                  },
               }
-            : layoutMode === 'fullscreen'
+            : layoutMode === 'original' && actionsAtRight
               ? {
-                    position: 'fixed' as const,
-                    top: `${editorLayout.headerHeight}px`,
-                    left: 0,
-                    right: 0,
-                    bottom: 0,
-                    width: '100vw',
-                    maxW: 'none',
-                    height: editorLayout.headerHeight ? `calc(100dvh - ${editorLayout.headerHeight}px)` : '100dvh',
-                    maxH: 'none',
-                    zIndex: 100,
-                    bg: 'white',
-                    _dark: { bg: 'gray.800' },
-                    boxShadow: 'none',
-                    '&.show-side-panel': {
-                        maxW: '100vw',
-                        w: '100vw',
-                        visibility: 'initial' as const,
-                    },
-                    '& .rmg-side-panel__inner': {
-                        flexDirection: 'column',
-                        w: '100vw',
-                        h: '100%',
-                    },
+                    ...fillEditorSx,
                     '& .rmg-side-panel__body': {
                         display: 'flex',
                         flex: 1,
@@ -403,17 +384,52 @@ const DetailsPanel = ({
                         overflowY: 'auto',
                         overflowX: 'hidden',
                     },
-                    '& .rmg-side-panel__footer': {
-                        display: 'flex',
-                        justifyContent: 'flex-end',
-                        flexShrink: 0,
-                        p: 2,
-                        bg: 'inherit',
-                    },
                 }
-              : side === 'left'
-                ? { right: 'unset', left: 0, zIndex: 20, bg: 'white', _dark: { bg: 'gray.800' } }
-                : undefined;
+              : layoutMode === 'fullscreen'
+                ? {
+                      position: 'fixed' as const,
+                      top: `${editorLayout.headerHeight}px`,
+                      left: 0,
+                      right: 0,
+                      bottom: 0,
+                      width: '100vw',
+                      maxW: 'none',
+                      height: editorLayout.headerHeight ? `calc(100dvh - ${editorLayout.headerHeight}px)` : '100dvh',
+                      maxH: 'none',
+                      zIndex: 100,
+                      bg: 'white',
+                      _dark: { bg: 'gray.800' },
+                      boxShadow: 'none',
+                      '&.show-side-panel': {
+                          maxW: '100vw',
+                          w: '100vw',
+                          visibility: 'initial' as const,
+                      },
+                      '& .rmg-side-panel__inner': {
+                          flexDirection: 'column',
+                          w: '100vw',
+                          h: '100%',
+                      },
+                      '& .rmg-side-panel__body': {
+                          display: 'flex',
+                          flex: 1,
+                          minH: 0,
+                          flexDirection: 'column',
+                          p: 1,
+                          overflowY: 'auto',
+                          overflowX: 'hidden',
+                      },
+                      '& .rmg-side-panel__footer': {
+                          display: 'flex',
+                          justifyContent: 'flex-end',
+                          flexShrink: 0,
+                          p: 2,
+                          bg: 'inherit',
+                      },
+                  }
+                : side === 'left'
+                  ? { right: 'unset', left: 0, zIndex: 20, bg: 'white', _dark: { bg: 'gray.800' } }
+                  : undefined;
     const detailsContent = (
         <Box
             flex={showActionsAtRight ? '1' : undefined}
