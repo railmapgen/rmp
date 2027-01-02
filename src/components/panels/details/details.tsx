@@ -1,4 +1,4 @@
-import { Box, Button, Heading, HStack, useBreakpointValue, VStack } from '@chakra-ui/react';
+import { Box, Button, Heading, HStack, VStack } from '@chakra-ui/react';
 import { RmgSidePanel, RmgSidePanelBody, RmgSidePanelFooter, RmgSidePanelHeader } from '@railmapgen/rmg-components';
 import { nanoid } from 'nanoid';
 import React from 'react';
@@ -47,8 +47,42 @@ const DetailsPanel = ({
     actionsAtRight?: boolean;
 }) => {
     const { t } = useTranslation();
-    const isWideScreen = useBreakpointValue({ base: false, lg: true }) ?? false;
-    const showActionsAtRight = actionsAtRight && isWideScreen;
+    const anchorRef = React.useRef<HTMLSpanElement>(null);
+    const [editorLayout, setEditorLayout] = React.useState({ paneWidth: 0, headerHeight: 0 });
+    React.useLayoutEffect(() => {
+        if (!actionsAtRight) return;
+        const measure = () => {
+            const pane = anchorRef.current?.parentElement;
+            const header = document.querySelector('.rmg-window__header');
+            setEditorLayout({
+                paneWidth: pane?.clientWidth ?? 0,
+                headerHeight: header?.getBoundingClientRect().height ?? 0,
+            });
+        };
+        measure();
+        const pane = anchorRef.current?.parentElement;
+        const header = document.querySelector('.rmg-window__header');
+        const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : undefined;
+        if (observer) {
+            if (pane) observer.observe(pane);
+            if (header) observer.observe(header);
+        }
+        window.addEventListener('resize', measure);
+        return () => {
+            observer?.disconnect();
+            window.removeEventListener('resize', measure);
+        };
+    }, [actionsAtRight]);
+    const fallbackPaneWidth = typeof window === 'undefined' ? 640 : Math.floor(window.innerWidth / 2);
+    const paneWidth = editorLayout.paneWidth > 0 ? editorLayout.paneWidth : fallbackPaneWidth;
+    const layoutMode = !actionsAtRight
+        ? 'original'
+        : paneWidth >= 500
+          ? 'full'
+          : paneWidth >= 300
+            ? 'original'
+            : 'fullscreen';
+    const showActionsAtRight = actionsAtRight && layoutMode === 'full';
     const dispatch = useRootDispatch();
     const graph = React.useRef(window.graph);
     const hardRefresh = React.useCallback(() => {
@@ -228,48 +262,91 @@ const DetailsPanel = ({
         </VStack>
     );
 
-    const panelSx = actionsAtRight
-        ? {
-              position: { base: 'fixed' as const, lg: 'absolute' as const },
-              inset: 0,
-              width: { base: '100vw', lg: '100%' },
-              maxW: 'none',
-              height: { base: '100dvh', lg: '100%' },
-              maxH: { base: '100dvh', lg: '100%' },
-              zIndex: { base: 100, lg: 20 },
-              bg: 'white',
-              _dark: { bg: 'gray.800' },
-              boxShadow: 'none',
-              '&.show-side-panel': {
-                  maxW: { base: '100vw', lg: '100%' },
-                  w: { base: '100vw', lg: '100%' },
-                  visibility: 'initial' as const,
-              },
-              '& .rmg-side-panel__inner': {
-                  flexDirection: 'column',
-                  w: { base: '100vw', lg: '100%' },
-                  h: '100%',
-              },
-              '& .rmg-side-panel__body': {
-                  display: 'flex',
-                  flex: 1,
-                  minH: 0,
-                  flexDirection: { base: 'column', lg: 'row' },
-                  p: { base: 1, lg: 0 },
-                  overflowY: { base: 'auto', lg: 'hidden' },
-                  overflowX: 'hidden',
-              },
-              '& .rmg-side-panel__footer': {
-                  display: 'flex',
-                  justifyContent: 'flex-end',
-                  flexShrink: 0,
-                  p: 2,
-                  bg: 'inherit',
-              },
-          }
-        : side === 'left'
-          ? { right: 'unset', left: 0, zIndex: 20 }
-          : undefined;
+    const panelSx =
+        layoutMode === 'full'
+            ? {
+                  position: 'absolute' as const,
+                  inset: 0,
+                  width: '100%',
+                  maxW: 'none',
+                  height: '100%',
+                  maxH: '100%',
+                  zIndex: 20,
+                  bg: 'white',
+                  _dark: { bg: 'gray.800' },
+                  boxShadow: 'none',
+                  '&.show-side-panel': {
+                      maxW: '100%',
+                      w: '100%',
+                      visibility: 'initial' as const,
+                  },
+                  '& .rmg-side-panel__inner': {
+                      flexDirection: 'column',
+                      w: '100%',
+                      h: '100%',
+                  },
+                  '& .rmg-side-panel__body': {
+                      display: 'flex',
+                      flex: 1,
+                      minH: 0,
+                      flexDirection: 'row',
+                      p: 0,
+                      overflowY: 'hidden',
+                      overflowX: 'hidden',
+                  },
+                  '& .rmg-side-panel__footer': {
+                      display: 'flex',
+                      justifyContent: 'flex-end',
+                      flexShrink: 0,
+                      p: 2,
+                      bg: 'inherit',
+                  },
+              }
+            : layoutMode === 'fullscreen'
+              ? {
+                    position: 'fixed' as const,
+                    top: `${editorLayout.headerHeight}px`,
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    width: '100vw',
+                    maxW: 'none',
+                    height: editorLayout.headerHeight ? `calc(100dvh - ${editorLayout.headerHeight}px)` : '100dvh',
+                    maxH: 'none',
+                    zIndex: 100,
+                    bg: 'white',
+                    _dark: { bg: 'gray.800' },
+                    boxShadow: 'none',
+                    '&.show-side-panel': {
+                        maxW: '100vw',
+                        w: '100vw',
+                        visibility: 'initial' as const,
+                    },
+                    '& .rmg-side-panel__inner': {
+                        flexDirection: 'column',
+                        w: '100vw',
+                        h: '100%',
+                    },
+                    '& .rmg-side-panel__body': {
+                        display: 'flex',
+                        flex: 1,
+                        minH: 0,
+                        flexDirection: 'column',
+                        p: 1,
+                        overflowY: 'auto',
+                        overflowX: 'hidden',
+                    },
+                    '& .rmg-side-panel__footer': {
+                        display: 'flex',
+                        justifyContent: 'flex-end',
+                        flexShrink: 0,
+                        p: 2,
+                        bg: 'inherit',
+                    },
+                }
+              : side === 'left'
+                ? { right: 'unset', left: 0, zIndex: 20, bg: 'white', _dark: { bg: 'gray.800' } }
+                : undefined;
     const detailsContent = (
         <Box
             flex={showActionsAtRight ? '1' : undefined}
@@ -297,27 +374,36 @@ const DetailsPanel = ({
     );
 
     return (
-        <RmgSidePanel isOpen={isDetailsOpen === 'show'} width={300} header="Dummy header" alwaysOverlay sx={panelSx}>
-            <RmgSidePanelHeader onClose={handleClose}>{t('panel.details.header')}</RmgSidePanelHeader>
-            <RmgSidePanelBody>
-                {detailsContent}
-                {showActionsAtRight && (
-                    <Box
-                        width="200px"
-                        flexShrink={0}
-                        alignSelf="stretch"
-                        overflowY="auto"
-                        p={2}
-                        borderLeftWidth="1px"
-                        borderColor="chakra-border-color"
-                        bg="inherit"
-                    >
-                        {footerActions}
-                    </Box>
-                )}
-            </RmgSidePanelBody>
-            {!showActionsAtRight && <RmgSidePanelFooter>{footerActions}</RmgSidePanelFooter>}
-        </RmgSidePanel>
+        <>
+            {actionsAtRight && <span ref={anchorRef} style={{ display: 'none' }} />}
+            <RmgSidePanel
+                isOpen={isDetailsOpen === 'show'}
+                width={300}
+                header="Dummy header"
+                alwaysOverlay
+                sx={panelSx}
+            >
+                <RmgSidePanelHeader onClose={handleClose}>{t('panel.details.header')}</RmgSidePanelHeader>
+                <RmgSidePanelBody>
+                    {detailsContent}
+                    {showActionsAtRight && (
+                        <Box
+                            width="200px"
+                            flexShrink={0}
+                            alignSelf="stretch"
+                            overflowY="auto"
+                            p={2}
+                            borderLeftWidth="1px"
+                            borderColor="chakra-border-color"
+                            bg="inherit"
+                        >
+                            {footerActions}
+                        </Box>
+                    )}
+                </RmgSidePanelBody>
+                {!showActionsAtRight && <RmgSidePanelFooter>{footerActions}</RmgSidePanelFooter>}
+            </RmgSidePanel>
+        </>
     );
 };
 
