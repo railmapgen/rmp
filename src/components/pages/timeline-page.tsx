@@ -379,11 +379,9 @@ export default function TimelinePage() {
         (entry: TimelineEntry) => {
             const index = timeline.track.findIndex(trackEntry => trackEntry.id === entry.id);
             setIsPlaying(false);
-            if (index >= 0) pinPreviewTime(index);
+            const pinnedTime = index >= 0 ? pinPreviewTime(index) : undefined;
             if (editingLocked) return;
 
-            // Selecting only reveals the element for dragging; the inline appearance editor
-            // opens by clicking the same element in the right preview.
             setEditingAppearance(undefined);
             setSelectedEntryId(entry.id);
             dispatch(setSelectedTimelineId(entry.id));
@@ -391,9 +389,13 @@ export default function TimelinePage() {
                 dispatch(setSelected(new Set<Id>([entry.refId])));
                 svgHandleRef.current?.focusElement(entry.refId);
             } else if (isKeyframeEntry(entry) && (graph.hasNode(entry.refId) || graph.hasEdge(entry.refId))) {
-                // Reveal the keyframed element so the user can drag it on the canvas.
+                // Reveal the keyframed element so the user can drag it on the canvas,
+                // and open its appearance editor directly in the left editor pane.
                 dispatch(setSelected(new Set<Id>([entry.refId])));
                 svgHandleRef.current?.focusElement(entry.refId);
+                if (typeof pinnedTime === 'number') {
+                    setEditingAppearance({ entryId: entry.id, refId: entry.refId, time: pinnedTime });
+                }
             }
         },
         [dispatch, timeline.track, editingLocked, graph, pinPreviewTime]
