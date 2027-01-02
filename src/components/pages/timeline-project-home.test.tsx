@@ -144,9 +144,11 @@ describe('TimelineProjectHome', () => {
         fireEvent.click(within(dialog).getByRole('button', { name: 'Import Rail Map Painter data' }));
 
         await waitFor(() => expect(store.getState().project.active).toBeDefined());
-        expect(store.getState().project.active!.revision.timeline.track.map(entry => entry.refId)).toEqual(
+        const track = store.getState().project.active!.revision.timeline.track;
+        expect(track.filter(entry => entry.kind === 'node' || entry.kind === 'edge').map(entry => entry.refId)).toEqual(
             apply ? ['stn_C', 'line_1', 'stn_B', 'line_0', 'stn_A'] : []
         );
+        if (apply) expect(track.some(entry => entry.kind === 'camera')).toBe(true);
     });
 
     it('localizes the main actions and uses Chakra dialogs for project rename and deletion', async () => {

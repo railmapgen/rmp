@@ -6,7 +6,7 @@ import { Provider } from 'react-redux';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { EdgeAttributes, GraphAttributes, NodeAttributes } from '../../constants/constants';
 import { createStore } from '../../redux';
-import { TimelineDocument } from '../../constants/timeline';
+import { TimelineDocument, TIMELINE_DOCUMENT_VERSION } from '../../constants/timeline';
 import TimelineTrackPanel from './timeline-track-panel';
 
 vi.mock('./timeline-line-info-modal', () => ({
@@ -52,12 +52,13 @@ vi.mock('react-i18next', async importOriginal => {
 });
 
 const defaultProps = {
-    document: { version: 2 as const, track: [] },
+    document: { version: TIMELINE_DOCUMENT_VERSION, track: [] } as TimelineDocument,
     missingNodeCount: 0,
     missingEdgeCount: 0,
     isCoverageComplete: true,
     isMissingHighlightShown: false,
     onToggleMissingHighlight: vi.fn(),
+    onAddAllMissingToFixedResources: vi.fn(),
     onSelectEntry: vi.fn(),
     onCursorChange: vi.fn(),
     onDocumentChange: vi.fn(),
@@ -82,7 +83,7 @@ describe('TimelineTrackPanel', () => {
         const onDocumentChange = vi.fn();
         renderPanel({
             selectedId: 'stn_fixed',
-            document: { version: 2, track: [], fixedResources: ['stn_fixed'] },
+            document: { version: TIMELINE_DOCUMENT_VERSION, track: [], fixedResources: ['stn_fixed'] },
             onDocumentChange,
         });
         const add = screen.getByRole('button', { name: 'header.timelinePage.alreadyAdded' });
@@ -100,7 +101,7 @@ describe('TimelineTrackPanel', () => {
             readOnly: true,
             selectedId: 'stn_c',
             document: {
-                version: 2,
+                version: TIMELINE_DOCUMENT_VERSION,
                 track: [
                     { id: 'a', kind: 'node', refId: 'stn_a', phase: 'enter', showAnimation: true },
                     { id: 'pause', kind: 'pause', position: 'after', duration: 2 },
@@ -146,7 +147,7 @@ describe('TimelineTrackPanel', () => {
         const onDocumentChange = vi.fn();
         const { container } = renderPanel({
             document: {
-                version: 2,
+                version: TIMELINE_DOCUMENT_VERSION,
                 track: [],
                 labelTrack: [{ id: 'label', kind: 'label', text: 'Caption', startSlot: 0, endSlot: 1 }],
             },
@@ -167,7 +168,7 @@ describe('TimelineTrackPanel', () => {
 
     it('keeps cached card actions current after callback, document and selection changes', () => {
         const document: TimelineDocument = {
-            version: 2,
+            version: TIMELINE_DOCUMENT_VERSION,
             track: [
                 { id: 'a', kind: 'node', refId: 'stn_a', phase: 'enter', showAnimation: true },
                 { id: 'b', kind: 'node', refId: 'stn_b', phase: 'enter', showAnimation: true },
@@ -229,7 +230,7 @@ describe('TimelineTrackPanel', () => {
 
     it('reorders cached cards on drag and saves through the latest callback', () => {
         const document: TimelineDocument = {
-            version: 2,
+            version: TIMELINE_DOCUMENT_VERSION,
             track: ['a', 'b', 'c'].map(id => ({
                 id,
                 kind: 'node',
@@ -255,7 +256,7 @@ describe('TimelineTrackPanel', () => {
 
     it('moves every selected card together while keeping their relative order', () => {
         const document: TimelineDocument = {
-            version: 2,
+            version: TIMELINE_DOCUMENT_VERSION,
             track: ['a', 'b', 'c', 'd'].map(id => ({
                 id,
                 kind: 'node',
@@ -285,7 +286,7 @@ describe('TimelineTrackPanel', () => {
 
     it('keeps range selection and context actions live after playback updates', () => {
         const document: TimelineDocument = {
-            version: 2,
+            version: TIMELINE_DOCUMENT_VERSION,
             track: ['a', 'b', 'c'].map(id => ({
                 id,
                 kind: 'node',
@@ -351,7 +352,7 @@ describe('TimelineTrackPanel', () => {
         const onCursorChange = vi.fn();
         renderPanel({
             document: {
-                version: 2,
+                version: TIMELINE_DOCUMENT_VERSION,
                 track: [
                     { id: 'clip_a', kind: 'node', refId: 'stn_a', phase: 'enter', showAnimation: true },
                     { id: 'clip_b', kind: 'node', refId: 'stn_b', phase: 'enter', showAnimation: true },
@@ -401,7 +402,7 @@ describe('TimelineTrackPanel', () => {
         const onSelectEntry = vi.fn();
         const { container } = renderPanel({
             document: {
-                version: 2,
+                version: TIMELINE_DOCUMENT_VERSION,
                 track: [{ id: 'clip_a', kind: 'node', refId: 'stn_a', phase: 'enter', showAnimation: true }],
             },
             timing: { duration: 20, cursorTimes: [0, 20] },
@@ -437,7 +438,7 @@ describe('TimelineTrackPanel', () => {
         const onSeek = vi.fn();
         const { container } = renderPanel({
             document: {
-                version: 2,
+                version: TIMELINE_DOCUMENT_VERSION,
                 track: [
                     { id: 'a', kind: 'pause', duration: 1, position: 'after' },
                     { id: 'b', kind: 'pause', duration: 10, position: 'after' },
@@ -472,7 +473,7 @@ describe('TimelineTrackPanel', () => {
         const onDocumentChange = vi.fn();
         const onCursorChange = vi.fn();
         const document: TimelineDocument = {
-            version: 2,
+            version: TIMELINE_DOCUMENT_VERSION,
             track: [
                 { id: 'enter_a', kind: 'node', refId: 'stn_a', phase: 'enter', showAnimation: true },
                 { id: 'key_a', kind: 'keyframe', refId: 'stn_a', x: 0, y: 0 },
@@ -496,7 +497,7 @@ describe('TimelineTrackPanel', () => {
     it('opens card scale popover and adjusts card sizes with the slider and zoom buttons', () => {
         const onCardWidthChange = vi.fn();
         const timelineDoc: TimelineDocument = {
-            version: 2,
+            version: TIMELINE_DOCUMENT_VERSION,
             track: [
                 { id: 'a', kind: 'node', refId: 'stn_a', phase: 'enter', showAnimation: true },
                 { id: 'b', kind: 'pause', duration: 1, position: 'after' },

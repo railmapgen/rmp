@@ -1196,7 +1196,10 @@ describe('convertAARCToRmp line information', () => {
             definitions(graph)[0].edgeIds[0],
             definitions(graph)[2].edgeIds[0],
         ]);
-        expect(new Set(track.map(entry => entry.refId)).size).toBe(graph.order + graph.size);
+        expect(
+            new Set(track.filter(entry => entry.kind === 'node' || entry.kind === 'edge').map(entry => entry.refId))
+                .size
+        ).toBe(graph.order + graph.size);
     });
 
     it('leaves the target graph intact when conversion fails after JSON parsing', () => {

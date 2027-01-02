@@ -17,6 +17,9 @@ interface TimelineSvgWrapperProps {
     visibleIds?: Set<Id>;
     highlightedIds?: Set<Id>;
     onSelect: (id: Id | undefined) => void;
+    draggableId?: Id;
+    onDragEnd?: (id: Id, dx: number, dy: number) => void;
+    positionOverride?: { id: Id; x: number; y: number };
     viewport: Viewport;
     onViewportChange: (viewport: Viewport) => void;
     graph?: TimelineGraph;
@@ -39,6 +42,9 @@ export default React.forwardRef<TimelineSvgHandle, TimelineSvgWrapperProps>(func
         visibleIds,
         highlightedIds,
         onSelect,
+        draggableId,
+        onDragEnd,
+        positionOverride,
         viewport,
         onViewportChange,
         graph,
@@ -148,6 +154,9 @@ export default React.forwardRef<TimelineSvgHandle, TimelineSvgWrapperProps>(func
                             visibleIds={visibleIds}
                             highlightedIds={highlightedIds}
                             onSelect={onSelect}
+                            draggableId={draggableId}
+                            onDragEnd={onDragEnd}
+                            positionOverride={positionOverride}
                             graph={renderGraph}
                             mapEnabled={mapEnabled ?? false}
                             isSubscriber={isSubscriber ?? false}

@@ -17,13 +17,18 @@ import {
 import { RmgFields, RmgFieldsField } from '@railmapgen/rmg-components';
 import { useTranslation } from 'react-i18next';
 import { MdEdit, MdPushPin } from 'react-icons/md';
+import { useState } from 'react';
 import {
     getTimelineSettings,
     isTimelineCameraZoom,
+    TIMELINE_CAMERA_ZOOM_LEVELS,
     TimelineDocument,
     TimelineSettings,
 } from '../../constants/timeline';
 import { videoExportSpeedRange } from '../../util/video-export/video-export';
+
+const CUSTOM_ZOOM_FALLBACK = 3.5;
+const isPresetZoom = (zoom: number) => (TIMELINE_CAMERA_ZOOM_LEVELS as readonly number[]).includes(zoom);
 
 interface TimelineSettingsModalProps {
     document: TimelineDocument;
@@ -52,24 +57,71 @@ export default function TimelineSettingsModal({
     const updateSettings = (changes: Partial<TimelineSettings>) =>
         onDocumentChange({ ...document, settings: { ...settings, ...changes } });
 
+    const [zoomMode, setZoomMode] = useState<'preset' | 'auto' | 'custom'>(() =>
+        settings.cameraZoom === 'auto'
+            ? 'auto'
+            : typeof settings.cameraZoom === 'number' && !isPresetZoom(settings.cameraZoom)
+              ? 'custom'
+              : 'preset'
+    );
+    const [customZoom, setCustomZoom] = useState<number>(() =>
+        typeof settings.cameraZoom === 'number' && !isPresetZoom(settings.cameraZoom)
+            ? settings.cameraZoom
+            : CUSTOM_ZOOM_FALLBACK
+    );
+
     const playbackFields: RmgFieldsField[] = [
         {
             type: 'select',
             label: t('header.timelinePage.settings.cameraZoom'),
             value: String(settings.cameraZoom),
             options: {
-                '1': t('header.timelinePage.settings.cameraZoomFull'),
-                '2': '2x',
-                '4': '4x',
-                '8': '8x',
-                '16': '16x',
+                ...(Object.fromEntries(
+                    TIMELINE_CAMERA_ZOOM_LEVELS.map(zoom => [
+                        String(zoom),
+                        zoom === 1 ? t('header.timelinePage.settings.cameraZoomFull') : `${zoom}x`,
+                    ])
+                ) as Record<string, string>),
+                ...(zoomMode === 'custom' ? { [String(customZoom)]: `${customZoom}x` } : {}),
+                auto: t('header.timelinePage.settings.cameraZoomAuto'),
+                custom: t('header.timelinePage.settings.cameraZoomCustom'),
             },
             onChange: value => {
+                if (value === 'custom') {
+                    setZoomMode('custom');
+                    if (typeof settings.cameraZoom !== 'number' || isPresetZoom(settings.cameraZoom))
+                        updateSettings({ cameraZoom: customZoom });
+                    return;
+                }
+                setZoomMode(value === 'auto' ? 'auto' : 'preset');
+                if (value === 'auto') {
+                    updateSettings({ cameraZoom: 'auto' });
+                    return;
+                }
                 const cameraZoom = Number(value);
                 if (isTimelineCameraZoom(cameraZoom)) updateSettings({ cameraZoom });
             },
             minW: 'full',
         },
+        ...(zoomMode === 'custom'
+            ? [
+                  {
+                      type: 'input' as const,
+                      label: t('header.timelinePage.settings.cameraZoomCustom'),
+                      value: String(customZoom),
+                      placeholder: String(CUSTOM_ZOOM_FALLBACK),
+                      debouncedDelay: 400,
+                      onChange: (value: string) => {
+                          const zoom = Number(value);
+                          if (value.trim() !== '' && Number.isFinite(zoom) && zoom > 0) {
+                              setCustomZoom(zoom);
+                              updateSettings({ cameraZoom: zoom });
+                          }
+                      },
+                      minW: 'full' as const,
+                  },
+              ]
+            : []),
         {
             type: 'slider',
             label: `${t('header.download.videoExport.speed')} (${settings.speedMultiplier.toFixed(1)}×)`,

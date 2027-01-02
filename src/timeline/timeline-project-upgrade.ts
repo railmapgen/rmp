@@ -16,28 +16,24 @@ export const TIMELINE_PROJECT_UPGRADE_COLLECTION: Record<number, (project: RawTi
             },
         }),
         2: project => {
-            // Add trunk and motorway road styles introduced in #1671.
-            // Sets explicit v3 literal defaults instead of calling a generic normalizer
-            // so each version bump records its exact schema delta.
+            // Version 3 adds trunk and motorway road styles (#1671) and normalizes the
+            // timeline with the appearance/camera schema of #1651 in a single migration.
             const mapStyle = project.revision.mapStyle as MapStyle | undefined;
-            if (!mapStyle) {
-                return { ...project, version: 3 };
-            }
-            return {
-                ...project,
-                version: 3,
-                revision: {
-                    ...project.revision,
-                    mapStyle: {
-                        ...mapStyle,
-                        roads: {
-                            ...mapStyle.roads,
-                            trunk: { enabled: true, casingColor: '#d97c60', color: '#f9b29c', widthScale: 1 },
-                            motorway: { enabled: true, casingColor: '#c25c70', color: '#e892a2', widthScale: 1 },
-                        },
-                    },
-                },
+            const revision: Record<string, unknown> = {
+                ...project.revision,
+                timeline: normalizeTimelineDocument(project.revision.timeline as TimelineDocumentLike | undefined),
             };
+            if (mapStyle) {
+                revision.mapStyle = {
+                    ...mapStyle,
+                    roads: {
+                        ...mapStyle.roads,
+                        trunk: { enabled: true, casingColor: '#d97c60', color: '#f9b29c', widthScale: 1 },
+                        motorway: { enabled: true, casingColor: '#c25c70', color: '#e892a2', widthScale: 1 },
+                    },
+                };
+            }
+            return { ...project, version: 3, revision };
         },
     };
 

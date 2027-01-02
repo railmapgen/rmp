@@ -119,6 +119,13 @@ vi.mock('../timeline/timeline-track-panel', () => ({
         </>
     ),
 }));
+vi.mock('../timeline/timeline-details-editor', () => ({
+    default: ({ refId, appearance }: { refId: Id; appearance?: { attrs: Record<string, unknown> } }) => (
+        <div data-testid="timeline-details-editor" data-appearance={JSON.stringify(appearance?.attrs ?? null)}>
+            {refId}
+        </div>
+    ),
+}));
 vi.mock('../timeline/timeline-preview', () => ({
     default: ({
         options,
@@ -424,6 +431,26 @@ describe('TimelinePage preview and export isolation', () => {
         expect(previewPrepare).toHaveBeenCalledTimes(3);
     });
 
+    it('opens the inline appearance editor when a keyframe entry is selected', () => {
+        const graph = projectContext.current.graph;
+        graph.addNode('stn_a', { x: 10, y: 20 } as NodeAttributes);
+        graph.addNode('stn_b', { x: 100, y: 20 } as NodeAttributes);
+        graph.addEdgeWithKey('line_a', 'stn_a', 'stn_b', {} as EdgeAttributes);
+        const track: TimelineEntry[] = [
+            { id: 'clip_a', kind: 'node', refId: 'stn_a', phase: 'enter', showAnimation: true },
+            { id: 'key_a', kind: 'keyframe', refId: 'stn_a', x: 50, y: 60 },
+            { id: 'key_line', kind: 'keyframe', refId: 'line_a', x: 0, y: 0 },
+        ];
+        renderPage(track);
+        expect(screen.queryByTestId('timeline-details-editor')).toBeNull();
+        fireEvent.click(screen.getByRole('button', { name: 'key_a' }));
+        expect(screen.getByTestId('timeline-details-editor').textContent).toBe('stn_a');
+        fireEvent.click(screen.getByRole('button', { name: 'clip_a' }));
+        expect(screen.queryByTestId('timeline-details-editor')).toBeNull();
+        fireEvent.click(screen.getByRole('button', { name: 'key_line' }));
+        expect(screen.getByTestId('timeline-details-editor').textContent).toBe('line_a');
+    });
+
     it.each(['clip_a', 'key_a'])(
         'preserves %s and the insertion cursor when seeking, playing and restarting',
         selectedEntryId => {
@@ -445,16 +472,19 @@ describe('TimelinePage preview and export isolation', () => {
                 if (selectedEntryId === 'key_a')
                     expect(screen.getByTestId('timeline-preview').getAttribute('data-editable-keyframe')).toBe('key_a');
             };
+            // Selecting a keyframe opens its appearance editor, which locks the preview time
+            // to the keyframe; ordinary entries keep seeking and playing normally.
+            const lockedByAppearance = selectedEntryId === 'key_a';
             fireEvent.click(screen.getByRole('button', { name: 'Seek preview' }));
-            expect(screen.getByTestId('preview-time').textContent).toBe('17.5');
+            expect(screen.getByTestId('preview-time').textContent).toBe(lockedByAppearance ? '10' : '17.5');
             expectSelection();
             fireEvent.click(screen.getByRole('button', { name: 'Play preview' }));
-            act(() => playbackClock.mock.calls.at(-1)![0].onTick(18));
-            expect(screen.getByTestId('preview-time').textContent).toBe('18');
+            if (!lockedByAppearance) act(() => playbackClock.mock.calls.at(-1)![0].onTick(18));
+            expect(screen.getByTestId('preview-time').textContent).toBe(lockedByAppearance ? '10' : '18');
             expectSelection();
             fireEvent.click(screen.getByRole('button', { name: 'Seek to end' }));
             fireEvent.click(screen.getByRole('button', { name: 'Play preview' }));
-            expect(screen.getByTestId('preview-time').textContent).toBe('0');
+            expect(screen.getByTestId('preview-time').textContent).toBe(lockedByAppearance ? '10' : '0');
             expectSelection();
         }
     );

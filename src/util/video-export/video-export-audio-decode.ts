@@ -87,12 +87,14 @@ export const createExportAudioDecodePool = (signal?: AbortSignal) => {
 type DecodePool = ReturnType<typeof createExportAudioDecodePool>;
 
 /** Neither the input nor a complete PCM file is copied into MEMFS. */
-async function* decodeSoftware(blob: Blob, duration: number, pool: DecodePool, signal?: AbortSignal) {
+async function* decodeSoftware(blob: Blob, duration: number, pool: DecodePool, signal?: AbortSignal, sourceStart = 0) {
     const totalFrames = Math.ceil(duration * ExportAudioSampleRate);
+    // `start` stays relative to the trimmed clip so PcmWindow always reads from frame 0.
+    const offsetFrames = Math.max(0, Math.round(sourceStart * ExportAudioSampleRate));
     for (let start = 0; start < totalFrames; start += DecodeWindowFrames) {
         checkAudioAbort(signal);
         const frames = Math.min(DecodeWindowFrames, totalFrames - start);
-        const data = await pool.read(blob, start, frames);
+        const data = await pool.read(blob, offsetFrames + start, frames);
         const count = Math.min(frames, Math.floor(data.byteLength / 8));
         if (!count) break;
         const view = new DataView(data.buffer, data.byteOffset, count * 8);
@@ -115,7 +117,8 @@ export const createExportAudioDecoder = async (
     blob: Blob,
     duration: number,
     signal: AbortSignal | undefined,
-    pool: DecodePool
+    pool: DecodePool,
+    sourceStart = 0
 ) => {
     checkAudioAbort(signal);
     const input = new Input({ source: new BlobSource(blob), formats: ALL_FORMATS });
@@ -130,18 +133,19 @@ export const createExportAudioDecoder = async (
         // Unsupported demuxers/codecs are handled by the existing FFmpeg build, only for audio.
         if (!track || !(await track.canDecode()) || (await track.getNumberOfChannels()) > 2) {
             cleanupInput();
-            const iterator = decodeSoftware(blob, duration, pool, signal);
+            const iterator = decodeSoftware(blob, duration, pool, signal, sourceStart);
             return { sampleRate: ExportAudioSampleRate, iterator, dispose: () => iterator.return(undefined) };
         }
         const sampleRate = await track.getSampleRate();
         const firstTimestamp = Math.max(0, await track.getFirstTimestamp());
+        const startTimestamp = firstTimestamp + Math.max(0, sourceStart);
         const sink = new AudioSampleSink(track);
         async function* decode(): AsyncGenerator<ExportAudioPcmChunk> {
             try {
-                for await (const sample of sink.samples(firstTimestamp, firstTimestamp + duration)) {
+                for await (const sample of sink.samples(startTimestamp, startTimestamp + duration)) {
                     try {
                         checkAudioAbort(signal);
-                        const start = Math.round((sample.timestamp - firstTimestamp) * sampleRate);
+                        const start = Math.round((sample.timestamp - startTimestamp) * sampleRate);
                         for (let offset = Math.max(0, -start); offset < sample.numberOfFrames; offset += CopyFrames) {
                             const count = Math.min(CopyFrames, sample.numberOfFrames - offset);
                             const left = new Float32Array(count);
@@ -184,7 +188,7 @@ export const createExportAudioDecoder = async (
         cleanupInput();
         checkAudioAbort(signal);
         // A format understood by FFmpeg might not be understood by Mediabunny.
-        const iterator = decodeSoftware(blob, duration, pool, signal);
+        const iterator = decodeSoftware(blob, duration, pool, signal, sourceStart);
         return { sampleRate: ExportAudioSampleRate, iterator, dispose: () => iterator.return(undefined) };
     }
 };

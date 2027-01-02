@@ -35,8 +35,62 @@ import LineExtremitiesSection from './line-extremities-section';
 import NodePositionSection from './node-position-section';
 import { LineSpecificAttributes, NodeSpecificAttributes } from './specific-attrs';
 
-const DetailsPanel = () => {
+const DetailsPanel = ({
+    side = 'right',
+    hideDuplicate = false,
+    hideRemove = false,
+    actionsAtRight = false,
+}: {
+    side?: 'left' | 'right';
+    hideDuplicate?: boolean;
+    hideRemove?: boolean;
+    actionsAtRight?: boolean;
+}) => {
     const { t } = useTranslation();
+    const anchorRef = React.useRef<HTMLSpanElement>(null);
+    const [editorLayout, setEditorLayout] = React.useState({ paneWidth: 0, headerHeight: 0 });
+    React.useLayoutEffect(() => {
+        if (!actionsAtRight) return;
+        const measure = () => {
+            const pane = anchorRef.current?.parentElement;
+            const header = document.querySelector('.rmg-window__header');
+            setEditorLayout({
+                paneWidth: pane?.clientWidth ?? 0,
+                headerHeight: header?.getBoundingClientRect().height ?? 0,
+            });
+        };
+        measure();
+        const pane = anchorRef.current?.parentElement;
+        const header = document.querySelector('.rmg-window__header');
+        const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : undefined;
+        if (observer) {
+            if (pane) observer.observe(pane);
+            if (header) observer.observe(header);
+        }
+        window.addEventListener('resize', measure);
+        return () => {
+            observer?.disconnect();
+            window.removeEventListener('resize', measure);
+        };
+    }, [actionsAtRight]);
+    const fallbackPaneWidth = typeof window === 'undefined' ? 640 : Math.floor(window.innerWidth / 2);
+    const paneWidth = editorLayout.paneWidth > 0 ? editorLayout.paneWidth : fallbackPaneWidth;
+    const FULL_DETAILS_MIN_WIDTH = 300;
+    const FULL_ACTIONS_MAX_WIDTH = 200;
+    // A 2-character button (e.g. copy) stays on one line at this column width.
+    const FULL_ACTIONS_MIN_WIDTH = 72;
+    const layoutMode = !actionsAtRight
+        ? 'original'
+        : paneWidth >= FULL_DETAILS_MIN_WIDTH + FULL_ACTIONS_MIN_WIDTH
+          ? 'full'
+          : paneWidth >= 300
+            ? 'original'
+            : 'fullscreen';
+    const showActionsAtRight = actionsAtRight && layoutMode === 'full';
+    const actionsWidth = Math.max(
+        FULL_ACTIONS_MIN_WIDTH,
+        Math.min(FULL_ACTIONS_MAX_WIDTH, paneWidth - FULL_DETAILS_MIN_WIDTH)
+    );
     const dispatch = useRootDispatch();
     const graph = React.useRef(window.graph);
     const hardRefresh = React.useCallback(() => {
@@ -175,65 +229,264 @@ const DetailsPanel = () => {
         }
     };
 
-    return (
-        <RmgSidePanel isOpen={isDetailsOpen === 'show'} width={300} header="Dummy header" alwaysOverlay>
-            <RmgSidePanelHeader onClose={handleClose}>{t('panel.details.header')}</RmgSidePanelHeader>
-            <RmgSidePanelBody>
-                <InfoSection />
-
-                {selected.size === 1 && graph.current.hasNode(selectedFirst) && <NodePositionSection />}
-                {selected.size === 1 && graph.current.hasEdge(selectedFirst) && <LineExtremitiesSection />}
-
-                {selected.size === 1 && (
-                    <Box p={1}>
-                        <Heading as="h5" size="sm">
-                            {t('panel.details.specificAttrsTitle')}
-                        </Heading>
-
-                        {window.graph.hasNode(selectedFirst) && <NodeSpecificAttributes />}
-                        {window.graph.hasEdge(selectedFirst) && <LineSpecificAttributes />}
-                    </Box>
+    const footerActions = (
+        <VStack spacing={2} align="stretch" width="100%">
+            <HStack>
+                {selected.size === 1 && graph.current.hasNode(selectedFirst) && !hideDuplicate && (
+                    <Button
+                        height="auto"
+                        minH="32px"
+                        py={1.5}
+                        whiteSpace="normal"
+                        lineHeight="1.25"
+                        textAlign="center"
+                        size="sm"
+                        variant="outline"
+                        onClick={() => handleDuplicate(selectedFirst)}
+                        isDisabled={
+                            graph.current.getNodeAttributes(selectedFirst).type === MiscNodeType.Master &&
+                            isMasterDisabled
+                        }
+                        flex={1}
+                    >
+                        {t('panel.details.footer.duplicate')}
+                    </Button>
                 )}
-            </RmgSidePanelBody>
-            <RmgSidePanelFooter>
-                <VStack spacing={2} align="stretch" width="100%">
-                    <HStack>
-                        {selected.size === 1 && graph.current.hasNode(selectedFirst) && (
-                            <Button
-                                size="sm"
-                                variant="outline"
-                                onClick={() => handleDuplicate(selectedFirst)}
-                                isDisabled={
-                                    graph.current.getNodeAttributes(selectedFirst).type === MiscNodeType.Master &&
-                                    isMasterDisabled
-                                }
-                                flex={1}
-                            >
-                                {t('panel.details.footer.duplicate')}
-                            </Button>
-                        )}
-                        <Button size="sm" variant="outline" onClick={() => handleCopy(selected)} flex={1}>
-                            {t('copy')}
-                        </Button>
-                        <Button size="sm" variant="outline" onClick={() => handleRemove(selected)} flex={1}>
-                            {t('remove')}
-                        </Button>
-                    </HStack>
+                <Button
+                    height="auto"
+                    minH="32px"
+                    py={1.5}
+                    whiteSpace="normal"
+                    lineHeight="1.25"
+                    textAlign="center"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => handleCopy(selected)}
+                    flex={1}
+                >
+                    {t('copy')}
+                </Button>
+                {!hideRemove && (
+                    <Button
+                        height="auto"
+                        minH="32px"
+                        py={1.5}
+                        whiteSpace="normal"
+                        lineHeight="1.25"
+                        textAlign="center"
+                        size="sm"
+                        variant="outline"
+                        onClick={() => handleRemove(selected)}
+                        flex={1}
+                    >
+                        {t('remove')}
+                    </Button>
+                )}
+            </HStack>
 
-                    <Button size="sm" variant="outline" onClick={handleCopyAttrs} isDisabled={!canCopyAttrs}>
-                        {t('copyAttrs')}
-                    </Button>
-                    <Button size="sm" variant="outline" onClick={handlePasteAttrs}>
-                        {t('pasteAttrs')}
-                    </Button>
-                    {hasMultipleEdges && (
-                        <Button size="sm" variant="outline" onClick={handleReconcile}>
-                            {t('panel.details.info.reconcile')}
-                        </Button>
+            <Button
+                height="auto"
+                minH="32px"
+                py={1.5}
+                whiteSpace="normal"
+                lineHeight="1.25"
+                textAlign="center"
+                size="sm"
+                variant="outline"
+                onClick={handleCopyAttrs}
+                isDisabled={!canCopyAttrs}
+            >
+                {t('copyAttrs')}
+            </Button>
+            <Button
+                height="auto"
+                minH="32px"
+                py={1.5}
+                whiteSpace="normal"
+                lineHeight="1.25"
+                textAlign="center"
+                size="sm"
+                variant="outline"
+                onClick={handlePasteAttrs}
+            >
+                {t('pasteAttrs')}
+            </Button>
+            {hasMultipleEdges && (
+                <Button
+                    height="auto"
+                    minH="32px"
+                    py={1.5}
+                    whiteSpace="normal"
+                    lineHeight="1.25"
+                    textAlign="center"
+                    size="sm"
+                    variant="outline"
+                    onClick={handleReconcile}
+                >
+                    {t('panel.details.info.reconcile')}
+                </Button>
+            )}
+        </VStack>
+    );
+
+    const fillEditorSx = {
+        position: 'absolute' as const,
+        inset: 0,
+        width: '100%',
+        maxW: 'none',
+        height: '100%',
+        maxH: '100%',
+        zIndex: 20,
+        bg: 'white',
+        _dark: { bg: 'gray.800' },
+        boxShadow: 'none',
+        '&.show-side-panel': {
+            maxW: '100%',
+            w: '100%',
+            visibility: 'initial' as const,
+        },
+        '& .rmg-side-panel__inner': {
+            flexDirection: 'column',
+            w: '100%',
+            h: '100%',
+        },
+        '& .rmg-side-panel__footer': {
+            display: 'flex',
+            justifyContent: 'flex-end',
+            flexShrink: 0,
+            p: 2,
+            bg: 'inherit',
+        },
+    };
+    const panelSx =
+        layoutMode === 'full'
+            ? {
+                  ...fillEditorSx,
+                  '& .rmg-side-panel__body': {
+                      display: 'flex',
+                      flex: 1,
+                      minH: 0,
+                      flexDirection: 'row',
+                      p: 0,
+                      overflowY: 'hidden',
+                      overflowX: 'hidden',
+                  },
+              }
+            : layoutMode === 'original' && actionsAtRight
+              ? {
+                    ...fillEditorSx,
+                    '& .rmg-side-panel__body': {
+                        display: 'flex',
+                        flex: 1,
+                        minH: 0,
+                        flexDirection: 'column',
+                        p: 1,
+                        overflowY: 'auto',
+                        overflowX: 'hidden',
+                    },
+                }
+              : layoutMode === 'fullscreen'
+                ? {
+                      position: 'fixed' as const,
+                      top: `${editorLayout.headerHeight}px`,
+                      left: 0,
+                      right: 0,
+                      bottom: 0,
+                      width: '100vw',
+                      maxW: 'none',
+                      height: editorLayout.headerHeight ? `calc(100dvh - ${editorLayout.headerHeight}px)` : '100dvh',
+                      maxH: 'none',
+                      zIndex: 100,
+                      bg: 'white',
+                      _dark: { bg: 'gray.800' },
+                      boxShadow: 'none',
+                      '&.show-side-panel': {
+                          maxW: '100vw',
+                          w: '100vw',
+                          visibility: 'initial' as const,
+                      },
+                      '& .rmg-side-panel__inner': {
+                          flexDirection: 'column',
+                          w: '100vw',
+                          h: '100%',
+                      },
+                      '& .rmg-side-panel__body': {
+                          display: 'flex',
+                          flex: 1,
+                          minH: 0,
+                          flexDirection: 'column',
+                          p: 1,
+                          overflowY: 'auto',
+                          overflowX: 'hidden',
+                      },
+                      '& .rmg-side-panel__footer': {
+                          display: 'flex',
+                          justifyContent: 'flex-end',
+                          flexShrink: 0,
+                          p: 2,
+                          bg: 'inherit',
+                      },
+                  }
+                : side === 'left'
+                  ? { right: 'unset', left: 0, zIndex: 20, bg: 'white', _dark: { bg: 'gray.800' } }
+                  : undefined;
+    const detailsContent = (
+        <Box
+            flex={showActionsAtRight ? '1' : undefined}
+            minW={showActionsAtRight ? '300px' : undefined}
+            minH={showActionsAtRight ? '0' : undefined}
+            overflowY={showActionsAtRight ? 'auto' : undefined}
+            p={showActionsAtRight ? 1 : undefined}
+        >
+            <InfoSection />
+
+            {selected.size === 1 && graph.current.hasNode(selectedFirst) && <NodePositionSection />}
+            {selected.size === 1 && graph.current.hasEdge(selectedFirst) && <LineExtremitiesSection />}
+
+            {selected.size === 1 && (
+                <Box p={1}>
+                    <Heading as="h5" size="sm">
+                        {t('panel.details.specificAttrsTitle')}
+                    </Heading>
+
+                    {window.graph.hasNode(selectedFirst) && <NodeSpecificAttributes />}
+                    {window.graph.hasEdge(selectedFirst) && <LineSpecificAttributes />}
+                </Box>
+            )}
+        </Box>
+    );
+
+    return (
+        <>
+            {actionsAtRight && <span ref={anchorRef} style={{ display: 'none' }} />}
+            <RmgSidePanel
+                isOpen={isDetailsOpen === 'show'}
+                width={300}
+                header="Dummy header"
+                alwaysOverlay
+                sx={panelSx}
+            >
+                <RmgSidePanelHeader onClose={handleClose}>{t('panel.details.header')}</RmgSidePanelHeader>
+                <RmgSidePanelBody>
+                    {detailsContent}
+                    {showActionsAtRight && (
+                        <Box
+                            width={`${actionsWidth}px`}
+                            flexShrink={0}
+                            alignSelf="stretch"
+                            overflowY="auto"
+                            p={2}
+                            borderLeftWidth="1px"
+                            borderColor="chakra-border-color"
+                            bg="inherit"
+                        >
+                            {footerActions}
+                        </Box>
                     )}
-                </VStack>
-            </RmgSidePanelFooter>
-        </RmgSidePanel>
+                </RmgSidePanelBody>
+                {!showActionsAtRight && <RmgSidePanelFooter>{footerActions}</RmgSidePanelFooter>}
+            </RmgSidePanel>
+        </>
     );
 };
 

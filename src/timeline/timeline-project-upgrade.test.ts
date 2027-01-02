@@ -61,7 +61,7 @@ describe('Timeline project save upgrades', () => {
         const upgraded = upgradeTimelineProject(original);
         expect(upgraded.version).toBe(3);
         expect(upgraded.revision.timeline).toMatchObject({
-            version: 2,
+            version: 3,
             settings: createEmptyTimelineDocument().settings,
             labelTrack: original.revision.timeline.labelTrack,
             audioTrack: original.revision.timeline.audioTrack,

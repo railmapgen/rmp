@@ -419,17 +419,24 @@ describe('getPlaybackSegmentDurations', () => {
         const longTimeline = getPlaybackSegmentDurations(30, [100, 200, 3000], 2);
 
         expect(longTimeline.edgeDurations.slice(0, 2)).toEqual(shortTimeline.edgeDurations);
-        expect(longTimeline.edgeDurations[2]).toBe(30);
+        // Long lines receive extra time beyond the first two seconds' worth of length: (3000 + 0.5 * 2800) / 100.
+        expect(longTimeline.edgeDurations[2]).toBe(44);
         expect(shortTimeline.pauseDuration).toBe(0);
         expect(longTimeline.pauseDuration).toBe(1);
     });
 
-    it.each([0.5, 2])('scales drawing speed by %s without changing camera pauses', multiplier => {
-        const durations = getPlaybackSegmentDurations(30, [100, 200], 1, multiplier);
+    it.each([
+        [0.5, [2, 5]],
+        [2, [0.5, 1]],
+    ] as const)(
+        'scales drawing speed by %s with long-line pacing and without changing camera pauses',
+        (multiplier, expected) => {
+            const durations = getPlaybackSegmentDurations(30, [100, 200], 1, multiplier);
 
-        expect(durations.edgeDurations).toEqual([1 / multiplier, 2 / multiplier]);
-        expect(durations.pauseDuration).toBe(1);
-    });
+            expect(durations.edgeDurations).toEqual(expected);
+            expect(durations.pauseDuration).toBe(1);
+        }
+    );
 
     it('keeps drawing speed consistent at different frame rates', () => {
         expect(getPlaybackSegmentDurations(60, [100, 200], 1, 1.5)).toEqual(
@@ -440,7 +447,8 @@ describe('getPlaybackSegmentDurations', () => {
     it('gives very short lines at least one frame without accelerating other lines', () => {
         const durations = getPlaybackSegmentDurations(30, [1, 1000], 0);
         expect(durations.edgeDurations[0]).toBeCloseTo(1 / 30);
-        expect(durations.edgeDurations[1]).toBe(10);
+        // 1000 units: (1000 + 0.5 * 800) / 100.
+        expect(durations.edgeDurations[1]).toBe(14);
     });
 
     it('uses one frame for invalid line lengths', () => {

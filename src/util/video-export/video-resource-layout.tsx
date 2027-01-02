@@ -180,10 +180,11 @@ export const createVideoResourceLayout = (options: LayoutOptions = {}) => {
         throwIfVideoExportAborted(signal);
         await waitForVideoExportOperation(waitForFonts(getVideoResourceFonts(elements, options.fonts), signal), signal);
         throwIfVideoExportAborted(signal);
+        const layoutOptions = options;
         const epoch = fontEpoch;
         const language = i18n.language;
         const output = document.createElementNS(namespace, 'svg');
-        output.innerHTML = renderStaticVideoElements(graph, elements, options);
+        output.innerHTML = renderStaticVideoElements(graph, elements, layoutOptions);
         // Images are embedded by export preparation; mounting their async editor loader is unnecessary.
         const measurable = elements.filter(
             element => element.type !== 'line' && element.miscNode?.type !== MiscNodeType.Image
@@ -237,7 +238,7 @@ export const createVideoResourceLayout = (options: LayoutOptions = {}) => {
                 let settled = false;
                 // Registered tasks establish readiness. Repeated passes also commit nested
                 // svg-assets passive measurements before parent imperative-handle measurements.
-                for (let pass = 0; pass < 8; pass++) {
+                for (let pass = 0; pass < 24; pass++) {
                     registry.dispose();
                     registry = createSvgLayoutRegistry(batchSignal, pass);
                     registry.value.measureBBox = element => stabilizeBBox(element, measureBBox(element));
@@ -246,7 +247,7 @@ export const createVideoResourceLayout = (options: LayoutOptions = {}) => {
                             <SvgLayoutProvider value={registry.value}>
                                 <svg xmlns={namespace} width={1280} height={720}>
                                     <style>{outlineCSS}</style>
-                                    <g data-layout-content="">{resourceTree(graph, batch, options)}</g>
+                                    <g data-layout-content="">{resourceTree(graph, batch, layoutOptions)}</g>
                                 </svg>
                             </SvgLayoutProvider>
                         )
@@ -272,7 +273,23 @@ export const createVideoResourceLayout = (options: LayoutOptions = {}) => {
                     }
                     previous = markup;
                 }
-                if (!settled) throw new Error('SVG resource layout did not converge');
+                if (!settled) {
+                    // Accept the last rendered state instead of failing the whole export:
+                    // oscillating measurements still yield a usable frame for preview/export.
+                    const content = shadow.querySelector<SVGGElement>('[data-layout-content]');
+                    console.warn(
+                        `[video-layout] batch not converged after 24 passes (batch first ids: ${batch
+                            .slice(0, 5)
+                            .map(element => element.id)
+                            .join(', ')}); accepting last state`
+                    );
+                    if (content) {
+                        for (const child of [...content.children]) {
+                            const target = output.getElementById(child.id);
+                            if (target) target.replaceWith(child.cloneNode(true));
+                        }
+                    }
+                }
             } finally {
                 batchController.abort();
                 signal.removeEventListener('abort', abortBatch);

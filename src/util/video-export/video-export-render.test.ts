@@ -13,7 +13,12 @@ import { DEFAULT_MAP_STYLE } from '../../map/map-style';
 import { isMapZoomed } from '../../map/map-config';
 import * as mapTileController from '../../map/map-tile-controller';
 import type { LiveViewport } from '../../redux/viewport/viewport-slice';
-import { createEmptyTimelineDocument, TimelineDocument, TimelineEntry } from '../../constants/timeline';
+import {
+    createEmptyTimelineDocument,
+    TimelineDocument,
+    TimelineEntry,
+    TIMELINE_DOCUMENT_VERSION,
+} from '../../constants/timeline';
 import { createTimelineOverlayModule } from '../../constants/timeline-overlays';
 import { makeRenderReadySVGElement } from '../download';
 import { calculateCanvasSize } from '../helpers';
@@ -27,6 +32,7 @@ import {
     getOverviewZoom,
     VideoExportOptions,
 } from './video-export';
+import { getTimelineEdgeSeconds } from './video-export-timeline';
 import { createVideoFrameWriter, NativeVideoEncodingError } from './video-encoder';
 import { renderVideoSVGToCanvas } from './video-export-rasterizer';
 
@@ -227,7 +233,7 @@ describe('video export frame timing', () => {
             expect(encodedSizes).toEqual([[expectedWidth, expectedHeight]]);
             expect(vi.mocked(createVideoFrameWriter).mock.calls[0][1].fps).toBe(expectedFps);
             const frames = renderedSVGs.slice(1);
-            expect(frames).toHaveLength(3 * expectedFps + 1);
+            expect(frames).toHaveLength(2 * expectedFps + 1);
             expect(frames.every(frame => frame.getAttribute('width') === String(expectedWidth))).toBe(true);
             expect(frames.every(frame => frame.getAttribute('height') === String(expectedHeight))).toBe(true);
             expect(frames.every(frame => !!frame.getElementById('rmp_info') === !hasExportSubscription)).toBe(true);
@@ -244,7 +250,7 @@ describe('video export frame timing', () => {
         );
 
         const frames = renderedSVGs.slice(1);
-        expect(frames).toHaveLength(91);
+        expect(frames).toHaveLength(61);
         expect(makeRenderReadySVGElement).toHaveBeenCalledOnce();
         expect(frames.every(frame => frame.getElementById('rmp_info') !== null)).toBe(true);
         expect(frames.every(frame => frame.lastElementChild?.id === 'rmp_info')).toBe(true);
@@ -285,7 +291,7 @@ describe('video export frame timing', () => {
 
     it.each([
         { length: 200, speedMultiplier: 1, fps: 30, drawingSeconds: 2 },
-        { length: 400, speedMultiplier: 1, fps: 30, drawingSeconds: 4 },
+        { length: 400, speedMultiplier: 1, fps: 30, drawingSeconds: 5 },
     ])('derives frame timing from $length units at $speedMultiplier× and $fps FPS', async params => {
         const { length, speedMultiplier, fps, drawingSeconds } = params;
         const onProgress = vi.fn();
@@ -300,8 +306,8 @@ describe('video export frame timing', () => {
             onProgress
         );
 
-        // One endpoint frame and a fixed one-second overview follow the drawing frames.
-        expect(addFrame).toHaveBeenCalledTimes((drawingSeconds + 1) * fps + 1);
+        // The endpoint frame follows the drawing frames; the video ends with the timeline itself.
+        expect(addFrame).toHaveBeenCalledTimes(drawingSeconds * fps + 1);
         // The first SVG only measures line length; later SVGs are the rendered frames.
         const halfwayFrame = renderedSVGs[1 + (drawingSeconds * fps) / 2];
         expect(halfwayFrame.querySelector('path')?.getAttribute('stroke-dasharray')).toBe(
@@ -313,22 +319,26 @@ describe('video export frame timing', () => {
 
     it('keeps elapsed-time progress when the drawing duration ends between frames', async () => {
         await exportVideo(makeGraph(205), createEmptyTimelineDocument(), [], defaultOptions, 'white');
-        expect(addFrame).toHaveBeenCalledTimes(93);
+        const edgeSeconds = getTimelineEdgeSeconds(205, 100);
+        expect(addFrame).toHaveBeenCalledTimes(64);
         const dashArray = renderedSVGs[31].querySelector('path')!.getAttribute('stroke-dasharray')!;
-        expect(Number(dashArray.split(' ')[0])).toBeCloseTo(100);
-        expect(renderedSVGs[63].querySelector('path')?.getAttribute('stroke-dasharray')).toBeNull();
+        expect(Number(dashArray.split(' ')[0])).toBeCloseTo((205 * 1) / edgeSeconds);
+        expect(renderedSVGs.at(-1)?.querySelector('path')?.getAttribute('stroke-dasharray')).toBeNull();
     });
 
-    it('exports a node-only timeline with time for the node reveal and overview', async () => {
+    it('exports a node-only timeline with time for the node reveal', async () => {
         const graph = makeGraph(200);
         graph.dropEdge('line_ab');
         await exportVideo(graph, createEmptyTimelineDocument(), [], defaultOptions, 'white');
-        expect(addFrame).toHaveBeenCalledTimes(61);
+        expect(addFrame).toHaveBeenCalledTimes(31);
         expect(complete).toHaveBeenCalledOnce();
     });
 });
 
-const authoredTimeline = (...track: TimelineEntry[]): TimelineDocument => ({ version: 2, track });
+const authoredTimeline = (...track: TimelineEntry[]): TimelineDocument => ({
+    version: TIMELINE_DOCUMENT_VERSION,
+    track,
+});
 const nodeEntry: TimelineEntry = { id: 'enter_a', kind: 'node', refId: 'stn_a', phase: 'enter', showAnimation: true };
 const edgeEntry: TimelineEntry = {
     id: 'enter_ab',
@@ -431,7 +441,7 @@ describe('fixed timeline resources', () => {
         const document: TimelineDocument = { ...timeline, fixedResources: [...timeline.fixedResources] };
         const renderer = await createVideoPreviewRenderer(graph, document, [], defaultOptions);
         expect(renderer.cursorTimes).toEqual([0]);
-        expect(renderer.duration).toBeCloseTo(61 / 30);
+        expect(renderer.duration).toBeCloseTo(31 / 30);
         const initial = await renderer.renderFrame(0);
         const final = await renderer.renderFrame(renderer.duration);
         expect(initial.getAttribute('viewBox')).toBe(final.getAttribute('viewBox'));
@@ -442,7 +452,7 @@ describe('fixed timeline resources', () => {
         }
         renderer.dispose();
         await exportVideo(graph, document, [], defaultOptions, 'white');
-        expect(addFrame).toHaveBeenCalledTimes(61);
+        expect(addFrame).toHaveBeenCalledTimes(31);
         expect(
             renderedSVGs.slice(2).every(frame => frame.getElementById('stn_a') && !frame.getElementById('line_ab'))
         ).toBe(true);
@@ -843,6 +853,15 @@ describe('geographic timeline overlays and frame coverage', () => {
     });
 
     it.each([false, true])('loads map coverage for the full final video frame (keyframe=%s)', async moving => {
+        vi.spyOn(canvasHelpers, 'calculateCanvasSize').mockImplementation(graph => {
+            const attrs = graph.nodes().map(node => graph.getNodeAttributes(node));
+            return {
+                xMin: Math.min(...attrs.map(node => node.x)) - 50,
+                yMin: Math.min(...attrs.map(node => node.y)) - 50,
+                xMax: Math.max(...attrs.map(node => node.x)) + 50,
+                yMax: Math.max(...attrs.map(node => node.y)) + 50,
+            };
+        });
         const load = mockGeographicMap();
         const timeline = authoredTimeline(
             nodeEntry,
@@ -933,11 +952,11 @@ describe('geographic timeline overlays and frame coverage', () => {
     });
 
     it.each([
-        { resolution: '720p' as const, outputWidth: 1280, changesDetail: true },
-        { resolution: '4k' as const, outputWidth: 3840, changesDetail: false },
+        { resolution: '720p' as const, outputWidth: 1280 },
+        { resolution: '4k' as const, outputWidth: 3840 },
     ])(
         'refreshes only visible export bounds as the camera moves and selects detail for $resolution',
-        async ({ resolution, outputWidth, changesDetail }) => {
+        async ({ resolution, outputWidth }) => {
             // jsdom cannot measure the detached SVG's visual bounds; model the authored node extent for this LOD case.
             vi.spyOn(canvasHelpers, 'calculateCanvasSize').mockImplementation(graph => {
                 const attrs = graph.nodes().map(node => graph.getNodeAttributes(node));
@@ -1009,9 +1028,9 @@ describe('geographic timeline overlays and frame coverage', () => {
                 expect(viewport.y).toBeCloseTo(bounds.yMin + height * 0.2);
                 expect(viewport.zoom).toBeCloseTo((width / outputWidth) * 100);
             });
+            // Without an overview zoom-out, the fixed 16x zoom stays in the detailed band for either output size.
             const detailLevels = new Set(updateViewport.mock.calls.map(([viewport]) => isMapZoomed(viewport.zoom)));
-            expect(detailLevels.has(true)).toBe(true);
-            expect(detailLevels.has(false)).toBe(changesDetail);
+            expect(detailLevels).toEqual(new Set([true]));
         }
     );
 });
@@ -1045,7 +1064,7 @@ describe('authored video frames', () => {
                 undefined,
                 exportEnvironment
             );
-            expect(addFrame).toHaveBeenCalledTimes(5 * fps + 1);
+            expect(addFrame).toHaveBeenCalledTimes(4 * fps + 1);
             const frames = renderedSVGs.slice(1);
             const centerX = (frame: number) => {
                 const [x, , width] = frames[frame].getAttribute('viewBox')!.split(' ').map(Number);
@@ -1163,7 +1182,7 @@ describe('authored video frames', () => {
         expect(secondDispose).toHaveBeenCalledOnce();
         expect(firstAdd).toHaveBeenCalledWith(0);
         expect(addFrame).toHaveBeenNthCalledWith(1, 0);
-        expect(addFrame).toHaveBeenCalledTimes(91);
+        expect(addFrame).toHaveBeenCalledTimes(61);
         expect(onProgress).toHaveBeenLastCalledWith(1);
     });
 
@@ -1237,7 +1256,7 @@ describe('authored video frames', () => {
         expect(renderedSVGs.slice(1 + 120).every(svg => svg.getElementById('line_ab') === null)).toBe(true);
     });
 
-    it('shows animation-disabled entries immediately without fading or scaling', async () => {
+    it('fades animation-disabled entries in briefly without drawing or scaling them', async () => {
         await exportVideo(
             makeGraph(200),
             authoredTimeline({ ...nodeEntry, showAnimation: false }, { ...edgeEntry, showAnimation: false }),
@@ -1245,11 +1264,26 @@ describe('authored video frames', () => {
             defaultOptions,
             'white'
         );
-        expect(renderedSVGs[1].getElementById('stn_a')?.getAttribute('opacity')).toBe('1');
-        expect(renderedSVGs[2].getElementById('stn_a')?.getAttribute('transform')).toBe('translate(0, 0)');
+        const frame = (index: number) => renderedSVGs[1 + index];
+        // Quick-complete entries pop replaced by a short fade: 0.4s for the node and 0.5s for the run.
+        expect(frame(0).getElementById('stn_a')?.getAttribute('opacity')).toBe('0');
+        expect(Number(frame(6).getElementById('stn_a')?.getAttribute('opacity'))).toBeCloseTo(0.5);
+        expect(Number(frame(6).getElementById('line_ab')?.getAttribute('opacity'))).toBeCloseTo(0.4);
+        expect(Number(frame(12).getElementById('stn_a')?.getAttribute('opacity'))).toBeCloseTo(1);
+        expect(Number(frame(15).getElementById('line_ab')?.getAttribute('opacity'))).toBeCloseTo(1);
         expect(
-            renderedSVGs[2].getElementById('line_ab')?.querySelector('path')?.getAttribute('stroke-dasharray')
-        ).toBeNull();
+            renderedSVGs
+                .slice(1)
+                .every(svg => svg.getElementById('stn_a')?.getAttribute('transform') === 'translate(0, 0)')
+        ).toBe(true);
+        expect(
+            renderedSVGs
+                .slice(1)
+                .every(
+                    svg =>
+                        svg.getElementById('line_ab')?.querySelector('path')?.getAttribute('stroke-dasharray') === null
+                )
+        ).toBe(true);
     });
 
     it('animates and removes line underlays along with the main line', async () => {
@@ -1521,56 +1555,60 @@ describe('shared real-time preview renderer', () => {
         renderer.dispose();
     });
 
-    it.each([1, 4, 16] as const)('uses project Zoom %sx in preview and export and ends at 100%%', async cameraZoom => {
-        const graph = makeGraph(200);
-        const timeline = createEmptyTimelineDocument();
-        timeline.settings!.cameraZoom = cameraZoom;
-        const bounds = calculateCanvasSize(graph);
-        const wholeViewBox = getCameraViewBox(
-            {
-                x: (bounds.xMin + bounds.xMax) / 2,
-                y: (bounds.yMin + bounds.yMax) / 2,
-            },
-            getOverviewZoom(graph)
-        );
-        const preview = await createVideoPreviewRenderer(graph, timeline, [], { ...defaultOptions, fps: 15 });
-        const current = await preview.renderFrame(0.4);
-        const currentBox = current.getAttribute('viewBox')!.split(' ').map(Number);
-        expect(currentBox[2]).toBeCloseTo(wholeViewBox.width / cameraZoom, 9);
-        expect(currentBox[3]).toBeCloseTo(wholeViewBox.height / cameraZoom, 9);
-        const expectedFinal = [wholeViewBox.x, wholeViewBox.y, wholeViewBox.width, wholeViewBox.height];
-        const final = await preview.renderFrame(preview.duration);
-        final
-            .getAttribute('viewBox')!
-            .split(' ')
-            .map(Number)
-            .forEach((value, index) => expect(value).toBeCloseTo(expectedFinal[index], 9));
-        if (cameraZoom === 1) {
-            currentBox.forEach((value, index) => expect(value).toBeCloseTo(expectedFinal[index], 9));
+    it.each([1, 4, 16] as const)(
+        'keeps project Zoom %sx in preview and export through the final frame',
+        async cameraZoom => {
+            const graph = makeGraph(200);
+            const timeline = createEmptyTimelineDocument();
+            timeline.settings!.cameraZoom = cameraZoom;
+            const bounds = calculateCanvasSize(graph);
+            const wholeViewBox = getCameraViewBox(
+                {
+                    x: (bounds.xMin + bounds.xMax) / 2,
+                    y: (bounds.yMin + bounds.yMax) / 2,
+                },
+                getOverviewZoom(graph)
+            );
+            const preview = await createVideoPreviewRenderer(graph, timeline, [], { ...defaultOptions, fps: 15 });
+            const current = await preview.renderFrame(0.4);
+            const currentBox = current.getAttribute('viewBox')!.split(' ').map(Number);
+            expect(currentBox[2]).toBeCloseTo(wholeViewBox.width / cameraZoom, 9);
+            expect(currentBox[3]).toBeCloseTo(wholeViewBox.height / cameraZoom, 9);
+            const final = await preview.renderFrame(preview.duration);
+            const finalBox = final.getAttribute('viewBox')!.split(' ').map(Number);
+            if (cameraZoom === 1) {
+                const expectedFinal = [wholeViewBox.x, wholeViewBox.y, wholeViewBox.width, wholeViewBox.height];
+                finalBox.forEach((value, index) => expect(value).toBeCloseTo(expectedFinal[index], 9));
+                currentBox.forEach((value, index) => expect(value).toBeCloseTo(expectedFinal[index], 9));
+            } else {
+                // The video ends with the timeline itself, so the project zoom multiplier stays locked to the last frame.
+                expect(finalBox[2]).toBeCloseTo(currentBox[2], 9);
+                expect(finalBox[3]).toBeCloseTo(currentBox[3], 9);
+            }
+            await exportVideo(
+                graph,
+                timeline,
+                [],
+                { ...defaultOptions, fps: 60, resolution: '1080p' },
+                'white',
+                undefined,
+                exportEnvironment
+            );
+            // First SVG is measurement geometry; subsequent SVGs are actual exported frames.
+            renderedSVGs[1 + 24]
+                .getAttribute('viewBox')!
+                .split(' ')
+                .map(Number)
+                .forEach((value, index) => expect(value).toBeCloseTo(currentBox[index], 9));
+            renderedSVGs
+                .at(-1)!
+                .getAttribute('viewBox')!
+                .split(' ')
+                .map(Number)
+                .forEach((value, index) => expect(value).toBeCloseTo(finalBox[index], 9));
+            preview.dispose();
         }
-        await exportVideo(
-            graph,
-            timeline,
-            [],
-            { ...defaultOptions, fps: 60, resolution: '1080p' },
-            'white',
-            undefined,
-            exportEnvironment
-        );
-        // First SVG is measurement geometry; subsequent SVGs are actual exported frames.
-        renderedSVGs[1 + 24]
-            .getAttribute('viewBox')!
-            .split(' ')
-            .map(Number)
-            .forEach((value, index) => expect(value).toBeCloseTo(currentBox[index], 9));
-        renderedSVGs
-            .at(-1)!
-            .getAttribute('viewBox')!
-            .split(' ')
-            .map(Number)
-            .forEach((value, index) => expect(value).toBeCloseTo(expectedFinal[index], 9));
-        preview.dispose();
-    });
+    );
 
     it('keeps the same camera position at shared video times across preview and export FPS', async () => {
         const graph = makeGraph(200);
@@ -1624,24 +1662,25 @@ describe('shared real-time preview renderer', () => {
         );
         const preview = await createVideoPreviewRenderer(graph, timeline, [], { ...defaultOptions, fps: 15 });
         const exported = await createVideoPreviewRenderer(graph, timeline, [], { ...defaultOptions, fps: 60 });
-        // The last cursor includes overview and output-frame rounding; authored event times do not.
+        // The last cursor includes output-frame rounding; authored event times do not.
         expect(preview.cursorTimes.slice(0, -1)).toEqual(exported.cursorTimes.slice(0, -1));
         for (const renderer of [preview, exported]) {
             const cursors = renderer.cursorTimes;
             expect(cursors[2]).toBeCloseTo(1 / 30);
             expect(cursors[3] - cursors[2]).toBeCloseTo(0.125);
             expect(cursors[4]).toBe(cursors[3]);
-            expect(cursors[5] - cursors[4]).toBeCloseTo(1 / 30);
-            expect(cursors[6] - cursors[5]).toBeCloseTo(1 / 30);
+            // Animation-disabled exits and entrances still fade briefly instead of popping.
+            expect(cursors[5] - cursors[4]).toBeCloseTo(0.4);
+            expect(cursors[6] - cursors[5]).toBeCloseTo(0.4);
             expect(cursors[8] - cursors[7]).toBeCloseTo(2);
             expect(cursors[9]).toBe(cursors[8]);
-            expect(cursors[10] - cursors[9]).toBeCloseTo(1 / 30);
+            expect(cursors[10] - cursors[9]).toBeCloseTo(0.4);
             renderer.dispose();
         }
     });
 
     it.each([0.5, 2])(
-        'preserves physical drawing speed at %s× for 15 FPS preview and 60 FPS export',
+        'keeps the paced drawing progress consistent at %s× for 15 FPS preview and 60 FPS export',
         async speedMultiplier => {
             const timeline = authoredTimeline(nodeEntry, edgeEntry, {
                 id: 'end',
@@ -1655,7 +1694,8 @@ describe('shared real-time preview renderer', () => {
                 speedMultiplier,
                 autoChangeStationType: false,
             };
-            const drawingSeconds = 2 / speedMultiplier;
+            // Long lines receive extra pacing time beyond the first two seconds' worth of length.
+            const drawingSeconds = getTimelineEdgeSeconds(200, 100 * speedMultiplier);
             for (const fps of [15, 60]) {
                 const renderer = await createVideoPreviewRenderer(makeGraph(200), timeline, [], {
                     ...defaultOptions,
@@ -1953,7 +1993,7 @@ describe('shared real-time preview renderer', () => {
             createTimelineOverlayModule('line-identity', 'top-left', 'line'),
         ];
         const renderer = await createVideoPreviewRenderer(graph, timeline, [], defaultOptions);
-        expect(renderer.duration).toBeCloseTo(2 + 1 / 30);
+        expect(renderer.duration).toBeCloseTo(1 + 1 / 30);
         const svg = await renderer.renderFrame(0.5);
         expect(svg.getElementById('line_ab')?.querySelector('path')?.getAttribute('stroke-dasharray')).toBe('100 400');
         const overlay = svg.getElementById('rmp_video_line_overlay')!;
@@ -1994,7 +2034,7 @@ describe('shared real-time preview renderer', () => {
             getAudio: async () => audio,
         });
         expect(vi.mocked(createVideoFrameWriter).mock.calls[0][1].audioTracks).toEqual([
-            { blob: audio, start: 0.35, end: 1.2 },
+            { blob: audio, start: 0.35, end: 1.2, sourceStart: 0 },
         ]);
     });
 });

@@ -41,8 +41,22 @@ export default function TimelineLabelTrack({
 }: TimelineLabelTrackProps) {
     const { t } = useTranslation();
     const entries = document.labelTrack ?? [];
-    const duration = timing?.duration ?? 0;
-    const cursorTimes = timing?.cursorTimes ?? [0];
+    // When preview preparation fails there is no timing. Keep labels usable by
+    // deriving a fallback scale from their own time ranges (or track slots).
+    const fallbackTiming = React.useMemo(() => {
+        if (timing || document.track.length === 0 || entries.length === 0) return undefined;
+        const duration = Math.max(
+            1,
+            ...entries.map(entry => entry.endTime ?? (entry.startTime ?? 0) + (entry.duration ?? 0))
+        );
+        return { duration, cursorTimes: document.track.map((_entry, index) => index) };
+    }, [timing, document.track, entries]);
+    const effectiveTiming = timing ?? fallbackTiming;
+    const duration = effectiveTiming?.duration ?? 0;
+    // With no visual entries yet, an unanchored label spans the whole lane so it
+    // stays visible/editable (existing behaviour).
+    const unanchoredFullWidth = document.track.length === 0 && !timing;
+    const cursorTimes = effectiveTiming?.cursorTimes ?? [0];
     const [contextMenu, setContextMenu] = React.useState<{ entryId: string; x: number; y: number }>();
     const [editingId, setEditingId] = React.useState<string>();
     const [text, setText] = React.useState('');
@@ -148,7 +162,7 @@ export default function TimelineLabelTrack({
                                 width={
                                     endPosition !== undefined && startPosition !== undefined
                                         ? `${endPosition - startPosition}px`
-                                        : `${duration ? ((end - start) / duration) * 100 : 100}%`
+                                        : `${duration ? ((end - start) / duration) * 100 : unanchoredFullWidth ? 100 : 0}%`
                                 }
                                 minW={0}
                                 top={`${24 + index * ROW_HEIGHT}px`}

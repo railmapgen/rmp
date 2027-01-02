@@ -157,6 +157,19 @@ describe('persistent video frame scene', () => {
         expect(measurePath).toHaveBeenCalledTimes(3);
     });
 
+    it('fades quick-complete lines via opacity while keeping their stroke fully drawn', () => {
+        const { scene } = makeScene();
+        const group = scene.getGroup('line_hidden')!;
+        const path = group.querySelector('path')!;
+        scene.applyEdge('line_hidden', { visible: true, progress: 1, opacity: 0.4 });
+        expect(group.getAttribute('opacity')).toBe('0.4');
+        expect(path.getAttribute('stroke-dasharray')).toBeNull();
+        scene.applyEdge('line_hidden', { visible: true, progress: 1, opacity: 0.8 });
+        expect(group.getAttribute('opacity')).toBe('0.8');
+        scene.applyEdge('line_hidden', { visible: true, progress: 1 });
+        expect(group.hasAttribute('opacity')).toBe(false);
+    });
+
     it.each([false, true])('keeps repeated dashes beyond the path at tiny progress (reverse=%s)', reverse => {
         const { scene } = makeScene();
         scene.applyEdge('line_ab', { visible: true, progress: 1e-12, reverse });

@@ -45,11 +45,11 @@ export default function TimelinePauseClip({
             flexShrink={0}
             px={cardWidth < 80 ? 1.5 : cardWidth < 100 ? 2 : 3}
             py={cardWidth < 80 ? 1 : cardWidth < 100 ? 1.5 : 2}
-            borderWidth="1px"
+            borderWidth={isSelected ? '2px' : '1px'}
             borderRadius="md"
             borderColor={isSelected ? 'purple.500' : 'chakra-border-color'}
             bg={isSelected ? 'purple.50' : 'chakra-body-bg'}
-            boxShadow={isSelected ? 'md' : 'sm'}
+            boxShadow={isSelected ? '0 0 0 2px var(--chakra-colors-purple-500)' : undefined}
             cursor="pointer"
             position="relative"
             overflow="hidden"

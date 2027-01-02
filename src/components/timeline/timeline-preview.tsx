@@ -1,7 +1,8 @@
 import { Alert, AlertIcon, Box, Button, Flex, Spinner, Text } from '@chakra-ui/react';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { TimelineDocument, TimelineKeyframeEntry, TimelineLabelEntry } from '../../constants/timeline';
+import { Id, LineId, NodeId } from '../../constants/constants';
+import { isElementEntry, TimelineDocument, TimelineKeyframeEntry, TimelineLabelEntry } from '../../constants/timeline';
 import {
     getTimelineOverlayModules,
     TimelineOverlayModule,
@@ -35,6 +36,8 @@ interface TimelinePreviewProps {
     getImage?: (id: string) => Promise<string | undefined>;
     editableKeyframe?: TimelineKeyframeEntry;
     onKeyframeMove: (entryId: string, x: number, y: number) => void;
+    /** Clicking a rendered node/edge in the preview requests inline appearance editing for it. */
+    onSelectElement?: (id: Id) => void;
     overlayEditing?: boolean;
     selectedOverlayModuleId?: string;
     onSelectOverlayModule?: (id: string) => void;
@@ -62,6 +65,7 @@ export default function TimelinePreview({
     getImage,
     editableKeyframe,
     onKeyframeMove,
+    onSelectElement,
     overlayEditing = false,
     selectedOverlayModuleId,
     onSelectOverlayModule,
@@ -79,7 +83,10 @@ export default function TimelinePreview({
     const requestRenderRef = React.useRef<(force?: boolean) => void>(() => {});
     const latestLabels = React.useRef(timeline.labelTrack);
     latestLabels.current = timeline.labelTrack;
+    const latestTimeline = React.useRef(timeline);
+    latestTimeline.current = timeline;
     const updateLabelsRef = React.useRef<(labels: readonly TimelineLabelEntry[]) => void>(() => {});
+    const updateAppearanceRef = React.useRef<(document: TimelineDocument) => void>(() => {});
     const overlayKey = JSON.stringify(previewOverlayModules ?? getTimelineOverlayModules(timeline));
     const modules = React.useMemo(
         () => [...(previewOverlayModules ?? getTimelineOverlayModules(timeline))],
@@ -106,6 +113,7 @@ export default function TimelinePreview({
           }
         | undefined
     >(undefined);
+    const suppressClickRef = React.useRef(false);
     const areaRef = React.useRef<HTMLDivElement>(null);
     const [frameSize, setFrameSize] = React.useState<ReturnType<typeof fitVideoPreviewFrame>>();
     React.useEffect(() => {
@@ -117,12 +125,20 @@ export default function TimelinePreview({
         observer.observe(areaRef.current);
         return () => observer.disconnect();
     }, []);
-    // Audio edits do not rebuild the visual schedule or its geometry.
+    // Audio edits do not rebuild the visual schedule or its geometry. Keyframe appearance
+    // edits are applied through setTimelineAppearance so the renderer is not rebuilt.
     const visualKey = React.useMemo(
         () =>
             JSON.stringify({
                 version: timeline.version,
-                track: timeline.track,
+                track: timeline.track.map(entry =>
+                    entry.kind === 'keyframe'
+                        ? { id: entry.id, kind: entry.kind, refId: entry.refId, x: entry.x, y: entry.y }
+                        : // Enter appearance edits flow through setTimelineAppearance like keyframes.
+                          isElementEntry(entry) && entry.appearance
+                          ? { ...entry, appearance: undefined }
+                          : entry
+                ),
                 fixedResources: timeline.fixedResources,
                 settings: timeline.settings,
             }),
@@ -135,11 +151,32 @@ export default function TimelinePreview({
             fixedResources: timeline.fixedResources,
             settings: timeline.settings,
         }),
+        // Appearance-only changes must not rebuild the renderer; the latest timeline is
+        // pushed through setTimelineAppearance instead.
         [visualKey]
+    );
+    const appearanceKey = React.useMemo(
+        () =>
+            JSON.stringify(
+                timeline.track.flatMap(entry =>
+                    entry.kind === 'keyframe' || (isElementEntry(entry) && entry.appearance)
+                        ? [[entry.id, entry.appearance]]
+                        : []
+                )
+            ),
+        [timeline.track]
     );
 
     React.useEffect(() => {
         const preparationController = new AbortController();
+        // A renderer whose resource/font preparation never settles would leave the
+        // loading spinner up forever. Surface a retryable error instead.
+        const preparationTimeout = window.setTimeout(() => {
+            if (cancelled || renderer) return;
+            preparationController.abort();
+            setError(t('header.timelinePage.previewTimeout'));
+            setLoading(false);
+        }, 45000);
         let cancelled = false;
         let pending = false;
         let forcePending = false;
@@ -150,6 +187,9 @@ export default function TimelinePreview({
         setLoading(true);
         setError(undefined);
         onTimingChange(undefined);
+        // Drop the previous scene so a rebuilt preview cannot flash the stale look
+        // (e.g. the pre-edit appearance) under the loading overlay.
+        containerRef.current?.replaceChildren();
         const frameIndex = (time: number) =>
             Math.max(
                 0,
@@ -230,6 +270,10 @@ export default function TimelinePreview({
             renderer?.setLabelTrack(labels);
             void renderLatest(true);
         };
+        updateAppearanceRef.current = next => {
+            renderer?.setTimelineAppearance?.(next);
+            void renderLatest(true);
+        };
         updateModulesRef.current = nextModules => {
             renderer?.setOverlayModules?.(nextModules);
             void renderLatest(true);
@@ -239,6 +283,7 @@ export default function TimelinePreview({
             void renderLatest(true);
         };
         if (visualDocument.track.length === 0 && !visualDocument.fixedResources?.length) {
+            window.clearTimeout(preparationTimeout);
             containerRef.current?.replaceChildren();
             setLoading(false);
             onTimingChange({ duration: 0, cursorTimes: [0] });
@@ -263,6 +308,7 @@ export default function TimelinePreview({
             preparationController.signal
         )
             .then(prepared => {
+                window.clearTimeout(preparationTimeout);
                 renderer = prepared;
                 if (cancelled) {
                     prepared.dispose();
@@ -273,15 +319,18 @@ export default function TimelinePreview({
                 prepared.setLabelTrack(latestLabels.current ?? []);
                 prepared.setOverlayModules?.(latestModules.current);
                 prepared.setOverlayEditing?.(latestEditing.current);
+                prepared.setTimelineAppearance?.(latestTimeline.current);
                 void renderLatest();
             })
             .catch(cause => {
+                window.clearTimeout(preparationTimeout);
                 if (!cancelled) {
                     setError(cause instanceof Error ? cause.message : String(cause));
                     setLoading(false);
                 }
             });
         return () => {
+            window.clearTimeout(preparationTimeout);
             cancelled = true;
             preparationController.abort();
             unsubscribeLayout?.();
@@ -289,6 +338,7 @@ export default function TimelinePreview({
             renderer?.dispose();
             requestRenderRef.current = () => {};
             updateLabelsRef.current = () => {};
+            updateAppearanceRef.current = () => {};
             updateModulesRef.current = () => {};
             updateEditingRef.current = () => {};
         };
@@ -321,6 +371,7 @@ export default function TimelinePreview({
     }, [overlayEditing, editableKeyframe?.id]);
 
     React.useEffect(() => requestRenderRef.current(), [time]);
+    React.useEffect(() => updateAppearanceRef.current(latestTimeline.current), [appearanceKey]);
     React.useEffect(() => updateLabelsRef.current(timeline.labelTrack ?? []), [timeline.labelTrack]);
 
     const getPosition = (event: React.PointerEvent) => {
@@ -362,11 +413,24 @@ export default function TimelinePreview({
         dragRef.current = undefined;
         if (event.currentTarget.hasPointerCapture(event.pointerId))
             event.currentTarget.releasePointerCapture(event.pointerId);
+        // A real drag also emits a click afterwards; suppress it so a drag does not open the editor.
+        if (Math.abs(drag.delta.x) + Math.abs(drag.delta.y) > 3) suppressClickRef.current = true;
         if (commit) onKeyframeMove(drag.entry.id, drag.entry.x + drag.delta.x, drag.entry.y + drag.delta.y);
         else {
             drag.group.setAttribute('transform', drag.transform);
             requestRenderRef.current(true);
         }
+    };
+    const handleClick = (event: React.MouseEvent<HTMLDivElement>) => {
+        if (suppressClickRef.current) {
+            suppressClickRef.current = false;
+            return;
+        }
+        if (!onSelectElement) return;
+        const target = event.target as Element;
+        const group = target.closest<SVGElement>('[id]');
+        const id = group?.id as Id | undefined;
+        if (id && (graph.hasNode(id as NodeId) || graph.hasEdge(id as LineId))) onSelectElement(id);
     };
 
     return (
@@ -390,6 +454,7 @@ export default function TimelinePreview({
                     onPointerUp={event => finishDrag(event, true)}
                     onPointerCancel={event => finishDrag(event, false)}
                     onLostPointerCapture={event => finishDrag(event, false)}
+                    onClick={handleClick}
                 />
                 <TimelineOverlayCanvasControls
                     modules={modules}

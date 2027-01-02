@@ -15,6 +15,8 @@ export interface VideoExportAudioTrack {
     blob: Blob;
     start: number;
     end: number;
+    /** Seconds into the source material where playback begins. */
+    sourceStart?: number;
 }
 
 export interface VideoExportAudio {
@@ -149,7 +151,8 @@ export const createVideoExportAudio = async (
                             state.track.blob,
                             state.length / ExportAudioSampleRate,
                             activeSignal,
-                            decodePool
+                            decodePool,
+                            state.track.sourceStart ?? 0
                         )
                     );
                     const ratio = state.window.decoder.sampleRate / ExportAudioSampleRate;

@@ -28,11 +28,11 @@ describe('Timeline fixed resources', () => {
         expect(normalizeTimelineFixedResources(null)).toEqual([]);
         expect(createEmptyTimelineDocument().fixedResources).toEqual([]);
         const document = normalizeTimelineDocument({
-            version: 2,
+            version: 3,
             track: [],
             fixedResources: ['stn_A', 'stn_A', 'line_0'],
         });
-        expect(document.version).toBe(2);
+        expect(document.version).toBe(3);
         expect(document.fixedResources).toEqual(['stn_A', 'line_0']);
         expect(normalizeTimelineDocument(document)).toEqual(document);
     });
@@ -106,7 +106,9 @@ describe('Timeline fixed resources', () => {
         const document = setTimelineFixedResources(createEmptyTimelineDocument(), ['stn_A', 'line_0']);
         const populated = populateTimelineFromLineInformation(graph().export(), document);
         expect(populated.fixedResources).toEqual(document.fixedResources);
-        expect(populated.track.map(entry => entry.refId)).toEqual(['stn_B']);
+        expect(
+            populated.track.filter(entry => entry.kind === 'node' || entry.kind === 'edge').map(entry => entry.refId)
+        ).toEqual(['stn_B']);
         expect(getTimelineCoverage(graph(), populated).isComplete).toBe(true);
     });
 });

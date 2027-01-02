@@ -27,7 +27,9 @@ type TimelineGraph = MultiDirectedGraph<NodeAttributes, EdgeAttributes, GraphAtt
 const dataUrlToBlob = async (data: string) => {
     const response = await fetch(data);
     if (!response.ok) throw new Error('Unable to decode embedded Timeline resource');
-    return response.blob();
+    return new Blob([await response.arrayBuffer()], {
+        type: response.headers.get('content-type') ?? undefined,
+    });
 };
 
 const getImageReferences = (graph: TimelineGraph) =>
@@ -264,9 +266,10 @@ export const reconcileTimelineAfterRmpSync = (timeline: TimelineDocument, graph:
         timeline,
         entry =>
             entry.kind === 'pause' ||
+            entry.kind === 'camera' ||
             (entry.kind === 'node' && graph.hasNode(entry.refId)) ||
             (entry.kind === 'edge' && graph.hasEdge(entry.refId)) ||
-            (entry.kind === 'keyframe' && graph.hasNode(entry.refId))
+            (entry.kind === 'keyframe' && (graph.hasNode(entry.refId) || graph.hasEdge(entry.refId)))
     );
     return setTimelineFixedResources(
         reconciled,

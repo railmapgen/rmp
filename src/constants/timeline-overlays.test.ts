@@ -59,7 +59,7 @@ describe('registered Timeline overlays', () => {
                 settings: { showMonthDay: true, layout: 'double' },
             },
         ]);
-        expect(normalizeTimelineDocument({ version: 2, track: [], overlayModules: normalized }).overlayModules).toEqual(
+        expect(normalizeTimelineDocument({ version: 3, track: [], overlayModules: normalized }).overlayModules).toEqual(
             normalized
         );
     });
@@ -67,7 +67,7 @@ describe('registered Timeline overlays', () => {
     it('defaults new documents to a timed-text host while keeping an intentionally empty layout', () => {
         expect(createEmptyTimelineDocument().version).toBe(TIMELINE_DOCUMENT_VERSION);
         expect(createEmptyTimelineDocument().overlayModules?.map(module => module.type)).toEqual(['timed-text']);
-        const staleCurrentDocument = { version: 2, track: [], overlayModules: undefined, settings: { showYear: true } };
+        const staleCurrentDocument = { version: 3, track: [], overlayModules: undefined, settings: { showYear: true } };
         expect(getTimelineOverlayModules(staleCurrentDocument).map(module => module.type)).toEqual(['timed-text']);
         expect(
             normalizeTimelineDocument({
@@ -138,7 +138,7 @@ describe('registered Timeline overlays', () => {
             ],
         };
         const migrated = normalizeTimelineDocument(legacy);
-        expect(migrated.version).toBe(2);
+        expect(migrated.version).toBe(3);
         expect(migrated.track).toEqual(legacy.track);
         expect(migrated.labelTrack).toEqual(legacy.labelTrack);
         expect(migrated.overlayModules?.map(module => module.type)).toEqual(['date', 'timed-text']);
