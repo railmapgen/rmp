@@ -75,14 +75,22 @@ const DetailsPanel = ({
     }, [actionsAtRight]);
     const fallbackPaneWidth = typeof window === 'undefined' ? 640 : Math.floor(window.innerWidth / 2);
     const paneWidth = editorLayout.paneWidth > 0 ? editorLayout.paneWidth : fallbackPaneWidth;
+    const FULL_DETAILS_MIN_WIDTH = 300;
+    const FULL_ACTIONS_MAX_WIDTH = 200;
+    // A 2-character button (e.g. copy) stays on one line at this column width.
+    const FULL_ACTIONS_MIN_WIDTH = 72;
     const layoutMode = !actionsAtRight
         ? 'original'
-        : paneWidth >= 500
+        : paneWidth >= FULL_DETAILS_MIN_WIDTH + FULL_ACTIONS_MIN_WIDTH
           ? 'full'
           : paneWidth >= 300
             ? 'original'
             : 'fullscreen';
     const showActionsAtRight = actionsAtRight && layoutMode === 'full';
+    const actionsWidth = Math.max(
+        FULL_ACTIONS_MIN_WIDTH,
+        Math.min(FULL_ACTIONS_MAX_WIDTH, paneWidth - FULL_DETAILS_MIN_WIDTH)
+    );
     const dispatch = useRootDispatch();
     const graph = React.useRef(window.graph);
     const hardRefresh = React.useCallback(() => {
@@ -226,6 +234,12 @@ const DetailsPanel = ({
             <HStack>
                 {selected.size === 1 && graph.current.hasNode(selectedFirst) && !hideDuplicate && (
                     <Button
+                        height="auto"
+                        minH="32px"
+                        py={1.5}
+                        whiteSpace="normal"
+                        lineHeight="1.25"
+                        textAlign="center"
                         size="sm"
                         variant="outline"
                         onClick={() => handleDuplicate(selectedFirst)}
@@ -238,24 +252,77 @@ const DetailsPanel = ({
                         {t('panel.details.footer.duplicate')}
                     </Button>
                 )}
-                <Button size="sm" variant="outline" onClick={() => handleCopy(selected)} flex={1}>
+                <Button
+                    height="auto"
+                    minH="32px"
+                    py={1.5}
+                    whiteSpace="normal"
+                    lineHeight="1.25"
+                    textAlign="center"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => handleCopy(selected)}
+                    flex={1}
+                >
                     {t('copy')}
                 </Button>
                 {!hideRemove && (
-                    <Button size="sm" variant="outline" onClick={() => handleRemove(selected)} flex={1}>
+                    <Button
+                        height="auto"
+                        minH="32px"
+                        py={1.5}
+                        whiteSpace="normal"
+                        lineHeight="1.25"
+                        textAlign="center"
+                        size="sm"
+                        variant="outline"
+                        onClick={() => handleRemove(selected)}
+                        flex={1}
+                    >
                         {t('remove')}
                     </Button>
                 )}
             </HStack>
 
-            <Button size="sm" variant="outline" onClick={handleCopyAttrs} isDisabled={!canCopyAttrs}>
+            <Button
+                height="auto"
+                minH="32px"
+                py={1.5}
+                whiteSpace="normal"
+                lineHeight="1.25"
+                textAlign="center"
+                size="sm"
+                variant="outline"
+                onClick={handleCopyAttrs}
+                isDisabled={!canCopyAttrs}
+            >
                 {t('copyAttrs')}
             </Button>
-            <Button size="sm" variant="outline" onClick={handlePasteAttrs}>
+            <Button
+                height="auto"
+                minH="32px"
+                py={1.5}
+                whiteSpace="normal"
+                lineHeight="1.25"
+                textAlign="center"
+                size="sm"
+                variant="outline"
+                onClick={handlePasteAttrs}
+            >
                 {t('pasteAttrs')}
             </Button>
             {hasMultipleEdges && (
-                <Button size="sm" variant="outline" onClick={handleReconcile}>
+                <Button
+                    height="auto"
+                    minH="32px"
+                    py={1.5}
+                    whiteSpace="normal"
+                    lineHeight="1.25"
+                    textAlign="center"
+                    size="sm"
+                    variant="outline"
+                    onClick={handleReconcile}
+                >
                     {t('panel.details.info.reconcile')}
                 </Button>
             )}
@@ -350,7 +417,7 @@ const DetailsPanel = ({
     const detailsContent = (
         <Box
             flex={showActionsAtRight ? '1' : undefined}
-            minW={showActionsAtRight ? '0' : undefined}
+            minW={showActionsAtRight ? '300px' : undefined}
             minH={showActionsAtRight ? '0' : undefined}
             overflowY={showActionsAtRight ? 'auto' : undefined}
             p={showActionsAtRight ? 1 : undefined}
@@ -388,7 +455,7 @@ const DetailsPanel = ({
                     {detailsContent}
                     {showActionsAtRight && (
                         <Box
-                            width="200px"
+                            width={`${actionsWidth}px`}
                             flexShrink={0}
                             alignSelf="stretch"
                             overflowY="auto"
