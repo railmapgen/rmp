@@ -131,8 +131,12 @@
                     "isRapid": "급행/직통 열차 표지"
                 },
                 "shenzhenMetroNumLineBadge": {
-                    "displayName": "선전 지하철 숫자 노선 표지",
+                    "displayName": "선전 지하철 숫자 노선 표지 (2025)",
                     "branch": "지선입니다"
+                },
+                "shenzhenMetroLineBadge": {
+                    "displayName": "선전 지하철 노선 배지",
+                    "branch": "지선"
                 },
                 "mrtDestinationNumbers": {
                     "displayName": "싱가포르 MRT 목적지 번호"
@@ -250,6 +254,7 @@
                     "intercity_shenzhen": "선전 시외 철도",
                     "ferry_shenzhen": "선전 페리",
                     "tram_shenzhen": "선전 트램",
+                    "skyshuttle_shenzhen": "선전 스카이셔틀",
                     "airport_shenzhen": "선전 공항",
                     "railway_wuhan": "우한 기차역",
                     "airport_wuhan": "우한 공항",
@@ -602,6 +607,22 @@
                 "taipeiTaiwanRailway": {
                     "displayName": "타이완 철도역 (타이베이)"
                 },
+                "shenzhenMetroBasic": {
+                    "displayName": "선전 지하철 일반역"
+                },
+                "shenzhenMetroInt": {
+                    "displayName": "선전 지하철 환승역",
+                    "width": "역 너비",
+                    "height": "역 높이"
+                },
+                "shenzhenTramBasic": {
+                    "displayName": "선전 트램 일반역"
+                },
+                "shenzhenTramInt": {
+                    "displayName": "선전 트램 환승역",
+                    "width": "역 너비",
+                    "height": "역 높이"
+                },
                 "taipeiCommon": {
                     "nameOffset": "역명 위치",
                     "secondaryNameZh": "중국어 보조 이름",
@@ -643,7 +664,10 @@
                     "displayName": "90° 수직 경로 회전"
                 },
                 "rayGuided": {
-                    "displayName": "임의 각도 선분"
+                    "displayName": "임의 각도 선분",
+                    "angleGapError": "시작·끝 각도 차이는 5°보다 커야 합니다(180° 차이는 평행으로 간주).",
+                    "invalidAngleError": "유효한 각도를 입력하세요.",
+                    "swapAngles": "시작·끝 각도 맞바꾸기"
                 },
                 "bezier": {
                     "displayName": "베지어 곡선",
@@ -834,6 +858,15 @@
                 "taipeiMaokongGondolaTransfer": {
                     "displayName": "마오콩 곤돌라 도보 연결선",
                     "showArrows": "화살표 표시"
+                },
+                "shenzhenRegionalBoundary": {
+                    "displayName": "선전 지역 경계선"
+                },
+                "shenzhenMetroOutOfStation": {
+                    "displayName": "선전 지하철 개찰구 외 환승"
+                },
+                "shenzhenTram": {
+                    "displayName": "선전 트램"
                 }
             },
             "edges": {},

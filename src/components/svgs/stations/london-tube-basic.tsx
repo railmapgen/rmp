@@ -16,7 +16,7 @@ import {
 } from '../../../constants/stations';
 import { useRootDispatch, useRootSelector } from '../../../redux';
 import { openPaletteAppClip } from '../../../redux/runtime/runtime-slice';
-import { getLangStyle, TextLanguage } from '../../../util/fonts';
+import { getFontStyle, TextFont } from '../../../util/fonts';
 import {
     NameLayout,
     getPreciseNameOffsetsSelectState,
@@ -298,7 +298,7 @@ const LondonTubeBasicStation = (props: StationComponentProps) => {
                     dominantBaseline={rotateConst.dominantBaseline}
                     grow={rotateConst.grow}
                     baseOffset={0}
-                    {...getLangStyle(TextLanguage.tube)}
+                    {...getFontStyle(TextFont.tube)}
                 />
             </g>
         </g>

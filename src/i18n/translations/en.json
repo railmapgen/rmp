@@ -131,8 +131,12 @@
                     "isRapid": "Is rapid or express train badge"
                 },
                 "shenzhenMetroNumLineBadge": {
-                    "displayName": "Shenzhen Metro num line badge",
+                    "displayName": "Shenzhen Metro num line badge (2025)",
                     "branch": "Is branch line"
+                },
+                "shenzhenMetroLineBadge": {
+                    "displayName": "Shenzhen Metro line badge",
+                    "branch": "Branch"
                 },
                 "mrtDestinationNumbers": {
                     "displayName": "Singapore MRT destination numbers"
@@ -250,6 +254,7 @@
                     "intercity_shenzhen": "Intercity Shenzhen",
                     "ferry_shenzhen": "Ferry Shenzhen",
                     "tram_shenzhen": "Tram Shenzhen",
+                    "skyshuttle_shenzhen": "Skyshuttle Shenzhen",
                     "airport_shenzhen": "Airport Shenzhen",
                     "railway_wuhan": "Railway Wuhan",
                     "airport_wuhan": "Airport Wuhan",
@@ -602,6 +607,22 @@
                 "taipeiTaiwanRailway": {
                     "displayName": "Taiwan Railway station (Taipei)"
                 },
+                "shenzhenMetroBasic": {
+                    "displayName": "Shenzhen Metro basic station"
+                },
+                "shenzhenMetroInt": {
+                    "displayName": "Shenzhen Metro interchange station",
+                    "width": "Station width",
+                    "height": "Station height"
+                },
+                "shenzhenTramBasic": {
+                    "displayName": "Shenzhen Tram basic station"
+                },
+                "shenzhenTramInt": {
+                    "displayName": "Shenzhen Tram interchange station",
+                    "width": "Station width",
+                    "height": "Station height"
+                },
                 "taipeiCommon": {
                     "nameOffset": "Station name position",
                     "secondaryNameZh": "Secondary name in Chinese",
@@ -643,7 +664,10 @@
                     "displayName": "90° rotate perpendicular path"
                 },
                 "rayGuided": {
-                    "displayName": "Arbitrary angle path"
+                    "displayName": "Arbitrary angle path",
+                    "angleGapError": "Angle difference must exceed 5° (mod 180°).",
+                    "invalidAngleError": "Enter a valid angle.",
+                    "swapAngles": "Swap start and end angles"
                 },
                 "bezier": {
                     "displayName": "Bezier curve",
@@ -834,6 +858,15 @@
                 "taipeiMaokongGondolaTransfer": {
                     "displayName": "Maokong Gondola walking connection",
                     "showArrows": "Show arrows"
+                },
+                "shenzhenRegionalBoundary": {
+                    "displayName": "Shenzhen regional boundary"
+                },
+                "shenzhenMetroOutOfStation": {
+                    "displayName": "Shenzhen Metro out-of-station transfer"
+                },
+                "shenzhenTram": {
+                    "displayName": "Shenzhen Tram"
                 }
             },
             "edge": {},

@@ -873,7 +873,7 @@ describe('Unit tests for param upgrade function', () => {
     });
 
     it('54 -> 55', () => {
-        // Bump save version to update TextLanguage in Text (mtr__zh -> mtr_zh, mtr__en -> mtr_en).
+        // Bump save version to update TextFont in Text (mtr__zh -> mtr_zh, mtr__en -> mtr_en).
         const oldParam =
             '{"svgViewBoxZoom":40,"svgViewBoxMin":{"x":0,"y":0},"graph":{"options":{"type":"directed","multi":true,"allowSelfLoops":true},"attributes":{},"nodes":[{"key":"misc_node_klNPHzAh5Q","attributes":{"visible":true,"zIndex":0,"x":595,"y":320,"type":"text","text":{"content":"Enter your text here","fontSize":16,"lineHeight":16,"textAnchor":"middle","dominantBaseline":"middle","language":"en","color":["shanghai","jsr","#000000","#fff"],"rotate":0,"italic":"normal","bold":"normal","outline":0}}},{"key":"misc_node_x78cK21yLo","attributes":{"visible":true,"zIndex":0,"x":595,"y":370,"type":"text","text":{"content":"車站","fontSize":16,"lineHeight":16,"textAnchor":"middle","dominantBaseline":"middle","language":"mtr__zh","color":["shanghai","jsr","#000000","#fff"],"rotate":0,"italic":"normal","bold":"normal","outline":0}}}],"edges":[]},"version":54}';
         const newParam = UPGRADE_COLLECTION[54](oldParam);
@@ -1303,5 +1303,29 @@ describe('Unit tests for param upgrade function', () => {
         expect(upgradedLegacy.mapStyle.roads.arterial.color).toBe('#123456');
         expect(upgradedLegacy.mapStyle.roads.trunk).toEqual(DEFAULT_MAP_STYLE.roads.trunk);
         expect(upgradedLegacy.mapStyle.roads.motorway).toEqual(DEFAULT_MAP_STYLE.roads.motorway);
+    });
+
+    it('85 -> 86', () => {
+        // Support decimal and 0-359 stored angles on ray-guided paths.
+        const oldParam =
+            '{"graph":{"options":{"type":"directed","multi":true,"allowSelfLoops":true},"attributes":{},"nodes":[],"edges":[]},"svgViewBoxZoom":100,"svgViewBoxMin":{"x":0,"y":0},"version":85}';
+        const newParam = UPGRADE_COLLECTION[85](oldParam);
+        const graph = new MultiDirectedGraph() as MultiDirectedGraph<NodeAttributes, EdgeAttributes, GraphAttributes>;
+        expect(() => graph.import(JSON.parse(newParam))).not.toThrow();
+        const expectParam =
+            '{"graph":{"options":{"type":"directed","multi":true,"allowSelfLoops":true},"attributes":{},"nodes":[],"edges":[]},"svgViewBoxZoom":100,"svgViewBoxMin":{"x":0,"y":0},"version":86}';
+        expect(newParam).toEqual(expectParam);
+    });
+
+    it('86 -> 87', () => {
+        // Add Shenzhen stations, line styles, new line badge, and Skyshuttle facility icon.
+        const oldParam =
+            '{"graph":{"options":{"type":"directed","multi":true,"allowSelfLoops":true},"attributes":{},"nodes":[],"edges":[]},"svgViewBoxZoom":100,"svgViewBoxMin":{"x":0,"y":0},"version":86}';
+        const newParam = UPGRADE_COLLECTION[86](oldParam);
+        const graph = new MultiDirectedGraph() as MultiDirectedGraph<NodeAttributes, EdgeAttributes, GraphAttributes>;
+        expect(() => graph.import(JSON.parse(newParam))).not.toThrow();
+        const expectParam =
+            '{"graph":{"options":{"type":"directed","multi":true,"allowSelfLoops":true},"attributes":{},"nodes":[],"edges":[]},"svgViewBoxZoom":100,"svgViewBoxMin":{"x":0,"y":0},"version":87}';
+        expect(newParam).toEqual(expectParam);
     });
 });

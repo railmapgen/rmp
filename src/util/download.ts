@@ -6,7 +6,7 @@ import { MiscNodeType } from '../constants/nodes';
 import i18n from '../i18n/config';
 import { MAP_ATTRIBUTION_EXPORT_URL, positionMapAttribution, setMapAttributionText } from '../map/map-attribution';
 import { renderMapLayerForExport } from '../map/map-tile-controller';
-import { makeBase64EncodedFontsStyle, TextLanguage } from './fonts';
+import { makeBase64EncodedFontsStyle, TextFont } from './fonts';
 import { findNodesExist } from './graph';
 import { calculateCanvasSize, transformedBoundingBox } from './helpers';
 
@@ -38,7 +38,7 @@ export const makeRenderReadySVGElement = async (
     mapEnabled: boolean,
     isShareInfoAttached: boolean,
     fontMode: SvgFontMode,
-    languages: TextLanguage[],
+    fonts: TextFont[],
     forceRMPInfo: boolean,
     svgVersion: 1.1 | 2,
     renderGraph?: (clone: SVGSVGElement) => void,
@@ -133,7 +133,7 @@ export const makeRenderReadySVGElement = async (
     if (fontMode === 'embed') {
         // add additional fonts data to the final svg in encoded base64 format
         try {
-            elem.prepend(await makeBase64EncodedFontsStyle(languages));
+            elem.prepend(await makeBase64EncodedFontsStyle(fonts));
         } catch (err) {
             alert(i18n.t('Failed to load fonts. Fonts in the exported PNG will be missing.'));
             logger.warn(err);

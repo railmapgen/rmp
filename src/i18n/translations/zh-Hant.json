@@ -131,8 +131,12 @@
                     "isRapid": "快速/直快車標識"
                 },
                 "shenzhenMetroNumLineBadge": {
-                    "displayName": "深圳地鐵數字路綫標識",
+                    "displayName": "深圳地鐵數字路綫標識（2025）",
                     "branch": "是否支綫"
+                },
+                "shenzhenMetroLineBadge": {
+                    "displayName": "深圳地鐵線路標識",
+                    "branch": "是否支線"
                 },
                 "mrtDestinationNumbers": {
                     "displayName": "新加坡MRT終點數字"
@@ -250,6 +254,7 @@
                     "intercity_shenzhen": "深圳城際鐵路",
                     "ferry_shenzhen": "深圳渡輪",
                     "tram_shenzhen": "深圳有軌電車",
+                    "skyshuttle_shenzhen": "深圳雲巴",
                     "airport_shenzhen": "深圳機場",
                     "railway_wuhan": "武漢火車站",
                     "airport_wuhan": "武漢機場",
@@ -602,6 +607,22 @@
                 "taipeiTaiwanRailway": {
                     "displayName": "台鐵車站（台北）"
                 },
+                "shenzhenMetroBasic": {
+                    "displayName": "深圳地鐵基本車站"
+                },
+                "shenzhenMetroInt": {
+                    "displayName": "深圳地鐵轉乘車站",
+                    "width": "車站寬度",
+                    "height": "車站高度"
+                },
+                "shenzhenTramBasic": {
+                    "displayName": "深圳有軌電車基本車站"
+                },
+                "shenzhenTramInt": {
+                    "displayName": "深圳有軌電車轉乘車站",
+                    "width": "車站寬度",
+                    "height": "車站高度"
+                },
                 "taipeiCommon": {
                     "nameOffset": "站名位置",
                     "secondaryNameZh": "中文次要名稱",
@@ -643,7 +664,10 @@
                     "displayName": "90°旋轉垂直線段"
                 },
                 "rayGuided": {
-                    "displayName": "任意角度線段"
+                    "displayName": "任意角度線段",
+                    "angleGapError": "起止角度夾角需大於 5°（相差 180° 視為平行）。",
+                    "invalidAngleError": "請輸入有效的角度值。",
+                    "swapAngles": "互換起止角度"
                 },
                 "bezier": {
                     "displayName": "貝塞爾曲線",
@@ -834,6 +858,15 @@
                 "taipeiMaokongGondolaTransfer": {
                     "displayName": "貓空纜車步行連接線",
                     "showArrows": "顯示箭頭"
+                },
+                "shenzhenRegionalBoundary": {
+                    "displayName": "深圳地區邊界線"
+                },
+                "shenzhenMetroOutOfStation": {
+                    "displayName": "深圳地鐵出閘轉乘樣式"
+                },
+                "shenzhenTram": {
+                    "displayName": "深圳有軌電車樣式"
                 }
             },
             "edges": {},

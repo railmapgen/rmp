@@ -4,7 +4,7 @@ import { MultiDirectedGraph } from 'graphology';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { EdgeAttributes, GraphAttributes, NodeAttributes } from '../constants/constants';
 import { MiscNodeType } from '../constants/nodes';
-import { TextLanguage } from '../util/fonts';
+import { TextFont } from '../util/fonts';
 import * as fonts from '../util/fonts';
 import { getNodes } from '../util/process-elements';
 import SvgLayer from './svg-layer';
@@ -31,9 +31,9 @@ describe('SvgRenderContext', () => {
         const warn = vi.spyOn(logger, 'warn').mockImplementation(() => undefined);
         const { result } = renderHook(useSvgRenderContext);
 
-        expect(() => result.current.ensureFont(TextLanguage.mrt)).not.toThrow();
+        expect(() => result.current.ensureFont(TextFont.mrt)).not.toThrow();
 
-        await waitFor(() => expect(warn).toHaveBeenCalledWith('Failed to load font', TextLanguage.mrt, failure));
+        await waitFor(() => expect(warn).toHaveBeenCalledWith('Failed to load font', TextFont.mrt, failure));
     });
 
     it('renders Fill, Image and Text through SvgLayer without RMP Redux or window.graph', async () => {
@@ -76,7 +76,7 @@ describe('SvgRenderContext', () => {
                 lineHeight: 16,
                 textAnchor: 'middle',
                 dominantBaseline: 'middle',
-                language: TextLanguage.en,
+                language: TextFont.en,
                 color: ['shanghai', 'text', '#000000', '#fff'],
                 rotate: 0,
                 italic: 'normal',
@@ -120,6 +120,6 @@ describe('SvgRenderContext', () => {
                 'data:image/png;base64,aW1hZ2U='
             )
         );
-        expect(ensureFont).toHaveBeenCalledWith(TextLanguage.en);
+        expect(ensureFont).toHaveBeenCalledWith(TextFont.en);
     });
 });
