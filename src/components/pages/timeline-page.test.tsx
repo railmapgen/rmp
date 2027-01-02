@@ -431,7 +431,6 @@ describe('TimelinePage preview and export isolation', () => {
         expect(previewPrepare).toHaveBeenCalledTimes(3);
     });
 
-
     it('opens the inline appearance editor when a keyframe entry is selected', () => {
         const graph = projectContext.current.graph;
         graph.addNode('stn_a', { x: 10, y: 20 } as NodeAttributes);
